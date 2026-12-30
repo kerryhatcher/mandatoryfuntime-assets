@@ -33,9 +33,9 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        32.0,
-        32.6140022277832,
-        -14.71044921875
+        24.12225341796875,
+        32.62639617919922,
+        -0.40179443359375
       ]
     },
     {
@@ -48,6 +48,33 @@
         30.15170669555664,
         17.94921875
       ]
+    },
+    {
+      "id": "bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-01.glb",
+      "xyz_m": [
+        -0.29998779296875,
+        32.6140022277832,
+        -28.3074951171875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-02.glb",
+      "xyz_m": [
+        64.29998779296875,
+        33.743995666503906,
+        -55.8074951171875
+      ],
+      "model": "furniture/benches/slatted"
     }
-  ]
+  ],
+  "shared_models": {
+    "furniture/benches/slatted": "Slatted bench with iron legs"
+  }
 }
