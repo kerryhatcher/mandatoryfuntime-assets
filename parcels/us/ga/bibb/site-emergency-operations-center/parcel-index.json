@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-emergency-operations-center",
+    "name": "Emergency Operations Center \u2014 Emergency Operations Center, beside 700 Poplar St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -227.0,
+      394.0
+    ],
+    "address": "Emergency Operations Center, beside 700 Poplar St",
+    "module": "emergency_operations_center",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63298423637795,
+    32.83583584233925,
+    -83.63241988946388,
+    32.8363237533473
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.19647216796875,
+        7.999999523162842,
+        0.36395263671875
+      ]
+    }
+  ]
+}
