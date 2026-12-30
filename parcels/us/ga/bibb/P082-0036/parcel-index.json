@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P082-0036",
+    "name": "1365 Linden Avenue, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1383.0,
+      1610.0
+    ],
+    "address": "1365 Linden Avenue",
+    "module": "linden_ave_1365",
+    "parcel_ids": [
+      "P082-0036"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.65057803860056,
+    32.83296652593145,
+    -83.65003705209664,
+    32.833451793731555
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.318603515625,
+        34.98740005493164,
+        -0.581298828125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        5.56494140625,
+        35.247005462646484,
+        0.0400390625
+      ]
+    }
+  ]
+}
