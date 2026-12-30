@@ -6,7 +6,6 @@
 //! level. Sources are in `docs/research/walter-holt-house.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 
