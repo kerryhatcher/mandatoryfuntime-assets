@@ -1,4 +1,6 @@
 import json
+from io import BytesIO
+from PIL import Image
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -27,13 +29,16 @@ class MapBundleTest(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             archive = root / "maps.zip"
+            buffer = BytesIO()
+            Image.new("RGBA", (256, 256), "red").save(buffer, format="PNG")
+            png = buffer.getvalue()
             with ZipFile(archive, "w") as bundle:
-                bundle.writestr(tile, b"test PNG bytes")
+                bundle.writestr(tile, png)
                 bundle.writestr(descriptor, published)
             destination = root / "cdn"
             files = expand(archive, destination, base)
             self.assertEqual(set(files), {tile, descriptor})
-            self.assertEqual((destination / tile).read_bytes(), b"test PNG bytes")
+            self.assertEqual((destination / tile).read_bytes(), png)
             self.assertEqual((destination / descriptor).read_bytes(), published)
 
             with ZipFile(archive, "w") as bundle:

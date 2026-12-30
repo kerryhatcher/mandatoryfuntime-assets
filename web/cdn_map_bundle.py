@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 import shutil
+import struct
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
@@ -47,7 +48,13 @@ def publish_index(index, base, prefix):
     published["pyramid_id"] = pyramid_id
     published["version"] = "1.0.0"
     published["tiles"] = [base + prefix + "/{z}/{x}/{y}.png"]
-    return json.dumps(published, separators=(",", ":")).encode()
+    return json.dumps(published, separators=(",", ":"), sort_keys=True).encode()
+
+
+def validate_png(data):
+    if (data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR"
+            or len(data) < 24 or struct.unpack(">II", data[16:24]) != (256, 256)):
+        raise ValueError("XYZ tiles must be 256x256 PNG images")
 
 
 def set_checksums(path, updates, remove):
@@ -78,6 +85,8 @@ def stage(vectors):
             target.parent.mkdir(parents=True, exist_ok=True)
             if source is not None:
                 data = source.read_bytes()
+            if key.endswith(".png"):
+                validate_png(data)
             checksum = sha256(data).hexdigest()
             if not target.exists() or sha(target) != checksum:
                 staged = target.with_suffix(".tmp")
@@ -141,6 +150,8 @@ def expand(transport, destination, base):
             raise ValueError("Incomplete or invalid XYZ PNG archive")
         for name in names:
             data = archive.read(name)
+            if name.endswith(".png"):
+                validate_png(data)
             if name.endswith("/tilejson.json"):
                 index = json.loads(data)
                 prefix = name.split("/")[0]
