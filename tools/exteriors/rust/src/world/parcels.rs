@@ -75,6 +75,7 @@ recipes! {
     high_st_862 => "../../../../../parcels/us/ga/bibb/Q074-0550/geometry/mod.rs",
     high_st_869 => "../../../../../parcels/us/ga/bibb/Q074-0499/geometry/mod.rs",
     high_st_870 => "../../../../../parcels/us/ga/bibb/Q074-0551/geometry/mod.rs",
+    high_st_902 => "../../../../../parcels/us/ga/bibb/Q074-0624/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
