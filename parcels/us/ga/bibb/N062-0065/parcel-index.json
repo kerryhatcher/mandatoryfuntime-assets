@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/N062-0065",
+    "name": "Levitt House \u2014 3720 Overlook Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -5976.0,
+      575.0
+    ],
+    "address": "3720 Overlook Drive",
+    "module": "levitt_house",
+    "parcel_ids": [
+      "N062-0065"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6843968362663,
+    32.864410905989686,
+    -83.68334321850934,
+    32.86528344221355
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -7.52783203125,
+        47.16521453857422,
+        5.800048828125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.2841796875,
+        47.22999954223633,
+        -0.5
+      ]
+    }
+  ]
+}
