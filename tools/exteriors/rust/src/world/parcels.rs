@@ -137,6 +137,7 @@ recipes! {
     central_city_park => "../../../../../parcels/us/ga/bibb/site-central-city-park/geometry/mod.rs",
     daisy_park => "../../../../../parcels/us/ga/bibb/site-daisy-park/geometry/mod.rs",
     dandy_park => "../../../../../parcels/us/ga/bibb/site-dandy-park/geometry/mod.rs",
+    east_macon_park => "../../../../../parcels/us/ga/bibb/site-east-macon-park/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
