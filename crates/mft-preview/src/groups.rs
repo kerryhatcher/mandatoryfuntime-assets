@@ -43,6 +43,25 @@ pub fn prepare(
     prepare_with(file, node, catalog, crate::appearance::active())
 }
 
+fn display_name(
+    appearance: &crate::appearance::Appearance,
+    catalog: Option<(&AssetClient, &tokio::runtime::Runtime)>,
+    parcel: &str,
+    dir: &Path,
+    prefix: &str,
+) -> Option<String> {
+    let names = appearance.names(parcel).or_else(|| {
+        if let Some((client, rt)) = catalog {
+            let file = rt
+                .block_on(client.fetch_appearance(parcel, "names"))
+                .ok()??;
+            return crate::appearance::Names::read(file.path(), parcel);
+        }
+        crate::appearance::Names::read(&dir.join(format!("{prefix}names.json")), parcel)
+    });
+    names.map(|names| names.name)
+}
+
 fn prepare_with(
     file: &mut Source,
     node: Option<&str>,
@@ -55,17 +74,10 @@ fn prepare_with(
     let root = read(&file.path)?;
     let dir = file.path.parent().context("missing manifest directory")?;
     let prefix = crate::interiors::split_label(&file.label).0;
-    let mut layout = Layout::default();
-    let names = appearance.names(&root.parcel).or_else(|| {
-        if let Some((client, rt)) = catalog {
-            let file = rt
-                .block_on(client.fetch_appearance(&root.parcel, "names"))
-                .ok()??;
-            return crate::appearance::Names::read(file.path(), &root.parcel);
-        }
-        crate::appearance::Names::read(&dir.join(format!("{prefix}names.json")), &root.parcel)
-    });
-    layout.display_name = names.map(|names| names.name);
+    let mut layout = Layout {
+        display_name: display_name(appearance, catalog, &root.parcel, dir, prefix),
+        ..Layout::default()
+    };
     let mut replacements = vec![];
     let mut locate = |parcel: &str, asset: &str, ext: &str| -> Result<PathBuf> {
         if let Some((client, rt)) = catalog {
