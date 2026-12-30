@@ -700,6 +700,7 @@ recipes! {
     hardeman_ave_1550 => "../../../../../parcels/us/ga/bibb/Q073-0642/geometry/mod.rs",
     hardeman_ave_1565 => "../../../../../parcels/us/ga/bibb/Q073-0151/geometry/mod.rs",
     hardeman_ave_1625 => "../../../../../parcels/us/ga/bibb/Q073-0163/geometry/mod.rs",
+    hardeman_ave_1642 => "../../../../../parcels/us/ga/bibb/Q073-0194/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
