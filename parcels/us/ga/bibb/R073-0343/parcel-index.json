@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0343",
+    "name": "523 Poplar St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      130.0,
+      278.0
+    ],
+    "address": "523 Poplar St",
+    "module": "poplar_st_523",
+    "parcel_ids": [
+      "R073-0343"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62908271893441,
+    32.834863489239694,
+    -83.62865661796477,
+    32.8352746999118
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.0699920654296875,
+        -2.5956809520721436,
+        -0.74652099609375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        3.725006103515625,
+        -2.7300000190734863,
+        -0.399993896484375
+      ]
+    }
+  ]
+}
