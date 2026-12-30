@@ -12,6 +12,7 @@ import materials
 import shared
 import fiona
 import numpy as np
+from site_boundary import read_site
 from terrain import cog, read_grid
 import shapely as sh
 import trimesh as tm
@@ -231,6 +232,13 @@ def build(pack, meta, game, gis):
     project = Transformer.from_crs(4326, 2240, always_xy=True).transform
     parcels = [(k, project_geometry(g, project), None) for k, g in features]
     parcel = sh.union_all([g for _, g, _ in parcels])
+    extra_layers = {}
+    if "site_boundary" in meta:
+        ll, _ = read_site(pack, meta, ll.bounds)
+        parcel = project_geometry(ll, project)
+        extra_layers["site-boundary"] = ("MultiPolygon", [
+            (meta["id"], sh.multipolygons(sh.get_parts(parcel)), None)
+        ])
     pixel = transform * Affine.translation(x, z)
     boundary = project_geometry(parcel, lambda e, n: (~pixel) * (e, n))
     mesh = terrain(heights, boundary)
@@ -383,6 +391,7 @@ def build(pack, meta, game, gis):
     write_vectors(
         gis,
         {
+            **extra_layers,
             "parcel": ("MultiPolygon", parcels),
             "objects": ("Point", anchors),
             "modeled-buildings": ("Polygon", buildings),

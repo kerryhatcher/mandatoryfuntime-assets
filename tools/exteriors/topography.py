@@ -12,6 +12,7 @@ import trimesh as tm
 from affine import Affine
 from shapely.affinity import affine_transform, translate
 from shapely.geometry import mapping, shape
+from site_boundary import read_site
 from terrain import GAME_TO_WGS, cog
 
 
@@ -23,8 +24,11 @@ def county():
     return {f["id"]: f for f in features}
 
 
-def footprint(index, meshes):
+def footprint(index, meshes, pack=None):
     meta = index["parcel"]
+    if "site_boundary" in meta:
+        land, feature = read_site(pack, meta, index["bounds"])
+        return affine_transform(land, (~GAME_TO_WGS).to_shapely()), "site-boundary", [feature]
     ids = meta["parcel_ids"]
     if ids and all(i in county() for i in ids):
         features = [county()[i] for i in ids]
@@ -164,10 +168,12 @@ def contours(mesh, transform):
         )
 
 
-def write(folder, index, meshes, process):
+def write(folder, index, meshes, process, pack=None):
     folder.mkdir(exist_ok=True, parents=True)
     meta = index["parcel"]
-    land, kind, features = footprint(index, meshes)
+    land, kind, features = footprint(index, meshes, pack)
+    if kind == "site-boundary":
+        index["bounds"] = shape(features[0]["geometry"]).bounds
     x, z, grid, fine = sample(process, land)
     land = translate(land, -x, -z)
     transform = GAME_TO_WGS @ Affine.translation(x, z)

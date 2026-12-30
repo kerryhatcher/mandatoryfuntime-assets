@@ -47,6 +47,11 @@ def check():
                 checked += compare_mesh(
                     assets["terrain"], src, data, meta["origin_game_xz"]
                 )
+        if meta.get("terrain_coverage") == "site-boundary":
+            features = json.loads(assets["site-boundary"].read_bytes())["features"]
+            assert len(features) == 1 and features[0]["id"] == key, key
+            land = shape(features[0]["geometry"])
+            assert land.is_valid and land.area > 0, key
         for f in json.loads(assets["contours"].read_bytes())["features"]:
             assert shape(f["geometry"]).is_valid, key
     print(

@@ -167,6 +167,7 @@ def validate(pack, game, gis, meta):
         p.stem for p in game.glob("*.glb") if not p.stem.endswith("-shared")
     } - {"terrain-surface"}
     for name, count in [
+        *([("site-boundary", 1)] if "site_boundary" in meta else []),
         ("parcel", len(meta.get("parcel_ids", [pack.name]))),
         ("footprints", 0 if kind == "park" else None),
         ("modeled-buildings", {"park": 1, "library": 8, "usps": 13}[kind]),
