@@ -112,8 +112,12 @@ pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
         let text = fs::read_to_string(dir.join("wiki.md"))?.replace("\r\n", "\n");
         let (mut article, _) = wiki::parse(&text, &id)?;
         // Never issue hundreds of requests just to open the picker.
-        if let mode @ crate::appearance::Appearance::Directory(_) = crate::appearance::active()
-            && let Some(names) = mode.names(&id)
+        let replacement = match crate::appearance::active() {
+            mode @ crate::appearance::Appearance::Directory(_) => mode.names(&id),
+            _ => None,
+        };
+        if let Some(names) =
+            replacement.or_else(|| crate::appearance::Names::read(&dir.join("names.json"), &id))
         {
             article.title = names.name;
             article.address = names.address;

@@ -147,14 +147,26 @@ def build(pack, raw, sampler):
     dest = write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
     source = pack / "names.json"
     names = json.loads(source.read_bytes()) if source.exists() else display_names(meta)
-    if names["parcel"] != meta["id"]:
+    if (
+        names["schema"] != 1
+        or names["parcel"] != meta["id"]
+        or not all(
+            isinstance(names[field], str) and names[field].strip()
+            for field in ("name", "address")
+        )
+    ):
         raise ValueError(f"Wrong names for {pack}")
     save(dest / "names.json", names)
     return dest
 
 
 def display_names(meta):
-    return dict(schema=1, parcel=meta["id"], name=meta["name"], address=meta["address"])
+    return {
+        "schema": 1,
+        "parcel": meta["id"],
+        "name": meta["name"],
+        "address": meta["address"] or "Macon, Georgia",
+    }
 
 
 def same_mesh(a, b):

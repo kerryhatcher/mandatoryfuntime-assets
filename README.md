@@ -11,6 +11,10 @@ curl -fsSL https://assets.mandatoryfun.org/api/v1/catalog.json -o target/park-ca
 just preview --catalog target/park-catalog.json --parcel us/ga/bibb/Q073-0648 scene
 ```
 
+## Optional parcel appearance
+
+Use `just preview --parcel Q074-0545 --plain` to hide artwork and signage. Use `--appearance` with a local directory or a separate signed catalog to substitute authorized artwork, signs and display names. See [parcel appearance files and private hosting](docs/parcel-appearance.md).
+
 ## Parcel wiki
 
 Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Read the [park](parcels/us/ga/bibb/Q073-0648/wiki.md), [library](parcels/us/ga/bibb/Q073-0248/wiki.md) or [post office](parcels/us/ga/bibb/Q073-0606/wiki.md) article. The website builds a searchable directory at `/wiki/`. In the preview press **F3** and search for `Wesleyan Slide`, or run `just preview --search-parcels 'wiki:Bellamy'` from the checkout.

@@ -50,15 +50,19 @@ def catalog(directory, urls, parcels):
             raise ValueError("No matching parcel-local layer")
         entry = result.setdefault(
             parcel,
-            dict(version=index["parcel"]["version"], bounds=index["bounds"], assets={}),
+            {
+                "version": index["parcel"]["version"],
+                "bounds": index["bounds"],
+                "assets": {},
+            },
         )
-        entry["assets"][path.stem] = dict(
-            url=url,
-            bytes=len(data),
-            sha256=hashlib.sha256(data).hexdigest(),
-            format=path.suffix[1:],
-        )
-    return dict(schema=1, parcels=result)
+        entry["assets"][path.stem] = {
+            "url": url,
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "format": path.suffix[1:],
+        }
+    return {"schema": 1, "parcels": result}
 
 
 def main():

@@ -10,6 +10,8 @@ just preview --parcel Q074-0171
 
 Pass several IDs to build them together or omit the IDs to build all local exterior packs. The park, library and post office use the separate intersection recipes built by `just export`.
 
+See [optional artwork, signage and names](../../docs/parcel-appearance.md) for the public layer format and private substitutions.
+
 ## Editing the shape
 
 Start in the parcel's `geometry/mod.rs`. The module defines the site, evidence, measurements and drawing instructions. Its `PARCEL` can describe a house, a custom model, street fronts or open ground. The module name in `manifest.json` matches the entry in `rust/src/world/parcels.rs`. Keep the manifest ID, address and parcel numbers in sync. Sites without a recorded number use a stable `site-` key.

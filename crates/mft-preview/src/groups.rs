@@ -57,8 +57,11 @@ fn prepare_with(
     let prefix = crate::interiors::split_label(&file.label).0;
     let mut layout = Layout::default();
     let names = appearance.names(&root.parcel).or_else(|| {
-        if catalog.is_some() {
-            return None;
+        if let Some((client, rt)) = catalog {
+            let file = rt
+                .block_on(client.fetch_appearance(&root.parcel, "names"))
+                .ok()??;
+            return crate::appearance::Names::read(file.path(), &root.parcel);
         }
         crate::appearance::Names::read(&dir.join(format!("{prefix}names.json")), &root.parcel)
     });

@@ -126,3 +126,53 @@ impl Appearance {
         Some(path)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::borrow::Cow;
+
+    #[test]
+    fn only_the_matching_self_contained_mesh_replaces_a_layer() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let parcel = "us/ga/bibb/demo";
+        let root = temp.path().join(parcel);
+        fs::create_dir_all(&root)?;
+        let json = serde_json::to_vec(&json!({
+            "asset":{"version":"2.0"},
+            "scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"name":"artwork","mesh":0}],
+            "meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}],
+            "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]}],
+            "bufferViews":[{"buffer":0,"byteLength":36}],"buffers":[{"byteLength":36}]
+        }))?;
+        let bytes = gltf::binary::Glb {
+            header: gltf::binary::Header {
+                magic: *b"glTF",
+                version: 2,
+                length: 0,
+            },
+            json: Cow::Owned(json),
+            bin: Some(Cow::Owned(
+                [0_f32, 0., 0., 1., 0., 0., 0., 1., 0.]
+                    .into_iter()
+                    .flat_map(f32::to_le_bytes)
+                    .collect(),
+            )),
+        }
+        .to_vec()?;
+        for slot in ["artwork", "signage", "exterior"] {
+            fs::write(root.join(format!("{slot}.glb")), &bytes)?;
+        }
+        let layer = Appearance::Directory(temp.path().to_owned());
+        let mut handles = Vec::new();
+        assert_eq!(
+            layer.mesh(parcel, "artwork", &mut handles),
+            Some(root.join("artwork.glb"))
+        );
+        for id in ["exterior", "signage", "../demo/artwork"] {
+            assert!(layer.mesh(parcel, id, &mut handles).is_none());
+        }
+        Ok(())
+    }
+}

@@ -1,15 +1,19 @@
 import json
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
-
-import numpy as np
 
 import appearance
 import export
+import numpy as np
 
 
 class AppearanceTests(unittest.TestCase):
+    def test_display_name_of_a_site_without_a_street_number(self):
+        meta = {"id": "us/ga/bibb/demo", "name": "Site", "address": ""}
+        self.assertEqual(export.display_names(meta)["address"], "Macon, Georgia")
+        self.assertEqual(meta["address"], "")
+
     def test_replacement_extent_cannot_move_the_artwork(self):
         meta = {"id": "us/ga/bibb/demo", "origin_game_xz": [40, 55]}
         for width in [1, 12]:
@@ -30,8 +34,13 @@ class AppearanceTests(unittest.TestCase):
             parcel = "us/ga/bibb/demo"
             folder = root / parcel
             folder.mkdir(parents=True)
-            meta = dict(id=parcel, name="Example", address="1 Hill St", version="1")
-            index = dict(parcel=meta, bounds=[0, 0, 1, 1], nodes=[])
+            meta = {
+                "id": parcel,
+                "name": "Example",
+                "address": "1 Hill St",
+                "version": "1",
+            }
+            index = {"parcel": meta, "bounds": [0, 0, 1, 1], "nodes": []}
             (folder / "parcel-index.json").write_text(json.dumps(index))
             names = export.display_names(meta)
             path = folder / "names.json"
