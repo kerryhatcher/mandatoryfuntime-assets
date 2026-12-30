@@ -65,3 +65,15 @@ test("validate parcel identity, source links and image evidence", () => {
   ])
     assert.throws(() => parse(overrides));
 });
+
+test("parcel IDs link to their county qPublic record", () => {
+  const parcel = "us/ga/bibb/Q073-0250";
+  const path = sceneLinks.get(parcel) ?? "/wiki/" + parcel + "/";
+  const html = readFileSync("dist" + path + "index.html", "utf8");
+  assert.ok(
+    html.includes(
+      "https://qpublic.schneidercorp.com/Application.aspx?AppID=702&amp;LayerID=11410&amp;PageTypeID=4&amp;PageID=4868&amp;KeyValue=Q0730250",
+    ),
+  );
+  assert.match(html, /KeyValue=Q0730250"[^>]*>Q073-0250/);
+});
