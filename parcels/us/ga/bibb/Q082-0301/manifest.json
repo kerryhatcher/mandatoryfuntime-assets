@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q082-0301",
+  "name": "445 Hazel St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    307.0,
+    1390.0
+  ],
+  "address": "445 Hazel St",
+  "module": "hazel_st_445",
+  "parcel_ids": [
+    "Q082-0301"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
