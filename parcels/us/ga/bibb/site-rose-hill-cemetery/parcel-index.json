@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-rose-hill-cemetery",
+    "name": "Rose Hill Cemetery \u2014 Rose Hill Cemetery, 1071 Riverside Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1051.0,
+      -629.0
+    ],
+    "address": "Rose Hill Cemetery, 1071 Riverside Drive",
+    "module": "rose_hill_cemetery",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63775264971049,
+    32.84457051981154,
+    -83.62929196010523,
+    32.851243582792755
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.2703857421875,
+        -15.316388130187988,
+        -0.0799560546875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -36.5625,
+        -6.54147481918335,
+        68.79998779296875
+      ]
+    }
+  ]
+}
