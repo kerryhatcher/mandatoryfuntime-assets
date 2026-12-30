@@ -268,6 +268,10 @@ def release(tag, output):
             )
         ]
         sources.extend(materials.files())
+        sources.extend(
+            p for p in (ROOT / "shared").rglob("*")
+            if p.is_file() and p.suffix in {".rs", ".json", ".md"}
+        )
         sources.extend((TOOLS / "geometry/src").glob("*.rs"))
         sources.extend([TOOLS / "geometry/Cargo.toml", TOOLS / "geometry/Cargo.lock"])
         for pack, *_ in results:

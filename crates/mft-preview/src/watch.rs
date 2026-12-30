@@ -44,9 +44,13 @@ fn checkout(files: &[Source]) -> Option<PathBuf> {
     let game = root.join("target/game");
     (root.join("tools/export.py").is_file()
         && files.iter().any(|f| {
-            f.path
-                .canonicalize()
-                .is_ok_and(|p| p.parent() == Some(&game))
+            f.path.canonicalize().is_ok_and(|p| {
+                // Static exterior snapshots have a separate exporter.
+                p.parent().is_some_and(|dir| {
+                    dir == game
+                        || (dir.parent() == Some(&game) && dir.join("terrain.glb").is_file())
+                })
+            })
         }))
     .then_some(root)
 }
@@ -56,6 +60,7 @@ fn inputs(root: Option<&Path>) -> Stamps {
     if let Some(root) = root {
         for path in [
             "parcels",
+            "shared",
             "tools/export.py",
             "tools/park.py",
             "tools/shared.py",
@@ -89,10 +94,7 @@ fn export(root: &Path) -> Result<()> {
         "Export failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    parcels::import(
-        &store::root()?,
-        &root.join("target/game").join(parcels::FILE),
-    )?;
+    parcels::import(&store::root()?, &root.join("target/game"))?;
     Ok(())
 }
 
@@ -236,16 +238,19 @@ mod tests {
         let temp = tempfile::tempdir()?;
         let root = temp.path();
         let dir = root.join("parcels/example/geometry");
+        let shared = root.join("shared/vegetation");
         fs::create_dir_all(&dir)?;
+        fs::create_dir_all(&shared)?;
         let before = inputs(Some(root));
         fs::create_dir_all(root.join("target/game"))?;
         fs::write(root.join("target/game/scene.json"), [])?;
         assert_eq!(inputs(Some(root)), before);
-        let recipe = dir.join("trees.rs");
-        fs::write(&recipe, "fn tree() {}")?;
-        assert_ne!(inputs(Some(root)), before);
-        fs::remove_file(recipe)?;
-        assert_eq!(inputs(Some(root)), before);
+        for recipe in [dir.join("planting.rs"), shared.join("trees.rs")] {
+            fs::write(&recipe, "fn tree() {}")?;
+            assert_ne!(inputs(Some(root)), before);
+            fs::remove_file(recipe)?;
+            assert_eq!(inputs(Some(root)), before);
+        }
         Ok(())
     }
 }

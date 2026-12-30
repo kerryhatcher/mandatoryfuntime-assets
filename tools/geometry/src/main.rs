@@ -16,6 +16,8 @@ mod civic;
 mod library;
 mod masonry;
 mod shapes;
+#[path = "../../../shared/mod.rs"]
+mod shared;
 #[path = "../../../parcels/us/ga/bibb/Q073-0606/geometry/mod.rs"]
 mod usps;
 static GRID: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
@@ -152,6 +154,7 @@ palette!(
 #[derive(Default)]
 struct Scene {
     name: String,
+    shared_models: BTreeMap<String, &'static str>,
     meshes: BTreeMap<String, BTreeMap<Mat, Batch>>,
     surfaces: Vec<serde_json::Value>,
     tops: Vec<(Plan, f32)>,
@@ -170,6 +173,15 @@ impl Scene {
     }
     fn group(&mut self, id: impl Into<String>) {
         self.name = id.into();
+    }
+    fn shared_model(&mut self, model: &'static str) {
+        assert!(
+            !self.name.is_empty(),
+            "select a group before placing a shared model"
+        );
+        if let Some(previous) = self.shared_models.insert(self.name.clone(), model) {
+            assert_eq!(previous, model, "conflicting models for {}", self.name);
+        }
     }
     fn mat(&mut self, mat: Mat) -> &mut Batch {
         self.meshes
@@ -270,5 +282,14 @@ fn main() -> std::io::Result<()> {
         }
     }
     stream.flush()?;
-    std::fs::write(dir.join("geometry.json"),json!({"tops":scene.tops,"batches":index,"surfaces":scene.surfaces,"cuts":scene.cuts,"lawn":scene.lawn,"house":scene.house}).to_string())
+    let metadata = json!({
+        "shared_models": scene.shared_models,
+        "tops": scene.tops,
+        "batches": index,
+        "surfaces": scene.surfaces,
+        "cuts": scene.cuts,
+        "lawn": scene.lawn,
+        "house": scene.house,
+    });
+    std::fs::write(dir.join("geometry.json"), metadata.to_string())
 }

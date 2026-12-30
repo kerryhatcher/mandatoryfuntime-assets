@@ -5,7 +5,7 @@ use rusqlite::{Connection, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -18,6 +18,8 @@ struct Index {
     parcel: Parcel,
     bounds: [f64; 4],
     nodes: Vec<Node>,
+    #[serde(default)]
+    shared_models: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +35,7 @@ struct Node {
     kind: String,
     asset: String,
     parent: Option<String>,
+    model: Option<String>,
     xyz_m: Option<[f64; 3]>,
 }
 
@@ -77,11 +80,35 @@ fn schema(db: &Connection) -> Result<()> {
         CREATE VIEW IF NOT EXISTS parcel_edges AS
             SELECT parcel_id,parent AS source,'contains' AS relation,id AS target
             FROM parcel_nodes WHERE parent IS NOT NULL;
+        CREATE TABLE IF NOT EXISTS model_instances (
+            parcel_id TEXT NOT NULL, node TEXT NOT NULL, model TEXT NOT NULL, label TEXT NOT NULL,
+            PRIMARY KEY(parcel_id,node),
+            FOREIGN KEY(parcel_id,node) REFERENCES parcel_nodes(parcel_id,id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS instances_by_model ON model_instances(model);
         CREATE VIRTUAL TABLE IF NOT EXISTS parcel_fts USING fts5(
-            parcel_id, name, node, kind, asset, tokenize='porter unicode61'
+            parcel_id, name, node, kind, asset, model, tokenize='porter unicode61'
         );
     ",
     )?;
+    // FTS5 cannot add a column in place. Preserve imported packs that are offline.
+    if !db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('parcel_fts') WHERE name='model')",
+        [],
+        |row| row.get::<_, bool>(0),
+    )? {
+        let tx = db.unchecked_transaction()?;
+        tx.execute_batch(
+            "DROP TABLE parcel_fts;
+             CREATE VIRTUAL TABLE parcel_fts USING fts5(
+                parcel_id, name, node, kind, asset, model, tokenize='porter unicode61'
+             );
+             INSERT INTO parcel_fts(parcel_id,name,node,kind,asset)
+             SELECT n.parcel_id,p.name,n.id,n.kind,n.asset
+             FROM parcel_nodes n JOIN parcels p ON n.parcel_id=p.id;",
+        )?;
+        tx.commit()?;
+    }
     Ok(())
 }
 
@@ -129,6 +156,8 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
         params![id, name, version, text],
     )?;
     let mut insert = db.prepare("INSERT INTO parcel_nodes(parcel_id,id,kind,asset,parent,x_m,y_m,z_m) VALUES(?,?,?,?,?,?,?,?)")?;
+    let mut instance =
+        db.prepare("INSERT INTO model_instances(parcel_id,node,model,label) VALUES(?,?,?,?)")?;
     for node in &index.nodes {
         ensure!(
             !node.id.trim().is_empty()
@@ -152,6 +181,17 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
             y,
             z
         ])?;
+        if let Some(model) = &node.model {
+            let label = index
+                .shared_models
+                .get(model)
+                .with_context(|| format!("unknown shared model {model} for {}", node.id))?;
+            ensure!(
+                !model.trim().is_empty() && !label.trim().is_empty(),
+                "empty model metadata"
+            );
+            instance.execute(params![id, node.id, model, label])?;
+        }
     }
     let reachable: i64 = db.query_row(
         "WITH RECURSIVE tree(id) AS (
@@ -166,8 +206,10 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
         "missing scene, dangling parent or cycle in {id}"
     );
     db.execute(
-        "INSERT INTO parcel_fts(parcel_id,name,node,kind,asset)
-        SELECT parcel_id,?2,id,kind,asset FROM parcel_nodes WHERE parcel_id=?1",
+        "INSERT INTO parcel_fts(parcel_id,name,node,kind,asset,model)
+        SELECT n.parcel_id,?2,n.id,n.kind,n.asset,m.model || ' ' || m.label
+        FROM parcel_nodes n LEFT JOIN model_instances m ON m.parcel_id=n.parcel_id AND m.node=n.id
+        WHERE n.parcel_id=?1",
         params![id, name],
     )?;
     Ok(())
@@ -201,14 +243,15 @@ pub fn import(root: &Path, path: &Path) -> Result<usize> {
 pub fn search(root: &Path, query: &str) -> Result<Value> {
     let db = store::reader(root)?;
     let mut stmt = db.prepare(
-        "SELECT f.parcel_id,f.name,f.node,f.kind,f.asset,n.parent,n.x_m,n.y_m,n.z_m
+        "SELECT f.parcel_id,f.name,f.node,f.kind,f.asset,n.parent,n.x_m,n.y_m,n.z_m,m.model
         FROM parcel_fts f JOIN parcel_nodes n ON n.parcel_id=f.parcel_id AND n.id=f.node
+        LEFT JOIN model_instances m ON m.parcel_id=n.parcel_id AND m.node=n.id
         WHERE parcel_fts MATCH ?1 ORDER BY rank, f.parcel_id, f.node LIMIT 50",
     )?;
     let rows = stmt.query_map([query],|r| Ok(json!({
         "parcel":r.get::<_,String>(0)?, "name":r.get::<_,String>(1)?,
         "node":r.get::<_,String>(2)?, "kind":r.get::<_,String>(3)?, "asset":r.get::<_,String>(4)?,
-        "parent":r.get::<_,Option<String>>(5)?, "xyz_m":[r.get::<_,f64>(6)?,r.get::<_,f64>(7)?,r.get::<_,f64>(8)?]
+        "model":r.get::<_,Option<String>>(9)?, "parent":r.get::<_,Option<String>>(5)?, "xyz_m":[r.get::<_,f64>(6)?,r.get::<_,f64>(7)?,r.get::<_,f64>(8)?]
     })))?;
     Ok(Value::Array(rows.collect::<rusqlite::Result<_>>()?))
 }
@@ -253,6 +296,13 @@ mod tests {
         assert_eq!(count, manifests);
         let matches = search(root.path(), "Washington AND node:\"stream.water\"")?;
         assert_eq!(matches[0]["parent"], "stream");
+        let lamps = search(root.path(), "Washington AND model:acorn")?;
+        assert_eq!(lamps.as_array().unwrap().len(), 2);
+        assert_eq!(lamps[0]["model"], "lighting/posts/acorn");
+        assert_eq!(
+            search(root.path(), "Washington AND utility AND boxes")?[0]["node"],
+            "utility-pole"
+        );
         Ok(())
     }
 
@@ -271,13 +321,35 @@ mod tests {
     }
 
     #[test]
+    fn upgrade_preserves_offline_search_results() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let db = store::connect(root.path())?;
+        db.execute_batch(
+            "CREATE VIRTUAL TABLE parcel_fts USING fts5(parcel_id,name,node,kind,asset);",
+        )?;
+        // Simulate an old installation with no source file available for reimport.
+        db.execute_batch(
+            "CREATE TABLE parcels(id TEXT PRIMARY KEY, name TEXT, version TEXT, index_json TEXT);
+            INSERT INTO parcels VALUES('offline','Old Park','1','{}');
+            CREATE TABLE parcel_nodes(parcel_id TEXT,id TEXT,kind TEXT,asset TEXT,parent TEXT,
+                x_m REAL,y_m REAL,z_m REAL,PRIMARY KEY(parcel_id,id));
+            INSERT INTO parcel_nodes VALUES('offline','scene','scene','scene.json',NULL,0,0,0);",
+        )?;
+        schema(&db)?;
+        assert_eq!(search(root.path(), "old")?[0]["parcel"], "offline");
+        Ok(())
+    }
+
+    #[test]
     fn scoped_refresh_and_rollback() -> Result<()> {
         let data = tempfile::tempdir()?;
         let root = data.path();
         let source = tempfile::tempdir()?;
         let mut doc = json!({"schema":1,"bounds":[0,0,1,1],
             "parcel":{"id":"a","name":"Park","version":"1"},
-            "nodes":[{"id":"bench","kind":"seat","parent":"scene","asset":"bench.glb","xyz_m":[1,2,3]},
+            "shared_models":{"furniture/benches/slatted":"Iron bench"},
+            "nodes":[{"id":"bench","kind":"seat","parent":"scene","asset":"bench.glb",
+                      "model":"furniture/benches/slatted","xyz_m":[1,2,3]},
                      {"id":"scene","kind":"scene","asset":"scene.json"}]});
         for id in ["a", "b"] {
             let dir = source.path().join(id);
@@ -288,7 +360,13 @@ mod tests {
         assert_eq!(import(root, source.path())?, 2);
         assert_eq!(import(root, source.path())?, 2);
         assert_eq!(search(root, "seat")?.as_array().unwrap().len(), 2);
+        assert_eq!(search(root, "model:slatted")?.as_array().unwrap().len(), 2);
         let file = source.path().join("b").join(FILE);
+        doc["nodes"][0]["model"] = json!("unknown");
+        fs::write(&file, doc.to_string())?;
+        assert!(import(root, &file).is_err());
+        assert_eq!(search(root, "model:iron")?.as_array().unwrap().len(), 2);
+        doc["nodes"][0]["model"] = json!("furniture/benches/slatted");
         for parent in ["bench", "missing"] {
             doc["nodes"][0]["parent"] = json!(parent);
             fs::write(&file, doc.to_string())?;
@@ -298,7 +376,7 @@ mod tests {
         doc["nodes"].as_array_mut().unwrap().remove(0);
         fs::write(&file, doc.to_string())?;
         import(root, &file)?;
-        let matches = search(root, "seat")?;
+        let matches = search(root, "seat AND model:slatted")?;
         assert_eq!(matches.as_array().unwrap().len(), 1);
         assert_eq!(matches[0]["parcel"], "a");
         assert_eq!(matches[0]["xyz_m"], json!([1.0, 2.0, 3.0]));

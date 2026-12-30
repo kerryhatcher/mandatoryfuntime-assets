@@ -160,7 +160,7 @@ fn find_site(dir: &Path, parcel: &str) -> Result<Option<(PathBuf, String)>> {
         }
     } else {
         let mut dirs = vec![dir.to_owned()];
-        for entry in fs::read_dir(&dir)? {
+        for entry in fs::read_dir(dir)? {
             let entry = entry?;
             if entry.file_type()?.is_dir() && entry.path().join("manifest.json").is_file() {
                 dirs.push(entry.path());

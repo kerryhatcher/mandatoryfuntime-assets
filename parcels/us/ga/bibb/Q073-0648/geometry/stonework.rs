@@ -134,7 +134,7 @@ pub fn build(m: &mut Model) {
     for (at, facing, _) in BENCHES {
         let ground = map::ground(at);
         m.felt.push((
-            outdoors::bench_plan(at, facing),
+            shared::furniture::benches::plan(at, facing),
             ground - 0.2,
             ground + 0.95,
         ));
@@ -306,7 +306,7 @@ pub fn draw(s: &mut Scene) {
     }
     for (index, (at, facing, mat)) in BENCHES.into_iter().enumerate() {
         s.group(format!("bench-{:02}", index + 1));
-        outdoors::bench(s, at, facing, mat);
+        shared::furniture::benches::slatted(s, at, facing, mat);
     }
     s.group("granite-edging");
     // Granite along the edges of the brick walks.

@@ -6,6 +6,7 @@ import math
 import struct
 
 from collections import defaultdict
+from pathlib import Path
 import objects
 import materials
 import shared
@@ -453,6 +454,20 @@ def build(pack, meta, game, gis):
             }
         )
     index = {"schema": 1, "parcel": meta, "bounds": ll.bounds, "nodes": nodes}
+    instances = data["shared_models"]
+    if instances:
+        catalog = json.loads(
+            (Path(__file__).resolve().parents[1] / "shared/catalog.json").read_text()
+        )
+        missing = instances.keys() - {node["id"] for node in nodes}
+        if missing:
+            raise ValueError(f"Shared models without scene nodes: {sorted(missing)}")
+        index["shared_models"] = {
+            key: catalog[key] for key in sorted(set(instances.values()))
+        }
+        for node in nodes:
+            if node["id"] in instances:
+                node["model"] = instances[node["id"]]
     (game / "parcel-index.json").write_text(json.dumps(index, indent=2) + "\n")
     members = []
     for node in nodes:

@@ -63,7 +63,8 @@
         0.3702,
         25.9107,
         8.36
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-02",
@@ -74,7 +75,8 @@
         22.5096,
         26.0532,
         14.506
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-03",
@@ -85,7 +87,8 @@
         37.6125,
         22.0352,
         -30.5769
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-04",
@@ -96,7 +99,8 @@
         55.9147,
         29.6035,
         17.3505
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-05",
@@ -107,7 +111,8 @@
         50.7881,
         26.671,
         8.6572
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-06",
@@ -118,7 +123,8 @@
         44.0881,
         26.5104,
         12.884
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "bare-tree-07",
@@ -129,7 +135,8 @@
         56.2314,
         31.3572,
         21.3899
-      ]
+      ],
+      "model": "vegetation/trees/bare"
     },
     {
       "id": "basin-01",
@@ -294,7 +301,8 @@
         38.0072,
         23.411,
         -11.4021
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-02",
@@ -305,7 +313,8 @@
         8.9992,
         26.041,
         12.2075
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-03",
@@ -316,7 +325,8 @@
         -16.806,
         26.527,
         5.6045
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-04",
@@ -327,7 +337,8 @@
         -18.206,
         26.509,
         4.2045
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-05",
@@ -338,7 +349,8 @@
         -1.5943,
         25.884,
         2.5049
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-06",
@@ -349,7 +361,8 @@
         42.006,
         23.571,
         -18.2045
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bench-07",
@@ -360,7 +373,8 @@
         28.5974,
         24.403,
         8.007
-      ]
+      ],
+      "model": "furniture/benches/slatted"
     },
     {
       "id": "bike-rack",
@@ -602,7 +616,8 @@
         43.5,
         31.344,
         22.3
-      ]
+      ],
+      "model": "lighting/posts/acorn"
     },
     {
       "id": "lamp-02",
@@ -613,7 +628,8 @@
         17.2,
         31.956,
         26.6
-      ]
+      ],
+      "model": "lighting/posts/acorn"
     },
     {
       "id": "landing-seats",
@@ -635,7 +651,8 @@
         -18.8806,
         25.9577,
         -4.0504
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-02",
@@ -646,7 +663,8 @@
         -16.3613,
         26.0852,
         -3.5856
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-03",
@@ -657,7 +675,8 @@
         -13.5454,
         26.0425,
         -3.5376
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-04",
@@ -668,7 +687,8 @@
         -11.0832,
         26.0506,
         -2.171
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-05",
@@ -679,7 +699,8 @@
         -21.9423,
         26.307,
         -5.0319
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-06",
@@ -690,7 +711,8 @@
         -20.2689,
         26.1068,
         -1.3263
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-07",
@@ -701,7 +723,8 @@
         -18.8316,
         26.2305,
         -0.2964
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-08",
@@ -712,7 +735,8 @@
         -15.6122,
         26.2035,
         -0.3582
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-09",
@@ -723,7 +747,8 @@
         -12.8745,
         26.1887,
         1.2352
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-10",
@@ -734,7 +759,8 @@
         -10.8316,
         26.1585,
         3.1593
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-11",
@@ -745,7 +771,8 @@
         -22.9475,
         26.0359,
         -9.0343
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-12",
@@ -756,7 +783,8 @@
         -16.7324,
         25.9937,
         -8.7656
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-13",
@@ -767,7 +795,8 @@
         -7.9416,
         26.194,
         7.407
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-14",
@@ -778,7 +807,8 @@
         -8.3796,
         26.4051,
         9.6631
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-15",
@@ -789,7 +819,8 @@
         -1.9999,
         26.1421,
         12.693
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "lilies-16",
@@ -800,7 +831,8 @@
         -3.7602,
         26.4527,
         14.5751
-      ]
+      ],
+      "model": "vegetation/plants/lilies"
     },
     {
       "id": "long-stairs",
@@ -965,7 +997,8 @@
         -23.8625,
         26.4726,
         -7.8893
-      ]
+      ],
+      "model": "vegetation/trees/palm"
     },
     {
       "id": "palm-02",
@@ -976,7 +1009,8 @@
         -21.2625,
         27.0446,
         5.7107
-      ]
+      ],
+      "model": "vegetation/trees/palm"
     },
     {
       "id": "palm-03",
@@ -987,7 +1021,8 @@
         -37.0625,
         31.7984,
         9.1107
-      ]
+      ],
+      "model": "vegetation/trees/palm"
     },
     {
       "id": "park-sign",
@@ -1284,7 +1319,8 @@
         30.4033,
         24.048,
         5.5582
-      ]
+      ],
+      "model": "vegetation/trees/sapling"
     },
     {
       "id": "sapling-02",
@@ -1295,7 +1331,8 @@
         39.6032,
         24.224,
         3.3581
-      ]
+      ],
+      "model": "vegetation/trees/sapling"
     },
     {
       "id": "sapling-03",
@@ -1306,7 +1343,8 @@
         21.4033,
         25.72,
         12.5582
-      ]
+      ],
+      "model": "vegetation/trees/sapling"
     },
     {
       "id": "sapling-04",
@@ -1317,7 +1355,8 @@
         -0.3968,
         26.43,
         14.5582
-      ]
+      ],
+      "model": "vegetation/trees/sapling"
     },
     {
       "id": "sculpture-bear",
@@ -1361,7 +1400,8 @@
         -10.4231,
         26.4023,
         11.3763
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-02",
@@ -1372,7 +1412,8 @@
         -11.4986,
         26.9572,
         12.621
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-03",
@@ -1383,7 +1424,8 @@
         -10.1693,
         27.0762,
         13.8253
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-04",
@@ -1394,7 +1436,8 @@
         0.5786,
         26.4533,
         16.4019
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-05",
@@ -1405,7 +1448,8 @@
         -27.7895,
         26.808,
         -16.5938
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-06",
@@ -1416,7 +1460,8 @@
         -18.3272,
         25.7608,
         -12.577
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-07",
@@ -1427,7 +1472,8 @@
         -14.9054,
         25.71,
         -9.4204
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-08",
@@ -1438,7 +1484,8 @@
         -25.3913,
         27.1502,
         -3.7857
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-09",
@@ -1449,7 +1496,8 @@
         -24.1744,
         26.8664,
         -1.2208
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-10",
@@ -1460,7 +1508,8 @@
         -8.6021,
         26.224,
         8.7883
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-11",
@@ -1471,7 +1520,8 @@
         -6.7759,
         31.7038,
         26.3735
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-12",
@@ -1482,7 +1532,8 @@
         -3.9865,
         32.1909,
         27.955
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-13",
@@ -1493,7 +1544,8 @@
         0.0037,
         32.0777,
         27.9998
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-14",
@@ -1504,7 +1556,8 @@
         1.9885,
         29.9864,
         23.4005
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-15",
@@ -1515,7 +1568,8 @@
         -1.9826,
         30.5933,
         24.3747
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-16",
@@ -1526,7 +1580,8 @@
         47.0954,
         31.06,
         22.3569
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "shrub-17",
@@ -1537,7 +1592,8 @@
         -27.3879,
         29.2604,
         9.9887
-      ]
+      ],
+      "model": "vegetation/plants/shrub"
     },
     {
       "id": "slatted-bin",
@@ -1625,7 +1681,8 @@
         11.8683,
         23.7783,
         -19.5986
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-02",
@@ -1636,7 +1693,8 @@
         18.7337,
         23.4801,
         -24.2627
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-03",
@@ -1647,7 +1705,8 @@
         -37.0022,
         33.2728,
         30.1485
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-04",
@@ -1658,7 +1717,8 @@
         -21.4919,
         32.8459,
         32.9264
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-05",
@@ -1669,7 +1729,8 @@
         33.7809,
         23.4434,
         -2.1725
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-06",
@@ -1680,7 +1741,8 @@
         36.7441,
         26.3805,
         13.1087
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-07",
@@ -1691,7 +1753,8 @@
         24.2094,
         30.7197,
         23.4571
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-08",
@@ -1702,7 +1765,8 @@
         -24.285,
         30.5236,
         18.2509
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-09",
@@ -1713,7 +1777,8 @@
         -37.7952,
         33.0836,
         18.5281
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-10",
@@ -1724,7 +1789,8 @@
         -13.2484,
         32.4918,
         30.0142
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-11",
@@ -1735,7 +1801,8 @@
         43.6967,
         26.4741,
         12.2189
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-12",
@@ -1746,7 +1813,8 @@
         46.9862,
         24.0573,
         -2.0896
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-13",
@@ -1757,7 +1825,8 @@
         -48.9323,
         33.3264,
         2.5524
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-14",
@@ -1768,7 +1837,8 @@
         -55.7587,
         33.706,
         2.0232
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-15",
@@ -1779,7 +1849,8 @@
         -48.7553,
         33.6385,
         16.3865
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-16",
@@ -1790,7 +1861,8 @@
         -32.7551,
         30.0793,
         6.6293
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-17",
@@ -1801,7 +1873,8 @@
         49.1851,
         28.5134,
         16.2258
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-18",
@@ -1812,7 +1885,8 @@
         -41.5788,
         30.9676,
         -2.3667
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-19",
@@ -1823,7 +1897,8 @@
         11.0909,
         25.5694,
         6.9154
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-20",
@@ -1834,7 +1909,8 @@
         2.1368,
         25.3406,
         -5.4001
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-21",
@@ -1845,7 +1921,8 @@
         36.9817,
         23.6293,
         -0.4089
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-22",
@@ -1856,7 +1933,8 @@
         40.8431,
         23.2719,
         -21.2687
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-23",
@@ -1867,7 +1945,8 @@
         43.4941,
         23.4504,
         -16.3933
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-24",
@@ -1878,7 +1957,8 @@
         12.6828,
         26.1836,
         14.9751
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-25",
@@ -1889,7 +1969,8 @@
         8.2387,
         26.4873,
         17.0848
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "tree-26",
@@ -1900,7 +1981,8 @@
         5.3972,
         26.345,
         16.6578
-      ]
+      ],
+      "model": "vegetation/trees/broadleaf"
     },
     {
       "id": "utility-pole",
@@ -1911,7 +1993,8 @@
         45.3564,
         23.5019,
         -4.6906
-      ]
+      ],
+      "model": "utilities/boxes/paired"
     },
     {
       "id": "waterfall-01",
@@ -2024,6 +2107,17 @@
       ]
     }
   ],
+  "shared_models": {
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "lighting/posts/acorn": "Acorn globe street lamp post",
+    "utilities/boxes/paired": "Paired pole-mounted utility boxes with conduit",
+    "vegetation/plants/lilies": "Clump of lilies",
+    "vegetation/plants/shrub": "Rounded shrub",
+    "vegetation/trees/bare": "Bare deciduous tree",
+    "vegetation/trees/broadleaf": "Broadleaf tree",
+    "vegetation/trees/palm": "Fan palm tree",
+    "vegetation/trees/sapling": "Young tree with trunk guard"
+  },
   "interiors": {
     "intersection": [
       {
