@@ -7,9 +7,6 @@ use super::*;
 pub const HALF: f32 = 0.52;
 pub const HIGH: f32 = 2.1;
 
-/// A wall between rooms: from, to, and the middle of each doorway along it.
-pub type Inner = ([f32; 2], [f32; 2], &'static [f32]);
-
 pub fn doors() -> Vec<Door> {
     vec![Door {
         id: "wash1067_front",
