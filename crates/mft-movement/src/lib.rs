@@ -31,6 +31,15 @@ pub enum Mode {
     Landing,
 }
 
+/// Direction of forward and backward movement in flight.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FlightDirection {
+    /// Follow the camera's yaw and pitch.
+    Aim,
+    /// Follow yaw alone, keeping the camera free to look up or down.
+    Level,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Settings {
     pub eye_height: f32,
@@ -146,7 +155,18 @@ impl Controller {
 
     /// Provide the walkable surface at world X,Z. Wall collision and access rules
     /// stay with the host. Use small frame steps for smooth landing and slopes.
-    pub fn step(&mut self, input: Input, dt: f32, mut ground: impl FnMut(f32, f32) -> f32) {
+    pub fn step(&mut self, input: Input, dt: f32, ground: impl FnMut(f32, f32) -> f32) {
+        self.step_with_flight_direction(input, dt, FlightDirection::Aim, ground);
+    }
+
+    /// Like [`Self::step`], with an explicit forward direction for this frame of flight.
+    pub fn step_with_flight_direction(
+        &mut self,
+        input: Input,
+        dt: f32,
+        flight: FlightDirection,
+        mut ground: impl FnMut(f32, f32) -> f32,
+    ) {
         if !dt.is_finite() || dt < 0. {
             return;
         }
@@ -156,17 +176,15 @@ impl Controller {
         self.pitch = (self.pitch + delta.y).clamp(-1.4, 1.4);
         let (s, c) = self.yaw.sin_cos();
         let right = Vec3::new(c, 0., -s);
+        let heading = Vec3::new(-s, 0., -c);
         match self.mode {
             Mode::Walking => {
-                let way = Vec3::new(-s, 0., -c) * input.forward + right * input.right;
+                let way = heading * input.forward + right * input.right;
                 self.feet +=
                     way.clamp_length_max(1.) * dt * if input.fast { cfg.run } else { cfg.walk };
                 self.feet.y = ground(self.feet.x, self.feet.z);
             }
             Mode::Flying => {
-                let way =
-                    (self.direction() * input.forward + right * input.right + Vec3::Y * input.up)
-                        .clamp_length_max(1.);
                 let speed = if input.fast { cfg.fly_fast } else { cfg.fly };
                 let below = ground(self.feet.x, self.feet.z);
                 let level = self
@@ -175,6 +193,16 @@ impl Controller {
                 self.smoothed_ground = Some(level);
                 let across =
                     (speed * ((self.feet.y - level).max(0.) / 100.).exp2()).min(cfg.max_horizontal);
+                let forward = match flight {
+                    FlightDirection::Level => heading,
+                    FlightDirection::Aim => {
+                        // Compensate for the horizontal speed boost so the resulting
+                        // displacement stays parallel to the camera's sight line.
+                        (self.direction() * Vec3::new(speed, across, speed)).normalize_or_zero()
+                    }
+                };
+                let way = (forward * input.forward + right * input.right + Vec3::Y * input.up)
+                    .clamp_length_max(1.);
                 self.feet += way * Vec3::new(across, speed, across) * dt;
                 self.feet.y = self
                     .feet

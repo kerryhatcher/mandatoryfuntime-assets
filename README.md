@@ -69,6 +69,7 @@ The viewer watches loaded manifests and their selected GLBs. When running the ch
 | Control | Action |
 | --- | --- |
 | Hold left mouse and drag, or use arrow keys | Look around. Release the button to stop turning. |
+| W / S in flight | Fly forward or backward at the same altitude. Hold the left mouse button to fly along your aim. Release it to fly level while keeping your view angle. |
 | Scroll | Move forward or backward |
 | WASD, Shift | Walk at 4 m/s or run at 8 m/s |
 | Tap F twice within 350 ms | Take off or land |

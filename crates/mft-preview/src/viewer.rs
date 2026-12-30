@@ -9,7 +9,7 @@ use crate::{
     models::{Item, Surface},
     watch::{self, Update},
 };
-use mft_movement::{Controller, Input, Mode, Vec2 as Motion, Vec3 as Point};
+use mft_movement::{Controller, FlightDirection, Input, Mode, Vec2 as Motion, Vec3 as Point};
 use std::{
     collections::HashSet,
     sync::mpsc,
@@ -226,8 +226,8 @@ fn vector(v: Point) -> Vec3 {
 }
 
 impl View {
-    fn new(world: &World, custom_frame: bool, context: serde_json::Value) -> Self {
-        let mut view = Self {
+    fn new(custom_frame: bool, context: serde_json::Value) -> Self {
+        Self {
             route: None,
             player: Controller::new(Point::ZERO),
             context,
@@ -257,9 +257,7 @@ impl View {
             photos: photos::Photos::default(),
             delta: Motion::ZERO,
             cursor: None,
-        };
-        view.frame(world, None);
-        view
+        }
     }
 
     fn panel_event(&mut self, event: &WindowEvent, control: &mut ControlFlow) -> bool {
@@ -306,12 +304,16 @@ impl View {
                 }
             }
         } else {
-            self.marks.finish();
-            if let Some(pos) = self.press_at.take() {
-                self.marks.begin(pos, false, false);
-            }
-            self.dragging = false;
+            self.release_left();
         }
+    }
+
+    fn release_left(&mut self) {
+        self.marks.finish();
+        if let Some(pos) = self.press_at.take() {
+            self.marks.begin(pos, false, false);
+        }
+        self.dragging = false;
     }
 
     fn cursor_moved(&mut self, pos: Motion) {
@@ -503,11 +505,7 @@ impl View {
         true
     }
 
-    fn update(&mut self, world: &World, dt: f32) -> (Vec3, Vec3) {
-        if self.advance_route(world, dt) {
-            let eye = self.player.eye();
-            return (vector(eye), vector(eye + self.player.direction()));
-        }
+    fn movement_input(&mut self) -> (Input, FlightDirection) {
         let down = |key| f32::from(u8::from(self.keys.contains(&key)));
         let input = Input {
             forward: down(Key::W) - down(Key::S),
@@ -520,6 +518,28 @@ impl View {
             ),
             mouse: std::mem::take(&mut self.delta),
         };
+        // Holding the button to steer with W/S is a grab even before
+        // crossing the drag threshold. Releasing it must not select a mesh.
+        if self.player.mode() == Mode::Flying
+            && input.forward != 0.
+            && self.press_at.take().is_some()
+        {
+            self.dragging = true;
+        }
+        let flight = if self.dragging {
+            FlightDirection::Aim
+        } else {
+            FlightDirection::Level
+        };
+        (input, flight)
+    }
+
+    fn update(&mut self, world: &World, dt: f32) -> (Vec3, Vec3) {
+        if self.advance_route(world, dt) {
+            let eye = self.player.eye();
+            return (vector(eye), vector(eye + self.player.direction()));
+        }
+        let (input, flight) = self.movement_input();
         let only = self.only();
         let clearance = if self.player.mode() == Mode::Flying {
             self.player.settings.eye_height - 0.04
@@ -527,7 +547,8 @@ impl View {
             0.
         };
         let ground = |x, z| world.floor(x, z, only) - clearance;
-        self.player.step(input, dt, ground);
+        self.player
+            .step_with_flight_direction(input, dt, flight, ground);
         let dir = self.player.direction();
         if self.scroll != 0. {
             let stride = if self.player.mode() == Mode::Flying {
@@ -1021,7 +1042,7 @@ impl View {
             8.,
             bg,
         );
-        let hint = "WASD move    Shift faster    F twice land / fly    E/Space rise    Q/C descend    Hold left to look    Esc cancel    P Feedback";
+        let hint = "W/S level · Hold left to aim    A/D strafe    Shift faster    F twice land / fly    E/Space rise    Q/C descend    Esc cancel    P Feedback";
         painter.text(
             pos2(35., bottom - 40.),
             Align2::LEFT_CENTER,
@@ -1230,7 +1251,8 @@ pub fn run(
     let mut frames = FrameInputGenerator::from_winit_window(&window);
     let mut gui = GUI::new(&gl);
     let mut world = World::new(&gl, items)?;
-    let mut view = View::new(&world, !native_frame, context);
+    let mut view = View::new(!native_frame, context);
+    view.frame(&world, None);
     let (reload, updates) = watch::start(files, args);
     let start = Instant::now();
 
@@ -1302,7 +1324,68 @@ pub fn run(
 
 #[cfg(test)]
 mod flight_tests {
-    use super::{HashSet, Key, Mode, flight_axis};
+    use super::{FlightDirection, HashSet, Key, Mode, Motion, Point, View, flight_axis};
+
+    fn fly(view: &mut View) -> Point {
+        let start = view.player.feet;
+        let (input, flight) = view.movement_input();
+        view.player
+            .step_with_flight_direction(input, 0.1, flight, |_, _| 0.);
+        view.player.feet - start
+    }
+
+    #[test]
+    fn holding_and_releasing_changes_travel_without_resetting_the_view() {
+        for (key, sign) in [(Key::W, 1.), (Key::S, -1.)] {
+            let mut view = View::new(false, serde_json::Value::Null);
+            view.player.set_flying(true);
+            view.player.feet = Point::Y * 100.;
+            view.player.yaw = 0.7;
+            view.player.pitch = -1.2;
+            view.keys.insert(key);
+
+            let aim = view.player.direction();
+            let heading = (aim * Point::new(1., 0., 1.)).normalize();
+            let level = fly(&mut view);
+            assert!(level.distance(heading * sign * 3.6) < 0.001);
+
+            view.press_at = Some(Motion::ZERO);
+            assert!(fly(&mut view).normalize().distance(aim * sign) < 0.001);
+            view.release_left();
+            assert!(!view.marks.busy());
+            let released = fly(&mut view);
+            assert!(released.y.abs() < 0.001);
+            assert!(released.normalize().distance(heading * sign) < 0.001);
+            assert_eq!(view.player.direction(), aim);
+        }
+    }
+
+    #[test]
+    fn drag_uses_updated_aim_and_level_flight_allows_explicit_climb() {
+        let mut view = View::new(false, serde_json::Value::Null);
+        view.player.set_flying(true);
+        view.player.feet = Point::Y * 30.;
+        view.keys.insert(Key::W);
+        view.press_at = Some(Motion::ZERO);
+        view.cursor_moved(Motion::new(100., -200.));
+        let motion = fly(&mut view);
+        assert!(motion.y > 0.);
+        assert!(motion.normalize().distance(view.player.direction()) < 0.001);
+        view.release_left();
+        assert!(fly(&mut view).y.abs() < 0.001);
+        view.keys.insert(Key::E);
+        assert!(fly(&mut view).y > 0.);
+    }
+
+    #[test]
+    fn ordinary_click_still_selects() {
+        let mut view = View::new(false, serde_json::Value::Null);
+        view.player.set_flying(true);
+        view.press_at = Some(Motion::ZERO);
+        assert_eq!(view.movement_input().1, FlightDirection::Level);
+        view.release_left();
+        assert!(view.marks.busy());
+    }
 
     #[test]
     fn flight_aliases_do_not_stack_and_opposites_cancel() {
