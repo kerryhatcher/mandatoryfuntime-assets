@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0503",
+    "name": "1174 Appleton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -871.0,
+      1073.0
+    ],
+    "address": "1174 Appleton Ave",
+    "module": "appleton_ave_1174",
+    "parcel_ids": [
+      "Q073-0503"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64293037511621,
+    32.834081085931516,
+    -83.64211172699109,
+    32.83485095091822
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        7.23175048828125,
+        34.817081451416016,
+        -21.100830078125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.3499755859375,
+        32.48600387573242,
+        0.25
+      ]
+    }
+  ]
+}
