@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-freedom-park",
+    "name": "Freedom Park \u2014 Freedom Park, 3301 Roff Avenue, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -4477.0,
+      1555.0
+    ],
+    "address": "Freedom Park, 3301 Roff Avenue",
+    "module": "freedom_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6790193957482,
+    32.84802062973709,
+    -83.67480053256298,
+    32.851592806807616
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.33984375,
+        40.91060256958008,
+        -20.56396484375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -3.1640625,
+        40.521766662597656,
+        0.302978515625
+      ]
+    }
+  ]
+}
