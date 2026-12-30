@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-becky-cummings-park",
+    "name": "Becky Cummings Park \u2014 Becky Cummings Park, 3326 Atkins Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -4371.0,
+      2363.0
+    ],
+    "address": "Becky Cummings Park, 3326 Atkins Drive",
+    "module": "becky_cummings_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.68156530258189,
+    32.84289203547028,
+    -83.68042103339883,
+    32.843743117974405
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.490234375,
+        31.586942672729492,
+        1.810302734375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -4.2001953125,
+        31.842098236083984,
+        -0.5
+      ]
+    }
+  ]
+}
