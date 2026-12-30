@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-davis-guttenberger-house",
+  "name": "Davis Guttenberger House \u2014 134 Buford Pl, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -3002.0,
+    853.0
+  ],
+  "address": "134 Buford Pl",
+  "module": "davis_guttenberger_house",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
