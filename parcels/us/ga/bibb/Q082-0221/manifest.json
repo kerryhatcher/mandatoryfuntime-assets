@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q082-0221",
+  "name": "715 Oglethorpe St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -221.0,
+    1163.0
+  ],
+  "address": "715 Oglethorpe St",
+  "module": "oglethorpe_st_715",
+  "parcel_ids": [
+    "Q082-0221"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
