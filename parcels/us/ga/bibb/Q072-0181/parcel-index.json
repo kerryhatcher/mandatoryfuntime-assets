@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q072-0181",
+    "name": "1116 Bond St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -954.0,
+      -93.0
+    ],
+    "address": "1116 Bond St",
+    "module": "bond_st_1116",
+    "parcel_ids": [
+      "Q072-0181"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63617959311532,
+    32.843324318782535,
+    -83.6358368632206,
+    32.84359690671401
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        3.36572265625,
+        34.19010543823242,
+        1.0120468139648438
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -2.0999755859375,
+        34.70296859741211,
+        0.09999847412109375
+      ]
+    }
+  ]
+}
