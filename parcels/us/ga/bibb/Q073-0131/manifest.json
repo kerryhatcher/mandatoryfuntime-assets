@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0131",
+  "name": "1465 Georgia Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1351.0,
+    537.0
+  ],
+  "address": "1465 Georgia Ave",
+  "module": "georgia_ave_1465",
+  "parcel_ids": [
+    "Q073-0131"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
