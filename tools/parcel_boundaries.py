@@ -14,19 +14,21 @@ WITH requested AS (
         (bounds->>2)::float8, (bounds->>3)::float8, 4326), 2240) AS extent
     FROM jsonb_to_recordset($packages$PAYLOAD$packages$::jsonb)
       AS r(id text, ids jsonb, bounds jsonb)
-), matches AS (
+), exact_matches AS MATERIALIZED (
     SELECT r.id, p.parcel_no, p.objectid, p.geom, 'parcel-id' AS match
     FROM requested r
     CROSS JOIN LATERAL jsonb_array_elements_text(r.ids) AS ident(value)
     JOIN county.parcels p ON p.parcel_no = ident.value
+), unresolved AS MATERIALIZED (
+    SELECT r.* FROM requested r
+    WHERE NOT EXISTS (SELECT 1 FROM exact_matches e WHERE e.id = r.id)
+), matches AS (
+    SELECT * FROM exact_matches
     UNION ALL
     SELECT r.id, p.parcel_no, p.objectid, p.geom, 'extent-overlap' AS match
-    FROM requested r
+    FROM unresolved r
     JOIN county.parcels p ON p.geom && r.extent
-    WHERE NOT EXISTS (
-        SELECT 1 FROM county.parcels c
-        WHERE c.parcel_no IN (SELECT jsonb_array_elements_text(r.ids))
-    ) AND p.parcel_no IS NOT NULL
+    WHERE p.parcel_no IS NOT NULL
       AND ST_Intersects(p.geom, r.extent)
       AND ST_Area(ST_Intersection(ST_MakeValid(p.geom), r.extent)) > 0
 ), polygons AS (
