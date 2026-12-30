@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0237",
+    "name": "Braddocks \u2014 347 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -44.0,
+      58.0
+    ],
+    "address": "347 Cotton Ave",
+    "module": "braddocks",
+    "parcel_ids": [
+      "R073-0237"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62921158536349,
+    32.837459242001216,
+    -83.62884398288384,
+    32.83772158153233
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.23584747314453125,
+        -2.7039999961853027,
+        0.4470672607421875
+      ]
+    }
+  ]
+}
