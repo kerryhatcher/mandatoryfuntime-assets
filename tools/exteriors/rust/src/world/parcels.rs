@@ -916,5 +916,6 @@ recipes! {
     madison_st_353 => "../../../../../parcels/us/ga/bibb/Q073-0082/geometry/mod.rs",
     martin_luther_king_jr_blvd_805 => "../../../../../parcels/us/ga/bibb/Q082-0178/geometry/mod.rs",
     north_ave_773 => "../../../../../parcels/us/ga/bibb/R071-0049/geometry/mod.rs",
+    oglethorpe_st_715 => "../../../../../parcels/us/ga/bibb/Q082-0221/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
