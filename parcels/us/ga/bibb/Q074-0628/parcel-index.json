@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0628",
+    "name": "878 Forsyth St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -444.0,
+      635.0
+    ],
+    "address": "878 Forsyth St",
+    "module": "forsyth_st_878",
+    "parcel_ids": [
+      "Q074-0628"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63614720078445,
+    32.83539567203449,
+    -83.63602278345222,
+    32.835506707881756
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.03216552734375,
+        19.040000915527344,
+        -0.1829833984375
+      ]
+    }
+  ]
+}
