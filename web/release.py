@@ -8,9 +8,12 @@ import shutil
 import time
 import urllib.error
 import urllib.request as http
+from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import sha256
+from hashlib import file_digest, md5, sha256
+from http.client import HTTPException
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT.parent / "dist"
@@ -19,6 +22,8 @@ DOMAIN = "https://cdn.mandatoryfun.org"
 
 
 TYPES = {
+    ".css": "text/css",
+    ".js": "text/javascript",
     ".glb": "model/gltf-binary",
     ".json": "application/json",
     ".geojson": "application/geo+json",
@@ -32,7 +37,8 @@ TYPES = {
 
 
 def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
 
 
 def valid_tag(tag):
@@ -45,7 +51,7 @@ def valid_name(name):
     return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
 
 
-def stage(tag):
+def stage(tag, snapshot=False):
     if not valid_tag(tag):
         raise ValueError("Invalid release tag")
     files = {}
@@ -56,25 +62,48 @@ def stage(tag):
         files[name] = checksum
     catalog = json.loads((DIST / "catalog.json").read_text())
     base = f"{DOMAIN}/{tag}/"
+    if snapshot:
+        # Map files are generated after staging and have their own content hashes.
+        lines = (DIST / "SHA256SUMS").read_bytes().splitlines(keepends=True)
+        source = b"".join(line for line in lines if b"  map-" not in line)
+        base += "parcels-" + sha256(source).hexdigest()[:16] + "/"
     catalog.update(release=tag, base=base)
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    bundle = "parcel-scenes.zip"
+    for name in files:
+        if name not in ("catalog.json", bundle, "intersection.json"):
+            (OUT / name).hardlink_to(DIST / name)
+    files.pop("intersection.json", None)
     for site in catalog["parcels"].values():
         if not tag.split("-preview")[0].endswith("v" + site["version"]):
             raise ValueError("Tag and parcel version differ")
+        site["assets"].pop("intersection", None)
+    if files.pop(bundle, None):
+        with ZipFile(DIST / bundle) as archive:
+            extras = json.loads(archive.read("parcels.json"))
+            for key, site in extras.items():
+                if key in catalog["parcels"] or key != site["id"]:
+                    raise ValueError(key)
+                for asset in site["assets"].values():
+                    name = asset["url"]
+                    if not valid_name(name) or name in files:
+                        raise ValueError(name)
+                    data = archive.read(name)
+                    files[name] = sha256(data).hexdigest()
+                    (OUT / name).write_bytes(data)
+                catalog["parcels"][key] = site
+    for site in catalog["parcels"].values():
         for asset in site["assets"].values():
             name = asset["url"].split("/")[-1]
             if (
                 files[name] != asset["sha256"]
-                or (DIST / name).stat().st_size != asset["bytes"]
+                or (OUT / name).stat().st_size != asset["bytes"]
             ):
                 raise ValueError(name)
             asset["url"] = base + name
         site["attribution"] = base + site["attribution"].split("/")[-1]
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir()
-    for name in files:
-        if name != "catalog.json":
-            (OUT / name).hardlink_to(DIST / name)
     (OUT / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
     files["catalog.json"] = digest(OUT / "catalog.json")
     (OUT / "SHA256SUMS").write_text(
@@ -83,25 +112,56 @@ def stage(tag):
 
 
 def publish():
-    tag = json.loads((OUT / "catalog.json").read_text())["release"]
+    catalog = json.loads((OUT / "catalog.json").read_text())
+    tag = catalog["base"].removeprefix(DOMAIN + "/").rstrip("/")
+    if not re.fullmatch(
+        re.escape(catalog["release"]) + r"(/parcels-[a-f0-9]{16})?", tag
+    ):
+        raise ValueError("Invalid release path")
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/r2/buckets/mandatoryfun-assets/objects/{tag}/"
     headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}
 
+    # List once per page so a retry does not redownload the entire release.
+    listing = url.split("/objects/")[0] + "/objects?"
+    query = dict(prefix=tag + "/", per_page=1000)
+    existing = {}
+    while True:
+        req = http.Request(listing + urlencode(query), headers=headers)
+        with http.urlopen(req, timeout=120) as response:
+            result = json.load(response)
+        if not result["success"] or not isinstance(result["result"], list):
+            raise ValueError("Cannot check release prefix")
+        for obj in result["result"]:
+            existing[obj["key"].removeprefix(tag + "/")] = obj
+        cursor = result.get("result_info", {}).get("cursor")
+        if not cursor:
+            break
+        query["cursor"] = cursor
+    print(f"Found {len(existing)} objects at {tag}", flush=True)
+
     def send(file):
-        for attempt in range(5):
+        obj = existing.get(file.name)
+        if obj and obj["size"] == file.stat().st_size:
+            # R2 single-part ETags are transport checks. Catalog integrity uses SHA-256.
+            if md5(file.read_bytes(), usedforsecurity=False).hexdigest() == obj["etag"]:
+                return
+        for attempt in range(12):
             try:
-                # Reject a tag collision, including on a partial upload retry.
-                try:
-                    with http.urlopen(
-                        http.Request(url + file.name, headers=headers), timeout=180
-                    ) as res:
-                        if sha256(res.read()).hexdigest() != digest(file):
-                            raise ValueError(f"Refusing to replace {tag}/{file.name}")
-                        return
-                except urllib.error.HTTPError as e:
-                    if e.code != 404:
-                        raise
+                if obj or attempt:
+                    # Reject a tag collision, including on a partial upload retry.
+                    try:
+                        with http.urlopen(
+                            http.Request(url + file.name, headers=headers), timeout=180
+                        ) as res:
+                            if sha256(res.read()).hexdigest() != digest(file):
+                                raise ValueError(
+                                    f"Refusing to replace {tag}/{file.name}"
+                                )
+                            return
+                    except urllib.error.HTTPError as e:
+                        if e.code != 404:
+                            raise
                 with file.open("rb") as body:
                     req = http.Request(
                         url + file.name,
@@ -121,16 +181,19 @@ def publish():
                             raise ValueError(file.name)
                 print("Uploaded", file.name, flush=True)
                 return
-            except (OSError, urllib.error.URLError) as e:
+            except (OSError, HTTPException) as e:
                 if (
-                    attempt == 4
+                    attempt == 11
                     or isinstance(e, urllib.error.HTTPError)
                     and e.code in (400, 401, 403, 413)
                 ):
                     raise
-                time.sleep(2**attempt)
+                if isinstance(e, urllib.error.HTTPError) and e.code == 429:
+                    time.sleep(int(e.headers.get("Retry-After", "60")) + 1)
+                else:
+                    time.sleep(min(60, 2**attempt))
 
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(16) as pool:
         list(
             pool.map(
                 send,
@@ -152,7 +215,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("tag")
     parser.add_argument("--upload", action="store_true")
+    parser.add_argument("--snapshot", action="store_true")
     args = parser.parse_args()
-    stage(args.tag)
+    stage(args.tag, args.snapshot)
     if args.upload:
         publish()

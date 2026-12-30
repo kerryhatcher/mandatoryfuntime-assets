@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node prepare.mjs && astro build && node package-worker.mjs",
+    "build": "node prepare.mjs && astro build && node map-assets.mjs && node package-worker.mjs",
     "dev": "node prepare.mjs && astro dev",
     "test": "node --test",
     "deploy": "cf deploy --prebuilt"
