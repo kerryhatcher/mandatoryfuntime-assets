@@ -96,6 +96,7 @@ pub fn patches() -> impl Iterator<Item = &'static map::Patch> {
         &parcels::highland_hills_grounds::PATCH,
         &parcels::ocmulgee_trading_post::PATCH,
         &parcels::fire_station_3::PATCH,
+        &parcels::fire_station_22::PATCH,
     ];
     PATCHED.iter().copied().chain(&parcels::bowden_golf_course::PATCHES)
 }
