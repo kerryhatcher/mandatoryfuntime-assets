@@ -424,6 +424,7 @@ recipes! {
     ocmulgee_cornfield_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-cornfield-mound/geometry/mod.rs",
     ocmulgee_trading_post => "../../../../../parcels/us/ga/bibb/site-ocmulgee-trading-post/geometry/mod.rs",
     bowden_golf_course => "../../../../../parcels/us/ga/bibb/site-bowden-golf-course/geometry/mod.rs",
+    bowden_golf_north => "../../../../../parcels/us/ga/bibb/site-bowden-golf-north/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
