@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0351",
+    "name": "659 Arlington Pl, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1031.0,
+      755.0
+    ],
+    "address": "659 Arlington Pl",
+    "module": "arlington_pl_659",
+    "parcel_ids": [
+      "Q073-0351"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64219026424821,
+    32.83743452142334,
+    -83.64168084559165,
+    32.837850468236766
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.173828125,
+        30.599998474121094,
+        -0.3729248046875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        12.61846923828125,
+        33.503318786621094,
+        -4.3424072265625
+      ]
+    }
+  ]
+}
