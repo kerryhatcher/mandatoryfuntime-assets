@@ -541,6 +541,11 @@ impl Scene {
                 self.front(front, middle, right, out, length, b);
                 continue;
             }
+            // Every side but its back is on a street.
+            if b.outline == VAULT && out.z < 0.5 {
+                self.vault_front(middle, right, out, length);
+                continue;
+            }
             // The rounded corner has a bay of its own, over a shop window.
             if corner && out.x > 0.9 && length > 3.0 {
                 self.bays(middle, right, out, storey);
