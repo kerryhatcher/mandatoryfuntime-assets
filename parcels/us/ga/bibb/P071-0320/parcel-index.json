@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P071-0320",
+    "name": "2437 Vineville Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2830.0,
+      809.0
+    ],
+    "address": "2437 Vineville Ave",
+    "module": "vineville_ave_2437",
+    "parcel_ids": [
+      "P071-0320"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.65847174987223,
+    32.846196923893956,
+    -83.65739627021591,
+    32.847122313122405
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.18798828125,
+        44.394371032714844,
+        4.2923583984375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.449951171875,
+        43.85349655151367,
+        0.0999755859375
+      ]
+    }
+  ]
+}
