@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0041",
+    "name": "1021 Georgia Avenue, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -755.0,
+      41.0
+    ],
+    "address": "1021 Georgia Avenue",
+    "module": "georgia_ave_1021",
+    "parcel_ids": [
+      "Q074-0041"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6362961496666,
+    32.84046873169547,
+    -83.63392303521337,
+    32.842402924076495
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        25.1934814453125,
+        27.35200309753418,
+        -0.10250091552734375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -1.5999755859375,
+        28.56995964050293,
+        0.4499969482421875
+      ]
+    }
+  ]
+}
