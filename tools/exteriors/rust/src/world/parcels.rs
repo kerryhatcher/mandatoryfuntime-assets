@@ -100,6 +100,7 @@ recipes! {
     highland_hills => "../../../../../parcels/us/ga/bibb/R061-0086/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
+    st_joseph_rectory => "../../../../../parcels/us/ga/bibb/site-st-joseph-rectory/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
