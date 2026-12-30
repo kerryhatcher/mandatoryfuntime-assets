@@ -869,5 +869,6 @@ recipes! {
     college_st_855 => "../../../../../parcels/us/ga/bibb/Q073-0419/geometry/mod.rs",
     college_st_870 => "../../../../../parcels/us/ga/bibb/Q073-0508/geometry/mod.rs",
     college_st_885 => "../../../../../parcels/us/ga/bibb/Q073-0418/geometry/mod.rs",
+    college_st_894 => "../../../../../parcels/us/ga/bibb/Q073-0509/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
