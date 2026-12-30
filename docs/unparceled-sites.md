@@ -1,37 +1,35 @@
-# Unparceled sites
+# Authored site boundaries
 
-Proposed first case: Triangle Plaza in downtown Macon.
+A site defines the ground covered by a game asset. It can have no tax parcel, use part of a parcel or extend beyond one. Keep the existing asset ID and county records whenever possible. Each site uses the usual recipe, index, wiki, preview and downloads.
 
-Use the existing exterior site as the unit of authoring, download and preview. Give it an explicit polygon that defines which ground it covers in the game. A site can contain a park, buildings, paths and individual props. Its identity survives changes to the contents or the surrounding streets.
-
-[Poplar Park First St](../parcels/us/ga/bibb/site-poplar-park-first-st/manifest.json) already has a stable site ID and an empty `parcel_ids` list. Today [footprint()](../tools/exteriors/topography.py) falls back to a rectangle around the meshes when county geometry is unavailable. A rectangular envelope includes the corners outside a triangle and changes when a model moves. An empty parcel list alone tells us nothing about whether the site needs a custom boundary.
-
-## 1. Define the boundary contract
-
-- Keep `parcels/us/ga/bibb/site-triangle-plaza/`, the usual manifest, Rust recipe, index and wiki. Leave `parcel_ids` empty. Use a proposed optional manifest field `site_boundary: "site-boundary.geojson"` to opt in.
-- Store one WGS84 GeoJSON Feature with the full site ID, a Polygon or MultiPolygon, source credits, trace date and notes identifying the neighboring street edges. Allow holes for excluded ground. Treat this as an authored game boundary. Preserve the county dataset unchanged.
-- For the first release, reject declarations with both a site boundary and county IDs. Fail the build on a missing declared file, wrong ID, invalid geometry, empty area or misplaced footprint. Undeclared sites retain the existing county and model extent behavior. Review any later county match explicitly before changing the boundary source.
-- Use the same game transform as county polygons. Derive the terrain mesh, height mask, contours and map outline from the polygon. Keep rectangular bounds for indexing and camera framing only. Check modeled surfaces separately since terrain clipping alone cannot trim a paving batch or remove a duplicate bench.
-
-## 2. Trace Triangle Plaza and assign the seams
-
-Confirm the exact plaza and check for an existing recipe under another name before creating the ID. Overlay county boundaries, aerial imagery and fitted street surfaces in game coordinates. Trace the ground left inside the surrounding sidewalks. Use the actual street mesh edges, including corner cuts and ramps. TIGER centerlines and road pack bounding boxes cannot establish the seam. If a surrounding street is still missing, record the provisional edge and revisit it when that street is built.
-
-| Feature | Responsible pack |
+| Site | How the boundary was drawn |
 | --- | --- |
-| Travel lanes, curb, perimeter sidewalk, street ramps and crossings | Road or intersection |
-| Interior paving, lawn, paths, planting beds and plaza furniture | Site |
-| Building or pavilion on the site | Site recipe with separately addressable nodes |
-| Shared entrance or path meeting the sidewalk | Each pack ends at the same edge and samples the same graded height |
+| [Triangle Plaza](../parcels/us/ga/bibb/site-triangle-plaza/) | The plaza at 32°50′15.1″ N, 83°37′42.5″ W uses the game's cobbles, brick band and planting edges. The shopfronts and the flowerbed across the street are separate. Check the provisional perimeter when Second Street is exported. |
+| [Washington Park](../parcels/us/ga/bibb/Q073-0648/) | The county polygon plus the existing game lawn, pavement art, east paths and long stairs. The original parcel polygon remains a separate GIS download. The boundary makes no claim about former road use. |
+| [Mulberry Street parking deck](../parcels/us/ga/bibb/R073-0283/) | The existing six-story garage uses its mapped building footprint. Search for 440 Mulberry or the county address, 448 Mulberry. |
+| [AT&T building](../parcels/us/ga/bibb/site-att-georgia-ave/) | The 2022 county building footprint defines a simple shell within utility parcel UTIL102A. |
+| [Poplar Park](../parcels/us/ga/bibb/site-poplar-park-first-st/) | The First to Second Street median follows the two mapped lawns, pavilion paving and sign pad. The street packs retain the raised pavement layers. |
 
-Keep a simple traffic island in its street pack. Create a site when the space needs independent scenery, buildings or maintenance. If street geometry already fills the interior, split that surface at the agreed edge and assign each fixture once. Review overhangs separately from ground coverage. Leave incidental slivers as diagnostic findings until reviewed.
+## Add a boundary
 
-## 3. Integrate and verify
+1. Find the existing pack by address, aliases and location. For a new exterior use a stable `site-<slug>` under `parcels/us/ga/bibb/` and [register its recipe](../tools/exteriors/README.md). Use an empty `parcel_ids` list when there are no known numbers.
+2. Set `"site_boundary": "site-boundary.geojson"` and update the human-readable boundary description in the manifest. Place a single WGS84 GeoJSON Feature beside it. Its ID must match the full manifest ID. Include a source and ISO trace date in its properties. Use closed longitude/latitude rings in a valid Polygon or MultiPolygon. Interior rings exclude ground. Keep county exports in `parcel.geojson`.
+3. Trace adjoining pavement edges in game coordinates using the fitted road geometry. Convert exterior coordinates with `GAME_TO_WGS` in `tools/terrain.py`. For the original park intersection use its projected grid transform. Keep through sidewalks, curbs and ramps with streets. Give the site its interior grounds, paths and structures. Check gaps before assigning them to a site. Missing data can look like open ground.
+4. Build the site, refresh its source index and check the preview. For example, from the repository root run
 
-1. Add a small triangular fixture before tracing the real site. Test a point inside the rectangle but outside the triangle, a hole, a malformed declaration and a moved prop. Verify the footprint stays fixed, excluded raster samples are NoData and terrain triangles and contours stay inside. Regression-test a county parcel and an undeclared site.
-2. Pass the manifest declaration through the exterior exporter to the footprint resolver. Publish the polygon as a distinct `site-boundary` GIS asset. Update release verification, catalog, website map and native picker to recognize it and label it **Authored site boundary**. Keep existing parcel commands, search and download paths working. Verify selection inside the triangle and rejection in its empty corners.
-3. Register the plaza recipe and build it with `just exteriors site-triangle-plaza`. Check the standalone scene with `just preview --check --parcel site-triangle-plaza`. Build a combined preview with the actual adjacent street and intersection packs. Inspect every entrance on foot and from above.
-4. In a bounded review area, compare ground surfaces against the traced plaza and street edges. Report uncovered strips, overlapping finished surfaces and height steps along the seam in metres or square metres. Exclude underlying terrain and intentional elevated geometry. Resolve visible cracks, duplicate props, flicker and unintended movement barriers. Save the combined view and seam checks as regression evidence.
-5. Run `just build` and `just terrain-verify`. Confirm the released boundary and standalone scene agree with the combined preview. Then try one Poplar Street median and one standalone building before extending the approach to more sites.
+   ```sh
+   just exteriors site-triangle-plaza
+   cp target/game/site-triangle-plaza/parcel-index.json parcels/us/ga/bibb/site-triangle-plaza/
+   just preview --check --parcel site-triangle-plaza
+   just terrain-check
+   ```
 
-Future gap detection can subtract verified ground coverage from a reviewed block and highlight candidates for tracing. Missing data, unbuilt streets and mapping errors also produce gaps, so keep site creation deliberate.
+   For Washington Park run `uv run --project tools --locked python tools/export.py` and copy `target/game/parcel-index.json` into its pack. Run `just build` to verify the staged catalog, GIS and website.
+
+## Coverage rules
+
+An explicit boundary takes precedence over county geometry. Invalid or missing declared files fail the export. Undeclared exteriors keep their county or model-extent fallback. A model extent is an envelope around geometry and can change as objects move.
+
+Terrain triangles, elevation masks and contours use the site polygon. Exterior terrain defaults to grass. Set optional `terrain_color` to three linear RGB bytes for other ground materials. The polygon also drives the map outline and native hit testing. The catalog publishes `site-boundary` as a GIS asset.
+
+The exporter leaves scenery geometry intact. Check for overlapping finished paving, duplicate furniture, cracks and height changes where the site meets its neighbors. A projecting cornice or umbrella can extend beyond the ground boundary.
