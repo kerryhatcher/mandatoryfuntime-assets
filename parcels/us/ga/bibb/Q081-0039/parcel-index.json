@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q081-0039",
+    "name": "941 Park Pl, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -639.0,
+      1037.0
+    ],
+    "address": "941 Park Pl",
+    "module": "park_pl_941",
+    "parcel_ids": [
+      "Q081-0039"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64061040133825,
+    32.83324315572761,
+    -83.63993619716727,
+    32.833795129972415
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        3.1292724609375,
+        36.987770080566406,
+        -1.7108154296875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.45001220703125,
+        36.439998626708984,
+        -0.300048828125
+      ]
+    }
+  ]
+}
