@@ -590,6 +590,7 @@ recipes! {
     lawton_ave_1606 => "../../../../../parcels/us/ga/bibb/P074-0575/geometry/mod.rs",
     lawton_ave_1609 => "../../../../../parcels/us/ga/bibb/P074-0436/geometry/mod.rs",
     lawton_ave_1622 => "../../../../../parcels/us/ga/bibb/P074-0576/geometry/mod.rs",
+    lawton_ave_1623 => "../../../../../parcels/us/ga/bibb/P074-0435/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
