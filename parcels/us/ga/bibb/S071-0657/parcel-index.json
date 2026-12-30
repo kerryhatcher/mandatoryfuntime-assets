@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/S071-0657",
+    "name": "Fort Hawkins \u2014 Fort Hawkins, 735 Woolfolk Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      540.0,
+      -1903.0
+    ],
+    "address": "Fort Hawkins, 735 Woolfolk Street",
+    "module": "fort_hawkins",
+    "parcel_ids": [
+      "S071-0657",
+      "S071-0658",
+      "S071-0068"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.61306732938948,
+    32.84781776098685,
+    -83.61045571539634,
+    32.850047086704336
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.5,
+        32.08159255981445,
+        -0.69482421875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        20.4193115234375,
+        31.86709976196289,
+        10.5
+      ]
+    }
+  ]
+}
