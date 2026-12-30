@@ -44,7 +44,7 @@ const PALMS: [(Vec2, f32); 3] = [
     (vec2(-877.0, 409.2), 7.0),
 ];
 /// Trees without leaves in winter: place, height, and how many stems go up from the ground. Crape myrtles have many.
-const BARE: [(Vec2, f32, usize); 7] = [
+const BARE: [(Vec2, f32, usize); 9] = [
     (vec2(-839.4, 408.0), 4.4, 1),
     (vec2(-817.6, 414.6), 6.0, 3),
     (vec2(-802.6, 369.6), 5.0, 6),
@@ -52,6 +52,9 @@ const BARE: [(Vec2, f32, usize); 7] = [
     (vec2(-789.6, 408.2), 8.0, 1),
     (vec2(-796.4, 412.0), 8.0, 1),
     (vec2(-783.6, 421.6), 6.0, 5),
+    // East terraced garden trees (IMG_6993, IMG_7010, 2025 county aerial).
+    (vec2(-785.2, 375.8), 6.5, 1),
+    (vec2(-786.5, 379.2), 5.0, 4),
 ];
 /// Trees planted a year or two ago, with a white tube round the foot.
 const YOUNG: [Vec2; 4] = [
@@ -145,7 +148,7 @@ fn grass(s: &mut Scene) {
         if rough::noise(Vec3::new(p.x, 0.0, p.y) * 0.9, 8) < 0.42 {
             continue;
         }
-        let skip = water::on_pool_walk(p) || east::on_house(p);
+        let skip = water::on_pool_walk(p) || east::on_house(p) || east::on_garden_feature(p);
         let foot = up(p, 0.0);
         for _ in 0..4 {
             let way = Vec2::from_angle(s.random() * 6.28);

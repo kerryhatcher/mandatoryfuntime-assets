@@ -174,3 +174,70 @@ class TerrainTests(unittest.TestCase):
         median = load("site-poplar-park-first-st")
         self.assertTrue(median.covers(sh.Point(-61.2, 326)))
         self.assertFalse(median.covers(sh.Point(-100, 318)))
+
+    def test_washington_park_east_garden(self):
+        import park
+
+        pack = Path(__file__).resolve().parents[1] / "parcels/us/ga/bibb/Q073-0648"
+        meta = json.loads((pack / "manifest.json").read_text())
+        index = json.loads((pack / "parcel-index.json").read_text())
+        nodes = {n["id"]: n for n in index["nodes"]}
+        for nid in (
+            "east-garden-steps",
+            "east-garden-bench",
+            "east-garden-markers",
+            "garden-fountain",
+            "garden-fountain.water",
+            "bare-tree-08",
+            "bare-tree-09",
+        ):
+            self.assertIn(nid, nodes)
+        self.assertEqual(nodes["garden-fountain.water"]["parent"], "garden-fountain")
+        self.assertEqual(nodes["garden-fountain.water"]["kind"], "water")
+        self.assertEqual(nodes["bare-tree-08"]["model"], "vegetation/trees/bare")
+        self.assertEqual(nodes["bare-tree-09"]["model"], "vegetation/trees/bare")
+
+        x, z, heights, transform = park.grid(pack, meta)
+        from affine import Affine
+        from pyproj import Transformer
+
+        ll, _ = park.read_site(pack, meta, index["bounds"])
+        project = Transformer.from_crs(4326, 2240, always_xy=True).transform
+        parcel = park.project_geometry(ll, project)
+        pixel = transform * Affine.translation(x, z)
+        boundary = park.project_geometry(parcel, lambda e, n: (~pixel) * (e, n))
+
+        render, groups, data = park.scenery(heights, boundary, x, z, pack, "park")
+        for group_id in (
+            "east-garden-steps",
+            "east-garden-bench",
+            "east-garden-markers",
+            "garden-fountain",
+            "bare-tree-08",
+            "bare-tree-09",
+        ):
+            self.assertIn(group_id, groups)
+            self.assertTrue(groups[group_id])
+        self.assertTrue(
+            any(part.metadata.get("water") for part in groups["garden-fountain"])
+        )
+        self.assertTrue(
+            any(not part.metadata.get("water") for part in groups["garden-fountain"])
+        )
+        self.assertEqual(data["shared_models"]["bare-tree-08"], "vegetation/trees/bare")
+        self.assertEqual(data["shared_models"]["bare-tree-09"], "vegetation/trees/bare")
+
+        # Terrain is cut cleanly beneath the east garden stone steps.
+        tris = render.vertices[render.faces]
+        tri_gx = tris[:, :, 0].mean(axis=1) + x
+        tri_gz = tris[:, :, 2].mean(axis=1) + z
+        near_steps = ((tri_gx + 788.32) ** 2 + (tri_gz - 382.82) ** 2) < 0.35**2
+        self.assertEqual(int(near_steps.sum()), 0)
+
+        # Circular brick patio at the end of SIDE_WALK is present in east-paths.
+        patio_verts = np.vstack([m.vertices for m in groups["east-paths"]])
+        on_patio = (
+            ((patio_verts[:, 0] + 781.3) ** 2 + (patio_verts[:, 2] - 367.8) ** 2)
+            <= 1.9**2
+        )
+        self.assertGreater(int(on_patio.sum()), 20)

@@ -166,6 +166,7 @@ fn paved(p: Vec2) -> bool {
         || GRASS_WAYS.iter().any(|line| from_line(p, line) < 0.6)
         || crossings::paved(p)
         || art::taken(p)
+        || east::on_garden_feature(p)
         || stairs::LONG
             .iter()
             .any(|(foot, head)| map::distance_to_line(p, *foot, *head) < 1.3)
