@@ -166,6 +166,7 @@ recipes! {
     newton_hall => "../../../../../parcels/us/ga/bibb/site-newton-hall/geometry/mod.rs",
     hardman_hall => "../../../../../parcels/us/ga/bibb/site-hardman-hall/geometry/mod.rs",
     godsey_administration_building => "../../../../../parcels/us/ga/bibb/site-godsey-administration-building/geometry/mod.rs",
+    hay_house => "../../../../../parcels/us/ga/bibb/site-hay-house/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
