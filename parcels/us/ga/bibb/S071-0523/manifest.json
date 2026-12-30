@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/S071-0523",
+  "name": "335 Balkcom Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    858.0,
+    -1490.0
+  ],
+  "address": "335 Balkcom Ave",
+  "module": "balkcom_ave_335",
+  "parcel_ids": [
+    "S071-0523"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
