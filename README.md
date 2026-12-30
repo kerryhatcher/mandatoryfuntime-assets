@@ -126,6 +126,8 @@ Models in a list stand side by side at their original scale. A parcel assembles 
 
 The [shared library](shared/README.md) organizes reusable geometry and data by domain, family and variant. In **F3**, try `acorn`, `utility boxes` or `vegetation/trees` to load a placement. With the CLI or MCP, use an FTS query such as `model:acorn`. The SQLite table `model_instances` links each shared ID to its parcel and node. Editing a shared recipe triggers a rebuild in the checkout preview.
 
+The College Street Post Office has 35 independently selectable vehicles. Try `just preview --parcel Q073-0606 --node mail-van-01` or search imported parcels for `model:postal AND model:van`. See [street objects](roads/README.md#street-objects) for selecting fixtures and cars inside road sections.
+
 ### Parcel index
 
 Each source parcel includes a versioned `parcel-index.json` beside its manifest. Schema 1 stores the manifest under `parcel`, WGS 84 bounds in west, south, east, north order, and `nodes` with local IDs, kinds, model or group filenames, parent IDs and scene pivots in metres. The root is `scene`. Child water nodes share their parent's GLB. Run `just export` after source changes and copy the generated index from `target/game` back beside the source manifest when it changes. Release checks compare both copies. The game ZIP and catalog carry the generated index.

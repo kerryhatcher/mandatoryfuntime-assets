@@ -16,23 +16,28 @@ For example, Washington Park's two street lamps use one acorn lamp recipe. Each 
 
 ## How the tree works
 
-A model ID has three parts, `domain/family/variant`. In `lighting/posts/acorn`, the domain is the `lighting/` directory, the family is the [posts.rs](lighting/posts.rs) module and the variant is its `acorn` function. [mod.rs](mod.rs) exposes the modules to parcel recipes.
+Model IDs use `domain/family/variant`. The [catalog](catalog.json) lists their searchable names. The civic exporter loads [mod.rs](mod.rs), while the exterior and street exporter includes the relevant modules directly. Some recipes use exporter-specific drawing APIs.
 
-```text
-shared/
-├── README.md
-├── catalog.json
-├── mod.rs
-├── furniture/
-│   └── benches.rs     slatted
-├── lighting/
-│   └── posts.rs       acorn
-├── utilities/
-│   └── boxes.rs       paired
-└── vegetation/
-    ├── plants.rs      shrub, lilies
-    └── trees.rs       broadleaf, palm, bare, sapling
+| Examples | Recipes |
+| --- | --- |
+| Passenger cars, postal vehicles, box trucks and buses | [cars](transport/cars.rs), [postal](transport/postal.rs), [fleet](transport/fleet.rs) |
+| Slatted, cobble and log benches | [slatted](furniture/benches.rs), [outdoor seats](furniture/outdoor_seats.rs) |
+| Bicycle racks, lanterns and planting | [outdoors](landscape/outdoors.rs) |
+| Condensers, wheeled bins, tall acorn lamps and vending machines | [yard](landscape/yard.rs) |
+| Twin-arm lights, bollards, litter bins and café tables | [Poplar parks](landscape/poplar_parks.rs) |
+| Street lights, service covers, signs, poles and hydrants | [lights](lighting/street_lights.rs), [street devices](utilities/street_devices.rs) |
+| Washington Park plants, trees, acorn lights and paired boxes | [plants](vegetation/plants.rs), [trees](vegetation/trees.rs), [posts](lighting/posts.rs), [boxes](utilities/boxes.rs) |
+
+## Inspect a placement
+
+```sh
+just preview --parcel Q073-0606 --node mail-van-01
+just preview --parcel Q073-0606 --node dock-truck-02
+just preview --parcel R081-0038 --node bus-02
+just preview --parcel poplar --node road-81061810-lamp-01
 ```
+
+To search imported parcel indexes, use `model:postal AND model:van` or `model:condenser`. Street placements are listed separately in each section's `street-index.json`.
 
 ## Exterior generators
 
@@ -49,9 +54,13 @@ crate::shared::lighting::posts::acorn(s, at);
 
 Give each independently selectable object its own group. Keep parts together when they should be selected and reported as a unit. For example, the paired utility cabinets in Washington Park share the `utility-pole` group with the stones around their base.
 
+In the exterior exporter, `Scene::place` opens a new object and registers its model. Use `Scene::instance` when the called recipe already registers itself. Each family has a separate counter so inserting a car does not renumber a bench. Keep the choices that depend on the parent scene, such as the random car paint sample, outside the new object. The civic exporter takes an explicit local node ID and restores the previous group after drawing.
+
+A model ID identifies a recipe. Each placement has a separate node ID. Standalone parcel downloads keep their own GLBs. In street packs, instances with the same model, topology, normals and vertex colours can reference a single GLB when pivot-relative vertices agree within one millimetre. Read each member's `asset` and `matrix` from `scene.json` to place it.
+
 ## Grow the library
 
-Choose the smallest change that describes the new object accurately. The current categories are a starting point.
+Choose the smallest change that describes the new object accurately. The following examples use the civic exporter.
 
 | If you need… | Example | What to change |
 | --- | --- | --- |
@@ -60,10 +69,12 @@ Choose the smallest change that describes the new object accurately. The current
 | A new family | Picnic tables | Create `furniture/tables.rs`, expose `pub mod tables;` inside `furniture` in `mod.rs`, and add a variant such as `furniture/tables/picnic`. |
 | A new domain | Traffic signs | Create `transport/signs.rs` and expose the new domain and family as shown below. |
 
-For the traffic sign example, add this block to [mod.rs](mod.rs).
+For the traffic sign example, extend the existing transport module in [mod.rs](mod.rs).
 
 ```rust
 pub mod transport {
+    pub mod cars;
+    pub mod postal;
     pub mod signs;
 }
 ```
