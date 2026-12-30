@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-mercer-tennis-center",
+  "name": "Mercer Tennis Center \u2014 Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1024.0,
+    2167.0
+  ],
+  "address": "Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University",
+  "module": "mercer_tennis_center",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
