@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/UTIL-143S",
+  "name": "Fifth St Railway Land \u2014 Railway land east of Fifth St, by the Poplar St tunnel, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    594.0,
+    417.0
+  ],
+  "address": "Railway land east of Fifth St, by the Poplar St tunnel",
+  "module": "fifth_st_railway_land",
+  "parcel_ids": [
+    "UTIL-143S"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
