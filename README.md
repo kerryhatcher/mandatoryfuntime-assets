@@ -21,7 +21,7 @@ Kerry Hatcher’s personal photos included in these assets and textures derived 
 
 ## Preview a local exterior
 
-Build a single [exterior parcel](tools/exteriors/README.md) from its parcel-local Rust recipe, then open it by ID.
+Preview a local [exterior parcel](tools/exteriors/README.md) by ID. In this checkout, the previewer builds a missing pack from its Rust recipe on first use. To rebuild it explicitly, run `just exteriors` with the ID.
 
 ```sh
 just exteriors Q074-0171

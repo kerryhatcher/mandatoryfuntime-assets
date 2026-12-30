@@ -1,6 +1,6 @@
 # Macon exterior parcels
 
-From the repository root, build and inspect a parcel with Rust and uv installed.
+From the repository root, build and inspect a parcel with Rust and uv installed. The previewer builds a missing local exterior automatically. Use the first command to rebuild an existing pack.
 
 ```sh
 just exteriors Q074-0171

@@ -135,6 +135,12 @@ fn default_site(game: &Path, dist: &Path, parcel: &str) -> Result<(PathBuf, Stri
             return Ok(site);
         }
     }
+    if game == Path::new("target/game")
+        && watch::build_missing(parcel)?
+        && let Some(site) = find_site(game, parcel)?
+    {
+        return Ok(site);
+    }
     anyhow::bail!(
         "parcel {parcel} not found in {} or {}. Run just export to build local parcels",
         game.display(),
