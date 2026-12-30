@@ -905,8 +905,6 @@ pub fn build(m: &mut Model) {
     }
 }
 
-type Thing = ([f32; 4], [f32; 2], Ink);
-
 pub fn draw(s: &mut Scene) {
     let p = site();
     for (line, ink) in rails() {
