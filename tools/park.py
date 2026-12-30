@@ -339,4 +339,18 @@ def build(pack, meta, game, gis):
         "height_reference": meta["height_reference"],
     }
     (game / "placement.json").write_text(json.dumps(placement_data, indent=2) + "\n")
+    nodes = [{"id": "scene", "kind": "scene", "asset": "scene.glb"}]
+    for name in sorted(scene.graph.nodes_geometry):
+        parent = scene.graph.transforms.parents[name]
+        child = parent != scene.graph.base_frame
+        position = scene.graph[name][0][:3, 3]
+        nodes.append({
+            "id": name,
+            "kind": "water" if child else (name.rsplit("-", 1)[0] if name[-1].isdigit() else name),
+            "parent": parent if child else "scene",
+            "asset": (parent if child else name) + ".glb",
+            "xyz_m": [round(float(v), 4) for v in position],
+        })
+    index = {"schema": 1, "parcel": meta, "bounds": ll.bounds, "nodes": nodes}
+    (game / "parcel-index.json").write_text(json.dumps(index, indent=2) + "\n")
     return ll.bounds

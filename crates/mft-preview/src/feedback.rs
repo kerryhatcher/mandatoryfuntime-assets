@@ -20,13 +20,18 @@ pub struct Draft {
     stack: std::backtrace::Backtrace,
     pixels: Vec<[u8; 4]>,
     metadata: Value,
+    reference: Option<std::sync::Arc<image::RgbImage>>,
     message: String,
     focus: bool,
     error: String,
 }
 
 impl Draft {
-    pub fn new(frame: &FrameInput, mut metadata: Value) -> Self {
+    pub fn new(
+        frame: &FrameInput,
+        mut metadata: Value,
+        reference: Option<std::sync::Arc<image::RgbImage>>,
+    ) -> Self {
         let pixels = frame.screen().read_color::<[u8; 4]>();
         metadata["resolution"] = json!([frame.viewport.width, frame.viewport.height]);
         metadata["captured_unix_ms"] = json!(
@@ -52,6 +57,7 @@ impl Draft {
             stack: std::backtrace::Backtrace::force_capture(),
             pixels,
             metadata,
+            reference,
             message,
             focus: true,
             error: String::new(),
@@ -95,6 +101,12 @@ impl Draft {
         let mut writer = encoder.write_header()?;
         writer.write_image_data(self.pixels.as_flattened())?;
         writer.finish()?;
+        if let Some(rgb) = &self.reference {
+            // Re-encode pixels so the attachment has no device or other EXIF fields.
+            let dest = fs::File::create(tmp.path().join("reference.jpg"))?;
+            image::codecs::jpeg::JpegEncoder::new_with_quality(std::io::BufWriter::new(dest), 92)
+                .encode_image(rgb.as_ref())?;
+        }
         fs::write(
             tmp.path().join("report.json"),
             serde_json::to_vec_pretty(&report)?,
@@ -115,6 +127,28 @@ impl Draft {
                 }
                 true
             });
+        }
+    }
+
+    fn attachments(&self, ui: &mut egui::Ui, accent: egui::Color32) {
+        if let Some(targets) = self.metadata["annotations"]["targets"]
+            .as_array()
+            .filter(|t| !t.is_empty())
+        {
+            let strokes = targets.iter().filter(|t| t["kind"] == "stroke").count();
+            ui.colored_label(
+                accent,
+                format!(
+                    "Attached     Objects {}    ·    Painted areas {strokes}",
+                    targets.len() - strokes
+                ),
+            );
+        }
+        if let Some(file) = self.metadata["photo_reference"]["source"]["file"].as_str() {
+            ui.colored_label(
+                accent,
+                format!("Reference attached · {file} and adjusted pose"),
+            );
         }
     }
 
@@ -150,6 +184,7 @@ impl Draft {
                     });
                 });
                 ui.add_space(10.);
+                self.attachments(ui, accent);
                 ui.colored_label(dim, "What would you like to change?");
                 ui.visuals_mut().extreme_bg_color = Color32::from_rgb(23, 37, 51);
                 ui.visuals_mut().selection.stroke.color = accent;
@@ -216,7 +251,11 @@ mod tests {
         let mut draft = Draft {
             stack: std::backtrace::Backtrace::disabled(),
             pixels: vec![[5, 8, 10, 255]],
-            metadata: json!({"resolution":[1,1]}),
+            reference: None,
+            metadata: json!({"resolution":[1,1],"annotations":{"space":"GLB","targets":[
+                {"kind":"object","asset":"scene","object":"bench-01","node":"bench-01"},
+                {"kind":"stroke","asset":"scene","object":"terrain","radius_m":0.35,"points_m":[[1,2,3],[2,3,4]]}
+            ]}}),
             message: " ".into(),
             focus: true,
             error: String::new(),
@@ -227,6 +266,13 @@ mod tests {
         let id = draft.save(dir)?;
         let (record, image) = store::read(dir, &id)?;
         assert_eq!(record["message"], "Move bench\nup");
+        assert_eq!(record["annotations"], draft.metadata["annotations"]);
+        let db = store::reader(dir)?;
+        let points:String=db.query_row("SELECT points_m FROM feedback_targets WHERE report_id=? AND ordinal=1 AND kind='stroke'",[&id],|row|row.get(0))?;
+        assert_eq!(
+            serde_json::from_str::<Value>(&points)?,
+            json!([[1, 2, 3], [2, 3, 4]])
+        );
         assert!(fs::read(image)?.starts_with(b"\x89PNG"));
         assert_eq!(store::list(dir)?[0]["id"], id);
         assert!(store::read(dir, "../report").is_err());

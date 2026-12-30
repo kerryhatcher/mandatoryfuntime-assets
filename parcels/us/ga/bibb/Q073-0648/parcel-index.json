@@ -1,0 +1,2027 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0648",
+    "name": "Washington Park, Macon, Georgia",
+    "version": "0.1.0",
+    "snapshot_utc": "2026-12-29T00:00:00.000Z",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "game_grid": "data/ground/1m/x-1000_z0.bin",
+    "game_grid_sha256": "7959f67b7f30344cb994d98604a92ea011f67334ff702273d7a7dc6c0d121838",
+    "crop_sha256": "907710611b85b2aaf11e174c6ba6b13cf9d82fb719246337fa1359caa98f6996",
+    "ground_y_m": -0.05,
+    "bridge_game_xz": [
+      [
+        -855.45,
+        387.85
+      ],
+      [
+        -854,
+        389.05
+      ]
+    ],
+    "bridge_wall_height_m": 0.4,
+    "bridge_wall_offset_m": 0.92,
+    "origin_game_xz": [
+      -840,
+      400
+    ],
+    "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
+    "boundary": "Macon-Bibb County parcel Q0730648, retrieved 2026-12-25",
+    "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
+  },
+  "bounds": [
+    -83.6388107454,
+    32.8387936926,
+    -83.637594432,
+    32.8396685758
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.glb"
+    },
+    {
+      "id": "bank-rocks",
+      "kind": "bank-rocks",
+      "parent": "scene",
+      "asset": "bank-rocks.glb",
+      "xyz_m": [
+        -4.755,
+        23.2333,
+        -3.4521
+      ]
+    },
+    {
+      "id": "bare-tree-01",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-01.glb",
+      "xyz_m": [
+        0.3702,
+        25.9107,
+        8.36
+      ]
+    },
+    {
+      "id": "bare-tree-02",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-02.glb",
+      "xyz_m": [
+        22.5096,
+        26.0532,
+        14.506
+      ]
+    },
+    {
+      "id": "bare-tree-03",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-03.glb",
+      "xyz_m": [
+        37.6125,
+        22.0352,
+        -30.5769
+      ]
+    },
+    {
+      "id": "bare-tree-04",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-04.glb",
+      "xyz_m": [
+        55.9147,
+        29.6035,
+        17.3505
+      ]
+    },
+    {
+      "id": "bare-tree-05",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-05.glb",
+      "xyz_m": [
+        50.7881,
+        26.671,
+        8.6572
+      ]
+    },
+    {
+      "id": "bare-tree-06",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-06.glb",
+      "xyz_m": [
+        44.0881,
+        26.5104,
+        12.884
+      ]
+    },
+    {
+      "id": "bare-tree-07",
+      "kind": "bare-tree",
+      "parent": "scene",
+      "asset": "bare-tree-07.glb",
+      "xyz_m": [
+        56.2314,
+        31.3572,
+        21.3899
+      ]
+    },
+    {
+      "id": "basin-01",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-01.glb",
+      "xyz_m": [
+        28.65,
+        29.3,
+        22.625
+      ]
+    },
+    {
+      "id": "basin-01.water",
+      "kind": "water",
+      "parent": "basin-01",
+      "asset": "basin-01.glb",
+      "xyz_m": [
+        28.65,
+        29.3,
+        22.625
+      ]
+    },
+    {
+      "id": "basin-02",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-02.glb",
+      "xyz_m": [
+        25.1,
+        29.0,
+        20.85
+      ]
+    },
+    {
+      "id": "basin-02.water",
+      "kind": "water",
+      "parent": "basin-02",
+      "asset": "basin-02.glb",
+      "xyz_m": [
+        25.1,
+        29.0,
+        20.85
+      ]
+    },
+    {
+      "id": "basin-03",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-03.glb",
+      "xyz_m": [
+        15.75,
+        28.2,
+        20.7
+      ]
+    },
+    {
+      "id": "basin-03.water",
+      "kind": "water",
+      "parent": "basin-03",
+      "asset": "basin-03.glb",
+      "xyz_m": [
+        15.75,
+        28.2,
+        20.7
+      ]
+    },
+    {
+      "id": "basin-04",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-04.glb",
+      "xyz_m": [
+        6.725,
+        28.2,
+        20.525
+      ]
+    },
+    {
+      "id": "basin-04.water",
+      "kind": "water",
+      "parent": "basin-04",
+      "asset": "basin-04.glb",
+      "xyz_m": [
+        6.725,
+        28.2,
+        20.525
+      ]
+    },
+    {
+      "id": "basin-05",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-05.glb",
+      "xyz_m": [
+        -1.45,
+        27.05,
+        17.9
+      ]
+    },
+    {
+      "id": "basin-05.water",
+      "kind": "water",
+      "parent": "basin-05",
+      "asset": "basin-05.glb",
+      "xyz_m": [
+        -1.45,
+        27.05,
+        17.9
+      ]
+    },
+    {
+      "id": "basin-06",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-06.glb",
+      "xyz_m": [
+        -4.3906,
+        25.4,
+        10.2489
+      ]
+    },
+    {
+      "id": "basin-06.water",
+      "kind": "water",
+      "parent": "basin-06",
+      "asset": "basin-06.glb",
+      "xyz_m": [
+        -4.3906,
+        25.4,
+        10.2489
+      ]
+    },
+    {
+      "id": "basin-09",
+      "kind": "basin",
+      "parent": "scene",
+      "asset": "basin-09.glb",
+      "xyz_m": [
+        18.9122,
+        22.8,
+        -21.4498
+      ]
+    },
+    {
+      "id": "basin-09.water",
+      "kind": "water",
+      "parent": "basin-09",
+      "asset": "basin-09.glb",
+      "xyz_m": [
+        18.9122,
+        22.8,
+        -21.4498
+      ]
+    },
+    {
+      "id": "bench-01",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-01.glb",
+      "xyz_m": [
+        38.0072,
+        23.411,
+        -11.4021
+      ]
+    },
+    {
+      "id": "bench-02",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-02.glb",
+      "xyz_m": [
+        8.9992,
+        26.041,
+        12.2075
+      ]
+    },
+    {
+      "id": "bench-03",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-03.glb",
+      "xyz_m": [
+        -16.806,
+        26.527,
+        5.6045
+      ]
+    },
+    {
+      "id": "bench-04",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-04.glb",
+      "xyz_m": [
+        -18.206,
+        26.509,
+        4.2045
+      ]
+    },
+    {
+      "id": "bench-05",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-05.glb",
+      "xyz_m": [
+        -1.5943,
+        25.884,
+        2.5049
+      ]
+    },
+    {
+      "id": "bench-06",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-06.glb",
+      "xyz_m": [
+        42.006,
+        23.571,
+        -18.2045
+      ]
+    },
+    {
+      "id": "bench-07",
+      "kind": "bench",
+      "parent": "scene",
+      "asset": "bench-07.glb",
+      "xyz_m": [
+        28.5974,
+        24.403,
+        8.007
+      ]
+    },
+    {
+      "id": "bike-rack",
+      "kind": "bike-rack",
+      "parent": "scene",
+      "asset": "bike-rack.glb",
+      "xyz_m": [
+        -6.4,
+        24.098,
+        -21.6
+      ]
+    },
+    {
+      "id": "bollards",
+      "kind": "bollards",
+      "parent": "scene",
+      "asset": "bollards.glb",
+      "xyz_m": [
+        56.55,
+        31.159,
+        27.5
+      ]
+    },
+    {
+      "id": "brick-bridge",
+      "kind": "brick-bridge",
+      "parent": "scene",
+      "asset": "brick-bridge.glb",
+      "xyz_m": [
+        -7.3542,
+        25.4119,
+        3.3383
+      ]
+    },
+    {
+      "id": "brick-paths",
+      "kind": "brick-paths",
+      "parent": "scene",
+      "asset": "brick-paths.glb",
+      "xyz_m": [
+        6.0076,
+        23.399,
+        6.0434
+      ]
+    },
+    {
+      "id": "brick-steps",
+      "kind": "brick-steps",
+      "parent": "scene",
+      "asset": "brick-steps.glb",
+      "xyz_m": [
+        -11.403,
+        23.7493,
+        9.1806
+      ]
+    },
+    {
+      "id": "bridge-01",
+      "kind": "bridge",
+      "parent": "scene",
+      "asset": "bridge-01.glb",
+      "xyz_m": [
+        -14.725,
+        25.6885,
+        -11.55
+      ]
+    },
+    {
+      "id": "court-grates",
+      "kind": "court-grates",
+      "parent": "scene",
+      "asset": "court-grates.glb",
+      "xyz_m": [
+        21.4,
+        23.24,
+        -20.7
+      ]
+    },
+    {
+      "id": "crossing-paths",
+      "kind": "crossing-paths",
+      "parent": "scene",
+      "asset": "crossing-paths.glb",
+      "xyz_m": [
+        2.4604,
+        23.197,
+        -17.5787
+      ]
+    },
+    {
+      "id": "curved-bench",
+      "kind": "curved-bench",
+      "parent": "scene",
+      "asset": "curved-bench.glb",
+      "xyz_m": [
+        -50.1783,
+        33.668,
+        24.0935
+      ]
+    },
+    {
+      "id": "east-fence",
+      "kind": "east-fence",
+      "parent": "scene",
+      "asset": "east-fence.glb",
+      "xyz_m": [
+        54.5969,
+        22.22,
+        -8.8031
+      ]
+    },
+    {
+      "id": "east-hedge",
+      "kind": "east-hedge",
+      "parent": "scene",
+      "asset": "east-hedge.glb",
+      "xyz_m": [
+        45.675,
+        20.478,
+        -20.45
+      ]
+    },
+    {
+      "id": "east-kerb",
+      "kind": "east-kerb",
+      "parent": "scene",
+      "asset": "east-kerb.glb",
+      "xyz_m": [
+        32.5994,
+        23.2754,
+        -17.1007
+      ]
+    },
+    {
+      "id": "east-paths",
+      "kind": "east-paths",
+      "parent": "scene",
+      "asset": "east-paths.glb",
+      "xyz_m": [
+        50.4725,
+        20.333,
+        -11.3004
+      ]
+    },
+    {
+      "id": "field-stones",
+      "kind": "field-stones",
+      "parent": "scene",
+      "asset": "field-stones.glb",
+      "xyz_m": [
+        6.9885,
+        21.2557,
+        -4.1709
+      ]
+    },
+    {
+      "id": "fountain",
+      "kind": "fountain",
+      "parent": "scene",
+      "asset": "fountain.glb",
+      "xyz_m": [
+        -21.1759,
+        25.05,
+        -11.6038
+      ]
+    },
+    {
+      "id": "fountain-pool",
+      "kind": "fountain-pool",
+      "parent": "scene",
+      "asset": "fountain-pool.glb",
+      "xyz_m": [
+        -19.2434,
+        25.0,
+        -11.5038
+      ]
+    },
+    {
+      "id": "fountain-pool.water",
+      "kind": "water",
+      "parent": "fountain-pool",
+      "asset": "fountain-pool.glb",
+      "xyz_m": [
+        -19.2434,
+        25.0,
+        -11.5038
+      ]
+    },
+    {
+      "id": "granite-edging",
+      "kind": "granite-edging",
+      "parent": "scene",
+      "asset": "granite-edging.glb",
+      "xyz_m": [
+        5.9789,
+        23.3446,
+        -0.1683
+      ]
+    },
+    {
+      "id": "grass-tufts",
+      "kind": "grass-tufts",
+      "parent": "scene",
+      "asset": "grass-tufts.glb",
+      "xyz_m": [
+        10.1851,
+        20.1422,
+        0.1844
+      ]
+    },
+    {
+      "id": "grate",
+      "kind": "grate",
+      "parent": "scene",
+      "asset": "grate.glb",
+      "xyz_m": [
+        -10.7,
+        26.192,
+        7.75
+      ]
+    },
+    {
+      "id": "green-bin",
+      "kind": "green-bin",
+      "parent": "scene",
+      "asset": "green-bin.glb",
+      "xyz_m": [
+        -19.5,
+        25.61,
+        -20.3
+      ]
+    },
+    {
+      "id": "lamp-01",
+      "kind": "lamp",
+      "parent": "scene",
+      "asset": "lamp-01.glb",
+      "xyz_m": [
+        43.5,
+        31.344,
+        22.3
+      ]
+    },
+    {
+      "id": "lamp-02",
+      "kind": "lamp",
+      "parent": "scene",
+      "asset": "lamp-02.glb",
+      "xyz_m": [
+        17.2,
+        31.956,
+        26.6
+      ]
+    },
+    {
+      "id": "landing-seats",
+      "kind": "landing-seats",
+      "parent": "scene",
+      "asset": "landing-seats.glb",
+      "xyz_m": [
+        10.3824,
+        30.2,
+        22.8334
+      ]
+    },
+    {
+      "id": "lilies-01",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-01.glb",
+      "xyz_m": [
+        -18.8806,
+        25.9577,
+        -4.0504
+      ]
+    },
+    {
+      "id": "lilies-02",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-02.glb",
+      "xyz_m": [
+        -16.3613,
+        26.0852,
+        -3.5856
+      ]
+    },
+    {
+      "id": "lilies-03",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-03.glb",
+      "xyz_m": [
+        -13.5454,
+        26.0425,
+        -3.5376
+      ]
+    },
+    {
+      "id": "lilies-04",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-04.glb",
+      "xyz_m": [
+        -11.0832,
+        26.0506,
+        -2.171
+      ]
+    },
+    {
+      "id": "lilies-05",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-05.glb",
+      "xyz_m": [
+        -21.9423,
+        26.307,
+        -5.0319
+      ]
+    },
+    {
+      "id": "lilies-06",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-06.glb",
+      "xyz_m": [
+        -20.2689,
+        26.1068,
+        -1.3263
+      ]
+    },
+    {
+      "id": "lilies-07",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-07.glb",
+      "xyz_m": [
+        -18.8316,
+        26.2305,
+        -0.2964
+      ]
+    },
+    {
+      "id": "lilies-08",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-08.glb",
+      "xyz_m": [
+        -15.6122,
+        26.2035,
+        -0.3582
+      ]
+    },
+    {
+      "id": "lilies-09",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-09.glb",
+      "xyz_m": [
+        -12.8745,
+        26.1887,
+        1.2352
+      ]
+    },
+    {
+      "id": "lilies-10",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-10.glb",
+      "xyz_m": [
+        -10.8316,
+        26.1585,
+        3.1593
+      ]
+    },
+    {
+      "id": "lilies-11",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-11.glb",
+      "xyz_m": [
+        -22.9475,
+        26.0359,
+        -9.0343
+      ]
+    },
+    {
+      "id": "lilies-12",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-12.glb",
+      "xyz_m": [
+        -16.7324,
+        25.9937,
+        -8.7656
+      ]
+    },
+    {
+      "id": "lilies-13",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-13.glb",
+      "xyz_m": [
+        -7.9416,
+        26.194,
+        7.407
+      ]
+    },
+    {
+      "id": "lilies-14",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-14.glb",
+      "xyz_m": [
+        -8.3796,
+        26.4051,
+        9.6631
+      ]
+    },
+    {
+      "id": "lilies-15",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-15.glb",
+      "xyz_m": [
+        -1.9999,
+        26.1421,
+        12.693
+      ]
+    },
+    {
+      "id": "lilies-16",
+      "kind": "lilies",
+      "parent": "scene",
+      "asset": "lilies-16.glb",
+      "xyz_m": [
+        -3.7602,
+        26.4527,
+        14.5751
+      ]
+    },
+    {
+      "id": "long-stairs",
+      "kind": "long-stairs",
+      "parent": "scene",
+      "asset": "long-stairs.glb",
+      "xyz_m": [
+        55.9902,
+        23.852,
+        10.0226
+      ]
+    },
+    {
+      "id": "low-wall-03",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-03.glb",
+      "xyz_m": [
+        22.4003,
+        24.1114,
+        9.8388
+      ]
+    },
+    {
+      "id": "low-wall-04",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-04.glb",
+      "xyz_m": [
+        -19.8814,
+        27.3793,
+        22.4635
+      ]
+    },
+    {
+      "id": "low-wall-05",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-05.glb",
+      "xyz_m": [
+        -43.2131,
+        30.505,
+        -1.6142
+      ]
+    },
+    {
+      "id": "low-wall-06",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-06.glb",
+      "xyz_m": [
+        -34.4066,
+        28.0338,
+        -2.0457
+      ]
+    },
+    {
+      "id": "low-wall-07",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-07.glb",
+      "xyz_m": [
+        -25.8106,
+        26.4058,
+        -3.1962
+      ]
+    },
+    {
+      "id": "low-wall-10",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-10.glb",
+      "xyz_m": [
+        19.8979,
+        23.9837,
+        8.86
+      ]
+    },
+    {
+      "id": "low-wall-11",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-11.glb",
+      "xyz_m": [
+        -22.0692,
+        27.5847,
+        21.065
+      ]
+    },
+    {
+      "id": "low-wall-12",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-12.glb",
+      "xyz_m": [
+        -42.6949,
+        30.8661,
+        0.9218
+      ]
+    },
+    {
+      "id": "low-wall-13",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-13.glb",
+      "xyz_m": [
+        -33.5812,
+        28.0413,
+        0.4366
+      ]
+    },
+    {
+      "id": "low-wall-14",
+      "kind": "low-wall",
+      "parent": "scene",
+      "asset": "low-wall-14.glb",
+      "xyz_m": [
+        -25.184,
+        26.4797,
+        -0.6892
+      ]
+    },
+    {
+      "id": "magnolia-stairs",
+      "kind": "magnolia-stairs",
+      "parent": "scene",
+      "asset": "magnolia-stairs.glb",
+      "xyz_m": [
+        14.9356,
+        21.6352,
+        -24.2999
+      ]
+    },
+    {
+      "id": "marker",
+      "kind": "marker",
+      "parent": "scene",
+      "asset": "marker.glb",
+      "xyz_m": [
+        51.7,
+        31.562,
+        21.8055
+      ]
+    },
+    {
+      "id": "meter",
+      "kind": "meter",
+      "parent": "scene",
+      "asset": "meter.glb",
+      "xyz_m": [
+        -53.834,
+        33.554,
+        1.6024
+      ]
+    },
+    {
+      "id": "palm-01",
+      "kind": "palm",
+      "parent": "scene",
+      "asset": "palm-01.glb",
+      "xyz_m": [
+        -23.8625,
+        26.4726,
+        -7.8893
+      ]
+    },
+    {
+      "id": "palm-02",
+      "kind": "palm",
+      "parent": "scene",
+      "asset": "palm-02.glb",
+      "xyz_m": [
+        -21.2625,
+        27.0446,
+        5.7107
+      ]
+    },
+    {
+      "id": "palm-03",
+      "kind": "palm",
+      "parent": "scene",
+      "asset": "palm-03.glb",
+      "xyz_m": [
+        -37.0625,
+        31.7984,
+        9.1107
+      ]
+    },
+    {
+      "id": "park-sign",
+      "kind": "park-sign",
+      "parent": "scene",
+      "asset": "park-sign.glb",
+      "xyz_m": [
+        61.5741,
+        32.104,
+        22.7618
+      ]
+    },
+    {
+      "id": "pavement-art",
+      "kind": "pavement-art",
+      "parent": "scene",
+      "asset": "pavement-art.glb",
+      "xyz_m": [
+        61.4,
+        30.9985,
+        26.525
+      ]
+    },
+    {
+      "id": "pipe",
+      "kind": "pipe",
+      "parent": "scene",
+      "asset": "pipe.glb",
+      "xyz_m": [
+        28.4,
+        30.215,
+        22.7
+      ]
+    },
+    {
+      "id": "planting-beds",
+      "kind": "planting-beds",
+      "parent": "scene",
+      "asset": "planting-beds.glb",
+      "xyz_m": [
+        -0.565,
+        22.966,
+        2.845
+      ]
+    },
+    {
+      "id": "pool-crossing",
+      "kind": "pool-crossing",
+      "parent": "scene",
+      "asset": "pool-crossing.glb",
+      "xyz_m": [
+        23.7175,
+        22.394,
+        -21.9313
+      ]
+    },
+    {
+      "id": "pool-paths",
+      "kind": "pool-paths",
+      "parent": "scene",
+      "asset": "pool-paths.glb",
+      "xyz_m": [
+        9.0424,
+        23.198,
+        -10.1438
+      ]
+    },
+    {
+      "id": "pool-rocks",
+      "kind": "pool-rocks",
+      "parent": "scene",
+      "asset": "pool-rocks.glb",
+      "xyz_m": [
+        12.5373,
+        25.4373,
+        15.5964
+      ]
+    },
+    {
+      "id": "red-wall",
+      "kind": "red-wall",
+      "parent": "scene",
+      "asset": "red-wall.glb",
+      "xyz_m": [
+        61.3815,
+        27.8052,
+        19.5468
+      ]
+    },
+    {
+      "id": "reflecting-pool",
+      "kind": "reflecting-pool",
+      "parent": "scene",
+      "asset": "reflecting-pool.glb",
+      "xyz_m": [
+        28.9246,
+        22.4,
+        -13.8627
+      ]
+    },
+    {
+      "id": "reflecting-pool.water",
+      "kind": "water",
+      "parent": "reflecting-pool",
+      "asset": "reflecting-pool.glb",
+      "xyz_m": [
+        28.9246,
+        22.4,
+        -13.8627
+      ]
+    },
+    {
+      "id": "retaining-wall-01",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-01.glb",
+      "xyz_m": [
+        15.45,
+        25.4,
+        15.874
+      ]
+    },
+    {
+      "id": "retaining-wall-02",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-02.glb",
+      "xyz_m": [
+        13.0007,
+        26.2,
+        19.5356
+      ]
+    },
+    {
+      "id": "retaining-wall-03",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-03.glb",
+      "xyz_m": [
+        17.573,
+        25.4,
+        16.8623
+      ]
+    },
+    {
+      "id": "retaining-wall-04",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-04.glb",
+      "xyz_m": [
+        12.9,
+        28.0,
+        20.6988
+      ]
+    },
+    {
+      "id": "retaining-wall-05",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-05.glb",
+      "xyz_m": [
+        11.6,
+        29.3,
+        24.1675
+      ]
+    },
+    {
+      "id": "retaining-wall-06",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-06.glb",
+      "xyz_m": [
+        9.1595,
+        28.0,
+        23.9958
+      ]
+    },
+    {
+      "id": "retaining-wall-07",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-07.glb",
+      "xyz_m": [
+        22.342,
+        26.8,
+        19.7791
+      ]
+    },
+    {
+      "id": "retaining-wall-08",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-08.glb",
+      "xyz_m": [
+        7.52,
+        26.2,
+        19.4125
+      ]
+    },
+    {
+      "id": "retaining-wall-09",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-09.glb",
+      "xyz_m": [
+        19.1939,
+        28.1,
+        21.7701
+      ]
+    },
+    {
+      "id": "retaining-wall-10",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-10.glb",
+      "xyz_m": [
+        -0.7779,
+        26.6,
+        18.5036
+      ]
+    },
+    {
+      "id": "retaining-wall-11",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-11.glb",
+      "xyz_m": [
+        28.7248,
+        28.7,
+        21.9586
+      ]
+    },
+    {
+      "id": "retaining-wall-12",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-12.glb",
+      "xyz_m": [
+        0.2426,
+        26.0,
+        17.7958
+      ]
+    },
+    {
+      "id": "retaining-wall-13",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-13.glb",
+      "xyz_m": [
+        13.8632,
+        22.0,
+        -24.0301
+      ]
+    },
+    {
+      "id": "retaining-wall-14",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-14.glb",
+      "xyz_m": [
+        16.0112,
+        22.0,
+        -24.5442
+      ]
+    },
+    {
+      "id": "retaining-wall-15",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-15.glb",
+      "xyz_m": [
+        21.3136,
+        22.6,
+        -21.6764
+      ]
+    },
+    {
+      "id": "retaining-wall-16",
+      "kind": "retaining-wall",
+      "parent": "scene",
+      "asset": "retaining-wall-16.glb",
+      "xyz_m": [
+        23.0065,
+        22.4,
+        -20.2695
+      ]
+    },
+    {
+      "id": "sapling-01",
+      "kind": "sapling",
+      "parent": "scene",
+      "asset": "sapling-01.glb",
+      "xyz_m": [
+        30.4033,
+        24.048,
+        5.5582
+      ]
+    },
+    {
+      "id": "sapling-02",
+      "kind": "sapling",
+      "parent": "scene",
+      "asset": "sapling-02.glb",
+      "xyz_m": [
+        39.6032,
+        24.224,
+        3.3581
+      ]
+    },
+    {
+      "id": "sapling-03",
+      "kind": "sapling",
+      "parent": "scene",
+      "asset": "sapling-03.glb",
+      "xyz_m": [
+        21.4033,
+        25.72,
+        12.5582
+      ]
+    },
+    {
+      "id": "sapling-04",
+      "kind": "sapling",
+      "parent": "scene",
+      "asset": "sapling-04.glb",
+      "xyz_m": [
+        -0.3968,
+        26.43,
+        14.5582
+      ]
+    },
+    {
+      "id": "sculpture-bear",
+      "kind": "sculpture-bear",
+      "parent": "scene",
+      "asset": "sculpture-bear.glb",
+      "xyz_m": [
+        12.3,
+        31.737,
+        27.8
+      ]
+    },
+    {
+      "id": "sculpture-bee",
+      "kind": "sculpture-bee",
+      "parent": "scene",
+      "asset": "sculpture-bee.glb",
+      "xyz_m": [
+        1.3,
+        27.763,
+        8.0
+      ]
+    },
+    {
+      "id": "sculpture-wave",
+      "kind": "sculpture-wave",
+      "parent": "scene",
+      "asset": "sculpture-wave.glb",
+      "xyz_m": [
+        3.1,
+        26.252,
+        13.425
+      ]
+    },
+    {
+      "id": "shrub-01",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        -10.4231,
+        26.4023,
+        11.3763
+      ]
+    },
+    {
+      "id": "shrub-02",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -11.4986,
+        26.9572,
+        12.621
+      ]
+    },
+    {
+      "id": "shrub-03",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        -10.1693,
+        27.0762,
+        13.8253
+      ]
+    },
+    {
+      "id": "shrub-04",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        0.5786,
+        26.4533,
+        16.4019
+      ]
+    },
+    {
+      "id": "shrub-05",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        -27.7895,
+        26.808,
+        -16.5938
+      ]
+    },
+    {
+      "id": "shrub-06",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        -18.3272,
+        25.7608,
+        -12.577
+      ]
+    },
+    {
+      "id": "shrub-07",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        -14.9054,
+        25.71,
+        -9.4204
+      ]
+    },
+    {
+      "id": "shrub-08",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        -25.3913,
+        27.1502,
+        -3.7857
+      ]
+    },
+    {
+      "id": "shrub-09",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        -24.1744,
+        26.8664,
+        -1.2208
+      ]
+    },
+    {
+      "id": "shrub-10",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-10.glb",
+      "xyz_m": [
+        -8.6021,
+        26.224,
+        8.7883
+      ]
+    },
+    {
+      "id": "shrub-11",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-11.glb",
+      "xyz_m": [
+        -6.7759,
+        31.7038,
+        26.3735
+      ]
+    },
+    {
+      "id": "shrub-12",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-12.glb",
+      "xyz_m": [
+        -3.9865,
+        32.1909,
+        27.955
+      ]
+    },
+    {
+      "id": "shrub-13",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-13.glb",
+      "xyz_m": [
+        0.0037,
+        32.0777,
+        27.9998
+      ]
+    },
+    {
+      "id": "shrub-14",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-14.glb",
+      "xyz_m": [
+        1.9885,
+        29.9864,
+        23.4005
+      ]
+    },
+    {
+      "id": "shrub-15",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-15.glb",
+      "xyz_m": [
+        -1.9826,
+        30.5933,
+        24.3747
+      ]
+    },
+    {
+      "id": "shrub-16",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-16.glb",
+      "xyz_m": [
+        47.0954,
+        31.06,
+        22.3569
+      ]
+    },
+    {
+      "id": "shrub-17",
+      "kind": "shrub",
+      "parent": "scene",
+      "asset": "shrub-17.glb",
+      "xyz_m": [
+        -27.3879,
+        29.2604,
+        9.9887
+      ]
+    },
+    {
+      "id": "slatted-bin",
+      "kind": "slatted-bin",
+      "parent": "scene",
+      "asset": "slatted-bin.glb",
+      "xyz_m": [
+        -20.1,
+        25.9878,
+        -17.8
+      ]
+    },
+    {
+      "id": "standing-stone",
+      "kind": "standing-stone",
+      "parent": "scene",
+      "asset": "standing-stone.glb",
+      "xyz_m": [
+        -16.3637,
+        25.301,
+        -14.7307
+      ]
+    },
+    {
+      "id": "stone-bench",
+      "kind": "stone-bench",
+      "parent": "scene",
+      "asset": "stone-bench.glb",
+      "xyz_m": [
+        -11.7284,
+        24.4448,
+        -20.3187
+      ]
+    },
+    {
+      "id": "stone-house",
+      "kind": "stone-house",
+      "parent": "scene",
+      "asset": "stone-house.glb",
+      "xyz_m": [
+        46.05,
+        22.15,
+        -8.8871
+      ]
+    },
+    {
+      "id": "stream",
+      "kind": "stream",
+      "parent": "scene",
+      "asset": "stream.glb",
+      "xyz_m": [
+        -3.5339,
+        23.098,
+        -9.8246
+      ]
+    },
+    {
+      "id": "stream.water",
+      "kind": "water",
+      "parent": "stream",
+      "asset": "stream.glb",
+      "xyz_m": [
+        -3.5339,
+        23.098,
+        -9.8246
+      ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "tree-01",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-01.glb",
+      "xyz_m": [
+        11.8683,
+        23.7783,
+        -19.5986
+      ]
+    },
+    {
+      "id": "tree-02",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-02.glb",
+      "xyz_m": [
+        18.7337,
+        23.4801,
+        -24.2627
+      ]
+    },
+    {
+      "id": "tree-03",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-03.glb",
+      "xyz_m": [
+        -37.0022,
+        33.2728,
+        30.1485
+      ]
+    },
+    {
+      "id": "tree-04",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-04.glb",
+      "xyz_m": [
+        -21.4919,
+        32.8459,
+        32.9264
+      ]
+    },
+    {
+      "id": "tree-05",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-05.glb",
+      "xyz_m": [
+        33.7809,
+        23.4434,
+        -2.1725
+      ]
+    },
+    {
+      "id": "tree-06",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-06.glb",
+      "xyz_m": [
+        36.7441,
+        26.3805,
+        13.1087
+      ]
+    },
+    {
+      "id": "tree-07",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-07.glb",
+      "xyz_m": [
+        24.2094,
+        30.7197,
+        23.4571
+      ]
+    },
+    {
+      "id": "tree-08",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-08.glb",
+      "xyz_m": [
+        -24.285,
+        30.5236,
+        18.2509
+      ]
+    },
+    {
+      "id": "tree-09",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-09.glb",
+      "xyz_m": [
+        -37.7952,
+        33.0836,
+        18.5281
+      ]
+    },
+    {
+      "id": "tree-10",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-10.glb",
+      "xyz_m": [
+        -13.2484,
+        32.4918,
+        30.0142
+      ]
+    },
+    {
+      "id": "tree-11",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-11.glb",
+      "xyz_m": [
+        43.6967,
+        26.4741,
+        12.2189
+      ]
+    },
+    {
+      "id": "tree-12",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-12.glb",
+      "xyz_m": [
+        46.9862,
+        24.0573,
+        -2.0896
+      ]
+    },
+    {
+      "id": "tree-13",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-13.glb",
+      "xyz_m": [
+        -48.9323,
+        33.3264,
+        2.5524
+      ]
+    },
+    {
+      "id": "tree-14",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-14.glb",
+      "xyz_m": [
+        -55.7587,
+        33.706,
+        2.0232
+      ]
+    },
+    {
+      "id": "tree-15",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-15.glb",
+      "xyz_m": [
+        -48.7553,
+        33.6385,
+        16.3865
+      ]
+    },
+    {
+      "id": "tree-16",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-16.glb",
+      "xyz_m": [
+        -32.7551,
+        30.0793,
+        6.6293
+      ]
+    },
+    {
+      "id": "tree-17",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-17.glb",
+      "xyz_m": [
+        49.1851,
+        28.5134,
+        16.2258
+      ]
+    },
+    {
+      "id": "tree-18",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-18.glb",
+      "xyz_m": [
+        -41.5788,
+        30.9676,
+        -2.3667
+      ]
+    },
+    {
+      "id": "tree-19",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-19.glb",
+      "xyz_m": [
+        11.0909,
+        25.5694,
+        6.9154
+      ]
+    },
+    {
+      "id": "tree-20",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-20.glb",
+      "xyz_m": [
+        2.1368,
+        25.3406,
+        -5.4001
+      ]
+    },
+    {
+      "id": "tree-21",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-21.glb",
+      "xyz_m": [
+        36.9817,
+        23.6293,
+        -0.4089
+      ]
+    },
+    {
+      "id": "tree-22",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-22.glb",
+      "xyz_m": [
+        40.8431,
+        23.2719,
+        -21.2687
+      ]
+    },
+    {
+      "id": "tree-23",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-23.glb",
+      "xyz_m": [
+        43.4941,
+        23.4504,
+        -16.3933
+      ]
+    },
+    {
+      "id": "tree-24",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-24.glb",
+      "xyz_m": [
+        12.6828,
+        26.1836,
+        14.9751
+      ]
+    },
+    {
+      "id": "tree-25",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-25.glb",
+      "xyz_m": [
+        8.2387,
+        26.4873,
+        17.0848
+      ]
+    },
+    {
+      "id": "tree-26",
+      "kind": "tree",
+      "parent": "scene",
+      "asset": "tree-26.glb",
+      "xyz_m": [
+        5.3972,
+        26.345,
+        16.6578
+      ]
+    },
+    {
+      "id": "utility-pole",
+      "kind": "utility-pole",
+      "parent": "scene",
+      "asset": "utility-pole.glb",
+      "xyz_m": [
+        45.3564,
+        23.5019,
+        -4.6906
+      ]
+    },
+    {
+      "id": "waterfall-01",
+      "kind": "waterfall",
+      "parent": "scene",
+      "asset": "waterfall-01.glb",
+      "xyz_m": [
+        -7.2982,
+        25.27,
+        15.3049
+      ]
+    },
+    {
+      "id": "waterfall-01.water",
+      "kind": "water",
+      "parent": "waterfall-01",
+      "asset": "waterfall-01.glb",
+      "xyz_m": [
+        -7.2982,
+        25.27,
+        15.3049
+      ]
+    },
+    {
+      "id": "waterfall-02",
+      "kind": "waterfall",
+      "parent": "scene",
+      "asset": "waterfall-02.glb",
+      "xyz_m": [
+        3.3145,
+        26.8,
+        19.95
+      ]
+    },
+    {
+      "id": "waterfall-02.water",
+      "kind": "water",
+      "parent": "waterfall-02",
+      "asset": "waterfall-02.glb",
+      "xyz_m": [
+        3.3145,
+        26.8,
+        19.95
+      ]
+    },
+    {
+      "id": "waterfall-03",
+      "kind": "waterfall",
+      "parent": "scene",
+      "asset": "waterfall-03.glb",
+      "xyz_m": [
+        18.2162,
+        28.12,
+        20.85
+      ]
+    },
+    {
+      "id": "waterfall-03.water",
+      "kind": "water",
+      "parent": "waterfall-03",
+      "asset": "waterfall-03.glb",
+      "xyz_m": [
+        18.2162,
+        28.12,
+        20.85
+      ]
+    },
+    {
+      "id": "waterfall-04",
+      "kind": "waterfall",
+      "parent": "scene",
+      "asset": "waterfall-04.glb",
+      "xyz_m": [
+        28.4,
+        28.77,
+        21.0882
+      ]
+    },
+    {
+      "id": "waterfall-04.water",
+      "kind": "water",
+      "parent": "waterfall-04",
+      "asset": "waterfall-04.glb",
+      "xyz_m": [
+        28.4,
+        28.77,
+        21.0882
+      ]
+    },
+    {
+      "id": "west-paths",
+      "kind": "west-paths",
+      "parent": "scene",
+      "asset": "west-paths.glb",
+      "xyz_m": [
+        -31.3066,
+        27.7257,
+        18.125
+      ]
+    },
+    {
+      "id": "winding-stairs",
+      "kind": "winding-stairs",
+      "parent": "scene",
+      "asset": "winding-stairs.glb",
+      "xyz_m": [
+        12.65,
+        25.15,
+        20.3845
+      ]
+    }
+  ]
+}

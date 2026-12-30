@@ -8,6 +8,7 @@ use three_d_asset::{Node, Scene};
 pub struct Item {
     pub label: String,
     pub cpu: CpuModel,
+    pub surfaces: Vec<Surface>,
     pub bounds: Bounds,
     pub shift: Vec3,
     pub count: usize,
@@ -27,21 +28,34 @@ fn find(nodes: &[Node], name: &str) -> Option<Node> {
     None
 }
 
-// Propagate the GLB node role to its primitives before flattening the scene.
-fn mark_ground(nodes: &mut [Node], parent_ground: bool) {
+// glTF primitives are anonymous children of the named scene nodes. Preserve
+// the owning node in the same traversal order as Scene -> CpuModel.
+#[derive(Clone, Default)]
+pub struct Surface {
+    pub name: String,
+    pub water: bool,
+    pub ground: bool,
+}
+
+fn surfaces(nodes: &[Node], parent: &Surface, output: &mut Vec<Surface>) {
     for node in nodes {
-        let ground = parent_ground
-            || node.name == "terrain"
-            || node.name.ends_with("-paths")
-            || node.name.ends_with("-stairs")
-            || matches!(
-                node.name.as_str(),
-                "brick-steps" | "pool-crossing" | "brick-bridge" | "bridge-01"
-            );
-        mark_ground(&mut node.children, ground);
-        if ground {
-            node.name = "walkable".into();
+        if node.geometry.is_some() {
+            output.push(parent.clone());
+            continue;
         }
+        let surface = Surface {
+            name: node.name.clone(),
+            water: parent.water || node.name.strip_suffix(".water").is_some(),
+            ground: parent.ground
+                || node.name == "terrain"
+                || node.name.ends_with("-paths")
+                || node.name.ends_with("-stairs")
+                || matches!(
+                    node.name.as_str(),
+                    "brick-steps" | "pool-crossing" | "brick-bridge" | "bridge-01"
+                ),
+        };
+        surfaces(&node.children, &surface, output);
     }
 }
 
@@ -57,16 +71,6 @@ fn srgb(byte: u8) -> u8 {
     (encoded * 255.).round() as u8
 }
 
-fn mark_water(nodes: &mut [Node], inherited: bool) {
-    for node in nodes {
-        let water = inherited || node.name.strip_suffix(".water").is_some();
-        mark_water(&mut node.children, water);
-        if water {
-            node.name = "mft-water".into();
-        }
-    }
-}
-
 fn read(file: &Source, node: Option<&str>) -> Result<Item> {
     let bytes = std::fs::read(&file.path)?;
     ensure!(
@@ -79,15 +83,17 @@ fn read(file: &Source, node: Option<&str>) -> Result<Item> {
             vec![find(&scene.children, name).with_context(|| format!("no node named {name}"))?];
     }
     let parcel = node.is_none() && find(&scene.children, "terrain").is_some();
-    if parcel {
-        mark_ground(&mut scene.children, false);
-    }
-    mark_water(&mut scene.children, false);
+    let mut roles = Vec::new();
+    surfaces(&scene.children, &Surface::default(), &mut roles);
     let mut count = 0;
     let mut cpu: CpuModel = scene.into();
     let mut bounds = Bounds::EMPTY;
     let mut triangles = Vec::new();
-    for part in &mut cpu.geometries {
+    ensure!(
+        roles.len() == cpu.geometries.len(),
+        "missing primitive metadata"
+    );
+    for (part, role) in cpu.geometries.iter_mut().zip(&roles) {
         let CpuGeometry::Triangles(mesh) = &mut part.geometry else {
             continue;
         };
@@ -124,15 +130,17 @@ fn read(file: &Source, node: Option<&str>) -> Result<Item> {
         bounds.expand(&points);
         mesh.for_each_triangle(|a, b, c| {
             count += 1;
-            if part.name != "mft-water" && (!parcel || part.name == "walkable") {
+            if !role.water && (!parcel || role.ground) {
                 triangles.push([points[a], points[b], points[c]]);
             }
         });
     }
-    ensure!(!triangles.is_empty(), "model contains no triangle meshes");
+    // A water-only selection is visible even though it has no collision floor.
+    ensure!(count > 0, "model contains no triangle meshes");
     Ok(Item {
         label: node.unwrap_or(&file.label).to_owned(),
         cpu,
+        surfaces: roles,
         bounds,
         triangles,
         count,
@@ -206,6 +214,7 @@ mod tests {
             count: 1,
             shift: vec3(0., 0., 0.),
             triangles: vec![triangle],
+            surfaces: vec![],
             cpu: CpuModel {
                 name: String::new(),
                 materials: vec![],

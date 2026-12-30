@@ -1,0 +1,307 @@
+//! Local, rebuildable scene index alongside the user's persistent feedback.
+use crate::store;
+use anyhow::{Context, Result, ensure};
+use rusqlite::{Connection, params};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    collections::HashSet,
+    fs,
+    path::{Path, PathBuf},
+};
+
+pub const FILE: &str = "parcel-index.json";
+
+#[derive(Deserialize)]
+struct Index {
+    schema: u32,
+    parcel: Parcel,
+    bounds: [f64; 4],
+    nodes: Vec<Node>,
+}
+
+#[derive(Deserialize)]
+struct Parcel {
+    id: String,
+    name: String,
+    version: String,
+}
+
+#[derive(Deserialize)]
+struct Node {
+    id: String,
+    kind: String,
+    asset: String,
+    parent: Option<String>,
+    xyz_m: Option<[f64; 3]>,
+}
+
+fn discover(path: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
+    if path.is_file() {
+        files.push(path.to_owned());
+        return Ok(());
+    }
+    let index = path.join(FILE);
+    if index.is_file() {
+        files.push(index);
+    }
+    for entry in fs::read_dir(path)? {
+        let entry = entry?;
+        if entry.file_type()?.is_dir() {
+            discover(&entry.path(), files)?;
+        }
+    }
+    Ok(())
+}
+
+fn schema(db: &Connection) -> Result<()> {
+    db.execute_batch(
+        "
+        PRAGMA foreign_keys = ON;
+        CREATE TABLE IF NOT EXISTS parcels (
+            id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, version TEXT NOT NULL,
+            index_json TEXT NOT NULL CHECK(json_valid(index_json))
+        );
+        CREATE TABLE IF NOT EXISTS parcel_packs (
+            parcel_id TEXT PRIMARY KEY NOT NULL, directory TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS parcel_nodes (
+            parcel_id TEXT NOT NULL REFERENCES parcels(id) ON DELETE CASCADE,
+            id TEXT NOT NULL, kind TEXT NOT NULL, asset TEXT NOT NULL,
+            parent TEXT, x_m REAL, y_m REAL, z_m REAL,
+            PRIMARY KEY(parcel_id,id),
+            FOREIGN KEY(parcel_id,parent) REFERENCES parcel_nodes(parcel_id,id)
+                DEFERRABLE INITIALLY DEFERRED
+        );
+        CREATE INDEX IF NOT EXISTS parcel_parents ON parcel_nodes(parcel_id,parent);
+        CREATE VIEW IF NOT EXISTS parcel_edges AS
+            SELECT parcel_id,parent AS source,'contains' AS relation,id AS target
+            FROM parcel_nodes WHERE parent IS NOT NULL;
+        CREATE VIRTUAL TABLE IF NOT EXISTS parcel_fts USING fts5(
+            parcel_id, name, node, kind, asset, tokenize='porter unicode61'
+        );
+    ",
+    )?;
+    Ok(())
+}
+
+fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>) -> Result<()> {
+    let index: Index = serde_json::from_str(text)?;
+    ensure!(index.schema == 1, "unsupported schema {}", index.schema);
+    let [west, south, east, north] = index.bounds;
+    ensure!(
+        -180. <= west
+            && west <= east
+            && east <= 180.
+            && -90. <= south
+            && south <= north
+            && north <= 90.,
+        "invalid geographic bounds"
+    );
+    let Parcel { id, name, version } = index.parcel;
+    ensure!(
+        !id.trim().is_empty() && !name.trim().is_empty() && !version.trim().is_empty(),
+        "missing parcel metadata"
+    );
+    ensure!(seen.insert(id.clone()), "duplicate parcel {id}");
+    let dir = file
+        .canonicalize()?
+        .parent()
+        .context("index directory")?
+        .to_owned();
+    if dir.join("scene.glb").is_file() {
+        db.execute(
+            "INSERT OR REPLACE INTO parcel_packs VALUES(?,?)",
+            params![id, dir.to_str().context("non-UTF8 directory")?],
+        )?;
+    }
+    if db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM parcels WHERE id=? AND index_json=?)",
+        params![id, text],
+        |r| r.get::<_, bool>(0),
+    )? {
+        return Ok(());
+    }
+    db.execute("DELETE FROM parcel_fts WHERE parcel_id=?1", [&id])?;
+    db.execute("DELETE FROM parcels WHERE id=?1", [&id])?;
+    db.execute(
+        "INSERT INTO parcels(id,name,version,index_json) VALUES(?,?,?,?)",
+        params![id, name, version, text],
+    )?;
+    let mut insert = db.prepare("INSERT INTO parcel_nodes(parcel_id,id,kind,asset,parent,x_m,y_m,z_m) VALUES(?,?,?,?,?,?,?,?)")?;
+    for node in &index.nodes {
+        ensure!(
+            !node.id.trim().is_empty()
+                && !node.kind.trim().is_empty()
+                && !node.asset.trim().is_empty(),
+            "invalid node metadata"
+        );
+        ensure!(
+            (node.id == "scene") == node.parent.is_none(),
+            "invalid parent for {}",
+            node.id
+        );
+        let [x, y, z] = node.xyz_m.unwrap_or_default();
+        insert.execute(params![
+            id,
+            node.id,
+            node.kind,
+            node.asset,
+            node.parent,
+            x,
+            y,
+            z
+        ])?;
+    }
+    let reachable: i64 = db.query_row(
+        "WITH RECURSIVE tree(id) AS (
+        SELECT id FROM parcel_nodes WHERE parcel_id=?1 AND id='scene'
+        UNION ALL SELECT target FROM parcel_edges JOIN tree ON source=tree.id WHERE parcel_id=?1
+    ) SELECT count(*) FROM tree",
+        [&id],
+        |r| r.get(0),
+    )?;
+    ensure!(
+        reachable > 0 && reachable == i64::try_from(index.nodes.len())?,
+        "missing scene, dangling parent or cycle in {id}"
+    );
+    db.execute(
+        "INSERT INTO parcel_fts(parcel_id,name,node,kind,asset)
+        SELECT parcel_id,?2,id,kind,asset FROM parcel_nodes WHERE parcel_id=?1",
+        params![id, name],
+    )?;
+    Ok(())
+}
+
+pub fn import(root: &Path, path: &Path) -> Result<usize> {
+    let mut files = Vec::new();
+    discover(path, &mut files)?;
+    ensure!(
+        !files.is_empty(),
+        "no {FILE} found under {}",
+        path.display()
+    );
+    let mut db = store::connect(root)?;
+    schema(&db)?;
+    let tx = db.transaction()?;
+    let mut seen = HashSet::new();
+    for file in files {
+        replace(
+            &tx,
+            &file,
+            &fs::read_to_string(&file).with_context(|| file.display().to_string())?,
+            &mut seen,
+        )
+        .with_context(|| format!("Invalid parcel index {}", file.display()))?;
+    }
+    tx.commit()?;
+    Ok(seen.len())
+}
+
+pub fn search(root: &Path, query: &str) -> Result<Value> {
+    let db = store::reader(root)?;
+    let mut stmt = db.prepare(
+        "SELECT f.parcel_id,f.name,f.node,f.kind,f.asset,n.parent,n.x_m,n.y_m,n.z_m
+        FROM parcel_fts f JOIN parcel_nodes n ON n.parcel_id=f.parcel_id AND n.id=f.node
+        WHERE parcel_fts MATCH ?1 ORDER BY rank, f.parcel_id, f.node LIMIT 50",
+    )?;
+    let rows = stmt.query_map([query],|r| Ok(json!({
+        "parcel":r.get::<_,String>(0)?, "name":r.get::<_,String>(1)?,
+        "node":r.get::<_,String>(2)?, "kind":r.get::<_,String>(3)?, "asset":r.get::<_,String>(4)?,
+        "parent":r.get::<_,Option<String>>(5)?, "xyz_m":[r.get::<_,f64>(6)?,r.get::<_,f64>(7)?,r.get::<_,f64>(8)?]
+    })))?;
+    Ok(Value::Array(rows.collect::<rusqlite::Result<_>>()?))
+}
+
+pub fn try_import(root: &Path, path: &Path) {
+    if let Err(err) = import(root, path) {
+        log::warn!("Cannot index {}: {err:#}", path.display());
+    }
+}
+
+pub fn initialize(root: &Path) -> Result<()> {
+    schema(&store::connect(root)?)?;
+    Ok(())
+}
+
+pub fn local(root: &Path) {
+    let path = Path::new("parcels");
+    if path.is_dir() {
+        try_import(root, path);
+    }
+    for dir in ["dist", "target/game"] {
+        let file = Path::new(dir).join(FILE);
+        if file.is_file() {
+            try_import(root, &file);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repository_indexes_match_manifests() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../parcels");
+        let count = import(root.path(), &source)?;
+        let mut manifests = 0;
+        for dir in fs::read_dir(&source)? {
+            check_manifests(&dir?.path(), &mut manifests)?;
+        }
+        assert_eq!(count, manifests);
+        let matches = search(root.path(), "Washington AND node:\"stream.water\"")?;
+        assert_eq!(matches[0]["parent"], "stream");
+        Ok(())
+    }
+
+    fn check_manifests(path: &Path, count: &mut usize) -> Result<()> {
+        if path.is_dir() {
+            for entry in fs::read_dir(path)? {
+                check_manifests(&entry?.path(), count)?;
+            }
+        } else if path.ends_with("manifest.json") {
+            let index: Value = serde_json::from_slice(&fs::read(path.with_file_name(FILE))?)?;
+            let manifest: Value = serde_json::from_slice(&fs::read(path)?)?;
+            assert_eq!(index["parcel"], manifest);
+            *count += 1;
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn scoped_refresh_and_rollback() -> Result<()> {
+        let data = tempfile::tempdir()?;
+        let root = data.path();
+        let source = tempfile::tempdir()?;
+        let mut doc = json!({"schema":1,"bounds":[0,0,1,1],
+            "parcel":{"id":"a","name":"Park","version":"1"},
+            "nodes":[{"id":"bench","kind":"seat","parent":"scene","asset":"bench.glb","xyz_m":[1,2,3]},
+                     {"id":"scene","kind":"scene","asset":"scene.glb"}]});
+        for id in ["a", "b"] {
+            let dir = source.path().join(id);
+            fs::create_dir(&dir)?;
+            doc["parcel"]["id"] = json!(id);
+            fs::write(dir.join(FILE), doc.to_string())?;
+        }
+        assert_eq!(import(root, source.path())?, 2);
+        assert_eq!(import(root, source.path())?, 2);
+        assert_eq!(search(root, "seat")?.as_array().unwrap().len(), 2);
+        let file = source.path().join("b").join(FILE);
+        for parent in ["bench", "missing"] {
+            doc["nodes"][0]["parent"] = json!(parent);
+            fs::write(&file, doc.to_string())?;
+            assert!(import(root, source.path()).is_err());
+            assert_eq!(search(root, "seat")?.as_array().unwrap().len(), 2);
+        }
+        doc["nodes"].as_array_mut().unwrap().remove(0);
+        fs::write(&file, doc.to_string())?;
+        import(root, &file)?;
+        let matches = search(root, "seat")?;
+        assert_eq!(matches.as_array().unwrap().len(), 1);
+        assert_eq!(matches[0]["parcel"], "a");
+        assert_eq!(matches[0]["xyz_m"], json!([1.0, 2.0, 3.0]));
+        Ok(())
+    }
+}

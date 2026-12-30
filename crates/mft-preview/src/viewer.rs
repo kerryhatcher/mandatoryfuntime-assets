@@ -1,7 +1,11 @@
+mod marks;
+mod photos;
 use crate::navigation::{Command, Request, Route};
 use crate::{
     Source,
-    models::{self, Item},
+    browser::{Panel, Selection},
+    models::Item,
+    watch::{self, Update},
 };
 use mft_movement::{Controller, Input, Vec2 as Motion, Vec3 as Point};
 use std::{
@@ -30,6 +34,7 @@ const NEAR: f32 = 0.01;
 const FAR: f32 = 5000.;
 
 struct Part {
+    name: String,
     water: bool,
     alternate: PhysicalMaterial,
 }
@@ -55,10 +60,12 @@ impl World {
                 item.cpu
                     .geometries
                     .iter()
-                    .filter(|p| matches!(p.geometry, three_d::CpuGeometry::Triangles(_)))
+                    .zip(&item.surfaces)
+                    .filter(|(p, _)| matches!(p.geometry, three_d::CpuGeometry::Triangles(_)))
                     .zip(model.iter())
-                    .map(|(cpu, gpu)| Part {
-                        water: cpu.name == "mft-water",
+                    .map(|((_, role), gpu)| Part {
+                        name: role.name.clone(),
+                        water: role.water,
                         alternate: PhysicalMaterial {
                             albedo_texture: None,
                             normal_texture: None,
@@ -142,6 +149,8 @@ struct View {
     saving: Option<crate::feedback::Pending>,
     diagnostics: crate::diagnostics::Recorder,
     draft: Option<crate::feedback::Draft>,
+    browser: Option<Panel>,
+    load: Option<Selection>,
     logs: Option<crate::session::LogPanel>,
     scroll: f32,
     selected: Option<usize>,
@@ -152,6 +161,9 @@ struct View {
     resize_offset: Option<Motion>,
     keys: HashSet<Key>,
     dragging: bool,
+    press_at: Option<Motion>,
+    marks: marks::Marks,
+    photos: photos::Photos,
     delta: Motion,
     cursor: Option<Motion>,
 }
@@ -175,6 +187,8 @@ impl View {
             saving: None,
             diagnostics: crate::diagnostics::Recorder::new(),
             draft: None,
+            browser: None,
+            load: None,
             logs: None,
             scroll: 0.,
             selected: None,
@@ -185,11 +199,118 @@ impl View {
             resize_offset: None,
             keys: HashSet::new(),
             dragging: false,
+            press_at: None,
+            marks: marks::Marks::default(),
+            photos: photos::Photos::default(),
             delta: Motion::ZERO,
             cursor: None,
         };
         view.frame(world, None);
         view
+    }
+
+    fn panel_event(&mut self, event: &WindowEvent, control: &mut ControlFlow) -> bool {
+        if !self.pending
+            && self.draft.is_none()
+            && self.logs.is_none()
+            && self.browser.is_none()
+            && !self.photos.open
+        {
+            return false;
+        }
+        if matches!(event, WindowEvent::CloseRequested) {
+            *control = ControlFlow::Exit;
+        }
+        if self.photos.open
+            && let WindowEvent::KeyboardInput { input, .. } = event
+            && input.state == State::Pressed
+        {
+            match input.virtual_keycode {
+                Some(Key::F4) => self.photos.open = false,
+                Some(Key::P) if self.photos.editing() && self.saving.is_none() => {
+                    self.photos.open = false;
+                    self.pending = true;
+                }
+                _ => {}
+            }
+        }
+        true
+    }
+
+    fn left_button(&mut self, state: State, window: &Window, control: &mut ControlFlow) {
+        self.resize_offset = None;
+        if state == State::Pressed && self.handle_frame(window, control) {
+            return;
+        }
+        if state == State::Pressed {
+            self.cancel_route("mouse press");
+            if let Some(pos) = self.cursor {
+                if self.keys.contains(&Key::LShift) || self.keys.contains(&Key::RShift) {
+                    let any_mesh = self.keys.contains(&Key::LAlt) || self.keys.contains(&Key::RAlt);
+                    self.marks.begin(pos, true, any_mesh);
+                } else {
+                    self.press_at = Some(pos);
+                }
+            }
+        } else {
+            self.marks.finish();
+            if let Some(pos) = self.press_at.take() {
+                self.marks.begin(pos, false, false);
+            }
+            self.dragging = false;
+        }
+    }
+
+    fn cursor_moved(&mut self, pos: Motion) {
+        self.marks.moving(pos);
+        let last = self.cursor.replace(pos);
+        if let Some(start) = self.press_at
+            && start.distance(pos) > 4.
+        {
+            self.press_at = None;
+            self.dragging = true;
+            self.delta += pos - start;
+        } else if let Some(last) = last
+            && self.dragging
+        {
+            self.delta += pos - last;
+        }
+    }
+
+    fn update_world(
+        &mut self,
+        update: Update,
+        gl: &Context,
+        world: &mut World,
+        status: &mut String,
+    ) {
+        let result = match update {
+            Update::Building => {
+                *status = "Rebuilding parcel…".into();
+                return;
+            }
+            Update::Failed(err) => Err(err),
+            Update::Ready(items, context) => World::new(gl, items).map(|next| (next, context)),
+        };
+        match result {
+            Ok((next, context)) => {
+                self.cancel_route("reload");
+                self.marks.clear();
+                self.press_at = None;
+                *world = next;
+                if let Some(context) = context {
+                    self.photos = photos::Photos::default();
+                    self.context = context;
+                    self.frame(world, None);
+                }
+                log::info!("Loaded {}", self.context["assets"]);
+                *status = "Loaded · Watching files".into();
+            }
+            Err(err) => {
+                log::error!("Load failed: {err:#}");
+                *status = "Load failed · keeping previous model · L for logs".into();
+            }
+        }
     }
 
     fn frame(&mut self, world: &World, index: Option<usize>) {
@@ -258,7 +379,10 @@ impl View {
         let floor = |x, z| world.floor(x, z, only);
         let editing = self.pending || self.draft.is_some();
         if matches!(cmd, Command::Teleport(_) | Command::Follow(_)) {
-            anyhow::ensure!(self.logs.is_none(), "Log search is open");
+            anyhow::ensure!(
+                self.logs.is_none() && self.browser.is_none() && !self.photos.open,
+                "Search is open"
+            );
             anyhow::ensure!(!editing, "Feedback editor is active");
             anyhow::ensure!(!self.manual_input(), "Manual input is active");
         }
@@ -277,6 +401,8 @@ impl View {
             }
         }
         Ok(serde_json::json!({
+            "photo_reference":self.photos.report(),
+            "annotations":self.marks.report(world,&self.context),
             "scene": self.context, "camera": self.camera_record(world),
             "selected_index": self.selected,"isolated":self.isolated,
             "display":self.display(world),"saving":self.saving.is_some(),"logs_open":self.logs.is_some(),"feedback_open":editing,"path": self.route.as_ref().map(Route::status),
@@ -286,6 +412,7 @@ impl View {
 
     fn manual_input(&self) -> bool {
         self.dragging
+            || self.marks.busy()
             || self.scroll != 0.
             || self.delta != Motion::ZERO
             || self.keys.iter().any(|k| {
@@ -369,6 +496,7 @@ impl View {
         };
         match job.join() {
             Ok((_, Ok(id))) => {
+                self.marks.clear();
                 log::info!("Saved feedback {id}");
                 *status = format!("Saved {id} · $mft-feedback");
             }
@@ -377,6 +505,8 @@ impl View {
                 draft.failed(&err);
                 self.draft = Some(draft);
                 self.logs = None;
+                self.browser = None;
+                self.photos.open = false;
                 self.keys.clear();
                 self.dragging = false;
                 self.cancel_route("save error");
@@ -405,7 +535,12 @@ impl View {
             self.finish_save(status);
         }
         world.textures(self.textures);
-        let (eye, target) = if self.pending || self.draft.is_some() {
+        let (eye, target) = if self.pending
+            || self.draft.is_some()
+            || self.browser.is_some()
+            || self.photos.open
+            || self.marks.busy()
+        {
             let eye = self.player.eye();
             (vector(eye), vector(eye + self.player.direction()))
         } else {
@@ -426,6 +561,11 @@ impl View {
             NEAR,
             FAR,
         );
+        let only = self.only();
+        if let Err(err) = self.marks.update(world, frame, &cam, only, self.water) {
+            log::error!("Picking failed: {err}");
+            *status = "Could not select surface".into();
+        }
         let sky = AmbientLight::new(&frame.context, 0.65, Srgba::WHITE);
         let sun = DirectionalLight::new(
             &frame.context,
@@ -449,6 +589,8 @@ impl View {
             }
         }
         drop(screen);
+        self.photos.draw(frame, &cam, world.items[0].shift);
+        self.marks.draw(world, frame, &cam, only, self.water);
         let overlay = Instant::now();
         self.panels(world, frame, gui, status);
         self.diagnostics.frame(start, scene, overlay, self.pending);
@@ -463,7 +605,12 @@ impl View {
         gui: &mut GUI,
         status: &mut String,
     ) {
-        if self.hud || self.draft.is_some() || self.logs.is_some() {
+        if self.hud
+            || self.draft.is_some()
+            || self.logs.is_some()
+            || self.browser.is_some()
+            || self.photos.open
+        {
             let mut result = None;
             if let Some(draft) = &mut self.draft {
                 draft.buffer_early_text(&mut frame.events);
@@ -474,11 +621,27 @@ impl View {
                 frame.viewport,
                 frame.device_pixel_ratio,
                 |ui| {
-                    if self.hud {
+                    if self.hud && !self.photos.open {
                         self.overlay(world, ui, status);
+                    }
+                    if self.photos.open {
+                        self.photos.panel(
+                            ui,
+                            &frame.context,
+                            world,
+                            &mut self.player,
+                            self.marks.last_hit(),
+                        );
                     }
                     if let Some(draft) = &mut self.draft {
                         result = draft.editor(ui);
+                    }
+                    if self
+                        .browser
+                        .as_mut()
+                        .is_some_and(|panel| panel.show(ui, &mut self.load))
+                    {
+                        self.browser = None;
                     }
                     if self.logs.as_mut().is_some_and(|logs| logs.show(ui)) {
                         self.logs = None;
@@ -501,6 +664,7 @@ impl View {
     }
     fn capture(&mut self, world: &World, frame: &FrameInput) {
         let mut meta = self.context.clone();
+        meta["annotations"] = self.marks.report(world, &meta);
         meta["camera"] = self.camera_record(world);
         meta["hud"] = self.hud.into();
         meta["selected_index"] = serde_json::json!(self.selected);
@@ -517,7 +681,14 @@ impl View {
             "fly_m_s":settings.fly,"fast_fly_m_s":settings.fly_fast,
             "mouse_sensitivity":settings.mouse_sensitivity
         });
-        self.draft = Some(crate::feedback::Draft::new(frame, meta));
+        if let Some(photo) = self.photos.report() {
+            meta["photo_reference"] = photo;
+        }
+        self.draft = Some(crate::feedback::Draft::new(
+            frame,
+            meta,
+            self.photos.attachment(),
+        ));
     }
 
     fn camera_record(&self, world: &World) -> serde_json::Value {
@@ -706,6 +877,27 @@ impl View {
         );
         self.window_controls(painter, top, status);
         let bottom = area.bottom() - 16.;
+        let summary = self.marks.summary();
+        let hint = if summary.is_empty() {
+            "Click select   Shift+click add   Shift+drag paint".to_owned()
+        } else {
+            format!("{summary}   ·   Backspace undo   Esc clear")
+        };
+        painter.rect_filled(
+            Rect::from_min_max(
+                pos2(18., bottom - 87.),
+                pos2(area.right() - 18., bottom - 60.),
+            ),
+            6.,
+            bg,
+        );
+        painter.text(
+            pos2(35., bottom - 73.),
+            Align2::LEFT_CENTER,
+            hint,
+            FontId::proportional(14.),
+            accent,
+        );
         painter.rect_filled(
             Rect::from_min_max(pos2(18., bottom - 58.), pos2(area.right() - 18., bottom)),
             8.,
@@ -720,7 +912,7 @@ impl View {
             Color32::WHITE,
         );
         let on = |b: bool| if b { "on" } else { "off" };
-        painter.text(pos2(35.,bottom-18.),Align2::LEFT_CENTER,format!("Tab Next   I Solo   Home Frame all   G Grid   R Reload   H HUD   L Logs    1 Textures {}    2 Water {}",on(self.textures),on(self.water)),FontId::proportional(13.),dim);
+        painter.text(pos2(35.,bottom-18.),Align2::LEFT_CENTER,format!("F3 Search   F4 Photos   Tab Next   I Solo   Home Frame all   G Grid   R Reload   H HUD   L Logs    1 Textures {}    2 Water {}",on(self.textures),on(self.water)),FontId::proportional(13.),dim);
         {
             let c = area.center();
             for d in [vec2(5., 0.), vec2(0., 5.)] {
@@ -728,37 +920,6 @@ impl View {
             }
         }
     }
-}
-
-fn watch(
-    files: Vec<Source>,
-    node: Option<String>,
-) -> (mpsc::Sender<()>, mpsc::Receiver<anyhow::Result<Vec<Item>>>) {
-    let (reload, signals) = mpsc::channel();
-    let (updates, receive) = mpsc::channel();
-    thread::spawn(move || {
-        let stamps = || {
-            files
-                .iter()
-                .map(|f| f.path.metadata().and_then(|m| m.modified()).ok())
-                .collect::<Vec<_>>()
-        };
-        let mut last = stamps();
-        loop {
-            let request = signals.recv_timeout(Duration::from_millis(400));
-            if matches!(request, Err(mpsc::RecvTimeoutError::Disconnected)) {
-                break;
-            }
-            let current = stamps();
-            if request.is_ok() || current != last {
-                last = current;
-                if updates.send(models::load(&files, node.as_deref())).is_err() {
-                    break;
-                }
-            }
-        }
-    });
-    (reload, receive)
 }
 
 #[expect(
@@ -772,21 +933,22 @@ fn event(
     key_event: &WindowEvent,
     now: Duration,
     control: &mut ControlFlow,
-    reload: &mpsc::Sender<()>,
+    reload: &mpsc::Sender<Option<Selection>>,
 ) {
-    if view.pending || view.draft.is_some() || view.logs.is_some() {
-        if matches!(key_event, WindowEvent::CloseRequested) {
-            *control = ControlFlow::Exit;
-        }
+    if view.panel_event(key_event, control) {
         return;
     }
     match key_event {
         WindowEvent::CloseRequested => *control = ControlFlow::Exit,
         WindowEvent::CursorLeft { .. } => {
+            view.marks.finish();
+            view.press_at = None;
             view.cursor = None;
             view.dragging = false;
         }
         WindowEvent::Focused(false) => {
+            view.marks.finish();
+            view.press_at = None;
             view.cursor = None;
             view.delta = Motion::ZERO;
             view.keys.clear();
@@ -808,13 +970,18 @@ fn event(
                         {
                             *control = ControlFlow::Exit;
                         }
+                        Key::Back => view.marks.undo(),
                         Key::Escape => {
+                            view.marks.clear();
+                            view.press_at = None;
                             view.cancel_route("Escape");
                             view.dragging = false;
                             view.resize_offset = None;
                             view.delta = Motion::ZERO;
                         }
-                        Key::P | Key::L => {
+                        Key::P | Key::L | Key::F3 | Key::F4 => {
+                            view.marks.finish();
+                            view.press_at = None;
                             view.cancel_route("opened panel");
                             view.delta = Motion::ZERO;
                             view.keys.clear();
@@ -822,12 +989,16 @@ fn event(
                             view.scroll = 0.;
                             if key == Key::P {
                                 view.pending = view.saving.is_none();
+                            } else if key == Key::F4 {
+                                view.photos.start(&view.context, world);
+                            } else if key == Key::F3 {
+                                view.browser = Some(Panel::default());
                             } else {
                                 view.logs = Some(crate::session::LogPanel::default());
                             }
                         }
                         Key::R => {
-                            let _ = reload.send(());
+                            let _ = reload.send(None);
                         }
                         _ => view.press(key, world, now),
                     }
@@ -839,25 +1010,14 @@ fn event(
             button: MouseButton::Left,
             ..
         } => {
-            view.resize_offset = None;
-            if *state == State::Pressed && view.handle_frame(window, control) {
-                return;
-            }
-            view.dragging = *state == State::Pressed;
-            if view.dragging {
-                view.cancel_route("mouse drag");
-            }
+            view.left_button(*state, window, control);
         }
         WindowEvent::CursorMoved { position, .. } => {
             let pos = Motion::new(position.x as f32, position.y as f32);
             if let Some(offset) = view.resize_offset {
                 View::resize_to_cursor(window, pos, offset);
             }
-            if let Some(last) = view.cursor.replace(pos)
-                && view.dragging
-            {
-                view.delta += pos - last;
-            }
+            view.cursor_moved(pos);
         }
         WindowEvent::MouseWheel { delta, .. } => {
             let ticks = match delta {
@@ -887,6 +1047,8 @@ fn resize(
         }
         WindowEvent::ScaleFactorChanged { new_inner_size, .. } => {
             view.resize_offset = None;
+            view.marks.finish();
+            view.press_at = None;
             view.cursor = None;
             view.delta = Motion::ZERO;
             Some(**new_inner_size)
@@ -916,7 +1078,7 @@ fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
 pub fn run(
     items: Vec<Item>,
     files: Vec<Source>,
-    node: Option<String>,
+    args: crate::Args,
     context: serde_json::Value,
     commands: mpsc::Receiver<Request>,
 ) -> anyhow::Result<()> {
@@ -939,15 +1101,18 @@ pub fn run(
     let mut gui = GUI::new(&gl);
     let mut world = World::new(&gl, items)?;
     let mut view = View::new(&world, !native_frame, context);
-    let (reload, updates) = watch(files, node);
+    let (reload, updates) = watch::start(files, args);
     let start = Instant::now();
-    let mut count = 0;
+
     let mut status = String::from("Watching files");
     events.run(move |ev, _, control| {
         let active = view.route.is_some()
             || view.dragging
+            || view.marks.busy()
             || view.draft.is_some()
             || view.logs.is_some()
+            || view.browser.is_some()
+            || view.photos.open
             || !view.keys.is_empty()
             || view.player.mode() == mft_movement::Mode::Landing;
         *control = ControlFlow::WaitUntil(
@@ -967,22 +1132,12 @@ pub fn run(
             Event::MainEventsCleared => window.request_redraw(),
             Event::RedrawRequested(_) => {
                 if !view.pending
+                    && !view.photos.open
+                    && !view.marks.busy()
                     && view.draft.is_none()
                     && let Ok(update) = updates.try_recv()
                 {
-                    match update.and_then(|items| World::new(&gl, items)) {
-                        Ok(next) => {
-                            view.cancel_route("reload");
-                            world = next;
-                            count += 1;
-                            log::info!("Reloaded preview {count}");
-                            status = format!("Reloaded {count}   /   Watching files");
-                        }
-                        Err(error) => {
-                            log::error!("Reload failed: {error:#}");
-                            status = "Reload failed · keeping last good model".into();
-                        }
-                    }
+                    view.update_world(update, &gl, &mut world, &mut status);
                 }
                 if let Ok((cmd, reply)) = commands.try_recv()
                     && !reply.is_closed()
@@ -996,6 +1151,10 @@ pub fn run(
                 let mut frame = frames.generate(&gl);
                 if frame.viewport.width > 0 && frame.viewport.height > 0 {
                     view.draw(&mut world, &mut frame, &mut gui, &mut status);
+                    if let Some(load) = view.load.take() {
+                        status = format!("Loading {}…", load.node);
+                        let _ = reload.send(Some(load));
+                    }
                     if let Err(err) = gl.swap_buffers() {
                         log::error!("Display error: {err}");
                         *control = ControlFlow::Exit;

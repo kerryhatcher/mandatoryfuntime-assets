@@ -18,7 +18,9 @@ You start in flight looking down at 35.3° from a 45° diagonal with a perspecti
 
 On Linux with Wayland, drag the top info bar to move between monitors. Press H to restore the bar if hidden. Drag the right or bottom edge to resize or use the minimize, maximize and close buttons at the top right.
 
-The viewer watches the loaded GLBs. Edit a model in your authoring tool and export over that file. For the procedural park, edit the recipe or manifest and run `just export` in a second terminal. The camera stays in place during reload. If an export is incomplete, the previous model remains visible. Press Home to reframe after a large change.
+Press **F3** to browse parcels and assets. Type a place, parcel ID, asset or node such as `Macon bench` or `stream.water`. Select a row and click **Load**, double-click the row, or press Enter. **Whole parcel** opens the complete scene. Loading a new selection frames it and updates the active feedback and MCP context.
+
+The viewer watches the loaded GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change runs the full park export via uv in the background, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
 
 | Control | Action |
 | --- | --- |
@@ -32,7 +34,12 @@ The viewer watches the loaded GLBs. Edit a model in your authoring tool and expo
 | 1 | Toggle material textures. Vertex colors and lighting remain visible. |
 | 2 | Toggle water and waterfall surfaces. Banks, bridges and basins stay visible. |
 | Ctrl+C | Quit from the terminal or the main viewport and finish any submitted save. |
-| P | Capture the preview and write feedback |
+| F3 | Search and load a parcel or asset. Esc closes search. |
+| F4 | Browse nearby walk photos or adjust the placed photo |
+| Click, Shift-click | Select a whole object, add or remove another object |
+| Shift-drag | Paint terrain, paths or water. Use Shift+Alt-drag to paint any mesh. |
+| Backspace, Esc | Remove the last mark or clear all marks in the viewport |
+| P | Capture the preview and write feedback with all marked targets |
 | R | Reload now |
 | L | Search the current preview’s logs |
 | Esc | Stop an agent path, cancel a drag, close log search or discard the feedback draft. Use the window close button to quit. |
@@ -41,9 +48,46 @@ The HUD and MCP `get_state` show both display switches. The number pad also work
 
 Models in a list stand side by side at their original scale. A parcel loads its complete `scene.glb` with internal placements intact. The viewer translates each whole model onto a common display floor. Walking follows the terrain, paths, steps and crossings in the park. Other models use their highest mesh surface, with a flat fallback outside. The viewer does not simulate the game’s walls, restricted areas or separate collision geometry.
 
-### Report a change from the preview
+### Parcel index
 
-1. Open the preview from this checkout and frame the problem. Press **P**. The viewer captures only its own rendered image before opening the editor. Movement and reloads pause while you type. The screenshot includes the HUD if visible.
+Each source parcel includes a versioned `parcel-index.json` beside its manifest. Schema 1 stores the manifest under `parcel`, WGS 84 bounds in west, south, east, north order, and `nodes` with local IDs, kinds, GLB filenames, parent IDs and scene pivots in metres. The root is `scene`. Child water nodes share their parent's GLB. Run `just export` after source changes and copy the generated index from `target/game` back beside the source manifest when it changes. Release checks compare both copies. The game ZIP and catalog carry the generated index.
+
+The interactive viewer and feedback server scan `parcels/`, `dist` and `target/game` at startup. The viewer also indexes opened game packs and catalog indexes when available. Import other unpacked packs recursively to make them available for local loading. A source index alone supports search without the GLBs.
+
+```sh
+just preview --import-parcels parcels
+just preview --search-parcels 'Washington AND node:"bridge-01"'
+```
+
+The MCP tool `search_parcels` accepts a `query` string using the same FTS5 syntax. Both return up to 50 ranked matches. Imports replace the included parcel IDs in one transaction and preserve other parcels and feedback. In `feedback.sqlite3`, `parcels.index_json` retains the original document, `parcel_nodes` uses the parcel and node IDs as a composite key, `parcel_edges` exposes directed containment links and `parcel_fts` indexes names, IDs, kinds and filenames.
+
+```sql
+SELECT p.name, e.source, e.relation, e.target, n.asset
+FROM parcel_edges e
+JOIN parcels p ON p.id = e.parcel_id
+JOIN parcel_nodes n ON n.parcel_id = e.parcel_id AND n.id = e.target
+WHERE e.source = 'stream';
+```
+
+## Match a field photo
+
+Open `just preview --parcel Q073-0648`, press **F4**, and choose **Match park sign**. This places IMG_7110 against the model using the bottom left of the nameplate and the foot of the fan. The viewer aligns those landmarks in the sign plane and moves the photo 8 cm toward the viewer to avoid flicker. It keeps the original image proportions. Perspective and shape differences remain visible. **Restore sign match** returns to that alignment.
+
+For other references, **F4** sorts the GIS walk photos by horizontal distance from your current camera. Browse the list or filter by number or date, then choose **Place at camera location**. The viewer converts EPSG:2240 coordinates through the local pack’s `placement.json`, uses the compass heading for yaw and starts the image center at eye height over the preview floor. GPS error is shown in metres. EXIF altitude, when available through ExifTool, is informational because the game has no sea-level datum.
+
+Drag or type the X, Y and Z positions in metres and rotations in degrees. Adjust width and opacity, use **View photo** to move the camera to the front, or **To selection** to center the photo on the last clicked point. **Esc** closes the controls and keeps the photo in the scene. Press **F4** to edit again, change photos or remove it. Changing assets clears the reference.
+
+Press **P** to include the image and pose in feedback. On submission, `reference.jpg` contains the selected image without EXIF. The report’s `photo_reference` retains its GIS identity, geocode, estimated accuracy, initial pose, sign match when applicable, adjusted pose and orientation axes. MCP `get_feedback` returns the reference alongside the screenshot. Treat both the report and its images as private.
+
+This feature uses a single local game-pack model, the running `mandatoryfuntime-gis` Podman container and read-only access to `walks.photos`. The preview resolves object keys under `~/.cache/mandatoryfuntime/research` or `MFT_RESEARCH_DIR`. Photos stay outside the source tree and release packs.
+
+## Report a change from the preview
+
+Click a solid object to highlight it in teal. Shift-click more objects to include them in the same report. A plain click replaces all marks. A plain drag still turns the camera. Selection follows the named GLB node, so grouped bank rocks select together.
+
+For several mounds, hold **Shift** and drag across one peak. Release the mouse, walk to the next peak, and repeat. Each orange stroke follows the visible surface where it started. **Backspace** removes the last mark. **Esc** in the viewport clears all marks. The editor shows the attachment counts. Cancelling the draft keeps the marks for revision. A successful save or model reload clears them.
+
+1. Frame the problem and press **P**. The viewer captures only its own rendered image before opening the editor. Movement and reloads pause while you type. The screenshot includes the HUD if visible.
 2. Describe the intended change. Click **Submit** to save a PNG and JSON with the text, camera pose, active assets, node, parcel and capture time. **Cancel** or **Esc** discards the draft. The viewer resumes while a worker saves the local report. Wait for the saved ID before starting another report. A failed write restores the draft for retry.
 3. In an agent session in this repository, invoke [`$mft-feedback`](.agents/skills/mft-feedback/SKILL.md) for the newest pending report, or include the ID printed by the viewer. For example, `$mft-feedback research my latest report and plan a Herdr handoff`. The skill examines the image, code, relevant sources and documentation, asks clarifying questions and saves a plan. Choose a direct herdr-core implementation handoff or a GitHub issue. It records the destination after successful delivery.
 
@@ -52,6 +96,8 @@ All checkouts share a per-user feedback store under `$XDG_DATA_HOME/mft-preview`
 Each new report includes the display switches and a `diagnostics` snapshot from the captured frame. Inspect `capture_stack` for the render thread’s call stack, `state` for scene and movement settings, `metrics` for Linux resident memory, peak memory and thread count, and `logs` for up to 30 recent session events. Unavailable counters are null. The last 60 frames of `profile_ns` measure wall time in update, scene submission and UI work. They exclude buffer swaps, idle time and screenshot encoding. These samples do not measure GPU completion or provide a continuous CPU profile.
 
 The interactive viewer sends a sampled frame every ten seconds and on **P** to the local OpenTelemetry collector using OTLP/HTTP protobuf. Find service `mft-preview` and the report’s `diagnostics.trace_id` in the collector’s trace destination. Each sample includes linked frame and phase spans, a fixed event name and timing and process gauges. Screenshot pixels, text, local logs, paths, camera data and stack frames stay local. Export is best effort with a bounded background queue. Set `OTEL_SDK_DISABLED=true` to disable it. The base URL defaults to `http://127.0.0.1:4318`. Only loopback HTTP values of `OTEL_EXPORTER_OTLP_ENDPOINT` are accepted. Configure downstream forwarding on the collector.
+
+The screenshot includes visible highlights even with the HUD hidden. The report and MCP `get_feedback` include all marks under `annotations.targets`, even when off camera. Each entry identifies the asset, its index in `assets`, the raw glTF node, the object ID and a 3D hit point. A stroke adds sampled surface points in `points_m` and a 0.35 m brush radius in `radius_m`. Coordinates use the original GLB space before preview layout. The SQLite `feedback_targets` view exposes each mark with its report ID and zero-based ordinal.
 
 The SQLite `camera` view joins to `feedback` by `id`. It exposes eye and feet XYZ, eye height above the feet, height above the viewer’s floor, floor Y, movement mode, direction, yaw, pitch, roll, projection, vertical field of view and clip distances. All distances are metres and angles are degrees. Outside the mesh the floor is the preview’s flat fallback. Older reports have NULL for missing values.
 

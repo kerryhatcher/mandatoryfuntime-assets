@@ -151,6 +151,8 @@ def release(tag, output):
         gis.mkdir()
         bounds = park.build(PACK, meta, game, gis)
         validate(game, gis, meta)
+        if (game / "parcel-index.json").read_bytes() != (PACK / "parcel-index.json").read_bytes():
+            raise ValueError("Refresh parcel-index.json from target/game after just export")
         common = {
             "LICENSE": ROOT / "LICENSE",
             "ATTRIBUTION.md": PACK / "ATTRIBUTION.md",
@@ -162,6 +164,7 @@ def release(tag, output):
                 "ground.bin",
                 "manifest.json",
                 "parcel.geojson",
+                "parcel-index.json",
                 "ATTRIBUTION.md",
             )
         ]

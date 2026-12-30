@@ -31,6 +31,7 @@ rmcp = { version = "3.17", default-features = false, features = ["macros", "tran
 serde = { version = "1", features = ["derive"] }
 base64 = "0.22"
 png = "0.18"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 tempfile = "3"
 rusqlite = { version = "0.44", features = ["bundled"] }
 

@@ -31,7 +31,7 @@ fn valid(id: &str) -> bool {
     id.len() == 20 && id.bytes().all(|b| b.is_ascii_digit())
 }
 
-fn connect(root: &Path) -> Result<Connection> {
+pub(crate) fn connect(root: &Path) -> Result<Connection> {
     let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
     {
@@ -55,6 +55,18 @@ fn connect(root: &Path) -> Result<Connection> {
         );
         CREATE INDEX IF NOT EXISTS feedback_captured ON feedback(captured_unix_ms DESC, id DESC);
         CREATE INDEX IF NOT EXISTS feedback_parcel ON feedback(parcel, node);
+        CREATE VIEW IF NOT EXISTS feedback_targets AS
+          SELECT f.id AS report_id, f.parcel, t.key AS ordinal,
+            json_extract(t.value,'$.kind') AS kind,
+            json_extract(t.value,'$.asset') AS asset,
+            json_extract(t.value,'$.asset_index') AS asset_index,
+            json_extract(t.value,'$.node') AS node,
+            json_extract(t.value,'$.object') AS object_id,
+            json_extract(t.value,'$.hit_m') AS hit_m,
+            json_extract(t.value,'$.radius_m') AS radius_m,
+            json_extract(t.value,'$.points_m') AS points_m
+          FROM feedback f, json_each(f.report_json,'$.annotations.targets') t
+          WHERE t.type='object';
         CREATE VIEW IF NOT EXISTS camera AS SELECT id,
           json_extract(report_json,'$.camera.space') AS space,
           json_extract(report_json,'$.camera.mode') AS mode,
@@ -150,9 +162,16 @@ pub fn import(root: &Path, legacy: &Path) -> Result<usize> {
             continue;
         }
         let stage = tempfile::tempdir_in(root)?;
-        for name in ["report.json", "preview.png", "plan.md", "handoff.json"] {
+        for name in [
+            "report.json",
+            "preview.png",
+            "reference.jpg",
+            "plan.md",
+            "handoff.json",
+        ] {
             let source = entry.path().join(name);
-            if !source.try_exists()? && matches!(name, "plan.md" | "handoff.json") {
+            if !source.try_exists()? && matches!(name, "reference.jpg" | "plan.md" | "handoff.json")
+            {
                 continue;
             }
             ensure!(
@@ -177,7 +196,7 @@ pub fn import(root: &Path, legacy: &Path) -> Result<usize> {
     Ok(count)
 }
 
-fn reader(root: &Path) -> Result<Connection> {
+pub(crate) fn reader(root: &Path) -> Result<Connection> {
     Ok(Connection::open_with_flags(
         root.join(DATABASE),
         OpenFlags::SQLITE_OPEN_READ_ONLY,

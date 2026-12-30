@@ -44,6 +44,11 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             assert path.read_bytes() == (dist / path.name).read_bytes(), path.name
     preview = [root / "target/debug/mft-preview", "--check"]
+    index = json.loads((dist / "parcel-index.json").read_text())
+    for node in index["nodes"]:
+        asset = dist / node["asset"]
+        if node["id"] != asset.stem:
+            subprocess.run([*preview, asset, "--node", node["id"]], check=True)
     listing = tmp / "list.txt"
     listing.write_text(
         "# relative to this list\ntarget/game/bridge-01.glb\n\ntarget/game/terrain.glb\n"

@@ -1,11 +1,14 @@
+mod browser;
 mod diagnostics;
 mod feedback;
 mod mcp;
 mod models;
 mod navigation;
+mod parcels;
 mod session;
 mod store;
 mod viewer;
+mod watch;
 
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
@@ -16,7 +19,7 @@ use std::{
 };
 
 /// Inspect local GLBs, named objects or a whole parcel without launching the game.
-#[derive(Parser, Debug)]
+#[derive(Parser, Debug, Clone)]
 #[command(version, arg_required_else_help = true)]
 struct Args {
     /// Serve saved feedback over loopback HTTP without opening a viewer.
@@ -25,6 +28,12 @@ struct Args {
     /// Copy reports from an older .mft-feedback directory to the XDG store.
     #[arg(long, exclusive = true)]
     import_feedback: Option<PathBuf>,
+    /// Import a parcel-index.json or a directory tree of parcel indexes.
+    #[arg(long, exclusive = true)]
+    import_parcels: Option<PathBuf>,
+    /// Search indexed parcels and scene nodes using SQLite FTS5 syntax.
+    #[arg(long, exclusive = true)]
+    search_parcels: Option<String>,
     /// Loopback MCP port for a window. Defaults to 7880.
     #[arg(long)]
     mcp_port: Option<u16>,
@@ -102,7 +111,7 @@ fn local_dir(args: &Args) -> Result<PathBuf> {
     Ok(dir)
 }
 
-fn sources(args: &Args) -> Result<Vec<Source>> {
+fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
     let mut targets: Vec<_> = args
         .targets
         .iter()
@@ -130,8 +139,23 @@ fn sources(args: &Args) -> Result<Vec<Source>> {
             offline: args.offline,
             ..Options::default()
         };
-        let client = AssetClient::with_options(&fs::read(file)?, &args.cache, opts)?;
+        let catalog = fs::read(file)?;
+        let client = AssetClient::with_options(&catalog, &args.cache, opts)?;
         let rt = tokio::runtime::Runtime::new()?;
+        if let Some(root) = index_root {
+            let meta: serde_json::Value = serde_json::from_slice(&catalog)?;
+            for key in meta["parcels"]
+                .as_object()
+                .context("missing parcels")?
+                .keys()
+            {
+                match rt.block_on(client.fetch(key, "parcel-index")) {
+                    Ok(asset) => parcels::try_import(root, asset.path()),
+                    Err(mft_assets::Error::Missing(_)) => (),
+                    Err(err) => log::warn!("Unable to fetch parcel index for {key}: {err}"),
+                }
+            }
+        }
         return targets
             .into_iter()
             .map(|(label, _)| {
@@ -183,24 +207,43 @@ fn shutdown() {
 fn main() -> Result<()> {
     let args = Args::parse();
     session::init();
+    if let Some(path) = args.import_parcels {
+        let count = parcels::import(&store::root()?, &path)?;
+        println!("Imported {count} parcels");
+        return Ok(());
+    }
+    if let Some(query) = args.search_parcels {
+        let root = store::root()?;
+        parcels::initialize(&root)?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&parcels::search(&root, &query)?)?
+        );
+        return Ok(());
+    }
     if let Some(legacy) = args.import_feedback {
         let root = store::root()?;
         let count = store::import(&root, &legacy)?;
         println!("Imported {count} reports into {}", root.display());
         return Ok(());
     }
-    if args.feedback_server || !args.check {
+    let data = if args.check {
+        None
+    } else {
         ctrlc::set_handler(shutdown)?;
-    }
-    if args.feedback_server {
         let root = store::root()?;
         store::initialize(&root)?;
-        mcp::start(root, 7880, None)?
-            .join()
-            .map_err(|_| anyhow::anyhow!("MCP server stopped unexpectedly"))??;
-        return Ok(());
-    }
-    let files = sources(&args)?;
+        parcels::initialize(&root)?;
+        parcels::local(&root);
+        if args.feedback_server {
+            mcp::start(root, 7880, None)?
+                .join()
+                .map_err(|_| anyhow::anyhow!("MCP server stopped unexpectedly"))??;
+            return Ok(());
+        }
+        Some(root)
+    };
+    let files = sources(&args, data.as_deref())?;
     let items = models::load(&files, args.node.as_deref())?;
     for item in &items {
         let s = item.bounds.size();
@@ -209,11 +252,20 @@ fn main() -> Result<()> {
             item.label, s.x, s.y, s.z, item.count
         );
     }
-    if args.check {
+    let Some(root) = data else {
         return Ok(());
+    };
+    if args.catalog.is_none() {
+        let indexes: std::collections::BTreeSet<_> = files
+            .iter()
+            .filter_map(|file| file.path.parent())
+            .map(|dir| dir.join(parcels::FILE))
+            .filter(|path| path.is_file())
+            .collect();
+        for path in indexes {
+            parcels::try_import(&root, &path);
+        }
     }
-    let root = store::root()?;
-    store::initialize(&root)?;
     let (sender, commands) = std::sync::mpsc::sync_channel(16);
     let port = args.mcp_port.unwrap_or(7880);
     if let Err(err) = mcp::start(root, port, Some(sender)) {
@@ -227,5 +279,5 @@ fn main() -> Result<()> {
         "version":env!("CARGO_PKG_VERSION"),
     });
     log::info!("Opening preview for {}", context["assets"]);
-    viewer::run(items, files, args.node, context, commands)
+    viewer::run(items, files, args, context, commands)
 }
