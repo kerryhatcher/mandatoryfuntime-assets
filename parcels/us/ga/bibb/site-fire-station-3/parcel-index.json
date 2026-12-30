@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-fire-station-3",
+    "name": "Fire Station No. 3, 4036 Napier Avenue, the Bert Bivins Fire Station and Sheriff Precinct of 2018, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -5871.0,
+      1579.0
+    ],
+    "address": "Fire Station No. 3, 4036 Napier Avenue, the Bert Bivins Fire Station and Sheriff Precinct of 2018",
+    "module": "fire_station_3",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.68987358089515,
+    32.85635255402333,
+    -83.68850171986693,
+    32.857508038417116
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.8349609375,
+        59.065399169921875,
+        0.6630859375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.009765625,
+        58.13491439819336,
+        -0.2750244140625
+      ]
+    }
+  ]
+}
