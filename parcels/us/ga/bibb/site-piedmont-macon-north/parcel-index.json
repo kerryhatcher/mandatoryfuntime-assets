@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-piedmont-macon-north",
+    "name": "Piedmont Macon North \u2014 400 Charter Boulevard, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -7227.0,
+      525.0
+    ],
+    "address": "400 Charter Boulevard",
+    "module": "piedmont_macon_north",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.69569786272469,
+    32.870703048282834,
+    -83.69320290631251,
+    32.872827592285674
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.10986328125,
+        48.0,
+        -0.0916748046875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -45.099609375,
+        56.01020431518555,
+        -2.0
+      ]
+    }
+  ]
+}
