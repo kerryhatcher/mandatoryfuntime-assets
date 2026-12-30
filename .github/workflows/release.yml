@@ -157,7 +157,9 @@ jobs:
           if [[ "$DIRECT" == true ]]; then site=source/web/dist; fi
           for _ in {1..90}; do
             if curl -fsSL --max-time 20 https://assets.mandatoryfun.org/api/v1/catalog.json | cmp -s - "$site/api/v1/catalog.json" &&
-              curl -fsSL --max-time 20 https://assets.mandatoryfun.org/map/ | cmp -s - "$site/map/index.html"; then
+              curl -fsSL --max-time 20 https://assets.mandatoryfun.org/map/ |
+                PYTHONPATH=source/web python3 -c 'import sys, manage; sys.stdout.buffer.write(manage.normalize_map(sys.stdin.buffer.read()))' |
+                cmp -s - "$site/map/index.html"; then
               exit 0
             fi
             sleep 30

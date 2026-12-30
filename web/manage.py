@@ -96,6 +96,17 @@ def verify():
     return catalog
 
 
+def normalize_map(html):
+    # Cloudflare Web Analytics can inject a beacon just before </body>.
+    return re.sub(
+        rb'<script [^>]*src="https://static\.cloudflareinsights\.com/beacon\.min\.js'
+        rb'(?:/\w+)?" [^>]*data-cf-beacon=[^>]*></script>\n?(?=</body>)',
+        b"",
+        html,
+        count=1,
+    )
+
+
 def check_remote(url, expected):
     for i in range(6):
         try:
@@ -103,7 +114,10 @@ def check_remote(url, expected):
                 url, headers={"User-Agent": "MandatoryFunAssets/1.0", "Origin": DOMAIN}
             )
             with urlopen(request, timeout=45) as response:
-                if response.read() == expected:
+                actual = response.read()
+                if url == DOMAIN + "/map/":
+                    actual = normalize_map(actual)
+                if actual == expected:
                     return
         except OSError:
             if i == 5:
