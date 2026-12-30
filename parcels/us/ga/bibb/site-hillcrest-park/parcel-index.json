@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-hillcrest-park",
+    "name": "Hillcrest Park \u2014 Hillcrest Park, 2880 Hillcrest Avenue, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -3302.0,
+      2082.0
+    ],
+    "address": "Hillcrest Park, 2880 Hillcrest Avenue",
+    "module": "hillcrest_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.67095859267718,
+    32.83895490311581,
+    -83.66892937432549,
+    32.84061357714301
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        4.98046875,
+        32.93447494506836,
+        -3.304931640625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.449951171875,
+        33.54176330566406,
+        3.699951171875
+      ]
+    }
+  ]
+}
