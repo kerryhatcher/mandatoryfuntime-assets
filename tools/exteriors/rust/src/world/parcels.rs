@@ -939,4 +939,5 @@ recipes! {
     second_st_350 => "../../../../../parcels/us/ga/bibb/R073-0251/geometry/mod.rs",
     spring_st_862_864 => "../../../../../parcels/us/ga/bibb/Q081-0051/geometry/mod.rs",
     third_st_1080 => "../../../../../parcels/us/ga/bibb/Q082-0456/geometry/mod.rs",
+    third_st_577 => "../../../../../parcels/us/ga/bibb/Q082-0473/geometry/mod.rs",
 }
