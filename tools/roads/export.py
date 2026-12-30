@@ -1,4 +1,4 @@
-"""Build the Poplar corridor, or an individual road or intersection by TIGER ID."""
+"""Build street tiles, the Poplar corridor, or individual road and junction assets."""
 
 import argparse
 from hashlib import sha256
@@ -182,26 +182,13 @@ def bundle(dest, dist, sources):
     sums.write_text("".join(f"{digest}  {name}\n" for name, digest in checks.items()))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ids", type=int, nargs="*")
-    parser.add_argument(
-        "--bundle",
-        action="store_true",
-        help="Append the corridor ZIP to a staged release",
-    )
-    args = parser.parse_args()
-    route = json.loads(ROUTE.read_text())
-    sources = packs(route)
-    validate(route, sources)
-    if args.ids and (args.bundle or set(args.ids) - sources.keys()):
-        parser.error("Use known TIGER IDs or --bundle alone")
-    selected = list(dict.fromkeys(args.ids)) or list(sources)
+def export_poplar(route, sources, selected):
     with TemporaryDirectory() as tmp:
         subprocess.run(
             [
                 "cargo",
                 "run",
+                "--release",
                 "--locked",
                 "--quiet",
                 "--manifest-path",
@@ -214,9 +201,52 @@ def main():
             env=dict(os.environ, MFT_OUTPUT=tmp),
         )
         build(OUTPUT, Path(tmp), selected, route, sources)
+
+
+def main():
+    import network
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ids", nargs="*", help="poplar, tile, TIGER ID or module name")
+    parser.add_argument(
+        "--bundle",
+        action="store_true",
+        help="Append street archives to a staged release",
+    )
+    args = parser.parse_args()
+    if args.ids and args.bundle:
+        parser.error("Bundle a complete build only")
+    route = json.loads(ROUTE.read_bytes())
+    sources = packs(route)
+    validate(route, sources)
+    if args.ids == ["poplar"] or (
+        args.ids and all(k.isdecimal() and int(k) in sources for k in args.ids)
+    ):
+        selected = (
+            list(sources)
+            if args.ids == ["poplar"]
+            else list(dict.fromkeys(map(int, args.ids)))
+        )
+        export_poplar(route, sources, selected)
+        print(f"Built {len(selected)} street assets in {OUTPUT}")
+        return
+    tiles = network.load(sources)
+    try:
+        selected = network.select(tiles, args.ids)
+    except ValueError as e:
+        parser.error(str(e))
+    poplar = [
+        int(m["poplar"])
+        for group in selected.values()
+        for m in group.values()
+        if "poplar" in m
+    ]
+    if poplar:
+        export_poplar(route, sources, [k for k in sources if k in poplar])
+    network.export(tiles, selected)
     if args.bundle:
         bundle(OUTPUT, ROOT / "dist", sources)
-    print(f"Built {len(selected)} street assets in {OUTPUT}")
+        network.bundle(tiles)
 
 
 if __name__ == "__main__":

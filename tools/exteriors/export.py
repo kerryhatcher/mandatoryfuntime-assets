@@ -39,6 +39,9 @@ def read(path):
             colors = np.ones((count, 4), dtype=np.float32)
             colors[:tinted] = array("<f4", tinted, 4)
             triangles = array("<u4", indices // 3, 3)
+            # Grid and cellar cuts can leave isolated vertices without any faces.
+            if indices == 0:
+                continue
             if indices % 3 or triangles.max() >= count or not np.isfinite(colors).all():
                 raise ValueError(f"Bad batch in {path} ({material})")
             # glTF vertex colours are linear. The game palette is sRGB.
