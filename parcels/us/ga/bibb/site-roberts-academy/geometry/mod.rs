@@ -7,7 +7,6 @@
 //! `notes/linden-avenue.md` in the research cache.
 
 mod grounds;
-mod inside;
 mod plan;
 
 use std::sync::LazyLock;
