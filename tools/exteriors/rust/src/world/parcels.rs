@@ -14,6 +14,7 @@ recipes! {
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
+    orthogeorgia_park => "../../../../../parcels/us/ga/bibb/site-orthogeorgia-park/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
