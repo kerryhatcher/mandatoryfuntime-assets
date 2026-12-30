@@ -728,6 +728,7 @@ recipes! {
     orange_st_260 => "../../../../../parcels/us/ga/bibb/Q074-0027/geometry/mod.rs",
     orange_st_265 => "../../../../../parcels/us/ga/bibb/Q072-0180/geometry/mod.rs",
     orange_st_273 => "../../../../../parcels/us/ga/bibb/Q074-0023/geometry/mod.rs",
+    orange_st_305 => "../../../../../parcels/us/ga/bibb/Q074-0014/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
