@@ -381,8 +381,30 @@ mod tests {
         let matches = search(root.path(), "Washington AND node:\"stream.water\"")?;
         assert_eq!(matches[0]["parent"], "stream");
         let lamps = search(root.path(), "Washington AND model:acorn")?;
-        assert_eq!(lamps.as_array().unwrap().len(), 2);
-        assert_eq!(lamps[0]["model"], "lighting/posts/acorn");
+        let lamps = lamps.as_array().unwrap();
+        assert_eq!(
+            lamps
+                .iter()
+                .filter(|item| item["model"] == "lighting/posts/acorn")
+                .count(),
+            2
+        );
+        assert_eq!(
+            lamps
+                .iter()
+                .filter(|item| item["model"] == "lighting/posts/tall-acorn")
+                .count(),
+            5
+        );
+        let vans = search(root.path(), "model:postal AND model:van")?;
+        let vans = vans.as_array().unwrap();
+        assert_eq!(vans.len(), 8);
+        assert!(
+            vans.iter()
+                .all(|item| item["parcel"] == "us/ga/bibb/Q073-0606"
+                    && item["model"] == "transport/postal/van"
+                    && item["parent"] == "scene")
+        );
         assert_eq!(
             search(root.path(), "Washington AND utility AND boxes")?[0]["node"],
             "utility-pole"
