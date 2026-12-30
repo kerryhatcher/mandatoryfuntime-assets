@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-domingos-house",
+  "name": "Domingos House \u2014 1261 Jefferson Ter, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1066.0,
+    281.0
+  ],
+  "address": "1261 Jefferson Ter",
+  "module": "domingos_house",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
