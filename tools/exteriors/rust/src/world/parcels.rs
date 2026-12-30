@@ -13,6 +13,7 @@ recipes! {
     macon_railway_substation => "../../../../../parcels/us/ga/bibb/site-macon-railway-substation/geometry/mod.rs",
     sidney_lanier_cottage => "../../../../../parcels/us/ga/bibb/Q074-0516/geometry/mod.rs",
     college_st_685 => "../../../../../parcels/us/ga/bibb/Q073-0324/geometry/mod.rs",
+    first_st_108 => "../../../../../parcels/us/ga/bibb/site-first-st-108/geometry/mod.rs",
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
