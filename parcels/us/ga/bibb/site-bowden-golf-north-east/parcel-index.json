@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-bowden-golf-north-east",
+    "name": "Bowden Golf North East \u2014 Bowden Golf Course, the 12th, 15th and 16th holes and the head of the pond with its old pump house, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      3708.0,
+      -5657.0
+    ],
+    "address": "Bowden Golf Course, the 12th, 15th and 16th holes and the head of the pond with its old pump house",
+    "module": "bowden_golf_north_east",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.56367390624361,
+    32.857666644353735,
+    -83.5580934160387,
+    32.86215867599806
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -13.624755859375,
+        3.6540045738220215,
+        1.234375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.300048828125,
+        8.418014526367188,
+        -0.39599609375
+      ]
+    }
+  ]
+}
