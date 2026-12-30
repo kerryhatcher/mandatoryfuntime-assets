@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P074-0382",
+  "name": "1585 Lawton Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1348.0,
+    1394.0
+  ],
+  "address": "1585 Lawton Ave",
+  "module": "lawton_ave_1585",
+  "parcel_ids": [
+    "P074-0382"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
