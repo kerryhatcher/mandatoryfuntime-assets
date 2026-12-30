@@ -127,6 +127,7 @@ recipes! {
     mercer_tennis_center => "../../../../../parcels/us/ga/bibb/site-mercer-tennis-center/geometry/mod.rs",
     transportation_management_center => "../../../../../parcels/us/ga/bibb/site-transportation-management-center/geometry/mod.rs",
     mercer_university_center => "../../../../../parcels/us/ga/bibb/site-mercer-university-center/geometry/mod.rs",
+    betts_stadium => "../../../../../parcels/us/ga/bibb/site-betts-stadium/geometry/mod.rs",
     mercer_practice_fields => "../../../../../parcels/us/ga/bibb/site-mercer-practice-fields/geometry/mod.rs",
     amerson_playground => "../../../../../parcels/us/ga/bibb/site-amerson-playground/geometry/mod.rs",
     walnut_street_parking => "../../../../../parcels/us/ga/bibb/site-walnut-street-parking/geometry/mod.rs",
