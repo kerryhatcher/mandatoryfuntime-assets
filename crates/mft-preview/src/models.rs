@@ -156,7 +156,7 @@ impl Assembly {
         ensure!(bytes.starts_with(b"glTF"), "expected a binary GLB");
         let batches = crate::surfaces::read(&bytes)?;
         let mut scene = decode(path, bytes)?;
-        if let Some(name) = node.filter(|name| placed.is_none_or(|part| part.name != *name)) {
+        if let Some(name) = node.filter(|_| placed.is_none_or(|part| part.child)) {
             scene.children =
                 vec![find(&scene.children, name).with_context(|| format!("no node named {name}"))?];
         }

@@ -113,3 +113,64 @@ class TerrainTests(unittest.TestCase):
         on_east_edge = (np.abs(v[:, 0] - 5.0) < 1e-6) & (v[:, 2] >= 2.0) & (v[:, 2] <= 6.0)
         self.assertTrue(np.any(on_east_edge))
         np.testing.assert_allclose(v[on_east_edge, 1], 4.0, atol=1e-6)
+
+    def test_authored_site(self):
+        triangle = sh.Polygon([(0, 0), (10, 0), (0, 10)])
+        land = triangle.difference(sh.box(1, 1, 2, 2))
+        ll = affine_transform(land, GAME_TO_WGS.to_shapely())
+        meta = dict(
+            id="site-test",
+            parcel_ids=["existing"],
+            site_boundary="site-boundary.geojson",
+        )
+        index = dict(parcel=meta, bounds=ll.bounds)
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp)
+            path = pack / meta["site_boundary"]
+            with self.assertRaises(FileNotFoundError):
+                topo.footprint(index, {}, pack)
+            feature = dict(
+                type="Feature",
+                id=meta["id"],
+                geometry=mapping(ll),
+                properties=dict(source="fixture", trace_date="2026-12-30"),
+            )
+            path.write_text(json.dumps(feature))
+            for ids in ([], ["existing"]):
+                meta["parcel_ids"] = ids
+                actual, kind, _ = topo.footprint(index, {}, pack)
+                self.assertEqual(kind, "site-boundary")
+                self.assertLess(actual.symmetric_difference(land).area, 1e-6)
+                self.assertFalse(actual.covers(sh.Point(9, 9)))
+            for change in [
+                dict(id="wrong"),
+                dict(geometry=mapping(sh.box(0, 0, 1, 1))),
+                dict(geometry=mapping(sh.Point(*ll.bounds[:2]))),
+            ]:
+                path.write_text(json.dumps(feature | change))
+                with self.assertRaises(ValueError):
+                    topo.footprint(index, {}, pack)
+
+    def test_real_site_edges(self):
+        root = Path(__file__).resolve().parents[1] / "parcels/us/ga/bibb"
+
+        def load(key):
+            pack = root / key
+            index = json.loads((pack / "parcel-index.json").read_text())
+            meta = json.loads((pack / "manifest.json").read_text())
+            self.assertEqual(index["parcel"], meta)
+            land, kind, _ = topo.footprint(index, {}, pack)
+            self.assertEqual(kind, "site-boundary")
+            return land.buffer(0.001)
+
+        plaza = load("site-triangle-plaza")
+        self.assertTrue(plaza.covers(sh.Point(2.107, 33.936)))
+        self.assertFalse(plaza.covers(sh.Point(-20, 10)))
+        self.assertTrue(plaza.covers(sh.Point(-25.4, 56.2)))
+        park = load("Q073-0648")
+        self.assertTrue(park.covers(sh.Point(-779.78, 420.88)))
+        self.assertTrue(load("site-att-georgia-ave").covers(sh.Point(-696, 136)))
+        self.assertTrue(load("R073-0283").covers(sh.Point(335, 26)))
+        median = load("site-poplar-park-first-st")
+        self.assertTrue(median.covers(sh.Point(-61.2, 326)))
+        self.assertFalse(median.covers(sh.Point(-100, 318)))

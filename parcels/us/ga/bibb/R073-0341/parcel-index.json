@@ -52,6 +52,102 @@
       ]
     },
     {
+      "id": "car-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-01.glb",
+      "xyz_m": [
+        -4.184783935546875,
+        -1.6258891820907593,
+        -19.512222290039062
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-02.glb",
+      "xyz_m": [
+        -4.190925598144531,
+        -1.6604993343353271,
+        -15.878204345703125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-03.glb",
+      "xyz_m": [
+        -4.1946563720703125,
+        -1.665183424949646,
+        -8.575653076171875
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-04.glb",
+      "xyz_m": [
+        -4.220741271972656,
+        -1.8707406520843506,
+        9.68756103515625
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-05.glb",
+      "xyz_m": [
+        -4.218208312988281,
+        -1.8200026750564575,
+        13.31427001953125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-06.glb",
+      "xyz_m": [
+        4.835357666015625,
+        -2.0105042457580566,
+        13.324249267578125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-07.glb",
+      "xyz_m": [
+        4.834808349609375,
+        -2.061483383178711,
+        20.621917724609375
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-08.glb",
+      "xyz_m": [
+        4.8206634521484375,
+        -2.2047033309936523,
+        27.931640625
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +159,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "transport/cars/passenger": "Parked passenger car"
+  },
   "terrain_coverage": "parcel"
 }

@@ -131,6 +131,23 @@ def validate(pack, game, gis, meta):
     if kind == "library":
         assert {"library", "library-paths"} <= nodes
     elif kind == "usps":
+        fleet = {
+            f"{prefix}-{i:02}": model
+            for prefix, model, count in [
+                ("car", "transport/cars/passenger", 23),
+                ("mail-van", "transport/postal/van", 8),
+                ("garage-truck", "transport/postal/garage", 1),
+                ("dock-truck", "transport/postal/dock", 3),
+            ]
+            for i in range(1, count + 1)
+        }
+        assert fleet == {
+            n["id"]: n["model"]
+            for n in index["nodes"]
+            if n.get("model", "").startswith("transport/")
+        }
+        assert fleet.keys() <= members.keys()
+        assert len({tuple(row[3] for row in positions[k][:3]) for k in fleet}) == len(fleet)
         assert {
             "usps",
             "postal-garage",
@@ -167,6 +184,7 @@ def validate(pack, game, gis, meta):
         p.stem for p in game.glob("*.glb") if not p.stem.endswith("-shared")
     } - {"terrain-surface"}
     for name, count in [
+        *([("site-boundary", 1)] if "site_boundary" in meta else []),
         ("parcel", len(meta.get("parcel_ids", [pack.name]))),
         ("footprints", 0 if kind == "park" else None),
         ("modeled-buildings", {"park": 1, "library": 8, "usps": 13}[kind]),
@@ -268,6 +286,7 @@ def release(tag, output):
                 "sites.py",
                 "objects.py",
                 "terrain.py",
+                "site_boundary.py",
                 "materials.py",
                 "shared.py",
                 "snapshot.py",

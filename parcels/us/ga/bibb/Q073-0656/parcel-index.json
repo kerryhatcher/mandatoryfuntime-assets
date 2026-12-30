@@ -35,7 +35,7 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -0.47998046875,
+        -0.1810302734375,
         30.799999237060547,
         0.2265625
       ]
@@ -52,6 +52,126 @@
       ]
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        2.5999755859375,
+        32.583499908447266,
+        -12.29998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        1.4000244140625,
+        32.60249710083008,
+        -12.4000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        0.20001220703125,
+        32.64449691772461,
+        -12.4000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        -1.0,
+        32.66449737548828,
+        -12.4000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        -2.9000244140625,
+        32.73050308227539,
+        -10.4000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        -2.9000244140625,
+        32.777496337890625,
+        -9.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        -2.9000244140625,
+        32.766502380371094,
+        -7.70001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        -2.9000244140625,
+        32.621498107910156,
+        -6.5
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        -2.9000244140625,
+        32.53450012207031,
+        -5.29998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        -8.29998779296875,
+        32.60600280761719,
+        -8.4000244140625
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +183,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/lantern": "Fluted lantern post",
+    "vegetation/plants/clipped": "Clipped shrub"
+  },
   "terrain_coverage": "parcel"
 }

@@ -50,6 +50,30 @@
       ]
     },
     {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        1.3284912109375,
+        37.99772262573242,
+        13.95697021484375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-02.glb",
+      "xyz_m": [
+        4.4375,
+        38.00581359863281,
+        13.199066162109375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +85,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/lantern": "Fluted lantern post"
+  },
   "terrain_coverage": "model-extent"
 }

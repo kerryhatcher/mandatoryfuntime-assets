@@ -37,7 +37,7 @@
       "xyz_m": [
         0.449951171875,
         26.599998474121094,
-        0.15509033203125
+        -0.686279296875
       ]
     },
     {
@@ -52,6 +52,54 @@
       ]
     },
     {
+      "id": "wheelie-bin-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-01.glb",
+      "xyz_m": [
+        0.45147705078125,
+        30.944740295410156,
+        10.6611328125
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
+      "id": "wheelie-bin-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-02.glb",
+      "xyz_m": [
+        1.1519775390625,
+        30.93706512451172,
+        10.5643310546875
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
+      "id": "wheelie-bin-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-03.glb",
+      "xyz_m": [
+        2.58038330078125,
+        30.924036026000977,
+        10.466796875
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
+      "id": "wheelie-bin-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-04.glb",
+      "xyz_m": [
+        3.28082275390625,
+        30.91687774658203,
+        10.3699951171875
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +111,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/bins/wheeled": "Wheeled refuse bin"
+  },
   "terrain_coverage": "parcel"
 }

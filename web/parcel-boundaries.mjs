@@ -22,13 +22,16 @@ function boundsFor(features) {
 export function prepareBoundaries() {
   const index = {};
   for (const { parcel: id } of articles()) {
-    const source = "../parcels/" + id + "/parcel.geojson";
+    const dir = "../parcels/" + id + "/";
+    const authored = JSON.parse(readFileSync(dir + "manifest.json", "utf8")).site_boundary;
+    const source = dir + (authored || "parcel.geojson");
+    if (authored && !existsSync(source)) throw Error("Missing " + source);
     if (!existsSync(source)) continue;
     const data = JSON.parse(readFileSync(source, "utf8"));
     const features =
       data.type === "FeatureCollection"
         ? data.features
-        : [
+        : authored ? [data] : [
             {
               type: "Feature",
               properties: { parcel_no: id.split("/").pop().replace("-", "") },
@@ -47,7 +50,7 @@ export function prepareBoundaries() {
         features,
       }),
     );
-    index[id] = { url, bounds, match: data.match ?? "parcel-id" };
+    index[id] = { url, bounds, match: authored ? "site-boundary" : data.match ?? "parcel-id" };
   }
   mkdirSync("public/parcel-boundaries", { recursive: true });
   writeFileSync("public/parcel-boundaries/index.json", JSON.stringify(index));

@@ -1,10 +1,11 @@
 ---
 import Layout from "../components/Layout.astro";
 import { existsSync, readFileSync } from "node:fs";
-import { mapFilename, mapParcels } from "../map-data";
+import { mapFilename, mapData } from "../map-data";
 import { catalog } from "../data";
 import "leaflet/dist/leaflet.css";
-const parcels = mapParcels({ local: import.meta.env.DEV });
+const data = mapData({ local: import.meta.env.DEV });
+const { parcels } = data;
 const nativePath = "../target/map-tiles/tilejson.json";
 const native = existsSync(nativePath)
   ? JSON.parse(readFileSync(nativePath, "utf8"))
@@ -60,19 +61,19 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     </div>
     <div class="map-key">
       <span class="boundary">
-        County GIS boundaries ({boundaries} modeled parcels)
+        County and site boundaries ({boundaries} modeled parcels)
       </span>
       <span role="status"></span>
     </div>
     <div
       id="map"
       data-index={catalog.base + mapFilename}
-      data-local={import.meta.env.DEV ? JSON.stringify(parcels) : undefined}
+      data-local={import.meta.env.DEV ? JSON.stringify(data) : undefined}
       data-tilejson={tileBase + "tilejson.json"}
       data-tiles-local={localTiles ? JSON.stringify(localTiles) : undefined}
     ></div>
     <p>
-      County parcel boundaries come from Macon-Bibb County Government IT GIS.
+      County and site boundaries come from Macon-Bibb County Government IT GIS.
       Street view uses our mapped geometry. Satellite view shows north-up
       rendered map tiles. Model outlines can be enabled for close inspection.
     </p>
@@ -80,8 +81,10 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
 </Layout>
 <script>
   import L from "leaflet";
-  import type { mapParcels } from "../map-data";
+  import type { mapParcels, mapRoads } from "../map-data";
   type Parcel = ReturnType<typeof mapParcels>[number];
+  type Road = ReturnType<typeof mapRoads>[number];
+  type MapSite = Parcel | Road;
 
   const url = new URL(location.href);
   const params = url.searchParams;
@@ -93,19 +96,19 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     return response.json();
   }
   async function load() {
-    const parcels = container.dataset.local
+    const { parcels, roads } = container.dataset.local
       ? JSON.parse(container.dataset.local)
       : await readJson(container.dataset.index!);
     const tiles = container.dataset.tilesLocal
       ? JSON.parse(container.dataset.tilesLocal)
       : await readJson(container.dataset.tilejson!);
-    start(parcels, tiles);
+    start(parcels, roads, tiles);
   }
   load().catch(() => {
     container.textContent = "Map unavailable. Reload to try again.";
   });
 
-  function start(parcels: Parcel[], tileIndex) {
+  function start(parcels: Parcel[], roads: Road[], tileIndex) {
     const map = L.map("map", {
       maxZoom: 23,
       zoomSnap: 1,
@@ -117,7 +120,12 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     map.createPane("cartography");
     map.getPane("cartography")!.style.zIndex = "340";
     map.getPane("cartography")!.style.pointerEvents = "none";
+    map.createPane("road-cartography");
+    map.getPane("road-cartography")!.style.zIndex = "345";
+    map.getPane("road-cartography")!.style.pointerEvents = "none";
     const mapStyle = {
+      road: { color: "#bcb9b2", fillColor: "#fff", weight: 1.5 },
+      object: { color: "#827d73", fillColor: "#a19b90", weight: 0.5 },
       ground: { color: "#d0d2c7", fillColor: "#e8ebdf", weight: 0.5 },
       path: { color: "#c6c1b4", fillColor: "#fffdf8", weight: 0.7 },
       water: { color: "#88b6d0", fillColor: "#a5d2e7", weight: 0.7 },
@@ -128,7 +136,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     // Both vector modes share the same geographic features and the browser's
     // SVG renderer. They use separate layer groups for independent styling.
     const vectorCache = new Map<string, Promise<any>>();
-    function vectorData(site: Parcel) {
+    function vectorData(site: MapSite) {
       if (!site.streets) return Promise.resolve(undefined);
       if (!vectorCache.has(site.id)) {
         const request = fetch(site.streets)
@@ -145,11 +153,11 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       return vectorCache.get(site.id)!;
     }
 
-    async function streetData(site: Parcel) {
+    async function streetData(site: MapSite) {
       const group = L.layerGroup();
       const vector = (data, style) =>
         L.geoJSON(data, {
-          pane: "cartography",
+          pane: "kind" in site ? "road-cartography" : "cartography",
           interactive: false,
           style: { ...style, fillOpacity: 1 },
         }).addTo(group);
@@ -157,10 +165,12 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       if (data) {
         for (const kind of [
           "ground",
+          "road",
           "path",
           "water",
           "vegetation",
           "building",
+          "object",
         ]) {
           vector(
             {
@@ -171,14 +181,15 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           );
         }
       }
-      if (site.buildings) vector(site.buildings, mapStyle.building);
+      if ("buildings" in site && site.buildings)
+        vector(site.buildings, mapStyle.building);
       return group;
     }
 
     const modelOutlines = L.layerGroup();
     map.createPane("model-outlines");
     map.getPane("model-outlines")!.style.zIndex = "410";
-    async function outlineData(site: Parcel) {
+    async function outlineData(site: MapSite) {
       const group = L.layerGroup();
       const data = await vectorData(site);
       const add = (features) =>
@@ -195,7 +206,9 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
                   : site.title,
               ),
             );
-            item.bindPopup(() => popup(site));
+            item.bindPopup(() =>
+              "kind" in site ? roadPopup(site) : popup(site),
+            );
           },
         }).addTo(group);
       if (data)
@@ -203,14 +216,15 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           type: "FeatureCollection",
           features: data.features.filter((f) => f.properties.kind !== "ground"),
         });
-      if (site.buildings) add(site.buildings);
+      if ("buildings" in site && site.buildings) add(site.buildings);
       return group;
     }
 
     function viewportVectors(
       layer: L.LayerGroup,
       minimumZoom: number,
-      load: (site: Parcel) => Promise<L.LayerGroup>,
+      load: (site: MapSite) => Promise<L.LayerGroup>,
+      sources: MapSite[],
     ) {
       const active = new Map<string, L.LayerGroup>();
       let session = 0;
@@ -218,7 +232,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         const ticket = ++session;
         if (!map.hasLayer(layer)) return;
         const view = map.getBounds();
-        const visible = parcels.filter(
+        const visible = sources.filter(
           (p) =>
             p.hasStreet &&
             view.intersects(parcelBounds(p.bounds)) &&
@@ -241,8 +255,19 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         });
       };
     }
-    const updateStreet = viewportVectors(streetMode, 14, streetData);
-    const updateOutlines = viewportVectors(modelOutlines, 17, outlineData);
+    const updateParcelStreet = viewportVectors(
+      streetMode,
+      14,
+      streetData,
+      parcels,
+    );
+    const updateRoadStreet = viewportVectors(streetMode, 12, streetData, roads);
+    const updateStreet = () =>
+      Promise.all([updateParcelStreet(), updateRoadStreet()]);
+    const updateOutlines = viewportVectors(modelOutlines, 17, outlineData, [
+      ...parcels,
+      ...roads,
+    ]);
 
     map.createPane("satellite");
     map.getPane("satellite")!.style.zIndex = "350";
@@ -359,7 +384,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           "Satellite (rendered)": satellite,
         },
         {
-          "County parcel boundaries": boundaryGroup,
+          "County and site boundaries": boundaryGroup,
           "Model outlines": modelOutlines,
         },
         { collapsed: false },
@@ -447,7 +472,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         .filter(
           (p) =>
             p.boundary &&
-            (renderedMode() ? p.imagery : p.hasStreet) &&
+            (p.boundary.match === "site-boundary" || (renderedMode() ? p.imagery : p.hasStreet)) &&
             viewport.intersects(parcelBounds(p.boundary.bounds)),
         )
         .sort(
@@ -470,6 +495,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
               feature.properties?.parcel_no ?? p.id,
             ).replaceAll("-", "");
             if (
+              p.boundary?.match !== "site-boundary" &&
               (p.imagery?.coverage_verified ||
                 p.boundary?.match === "extent-overlap") &&
               !p.imagery?.covered_county_ids?.includes(parcelNo)
@@ -482,7 +508,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
             L.geoJSON(feature, {
               pane: "parcel-boundaries",
               style: {
-                color: "#527863",
+                color: p.boundary?.match === "site-boundary" ? "#754698" : "#527863",
                 weight: 1.4,
                 fillColor: /park/i.test(p.title) ? "#dceacb" : "#eeebe5",
                 fillOpacity: renderedMode() ? 0 : 0.08,
@@ -556,6 +582,16 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       el.textContent = text;
       return el;
     }
+    function roadPopup(road: Road) {
+      const box = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = road.title;
+      const link = document.createElement("a");
+      link.href = road.href;
+      link.textContent = "Download street pack ↓";
+      box.append(title, document.createElement("br"), link);
+      return box;
+    }
     function popup(p: Parcel) {
       const box = document.createElement("div");
       box.className = "parcel-popup";
@@ -573,7 +609,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         label(
           p.id.split("/").pop() +
             " · " +
-            (p.boundary?.match === "extent-overlap"
+            (p.boundary?.match === "site-boundary" ? "Authored site boundary" : p.boundary?.match === "extent-overlap"
               ? "County GIS polygons near this site"
               : p.boundary
                 ? "County GIS boundary"
@@ -628,6 +664,8 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       boundaryCandidates = visible;
       const bounds = L.latLngBounds([]);
       for (const p of visible) bounds.extend(parcelBounds(p.bounds));
+      if (key === "parcel" && !query.value && !place.value)
+        for (const road of roads) bounds.extend(parcelBounds(road.bounds));
       map.fitBounds(bounds, { padding: [24, 24], animate: false });
       updateMode();
       void updateStreet();
@@ -640,7 +678,8 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       }
       void showGeometry();
       if (key === "contours" && visible.length > 10) {
-        status.textContent = "Select a parcel or narrow the search to 10 sites to load contours.";
+        status.textContent =
+          "Select a parcel or narrow the search to 10 sites to load contours.";
         return;
       }
       status.textContent = "Loading…";

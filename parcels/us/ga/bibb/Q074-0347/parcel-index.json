@@ -35,9 +35,9 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        0.385009765625,
+        7.93939208984375,
         19.39999771118164,
-        -0.19500732421875
+        -1.1199951171875
       ]
     },
     {
@@ -52,6 +52,294 @@
       ]
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        5.100006103515625,
+        22.29050064086914,
+        13.399993896484375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        6.5,
+        22.332002639770508,
+        13.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        8.100006103515625,
+        22.331998825073242,
+        13.5
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        9.70001220703125,
+        22.20349884033203,
+        13.699981689453125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        11.29998779296875,
+        22.15300178527832,
+        13.399993896484375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        -2.600006103515625,
+        22.12649917602539,
+        14.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        -1.100006103515625,
+        22.17150115966797,
+        14.79998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        0.5,
+        22.191499710083008,
+        14.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        13.54998779296875,
+        21.288000106811523,
+        4.100006103515625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "shrub-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        0.5,
+        22.07600212097168,
+        17.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-10.glb",
+      "xyz_m": [
+        1.5,
+        22.060001373291016,
+        17.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-11.glb",
+      "xyz_m": [
+        1.70001220703125,
+        22.09800148010254,
+        17.699981689453125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-12.glb",
+      "xyz_m": [
+        13.20001220703125,
+        21.920997619628906,
+        16.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-13.glb",
+      "xyz_m": [
+        7.70001220703125,
+        20.99700164794922,
+        -6.20001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-14.glb",
+      "xyz_m": [
+        9.100006103515625,
+        21.027999877929688,
+        -7.70001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-15.glb",
+      "xyz_m": [
+        10.79998779296875,
+        20.941499710083008,
+        -6.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-16.glb",
+      "xyz_m": [
+        11.5,
+        20.872501373291016,
+        -5.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-17",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-17.glb",
+      "xyz_m": [
+        5.79998779296875,
+        21.00800132751465,
+        -7.399993896484375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-18",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-18.glb",
+      "xyz_m": [
+        3.100006103515625,
+        21.121999740600586,
+        -7.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-19",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-19.glb",
+      "xyz_m": [
+        12.100006103515625,
+        20.862998962402344,
+        -8.20001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "acorn-post-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "acorn-post-01.glb",
+      "xyz_m": [
+        11.79998779296875,
+        21.694002151489258,
+        19.70001220703125
+      ],
+      "model": "lighting/posts/tall-acorn"
+    },
+    {
+      "id": "acorn-post-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "acorn-post-02.glb",
+      "xyz_m": [
+        -19.5,
+        22.73400115966797,
+        19.29998779296875
+      ],
+      "model": "lighting/posts/tall-acorn"
+    },
+    {
+      "id": "wheelie-bin-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-01.glb",
+      "xyz_m": [
+        17.399993896484375,
+        21.518001556396484,
+        19.3900146484375
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
+      "id": "wheelie-bin-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-02.glb",
+      "xyz_m": [
+        18.399993896484375,
+        21.550003051757812,
+        19.3900146484375
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +351,11 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/tall-acorn": "Tall acorn globe lamp post",
+    "utilities/bins/wheeled": "Wheeled refuse bin",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "vegetation/plants/clipped": "Clipped shrub"
+  },
   "terrain_coverage": "parcel"
 }

@@ -17,6 +17,17 @@ The first example opens a section of College Street. In the checkout, missing sc
 
 Each one-kilometre tile owns the sections whose origins fall in that square. For example, `streets-x-1-z1` covers X from −1000 to 0 and Z from 1000 to 2000 metres. Sections may extend outside their square. Open `target/game/roads/<tile>/scene.json` or load a single child scene using its own placement. In a release, `roads-network.json` maps section IDs to names and lists membership, origin, byte count and SHA-256 for all 297 tile ZIPs. Use either the tiles or the separate Poplar downloads for the corridor to avoid drawing it twice.
 
+## Street objects
+
+Each section lists its surface and individual objects in `street-index.json`. Node names begin with the section ID so you can select them from the containing tile. A section selection loads the whole section. To inspect one lamp or car, append its local ID.
+
+```sh
+just preview --parcel poplar --node road-81061810-lamp-01
+just preview --parcel poplar --node road-81062763-car-01
+```
+
+Use the member's asset name and placement matrix from `scene.json`. Matching meshes can share a file inside a section. A fully clipped surface may leave a visible fixture as the only member. Wires and connected spans stay with the street geometry.
+
 ## Section sources
 
 - `roads/us/ga/bibb/network.json` lists sections by ID, with placement, source counts and reference data. `ways.json` preserves corresponding OSM highway tags and centre lines. TIGER edges use `road-<TLID>` and nodes use `intersection-<TNID>`. Streets identified by OSM alone use `road-osm-<way>`. The suffix `-approach` identifies geometry adjoining a reviewed Poplar pack.

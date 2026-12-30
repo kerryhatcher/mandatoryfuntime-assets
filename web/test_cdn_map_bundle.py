@@ -23,6 +23,8 @@ class MapBundleTest(unittest.TestCase):
         published = publish_index(data, base, prefix)
         self.assertEqual(published, publish_index(json.loads(published), base, prefix))
         self.assertTrue(valid_map_key(tile))
+        self.assertTrue(valid_map_key("map/streets/us/ga/bibb/roads/81061810.geojson"))
+        self.assertTrue(valid_map_key("map/streets/us/ga/bibb/intersections/13218318.geojson"))
         self.assertFalse(valid_map_key(prefix + "/23/99999999/0.png"))
         self.assertFalse(valid_map_key(prefix + "/../../outside.png"))
 

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-triangle-plaza",
+    "name": "Triangle Plaza, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      2,
+      34
+    ],
+    "address": "Cotton Avenue at Second and Mulberry Streets",
+    "module": "triangle_plaza",
+    "parcel_ids": [],
+    "boundary": "Authored game site boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
+    "site_boundary": "site-boundary.geojson",
+    "terrain_color": [
+      27,
+      26,
+      23
+    ]
+  },
+  "bounds": [
+    -83.62885285512121,
+    32.83734307752032,
+    -83.62816403363884,
+    32.837729351194426
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -7.550000190734863,
+        -0.7260000109672546,
+        -6.399999618530273
+      ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "terrain_coverage": "site-boundary"
+}

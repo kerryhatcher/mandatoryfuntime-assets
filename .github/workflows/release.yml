@@ -57,16 +57,16 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Install Mesa for headless thumbnail rendering
+      - name: Install software Vulkan for headless rendering
         run: |
-          # glcontext opens libEGL.so and libGL.so by their unversioned names.
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl-dev libgl-dev libegl-mesa0 libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
       - name: Render, build and exercise the registry
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          LIBGL_ALWAYS_SOFTWARE: '1'
+          MFT_RENDER_DEVICE: cpu
         run: |
+          uv run --project tools --locked python -m unittest discover -s web -p test_vulkan_renderer.py
           just registry "${TAG:-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)}"
           bash web/test-handoff.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

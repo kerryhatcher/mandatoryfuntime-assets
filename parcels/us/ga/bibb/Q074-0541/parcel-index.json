@@ -55,6 +55,114 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        -12.502593994140625,
+        21.040000915527344,
+        4.7041015625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        -11.497344970703125,
+        21.040000915527344,
+        6.0
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        -10.497039794921875,
+        21.040000915527344,
+        7.40216064453125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        -9.501312255859375,
+        21.040000915527344,
+        2.597900390625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        -8.200592041015625,
+        21.040000915527344,
+        3.79937744140625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        -7.300262451171875,
+        21.040000915527344,
+        5.204345703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-07.glb",
+      "xyz_m": [
+        -7.098602294921875,
+        21.040000915527344,
+        8.49395751953125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-08.glb",
+      "xyz_m": [
+        -0.8372802734375,
+        16.781627655029297,
+        -5.60986328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-09.glb",
+      "xyz_m": [
+        0.5714111328125,
+        16.788410186767578,
+        -6.73040771484375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "bench-01",
       "kind": "object",
       "parent": "scene",
@@ -65,6 +173,66 @@
         16.309326171875
       ],
       "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        9.736663818359375,
+        16.502309799194336,
+        -0.34857177734375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        10.286285400390625,
+        16.43942642211914,
+        -1.42462158203125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        8.74066162109375,
+        16.4665470123291,
+        -1.60076904296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        9.2440185546875,
+        16.462560653686523,
+        -2.89556884765625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        7.728607177734375,
+        16.5181941986084,
+        -2.71240234375
+      ],
+      "model": "vegetation/plants/clipped"
     },
     {
       "id": "terrain",
@@ -79,7 +247,9 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

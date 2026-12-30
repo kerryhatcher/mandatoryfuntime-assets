@@ -9,12 +9,11 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { catalog } from "./src/data.js";
-import { mapFilename, mapParcels, mapVectorFiles } from "./src/map-data.js";
+import { mapFilename, mapData, mapVectorFiles } from "./src/map-data.js";
 
 const page = "dist/map/index.html";
 let html = readFileSync(page, "utf8");
-const parcels = mapParcels();
-const assets = new Map([[mapFilename, Buffer.from(JSON.stringify(parcels))]]);
+const assets = new Map([[mapFilename, Buffer.from(JSON.stringify(mapData()))]]);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 if (!html.includes(catalog.base + mapFilename))
   throw Error("Map data URL mismatch");

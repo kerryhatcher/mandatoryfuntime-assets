@@ -26,10 +26,9 @@ rustc-ice-*.txt
 /dist/
 /tools/.venv/
 __pycache__/
-/tools/validator/node_modules/
+node_modules
 
 /.mft-feedback/
-/web/node_modules/
 /web/.astro/
 /web/.cloudflare/
 /web/dist/

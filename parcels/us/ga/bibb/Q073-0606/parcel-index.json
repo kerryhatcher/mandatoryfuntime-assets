@@ -38,6 +38,426 @@
       "asset": "scene.json"
     },
     {
+      "id": "car-01",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-01.glb",
+      "xyz_m": [
+        -69.7336,
+        30.6929,
+        13.8065
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-02",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-02.glb",
+      "xyz_m": [
+        -68.9221,
+        30.757,
+        16.6002
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-03",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-03.glb",
+      "xyz_m": [
+        -67.4376,
+        30.7849,
+        19.4016
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-04",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-04.glb",
+      "xyz_m": [
+        -67.3276,
+        30.7971,
+        22.102
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-05",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-05.glb",
+      "xyz_m": [
+        -66.1344,
+        30.8383,
+        24.8003
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-06",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-06.glb",
+      "xyz_m": [
+        -65.8196,
+        30.7885,
+        27.8049
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-07",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-07.glb",
+      "xyz_m": [
+        -65.4188,
+        30.8221,
+        30.6041
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-08",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-08.glb",
+      "xyz_m": [
+        -65.2123,
+        30.8055,
+        33.4063
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-09",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-09.glb",
+      "xyz_m": [
+        -64.5237,
+        30.7662,
+        36.4008
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-10",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-10.glb",
+      "xyz_m": [
+        -58.8325,
+        30.9331,
+        36.4061
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-11",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-11.glb",
+      "xyz_m": [
+        -57.8312,
+        30.9057,
+        39.6107
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-12",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-12.glb",
+      "xyz_m": [
+        -75.0063,
+        30.7236,
+        35.2093
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-13",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-13.glb",
+      "xyz_m": [
+        -45.7339,
+        31.1539,
+        58.8152
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-14",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-14.glb",
+      "xyz_m": [
+        -42.9417,
+        31.3629,
+        57.4186
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-15",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-15.glb",
+      "xyz_m": [
+        -40.131,
+        31.5196,
+        57.2081
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-16",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-16.glb",
+      "xyz_m": [
+        -37.6353,
+        31.6525,
+        56.5961
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-17",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-17.glb",
+      "xyz_m": [
+        -34.9133,
+        31.7386,
+        55.9153
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-18",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-18.glb",
+      "xyz_m": [
+        -44.9971,
+        30.8377,
+        65.0405
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-19",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-19.glb",
+      "xyz_m": [
+        -41.6173,
+        30.9367,
+        64.0364
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-20",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-20.glb",
+      "xyz_m": [
+        -36.8203,
+        31.2082,
+        62.6276
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-21",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-21.glb",
+      "xyz_m": [
+        -34.0162,
+        31.3114,
+        62.2297
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-22",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-22.glb",
+      "xyz_m": [
+        -33.3174,
+        30.7332,
+        75.0224
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-23",
+      "kind": "car",
+      "parent": "scene",
+      "asset": "car-23.glb",
+      "xyz_m": [
+        -27.8093,
+        30.8443,
+        74.5286
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "dock-truck-01",
+      "kind": "dock-truck",
+      "parent": "scene",
+      "asset": "dock-truck-01.glb",
+      "xyz_m": [
+        -48.628,
+        31.6994,
+        -29.1521
+      ],
+      "model": "transport/postal/dock"
+    },
+    {
+      "id": "dock-truck-02",
+      "kind": "dock-truck",
+      "parent": "scene",
+      "asset": "dock-truck-02.glb",
+      "xyz_m": [
+        -46.4366,
+        31.6976,
+        -21.2503
+      ],
+      "model": "transport/postal/dock"
+    },
+    {
+      "id": "dock-truck-03",
+      "kind": "dock-truck",
+      "parent": "scene",
+      "asset": "dock-truck-03.glb",
+      "xyz_m": [
+        -37.6712,
+        32.0912,
+        10.3568
+      ],
+      "model": "transport/postal/dock"
+    },
+    {
+      "id": "garage-truck-01",
+      "kind": "garage-truck",
+      "parent": "scene",
+      "asset": "garage-truck-01.glb",
+      "xyz_m": [
+        -58.3213,
+        30.4242,
+        60.2305
+      ],
+      "model": "transport/postal/garage"
+    },
+    {
+      "id": "mail-van-01",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-01.glb",
+      "xyz_m": [
+        -82.3001,
+        30.625,
+        12.0034
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-02",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-02.glb",
+      "xyz_m": [
+        -80.9001,
+        30.708,
+        16.2035
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-03",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-03.glb",
+      "xyz_m": [
+        -80.2,
+        30.754,
+        19.0034
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-04",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-04.glb",
+      "xyz_m": [
+        -79.2,
+        30.723,
+        21.9034
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-05",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-05.glb",
+      "xyz_m": [
+        -78.4001,
+        30.768,
+        26.8034
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-06",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-06.glb",
+      "xyz_m": [
+        -76.7,
+        30.802,
+        31.6035
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-07",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-07.glb",
+      "xyz_m": [
+        -63.3881,
+        30.678,
+        39.4983
+      ],
+      "model": "transport/postal/van"
+    },
+    {
+      "id": "mail-van-08",
+      "kind": "mail-van",
+      "parent": "scene",
+      "asset": "mail-van-08.glb",
+      "xyz_m": [
+        -40.7021,
+        30.525,
+        78.6097
+      ],
+      "model": "transport/postal/van"
+    },
+    {
       "id": "postal-garage",
       "kind": "postal-garage",
       "parent": "scene",
@@ -54,7 +474,7 @@
       "parent": "scene",
       "asset": "postal-yard.glb",
       "xyz_m": [
-        -56.1362,
+        -70.6039,
         27.0,
         50.1799
       ]
@@ -116,6 +536,12 @@
       ]
     }
   ],
+  "shared_models": {
+    "transport/cars/passenger": "Parked passenger car",
+    "transport/postal/dock": "Two-axle postal box truck",
+    "transport/postal/garage": "Three-axle postal box truck",
+    "transport/postal/van": "Striped postal delivery van"
+  },
   "interiors": {
     "usps": [
       {

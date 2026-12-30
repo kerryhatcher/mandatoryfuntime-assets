@@ -12,6 +12,7 @@ pub(super) struct Place {
     pub address: String,
     pub search: String,
     pub bounds: Rect,
+    pub authored: bool,
     pub rings: Vec<Vec<Pos2>>,
 }
 
@@ -40,6 +41,9 @@ fn project([lon, lat]: [f64; 2]) -> Pos2 {
 #[derive(Deserialize)]
 #[serde(tag = "type")]
 enum Geometry {
+    Feature {
+        geometry: Box<Geometry>,
+    },
     FeatureCollection {
         features: Vec<Feature>,
     },
@@ -59,6 +63,7 @@ struct Feature {
 impl Geometry {
     fn outlines(self) -> Vec<Vec<Pos2>> {
         match self {
+            Self::Feature { geometry } => geometry.outlines(),
             Self::FeatureCollection { features } => features
                 .into_iter()
                 .flat_map(|f| f.geometry.outlines())
@@ -84,6 +89,7 @@ struct Index {
 
 #[derive(Deserialize)]
 struct Identity {
+    site_boundary: Option<String>,
     id: String,
 }
 
@@ -94,7 +100,7 @@ pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
     let mut places = Vec::new();
     for index in files {
         let Index {
-            parcel: Identity { id },
+            parcel: Identity { id, site_boundary },
             bounds: [w, s, e, n],
         } = serde_json::from_slice(&fs::read(&index)?)?;
         let dir = index.parent().context("missing parcel directory")?;
@@ -117,7 +123,13 @@ pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
             .map(normalize)
             .collect::<Vec<_>>()
             .join(" ");
-        let geo = dir.join("parcel.geojson");
+        let authored = site_boundary.is_some();
+        let geo = dir.join(if authored {
+            "site-boundary.geojson"
+        } else {
+            "parcel.geojson"
+        });
+        ensure!(!authored || geo.is_file(), "Missing {}", geo.display());
         let rings = if geo.is_file() {
             serde_json::from_slice::<Geometry>(&fs::read(geo)?)?.outlines()
         } else {
@@ -129,6 +141,7 @@ pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
             address: article.address,
             search,
             bounds: Rect::from_min_max(project([w, n]), project([e, s])),
+            authored,
             rings,
         });
     }

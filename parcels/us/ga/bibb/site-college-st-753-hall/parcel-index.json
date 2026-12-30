@@ -50,6 +50,42 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        24.24102783203125,
+        37.812191009521484,
+        20.8465576171875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        31.404541015625,
+        37.81655502319336,
+        15.255126953125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        36.01220703125,
+        37.92796325683594,
+        2.755126953125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "bench-01",
       "kind": "object",
       "parent": "scene",
@@ -86,7 +122,8 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
   },
   "terrain_coverage": "model-extent"
 }

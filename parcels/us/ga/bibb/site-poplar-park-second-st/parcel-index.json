@@ -33,9 +33,9 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        0.26491546630859375,
-        -3.1585001945495605,
-        0.0999755859375
+        0.6549224853515625,
+        -3.109832763671875,
+        1.504150390625
       ]
     },
     {
@@ -48,6 +48,426 @@
         -3.1100001335144043,
         5.79998779296875
       ]
+    },
+    {
+      "id": "column-tree-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-01.glb",
+      "xyz_m": [
+        7.5,
+        -1.899999976158142,
+        -4.29998779296875
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-02.glb",
+      "xyz_m": [
+        10.5,
+        -1.9529998302459717,
+        -4.29998779296875
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-03.glb",
+      "xyz_m": [
+        13.5,
+        -2.0370001792907715,
+        -4.29998779296875
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-04.glb",
+      "xyz_m": [
+        -7.6999969482421875,
+        -1.503000020980835,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-05.glb",
+      "xyz_m": [
+        -4.6999969482421875,
+        -1.5959999561309814,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-06.glb",
+      "xyz_m": [
+        -1.6999969482421875,
+        -1.6790000200271606,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-07.glb",
+      "xyz_m": [
+        7.5,
+        -1.9549999237060547,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-08.glb",
+      "xyz_m": [
+        10.5,
+        -2.009999990463257,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-09.glb",
+      "xyz_m": [
+        13.5,
+        -2.059999942779541,
+        5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "cafe-table-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-01.glb",
+      "xyz_m": [
+        -0.34999847412109375,
+        -1.6729999780654907,
+        -4.649993896484375
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "cafe-table-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-02.glb",
+      "xyz_m": [
+        -0.34999847412109375,
+        -1.6638001203536987,
+        0.350006103515625
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "cafe-table-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-03.glb",
+      "xyz_m": [
+        -0.34999847412109375,
+        -1.6969996690750122,
+        5.350006103515625
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "cafe-table-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-04.glb",
+      "xyz_m": [
+        5.5500030517578125,
+        -1.8773001432418823,
+        -4.649993896484375
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "cafe-table-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-05.glb",
+      "xyz_m": [
+        5.5500030517578125,
+        -1.8530001640319824,
+        0.350006103515625
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "cafe-table-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cafe-table-06.glb",
+      "xyz_m": [
+        5.5500030517578125,
+        -1.8840001821517944,
+        5.350006103515625
+      ],
+      "model": "furniture/tables/cafe"
+    },
+    {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        17.79999542236328,
+        -2.2109997272491455,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        21.29999542236328,
+        -2.2699997425079346,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        24.79999542236328,
+        -2.3350000381469727,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        28.300003051757812,
+        -2.3650002479553223,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        31.800003051757812,
+        -2.449000358581543,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        35.30000305175781,
+        -2.513000011444092,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        38.80000305175781,
+        -2.5910000801086426,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        42.30000305175781,
+        -2.623000144958496,
+        1.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        -23.0,
+        -0.9175000190734863,
+        -6.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-10.glb",
+      "xyz_m": [
+        -21.300003051757812,
+        -0.9754999279975891,
+        -6.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-11.glb",
+      "xyz_m": [
+        -19.699996948242188,
+        -1.0255002975463867,
+        -6.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-12.glb",
+      "xyz_m": [
+        -18.599998474121094,
+        -1.0955002307891846,
+        -6.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-13.glb",
+      "xyz_m": [
+        -23.5,
+        -0.897499680519104,
+        -4.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-14.glb",
+      "xyz_m": [
+        -22.0,
+        -0.9474997520446777,
+        -4.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-15.glb",
+      "xyz_m": [
+        -20.5,
+        -1.0134997367858887,
+        -4.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-16.glb",
+      "xyz_m": [
+        -19.0,
+        -1.0394995212554932,
+        -4.70001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-17",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-17.glb",
+      "xyz_m": [
+        -17.599998474121094,
+        -1.0714998245239258,
+        -4.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-18",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-18.glb",
+      "xyz_m": [
+        61.0,
+        -3.057499885559082,
+        3.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-19",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-19.glb",
+      "xyz_m": [
+        65.0,
+        -3.113499879837036,
+        5.29998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-20",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-20.glb",
+      "xyz_m": [
+        62.69999694824219,
+        -3.1585001945495605,
+        8.600006103515625
+      ],
+      "model": "vegetation/plants/clipped"
     },
     {
       "id": "bench-01",
@@ -170,6 +590,294 @@
       "model": "furniture/benches/slatted"
     },
     {
+      "id": "litter-bin-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "litter-bin-01.glb",
+      "xyz_m": [
+        -66.0,
+        0.31999993324279785,
+        5.5
+      ],
+      "model": "utilities/bins/domed"
+    },
+    {
+      "id": "litter-bin-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "litter-bin-02.glb",
+      "xyz_m": [
+        -54.5,
+        0.1499999761581421,
+        -6.20001220703125
+      ],
+      "model": "utilities/bins/domed"
+    },
+    {
+      "id": "litter-bin-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "litter-bin-03.glb",
+      "xyz_m": [
+        6.1999969482421875,
+        -1.9159998893737793,
+        6.899993896484375
+      ],
+      "model": "utilities/bins/domed"
+    },
+    {
+      "id": "litter-bin-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "litter-bin-04.glb",
+      "xyz_m": [
+        -3.0,
+        -1.6150000095367432,
+        -6.5
+      ],
+      "model": "utilities/bins/domed"
+    },
+    {
+      "id": "bollard-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-01.glb",
+      "xyz_m": [
+        0.3000030517578125,
+        -1.8995001316070557,
+        -10.25
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-02.glb",
+      "xyz_m": [
+        5.5,
+        -2.0199999809265137,
+        -10.25
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-03.glb",
+      "xyz_m": [
+        0.3000030517578125,
+        -1.7619997262954712,
+        -8.399993896484375
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-04.glb",
+      "xyz_m": [
+        5.5,
+        -1.8909997940063477,
+        -8.399993896484375
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-05.glb",
+      "xyz_m": [
+        0.3000030517578125,
+        -1.8090003728866577,
+        8.600006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-06.glb",
+      "xyz_m": [
+        5.5,
+        -1.952000379562378,
+        8.600006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-07.glb",
+      "xyz_m": [
+        0.3000030517578125,
+        -1.9550000429153442,
+        10.5
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-08.glb",
+      "xyz_m": [
+        5.5,
+        -2.0899999141693115,
+        10.5
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-09.glb",
+      "xyz_m": [
+        2.0,
+        -1.9809999465942383,
+        -12.100006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-10.glb",
+      "xyz_m": [
+        3.8000030517578125,
+        -2.0370004177093506,
+        -12.100006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-11.glb",
+      "xyz_m": [
+        2.0,
+        -2.048999547958374,
+        12.29998779296875
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-12.glb",
+      "xyz_m": [
+        3.8000030517578125,
+        -2.0999999046325684,
+        12.29998779296875
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "twin-mast-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-01.glb",
+      "xyz_m": [
+        -54.0,
+        0.07200050354003906,
+        -7.79998779296875
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-02.glb",
+      "xyz_m": [
+        -53.79999923706055,
+        -0.18600082397460938,
+        8.600006103515625
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-03.glb",
+      "xyz_m": [
+        -10.0,
+        -1.4699997901916504,
+        -8.0
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-04.glb",
+      "xyz_m": [
+        -9.300003051757812,
+        -1.6089982986450195,
+        8.79998779296875
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-05.glb",
+      "xyz_m": [
+        13.300003051757812,
+        -2.066999912261963,
+        -8.0
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-06.glb",
+      "xyz_m": [
+        13.699996948242188,
+        -2.228999137878418,
+        8.79998779296875
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-07.glb",
+      "xyz_m": [
+        50.0,
+        -2.7279977798461914,
+        -7.79998779296875
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-08.glb",
+      "xyz_m": [
+        50.19999694824219,
+        -2.940000534057617,
+        8.600006103515625
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -182,7 +890,13 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "furniture/bollards/ringed": "Black bollard with three rings",
+    "furniture/tables/cafe": "Round caf\u00e9 table and two folding chairs",
+    "lighting/masts/twin": "Twin-arm black light mast",
+    "utilities/bins/domed": "Round litter bin with domed lid",
+    "vegetation/plants/clipped": "Clipped shrub",
+    "vegetation/trees/column": "Columnar tree in a grate"
   },
   "terrain_coverage": "model-extent"
 }

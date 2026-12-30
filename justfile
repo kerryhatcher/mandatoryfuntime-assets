@@ -2,6 +2,7 @@ ci:
     just terrain-check
     uv run --project tools --locked python -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/roads
+    uv run --project tools --locked python -m unittest discover -s tools/railroads
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
     cargo test --workspace --locked
@@ -32,6 +33,10 @@ export:
     uv run --project tools --locked python tools/export.py
     just exteriors
     just roads
+
+[positional-arguments]
+railroads *ids:
+    uv run --project tools --locked python tools/railroads/export.py "$@"
 
 [positional-arguments]
 roads *ids:

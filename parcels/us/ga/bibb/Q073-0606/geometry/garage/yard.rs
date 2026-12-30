@@ -2,6 +2,7 @@
 //! The yard: its concrete and yellow lines, the fence, the vehicles, and the lawn on the avenue.
 
 use super::*;
+use crate::shared::transport::{cars, postal};
 
 const YARD: &[[f32; 2]] = &[
     [-1055.2, 404.0],
@@ -143,42 +144,6 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
     line(vec2(-1025.9, 473.3), vec2(-1024.3, 480.0), 0.16);
 }
 
-/// The square vans of the postal service: white, with a stripe and no word on them.
-fn van(s: &mut Scene, at: Vec2, heading: f32) {
-    let along = Vec2::from_angle((90.0 - heading).to_radians());
-    let (long, side) = (
-        Vec3::new(along.x, 0.0, along.y),
-        Vec3::new(along.y, 0.0, -along.x),
-    );
-    let base = up(at, 0.0);
-    let mut part = |paint: Ink, ahead: f32, y: f32, across: f32, size: [f32; 3]| {
-        block(
-            s,
-            paint,
-            base + long * ahead + side * across + Vec3::Y * y,
-            long,
-            size.into(),
-        )
-    };
-    part(M(Mat::WhiteCar), -0.4, 1.32, 0.0, [3.3, 1.85, 1.86]);
-    part(M(Mat::WhiteCar), 1.65, 0.82, 0.0, [0.85, 0.85, 1.8]);
-    part(M(Mat::Glass), 1.28, 1.62, 0.0, [0.08, 0.72, 1.6]);
-    for across in [-0.935, 0.935] {
-        part(M(Mat::Glass), 0.8, 1.68, across, [0.8, 0.62, 0.03]);
-        part(M(Mat::Navy), -0.9, 1.12, across, [2.2, 0.12, 0.02]);
-        part(M(Mat::RedCloth), -0.9, 0.99, across, [2.2, 0.07, 0.02]);
-        for ahead in [-1.35, 1.45] {
-            part(
-                M(Mat::Rubber),
-                ahead,
-                0.33,
-                across * 0.93,
-                [0.66, 0.66, 0.22],
-            );
-        }
-    }
-}
-
 pub fn draw(s: &mut Scene) {
     outdoors::fence(s, &FENCE, 2.1, (0.16, 0.014), Mat::Steel);
     for (a, b) in outdoors::pieces(&WALL, 1.5) {
@@ -197,55 +162,21 @@ pub fn draw(s: &mut Scene) {
             Vec3::new(a.distance(b) + 0.02, top - 27.0, 0.28),
         );
     }
-    for (p, heading) in CARS {
-        s.car(p.into(), heading);
+    for (i, (p, heading)) in CARS.into_iter().enumerate() {
+        let paint = s.random();
+        s.instance(format!("car-{:02}", i + 1), |s| {
+            cars::passenger(s, up(p, 0.0), map::ground_normal(p), heading, paint)
+        });
     }
-    for (p, heading) in VANS {
-        van(s, p, heading);
+    for (i, (p, heading)) in VANS.into_iter().enumerate() {
+        s.instance(format!("mail-van-{:02}", i + 1), |s| {
+            postal::van(s, p, heading)
+        });
     }
     // The truck, with its cab toward the wall.
-    let [u0, v0, u1, v1] = TRUCK;
-    let g = map::ground(FRAME.at((u0 + u1) / 2.0, (v0 + v1) / 2.0));
-    boxed(
-        s,
-        M(Mat::WhiteCar),
-        [u0 + 2.8, v0, u1, v1],
-        [g + 1.0, g + 3.8],
-    );
-    boxed(
-        s,
-        M(Mat::WhiteCar),
-        [u0 + 0.9, v0 + 0.15, u0 + 2.6, v1 - 0.15],
-        [g + 0.5, g + 2.7],
-    );
-    boxed(
-        s,
-        M(Mat::WhiteCar),
-        [u0, v0 + 0.25, u0 + 0.9, v1 - 0.25],
-        [g + 0.5, g + 1.5],
-    );
-    boxed(
-        s,
-        M(Mat::Glass),
-        [u0 + 0.84, v0 + 0.3, u0 + 0.9, v1 - 0.3],
-        [g + 1.6, g + 2.4],
-    );
-    boxed(
-        s,
-        M(Mat::Metal),
-        [u0 + 0.6, v0 + 0.5, u1 - 0.1, v1 - 0.5],
-        [g + 0.55, g + 0.95],
-    );
-    for u in [0.9, 7.6, 8.8] {
-        for v in [v0 + 0.05, v1 - 0.4] {
-            boxed(
-                s,
-                M(Mat::Rubber),
-                [u0 + u - 0.45, v, u0 + u + 0.45, v + 0.35],
-                [g - 0.02, g + 0.9],
-            );
-        }
-    }
+    s.instance("garage-truck-01".into(), |s| {
+        postal::garage(s, &FRAME, TRUCK)
+    });
     // The skip.
     let [x0, z0, x1, z1] = SKIP;
     let g = map::ground(vec2((x0 + x1) / 2.0, (z0 + z1) / 2.0));

@@ -1,0 +1,536 @@
+{
+  "schema": "mft-railroads/1",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "tile_size_m": 1000,
+  "sources": {
+    "bridges.txt": "7a90c1ab6b149b77767eae7e83ba106d25ff514ba1136aea2630ac54949b121e",
+    "track-fixes.txt": "55add728e096acf806db515aec83669c002d0a72bcb4a870e9a53c436a72f00e"
+  },
+  "assets": {
+    "rail-terminal-1-north": {
+      "name": "Terminal 1 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        624.605,
+        -75.0
+      ],
+      "source_ends_xz": [
+        635.01,
+        -150,
+        614.2,
+        312
+      ]
+    },
+    "rail-terminal-1": {
+      "name": "Terminal 1",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        614.2,
+        125.0
+      ],
+      "source_ends_xz": [
+        635.01,
+        -150,
+        614.2,
+        312
+      ]
+    },
+    "rail-terminal-1-approach": {
+      "name": "Terminal 1 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        614.2,
+        281.0
+      ],
+      "source_ends_xz": [
+        635.01,
+        -150,
+        614.2,
+        312
+      ]
+    },
+    "rail-terminal-2-north": {
+      "name": "Terminal 2 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        629.585,
+        -62.5
+      ],
+      "source_ends_xz": [
+        636.57,
+        -125,
+        622.6,
+        312
+      ]
+    },
+    "rail-terminal-2": {
+      "name": "Terminal 2",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        622.6,
+        125.0
+      ],
+      "source_ends_xz": [
+        636.57,
+        -125,
+        622.6,
+        312
+      ]
+    },
+    "rail-terminal-2-approach": {
+      "name": "Terminal 2 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        622.6,
+        281.0
+      ],
+      "source_ends_xz": [
+        636.57,
+        -125,
+        622.6,
+        312
+      ]
+    },
+    "rail-terminal-3-north": {
+      "name": "Terminal 3 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        632.19,
+        -55.0
+      ],
+      "source_ends_xz": [
+        637.18,
+        -110,
+        627.2,
+        312
+      ]
+    },
+    "rail-terminal-3": {
+      "name": "Terminal 3",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        627.2,
+        125.0
+      ],
+      "source_ends_xz": [
+        637.18,
+        -110,
+        627.2,
+        312
+      ]
+    },
+    "rail-terminal-3-approach": {
+      "name": "Terminal 3 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        627.2,
+        281.0
+      ],
+      "source_ends_xz": [
+        637.18,
+        -110,
+        627.2,
+        312
+      ]
+    },
+    "rail-terminal-4-north": {
+      "name": "Terminal 4 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        631.3,
+        -99.45
+      ],
+      "source_ends_xz": [
+        627.2,
+        -198.9,
+        636.66,
+        312.91
+      ]
+    },
+    "rail-terminal-4": {
+      "name": "Terminal 4",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        635.4,
+        125.0
+      ],
+      "source_ends_xz": [
+        627.2,
+        -198.9,
+        636.66,
+        312.91
+      ]
+    },
+    "rail-terminal-4-approach": {
+      "name": "Terminal 4 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        636.03,
+        281.455
+      ],
+      "source_ends_xz": [
+        627.2,
+        -198.9,
+        636.66,
+        312.91
+      ]
+    },
+    "rail-terminal-5-north": {
+      "name": "Terminal 5 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        640.7,
+        -55.0
+      ],
+      "source_ends_xz": [
+        641.4,
+        -110,
+        640,
+        296
+      ]
+    },
+    "rail-terminal-5": {
+      "name": "Terminal 5",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        640.0,
+        125.0
+      ],
+      "source_ends_xz": [
+        641.4,
+        -110,
+        640,
+        296
+      ]
+    },
+    "rail-terminal-5-approach": {
+      "name": "Terminal 5 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        640.0,
+        273.0
+      ],
+      "source_ends_xz": [
+        641.4,
+        -110,
+        640,
+        296
+      ]
+    },
+    "rail-terminal-6-north": {
+      "name": "Terminal 6 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        645.025,
+        -50.0
+      ],
+      "source_ends_xz": [
+        641.85,
+        -100,
+        648.2,
+        312
+      ]
+    },
+    "rail-terminal-6": {
+      "name": "Terminal 6",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        648.2,
+        125.0
+      ],
+      "source_ends_xz": [
+        641.85,
+        -100,
+        648.2,
+        312
+      ]
+    },
+    "rail-terminal-6-approach": {
+      "name": "Terminal 6 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        648.2,
+        281.0
+      ],
+      "source_ends_xz": [
+        641.85,
+        -100,
+        648.2,
+        312
+      ]
+    },
+    "rail-terminal-7-north": {
+      "name": "Terminal 7 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        647.155,
+        -89.505
+      ],
+      "source_ends_xz": [
+        641.81,
+        -179.01,
+        655.93,
+        312.48
+      ]
+    },
+    "rail-terminal-7": {
+      "name": "Terminal 7",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        652.5,
+        125.0
+      ],
+      "source_ends_xz": [
+        641.81,
+        -179.01,
+        655.93,
+        312.48
+      ]
+    },
+    "rail-terminal-7-approach": {
+      "name": "Terminal 7 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        654.215,
+        281.24
+      ],
+      "source_ends_xz": [
+        641.81,
+        -179.01,
+        655.93,
+        312.48
+      ]
+    },
+    "rail-terminal-8-north": {
+      "name": "Terminal 8 North",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        652.56,
+        -2.5
+      ],
+      "source_ends_xz": [
+        652.5,
+        -5,
+        660.27,
+        312.49
+      ]
+    },
+    "rail-terminal-8": {
+      "name": "Terminal 8",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        656.86,
+        125.0
+      ],
+      "source_ends_xz": [
+        652.5,
+        -5,
+        660.27,
+        312.49
+      ]
+    },
+    "rail-terminal-8-approach": {
+      "name": "Terminal 8 Approach",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        660.685,
+        281.245
+      ],
+      "source_ends_xz": [
+        652.5,
+        -5,
+        660.27,
+        312.49
+      ]
+    },
+    "rail-terminal-4-south": {
+      "name": "Terminal 4 South",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        644.835,
+        419.645
+      ],
+      "source_ends_xz": [
+        636.57,
+        339.29,
+        653.1,
+        500
+      ]
+    },
+    "rail-terminal-7-south": {
+      "name": "Terminal 7 South",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        678.935,
+        419.83
+      ],
+      "source_ends_xz": [
+        657.47,
+        339.66,
+        700.4,
+        500
+      ]
+    },
+    "rail-terminal-8-south": {
+      "name": "Terminal 8 South",
+      "tile": "rails-x0-z0",
+      "kind": "ground",
+      "origin_game_xz": [
+        684.055,
+        419.86
+      ],
+      "source_ends_xz": [
+        662.31,
+        339.72,
+        705.8,
+        500
+      ]
+    },
+    "rail-walnut-branch": {
+      "name": "Walnut Branch",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        636.185,
+        -162.95
+      ],
+      "source_ends_xz": [
+        631.76,
+        -197.9,
+        640.61,
+        -128
+      ]
+    },
+    "rail-walnut-link": {
+      "name": "Walnut Link",
+      "tile": "rails-x0-z-1",
+      "kind": "ground",
+      "origin_game_xz": [
+        642.845,
+        -185.425
+      ],
+      "source_ends_xz": [
+        641.81,
+        -179.01,
+        643.88,
+        -191.84
+      ]
+    },
+    "rail-walnut-west": {
+      "name": "Walnut West",
+      "tile": "rails-x0-z-1",
+      "kind": "deck",
+      "origin_game_xz": [
+        623.185,
+        -212.685
+      ],
+      "source_ends_xz": [
+        619.2,
+        -226.43,
+        627.17,
+        -198.94
+      ]
+    },
+    "rail-walnut-middle": {
+      "name": "Walnut Middle",
+      "tile": "rails-x0-z-1",
+      "kind": "deck",
+      "origin_game_xz": [
+        627.535,
+        -212.38
+      ],
+      "source_ends_xz": [
+        631.52,
+        -200.01,
+        623.31,
+        -226.86
+      ]
+    },
+    "rail-walnut-east": {
+      "name": "Walnut East",
+      "tile": "rails-x0-z-1",
+      "kind": "deck",
+      "origin_game_xz": [
+        648.715,
+        -208.585
+      ],
+      "source_ends_xz": [
+        642.93,
+        -191.67,
+        651.85,
+        -225.99
+      ]
+    },
+    "rail-poplar-4": {
+      "name": "Poplar 4",
+      "tile": "rails-x0-z0",
+      "kind": "deck",
+      "origin_game_xz": [
+        636.615,
+        326.1
+      ],
+      "source_ends_xz": [
+        634.83,
+        339.29,
+        635.19,
+        312.91
+      ]
+    },
+    "rail-poplar-7": {
+      "name": "Poplar 7",
+      "tile": "rails-x0-z0",
+      "kind": "deck",
+      "origin_game_xz": [
+        656.7,
+        326.07
+      ],
+      "source_ends_xz": [
+        653.76,
+        312.48,
+        656.03,
+        339.66
+      ]
+    },
+    "rail-poplar-8": {
+      "name": "Poplar 8",
+      "tile": "rails-x0-z0",
+      "kind": "deck",
+      "origin_game_xz": [
+        661.29,
+        326.105
+      ],
+      "source_ends_xz": [
+        660.22,
+        339.72,
+        658.63,
+        312.49
+      ]
+    }
+  }
+}
