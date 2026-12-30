@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-terminal-station-car-parks",
+    "name": "Terminal Station Car Parks \u2014 380 Fifth St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      580.0,
+      152.0
+    ],
+    "address": "380 Fifth St",
+    "module": "terminal_station_car_parks",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62537360718711,
+    32.83235790997567,
+    -83.62297344815158,
+    32.834921653947276
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        5.16046142578125,
+        -3.37237548828125,
+        3.0999908447265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.20001220703125,
+        -3.5399999618530273,
+        -0.4000091552734375
+      ]
+    }
+  ]
+}
