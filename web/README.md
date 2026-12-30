@@ -6,7 +6,7 @@ The site copies a reviewed release catalog to [the discovery URL](https://assets
 
 ## Build and test
 
-Run these commands from the repository root with Rust, just, uv, Python 3.12+, Node 24, Chrome and an EGL implementation installed. On Ubuntu install libegl-dev, libgl-dev, libegl-mesa0 and libgl1-mesa-dri. Set CHROME_PATH if needed.
+Run these commands from the repository root with Rust, just, uv, Python 3.12+, Node 24, Chrome and a Vulkan driver installed. On Ubuntu, install `libvulkan1` and `mesa-vulkan-drivers` for software rendering. Set CHROME_PATH if needed.
 
 | Command | Result |
 | --- | --- |
@@ -20,6 +20,18 @@ Run these commands from the repository root with Rust, just, uv, Python 3.12+, N
 | `just verify-live` | Exercises the production library, scene preview and parcel map in Chrome. |
 
 Use `just build` and `just serve` for local development. Local serving rewrites URLs in memory. The production artifacts stay unchanged. To deploy from a workstation, supply CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in the environment or use the existing Wrangler OAuth login and the repository account ID variable through an authenticated GitHub CLI. Local OAuth stays on the workstation. Use a credential scoped to this account with Worker deployment and R2 object access.
+
+### Rendering device
+
+The Rust library in `tools/renderer` uses wgpu with Vulkan for thumbnails, overhead previews and native XYZ blocks. The Python commands build the library with the locked Cargo dependencies on first use. Python handles geometry preparation, geographic projection, image resizing, PNG and WebP encoding and tile caching.
+
+| Setting | Behavior |
+| --- | --- |
+| `MFT_RENDER_DEVICE=auto` (default) | Prefer discrete then integrated GPUs and fall back to software Vulkan. |
+| `MFT_RENDER_DEVICE=gpu` | Require hardware Vulkan. |
+| `MFT_RENDER_DEVICE=cpu` | Require a software adapter such as Mesa lavapipe. CI uses this setting. |
+
+The renderer prints its selected adapter. Run `MFT_RENDER_DEVICE=gpu just build` to require GPU rendering. Test the renderer independently from the repository root with `MFT_RENDER_DEVICE=cpu uv run --project tools --locked python -m unittest discover -s web -p test_vulkan_renderer.py`. Use `gpu` in the same command to exercise the hardware path. Cached map blocks can be reused across devices. To test a fresh pyramid without replacing the default one, pass `--output target/test-tiles` to `web/xyz_tiles.py` after staging imagery.
 
 Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D** fetches the selected GLB or assembles a group from its manifests and individual models using static glTF materials. The button estimates a cold load including required members. The manifest download contains only JSON. Runtime previews share digest-named textures and count each image once in the size estimate. Individual GLB downloads still embed the textures. For animated water and shader inspection use mft-preview. The map requires no external map service.
 
@@ -43,7 +55,7 @@ Satellite imagery uses transparent 256×256 PNG tiles in Web Mercator XYZ order 
 
 The contours layer shows one-metre contours for a selected parcel or searches narrowed to ten sites or fewer. Model extents may overlap and represent the area covered by a model.
 
-The website build packages the maps into a checksummed `map-xyz.zip` transport artifact. The CDN deployment expands it into independently addressable PNG tiles and GeoJSON files on R2. No satellite tiles or vector geometry are shipped with the website. For development, the Astro server serves tiles from `target/map-tiles` without publishing them. Run `uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py --map-only` to refresh all rendered map assets after staging updated scenes.
+The website build packages the maps into a checksummed `map-xyz.zip` transport artifact. The CDN deployment expands it into independently addressable PNG tiles and GeoJSON files on R2. No satellite tiles or vector geometry are shipped with the website. For development, the Astro server serves tiles from `target/map-tiles` without publishing them. Run `uv run --project tools --locked python web/thumbs.py --map-only` to refresh all rendered map assets after staging updated scenes.
 
 Road and junction packages listed in `roads-*.json` are rendered alongside parcel scenes. Street view uses projected mesh footprints, including placed shared assets. Satellite tiles use the full meshes and their game-space positions. Street packs can be inspected using Model outlines. The county boundary layer switches on at the 100 m scale and is independently toggleable. Optional **Model outlines** renders crisp SVG geometry at close zoom. Search by name, alias, address or ID, and open any parcel scene using its map popup. Use `?view=satellite` to link to the satellite view.
 

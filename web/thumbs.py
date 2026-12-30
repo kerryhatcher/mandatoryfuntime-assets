@@ -9,35 +9,17 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
-import moderngl as gl
 import numpy as np
 import trimesh
 import shapely as sh
 from PIL import Image
 from pyproj import Transformer
 from tiles import build_tiles
-from thumbnail_buffers import render_rgba
+from vulkan_renderer import renderer
 
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
 out.mkdir(parents=True, exist_ok=True)
-ctx = gl.create_context(standalone=True, backend="egl")
-ctx.enable(gl.DEPTH_TEST)
-program = ctx.program(
-    vertex_shader="""#version 330
-in vec3 position;
-in vec3 rgb;
-out vec3 color;
-void main(){gl_Position=vec4(position,1); color=rgb;}
-""",
-    fragment_shader="""#version 330
-in vec3 color;
-out vec4 pixel;
-void main(){
-    pixel=vec4(pow(color, vec3(0.4545)),1.);
-}
-""",
-)
 # View from above with world Y up.
 camera = trimesh.transformations.euler_matrix(-0.60, -0.85, 0, "sxyz")[:3, :3]
 light = np.array([-0.4, 0.8, 0.45])
@@ -144,7 +126,12 @@ def scene_geometry(path, local=False):
 def render(xyz, colors, width, height):
     dimensions = (width * 2, height * 2)
     vertices = np.column_stack((xyz, colors)).astype("f4")
-    pixels = render_rgba(ctx, program, vertices, dimensions)
+    device = renderer()
+    device.upload(0, vertices)
+    try:
+        pixels = device.draw(dimensions, [0])
+    finally:
+        device.drop(0)
     img = Image.frombytes("RGBA", dimensions, pixels).transpose(
         Image.Transpose.FLIP_TOP_BOTTOM
     )

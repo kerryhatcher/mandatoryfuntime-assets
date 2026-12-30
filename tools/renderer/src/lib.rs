@@ -1,17 +1,17 @@
-//! Headless Vulkan worker. One device per export, reusable geometry across map blocks.
+//! Headless Vulkan renderer. One device per export, reusable geometry across map blocks.
 #![forbid(unsafe_code)]
 use anyhow::{Context, Result, bail, ensure};
-use std::{
-    collections::HashMap,
-    io::{self, BufRead, Read, Write},
-};
+use pyo3::{prelude::*, types::PyBytes};
+use std::collections::HashMap;
 use wgpu::{self as gpu, util::DeviceExt};
 
 const FORMAT: gpu::TextureFormat = gpu::TextureFormat::Rgba8Unorm;
 const DEPTH: gpu::TextureFormat = gpu::TextureFormat::Depth32Float;
 const STRIDE: usize = 24;
 
+#[pyclass]
 struct Renderer {
+    frame: Option<Frame>,
     device: gpu::Device,
     queue: gpu::Queue,
     thumbnail: gpu::RenderPipeline,
@@ -19,7 +19,9 @@ struct Renderer {
     meshes: HashMap<u64, Vec<gpu::Buffer>>,
 }
 
+#[pymethods]
 impl Renderer {
+    #[new]
     fn new(mode: &str) -> Result<Self> {
         let instance = gpu::Instance::new(&gpu::InstanceDescriptor {
             backends: gpu::Backends::VULKAN,
@@ -91,28 +93,40 @@ impl Renderer {
                 device,
                 queue,
                 meshes: HashMap::new(),
+                frame: None,
             });
         }
         bail!("No usable {mode} Vulkan device. Install a Vulkan driver or Mesa lavapipe.")
     }
 
-    fn buffer(&self, bytes: &[u8], usage: gpu::BufferUsages) -> gpu::Buffer {
-        self.device
-            .create_buffer_init(&gpu::util::BufferInitDescriptor {
-                label: None,
-                contents: bytes,
-                usage,
-            })
+    fn upload(&mut self, id: u64, vertices: &[u8]) -> Result<()> {
+        ensure!(
+            !vertices.is_empty() && vertices.len().is_multiple_of(STRIDE * 3),
+            "expected complete triangles"
+        );
+        self.meshes.remove(&id);
+        // Keep uploads below device limits even on the largest terrain scenes.
+        let chunks = vertices
+            .chunks(STRIDE * 3 * 262144)
+            .map(|data| Self::buffer(&self.device, data, gpu::BufferUsages::VERTEX))
+            .collect();
+        self.meshes.insert(id, chunks);
+        Ok(())
     }
 
-    fn draw(
-        &self,
+    fn release(&mut self, id: u64) {
+        self.meshes.remove(&id);
+    }
+
+    fn draw<'py>(
+        &mut self,
+        py: Python<'py>,
         size: [u32; 2],
-        view: [f32; 4],
-        ids: &[u64],
-        tile: bool,
-        out: &mut impl Write,
-    ) -> Result<()> {
+        ids: Vec<u64>,
+        tile_view: Option<[f32; 4]>,
+    ) -> Result<Bound<'py, PyBytes>> {
+        let tile = tile_view.is_some();
+        let view = tile_view.unwrap_or([0., 0., 1., 1.]);
         let [width, height] = size;
         ensure!(
             size.iter().all(|&n| (1..=4096).contains(&n)),
@@ -123,8 +137,121 @@ impl Renderer {
             height,
             depth_or_array_layers: 1,
         };
+        let frame = self
+            .frame
+            .get_or_insert_with(|| Frame::new(&self.device, extent, tile));
+        if frame.extent != extent || frame.tile != tile {
+            *frame = Frame::new(&self.device, extent, tile);
+        }
+        let Frame {
+            color,
+            resolved,
+            msaa,
+            depth,
+            read,
+            stride,
+            ..
+        } = &*frame;
+        let stride = *stride;
+        let pipeline = if tile { &self.tile } else { &self.thumbnail };
+        let params = Self::buffer(
+            &self.device,
+            &view.map(f32::to_le_bytes).concat(),
+            gpu::BufferUsages::UNIFORM,
+        );
+        let group = self.device.create_bind_group(&gpu::BindGroupDescriptor {
+            label: None,
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[gpu::BindGroupEntry {
+                binding: 0,
+                resource: params.as_entire_binding(),
+            }],
+        });
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        {
+            let mut pass = encoder.begin_render_pass(&gpu::RenderPassDescriptor {
+                color_attachments: &[Some(gpu::RenderPassColorAttachment {
+                    view: msaa.as_ref().unwrap_or(resolved),
+                    resolve_target: tile.then_some(resolved),
+                    ops: gpu::Operations {
+                        load: gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
+                        store: gpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(gpu::RenderPassDepthStencilAttachment {
+                    view: depth,
+                    depth_ops: Some(gpu::Operations {
+                        load: gpu::LoadOp::Clear(1.),
+                        store: gpu::StoreOp::Discard,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            pass.set_pipeline(pipeline);
+            pass.set_bind_group(0, &group, &[]);
+            for id in &ids {
+                for mesh in self.meshes.get(id).context("missing scene buffer")? {
+                    pass.set_vertex_buffer(0, mesh.slice(..));
+                    pass.draw(0..(mesh.size() / STRIDE as u64) as u32, 0..1);
+                }
+            }
+        }
+        encoder.copy_texture_to_buffer(
+            color.as_image_copy(),
+            gpu::TexelCopyBufferInfo {
+                buffer: read,
+                layout: gpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(stride),
+                    rows_per_image: None,
+                },
+            },
+            extent,
+        );
+        self.queue.submit([encoder.finish()]);
+        let (send, recv) = std::sync::mpsc::channel();
+        read.slice(..).map_async(gpu::MapMode::Read, move |result| {
+            let _ = send.send(result);
+        });
+        self.device.poll(gpu::PollType::Wait)?;
+        recv.recv()??;
+        let mapped = read.slice(..).get_mapped_range();
+        let row_len = width as usize * 4;
+        let result = if row_len == stride as usize {
+            PyBytes::new(py, &mapped)
+        } else {
+            PyBytes::new_with(py, row_len * height as usize, |dest| {
+                for (row, output) in mapped
+                    .chunks_exact(stride as usize)
+                    .zip(dest.chunks_exact_mut(row_len))
+                {
+                    output.copy_from_slice(&row[..row_len]);
+                }
+                Ok(())
+            })?
+        };
+        drop(mapped);
+        read.unmap();
+        Ok(result)
+    }
+}
+
+struct Frame {
+    extent: gpu::Extent3d,
+    tile: bool,
+    color: gpu::Texture,
+    resolved: gpu::TextureView,
+    msaa: Option<gpu::TextureView>,
+    depth: gpu::TextureView,
+    read: gpu::Buffer,
+    stride: u32,
+}
+impl Frame {
+    fn new(device: &gpu::Device, extent: gpu::Extent3d, tile: bool) -> Self {
+        let gpu::Extent3d { width, height, .. } = extent;
         let texture = |format, sample_count, usage| {
-            self.device.create_texture(&gpu::TextureDescriptor {
+            device.create_texture(&gpu::TextureDescriptor {
                 label: None,
                 size: extent,
                 mip_level_count: 1,
@@ -141,133 +268,37 @@ impl Renderer {
         let msaa = tile.then(|| texture(FORMAT, 4, attachment).create_view(&Default::default()));
         let depth =
             texture(DEPTH, if tile { 4 } else { 1 }, attachment).create_view(&Default::default());
-        let pipeline = if tile { &self.tile } else { &self.thumbnail };
-        let params = self.buffer(
-            &view.map(f32::to_le_bytes).concat(),
-            gpu::BufferUsages::UNIFORM,
-        );
-        let group = self.device.create_bind_group(&gpu::BindGroupDescriptor {
-            label: None,
-            layout: &pipeline.get_bind_group_layout(0),
-            entries: &[gpu::BindGroupEntry {
-                binding: 0,
-                resource: params.as_entire_binding(),
-            }],
-        });
         let stride = (width * 4).next_multiple_of(gpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let read = self.device.create_buffer(&gpu::BufferDescriptor {
+        let read = device.create_buffer(&gpu::BufferDescriptor {
             label: None,
             size: u64::from(stride) * u64::from(height),
             usage: gpu::BufferUsages::MAP_READ | gpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        let mut encoder = self.device.create_command_encoder(&Default::default());
-        {
-            let mut pass = encoder.begin_render_pass(&gpu::RenderPassDescriptor {
-                color_attachments: &[Some(gpu::RenderPassColorAttachment {
-                    view: msaa.as_ref().unwrap_or(&resolved),
-                    resolve_target: tile.then_some(&resolved),
-                    ops: gpu::Operations {
-                        load: gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
-                        store: gpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: Some(gpu::RenderPassDepthStencilAttachment {
-                    view: &depth,
-                    depth_ops: Some(gpu::Operations {
-                        load: gpu::LoadOp::Clear(1.),
-                        store: gpu::StoreOp::Discard,
-                    }),
-                    stencil_ops: None,
-                }),
-                ..Default::default()
-            });
-            pass.set_pipeline(pipeline);
-            pass.set_bind_group(0, &group, &[]);
-            for id in ids {
-                for mesh in self.meshes.get(id).context("missing scene buffer")? {
-                    pass.set_vertex_buffer(0, mesh.slice(..));
-                    pass.draw(0..(mesh.size() / STRIDE as u64) as u32, 0..1);
-                }
-            }
-        }
-        encoder.copy_texture_to_buffer(
-            color.as_image_copy(),
-            gpu::TexelCopyBufferInfo {
-                buffer: &read,
-                layout: gpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(stride),
-                    rows_per_image: None,
-                },
-            },
+
+        Self {
             extent,
-        );
-        self.queue.submit([encoder.finish()]);
-        let (send, recv) = std::sync::mpsc::channel();
-        read.slice(..).map_async(gpu::MapMode::Read, move |result| {
-            let _ = send.send(result);
-        });
-        self.device.poll(gpu::PollType::Wait)?;
-        recv.recv()??;
-        for row in read
-            .slice(..)
-            .get_mapped_range()
-            .chunks_exact(stride as usize)
-        {
-            out.write_all(&row[..width as usize * 4])?;
+            tile,
+            color,
+            resolved,
+            msaa,
+            depth,
+            read,
+            stride,
         }
-        out.flush()?;
-        Ok(())
     }
 }
 
-fn main() -> Result<()> {
-    let mode = std::env::args().nth(1).unwrap_or_else(|| "auto".into());
-    let mut renderer = Renderer::new(&mode)?;
-    let mut input = io::stdin().lock();
-    let mut out = io::BufWriter::new(io::stdout().lock());
-    writeln!(out, "ready")?;
-    out.flush()?;
-    let mut line = String::new();
-    loop {
-        line.clear();
-        if input.read_line(&mut line)? == 0 {
-            return Ok(());
-        }
-        let request: serde_json::Value = serde_json::from_str(&line)?;
-        match request["op"].as_str() {
-            Some("upload") => {
-                let id = request["id"].as_u64().context("missing id")?;
-                let mut left = request["bytes"].as_u64().context("missing size")? as usize;
-                ensure!(
-                    left > 0 && left.is_multiple_of(STRIDE * 3),
-                    "expected complete triangles"
-                );
-                renderer.meshes.remove(&id);
-                let mut chunks = Vec::new();
-                // Keep uploads below device limits even on the largest terrain scenes.
-                while left > 0 {
-                    let mut data = vec![0; left.min(STRIDE * 3 * 262144)];
-                    input.read_exact(&mut data)?;
-                    chunks.push(renderer.buffer(&data, gpu::BufferUsages::VERTEX));
-                    left -= data.len();
-                }
-                renderer.meshes.insert(id, chunks);
-            }
-            Some("drop") => {
-                renderer
-                    .meshes
-                    .remove(&request["id"].as_u64().context("missing id")?);
-            }
-            Some("thumbnail" | "tile") => renderer.draw(
-                serde_json::from_value(request["size"].clone())?,
-                serde_json::from_value(request["view"].clone())?,
-                &serde_json::from_value::<Vec<u64>>(request["ids"].clone())?,
-                request["op"] == "tile",
-                &mut out,
-            )?,
-            _ => bail!("unknown render request"),
-        }
+#[pymodule]
+fn mft_renderer(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<Renderer>()
+}
+impl Renderer {
+    fn buffer(device: &gpu::Device, bytes: &[u8], usage: gpu::BufferUsages) -> gpu::Buffer {
+        device.create_buffer_init(&gpu::util::BufferInitDescriptor {
+            label: None,
+            contents: bytes,
+            usage,
+        })
     }
 }

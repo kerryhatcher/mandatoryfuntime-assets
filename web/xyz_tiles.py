@@ -9,12 +9,12 @@ import json
 import math
 import os
 
-import moderngl as gl
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
 
 import thumbs
+from vulkan_renderer import renderer
 from tiles import pixel, TILE_SIZE, digest, MIN_ZOOM
 
 NATIVE_ZOOM = 23
@@ -75,30 +75,8 @@ def encode_parent(root, z, x, y, children):
 class Renderer:
     def __init__(self, sources):
         self.sources = sources
-        self.ctx = thumbs.ctx
-        self.ctx.enable(gl.DEPTH_TEST)
-        self.program = self.ctx.program(
-            vertex_shader="""#version 330
-in vec3 position;
-in vec3 rgb;
-uniform vec2 center;
-uniform float half_width;
-out vec3 color;
-void main() {
-    gl_Position=vec4((position.xy-center)/half_width,-position.z/1000.,1.);
-    color=rgb;
-}
-""",
-            fragment_shader="""#version 330
-in vec3 color;
-out vec4 pixel;
-void main(){pixel=vec4(pow(max(color,vec3(0.)),vec3(.4545)),1.);}
-""",
-        )
-        self.color = self.ctx.renderbuffer((BLOCK_SIZE, BLOCK_SIZE), components=4, samples=4)
-        self.depth = self.ctx.depth_renderbuffer((BLOCK_SIZE, BLOCK_SIZE), samples=4)
-        self.msaa = self.ctx.framebuffer(self.color, self.depth)
-        self.fb = self.ctx.simple_framebuffer((BLOCK_SIZE, BLOCK_SIZE), components=4)
+        self.device = renderer()
+        self.keys = {ident: i for i, ident in enumerate(sources, start=1)}
         self.cache = OrderedDict()
         self.cache_bytes = 0
         self.project = Transformer.from_crs(4326, 3857, always_xy=True)
@@ -106,37 +84,33 @@ void main(){pixel=vec4(pow(max(color,vec3(0.)),vec3(.4545)),1.);}
 
     def geometry(self, ident):
         if ident in self.cache:
-            entry = self.cache.pop(ident)
-            self.cache[ident] = entry
-            return entry[0]
+            self.cache.move_to_end(ident)
+            return self.keys[ident]
         site, scene, local, _ = self.sources[ident]
         xyz, colors, _ = thumbs.scene_geometry(scene, local=local)
         lon, lat = thumbs.projection(site, local=local)(xyz[:, 0], xyz[:, 2])
         east, north = self.project.transform(lon, lat)
         vertices = np.column_stack((east - self.anchor[0], north - self.anchor[1], xyz[:, 1], colors)).astype("f4")
-        buffer = self.ctx.buffer(vertices)
-        vao = self.ctx.simple_vertex_array(self.program, buffer, "position", "rgb")
-        self.cache[ident] = (vao, buffer, vertices.nbytes)
+        self.device.upload(self.keys[ident], vertices)
+        self.cache[ident] = vertices.nbytes
         self.cache_bytes += vertices.nbytes
-        while self.cache_bytes > 768 * 1024**2 and len(self.cache) > 1:
-            _, (old_vao, old_buffer, size) = self.cache.popitem(last=False)
-            old_vao.release()
-            old_buffer.release()
-            self.cache_bytes -= size
-        return vao
+        return self.keys[ident]
 
     def render(self, x, y, entries):
         width = WORLD / 2**BLOCK_ZOOM
         center = ((x + .5) * width - WORLD / 2 - self.anchor[0],
                   WORLD / 2 - (y + .5) * width - self.anchor[1])
-        self.msaa.use()
-        self.msaa.clear(0, 0, 0, 0)
-        self.program["center"].value = center
-        self.program["half_width"].value = width / 2
-        for ident in entries:
-            self.geometry(ident).render()
-        self.ctx.copy_framebuffer(self.fb, self.msaa)
-        return self.fb.read(components=4)
+        # Do not evict any of this block's meshes until the draw completes.
+        ids = [self.geometry(ident) for ident in entries]
+        pixels = self.device.draw(
+            (BLOCK_SIZE, BLOCK_SIZE), ids,
+            tile_view=[*center, 2 / width, -0.001],
+        )
+        while self.cache_bytes > 768 * 1024**2 and len(self.cache) > 1:
+            ident, size = self.cache.popitem(last=False)
+            self.device.drop(self.keys[ident])
+            self.cache_bytes -= size
+        return pixels
 
 
 def ranges(keys):

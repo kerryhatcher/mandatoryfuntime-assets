@@ -49,15 +49,12 @@ def registry(tag):
         cwd=PROJECT,
     )
     run("node", "tools/validator/check.mjs", "--registry", cwd=PROJECT)
-    os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
     run(
         "uv",
         "run",
         "--project",
         "tools",
         "--locked",
-        "--with",
-        "moderngl==5.12.0",
         "python",
         "web/thumbs.py",
         cwd=PROJECT,
