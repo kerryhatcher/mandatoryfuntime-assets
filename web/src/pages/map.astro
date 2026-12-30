@@ -10,6 +10,11 @@ const layers = sites.map((s) => ({
   prefix: s.file_prefix,
   parcel: geo(s, "parcel"),
   imagery: imagery[s.id],
+  buildings: geo(s, "footprints"),
+  modeledBuildings: geo(s, "modeled-buildings"),
+  streets: imagery[s.id]?.street
+    ? JSON.parse(readFileSync("public" + imagery[s.id].street, "utf8"))
+    : null,
 }));
 ---
 
@@ -40,8 +45,8 @@ const layers = sites.map((s) => ({
     <div id="map" data-layers={JSON.stringify(layers)}></div>
     <p>
       Satellite view shows north-up renders of the reconstructed terrain and
-      buildings. Street mapping by OpenStreetMap contributors · Parcel
-      boundaries by Macon-Bibb County Government IT GIS
+      buildings. Street view shows our mapped parcel boundaries, buildings,
+      paths, water and vegetation. Parcel boundaries by Macon-Bibb County Government IT GIS.
     </p>
   </section>
 </Layout>
@@ -55,15 +60,37 @@ const layers = sites.map((s) => ({
     minZoom: 14,
   });
   L.control.scale({ imperial: false }).addTo(map);
-  const streets = L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxNativeZoom: 19,
-      maxZoom: 23,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    },
-  );
+  const streetMode = L.layerGroup();
+  map.createPane("cartography");
+  map.getPane("cartography").style.zIndex = "340";
+  map.getPane("cartography").style.pointerEvents = "none";
+  const mapStyle = {
+    path: { color: "#c6c1b4", fillColor: "#fffdf8", weight: 0.7 },
+    water: { color: "#88b6d0", fillColor: "#a5d2e7", weight: 0.7 },
+    vegetation: { color: "#b0c9a0", fillColor: "#c0d8ae", weight: 0.5 },
+    building: { color: "#b7ada0", fillColor: "#d8d0c6", weight: 1 },
+  };
+  const vector = (data, style) => L.geoJSON(data, {
+    pane: "cartography",
+    interactive: false,
+    style: { ...style, fillOpacity: 1 },
+  }).addTo(streetMode);
+  for (const site of layers) {
+    vector(site.parcel, {
+      color: "#d2d4c9",
+      fillColor: /park/i.test(site.name) ? "#e0edcf" : "#edeae3",
+      weight: 1,
+    });
+    if (site.streets) {
+      for (const kind of ["path", "water", "vegetation"]) {
+        vector({
+          type: "FeatureCollection",
+          features: site.streets.features.filter(f => f.properties.kind === kind),
+        }, mapStyle[kind]);
+      }
+    }
+    vector(site.buildings.features.length ? site.buildings : site.modeledBuildings, mapStyle.building);
+  }
   const satellite = L.layerGroup();
   map.createPane("satellite");
   map.getPane("satellite").style.zIndex = "350";
@@ -95,9 +122,6 @@ const layers = sites.map((s) => ({
     document.querySelector("#map").classList.toggle("rendered-map", rendered);
     visibleRenders();
   }
-  // A satellite selection uses the street tiles as context, so the tile layer
-  // belongs to both choices. Layer control tracks the base layer independently.
-  const streetMode = L.layerGroup();
   L.control
     .layers(
       {
@@ -108,7 +132,6 @@ const layers = sites.map((s) => ({
       { collapsed: false },
     )
     .addTo(map);
-  streets.addTo(map);
   (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
   map.on("baselayerchange", updateMode);
   map.on("moveend", visibleRenders);
@@ -130,7 +153,7 @@ const layers = sites.map((s) => ({
     status.textContent = "Loading…";
     for (const s of sites) {
       const outline = L.geoJSON(s.parcel, {
-        style: { color: "#205c4a", fillOpacity: 0.12, weight: 2 },
+        style: { color: "#597d66", fillOpacity: 0, weight: 1.5 },
       }).addTo(group);
       bounds.extend(outline.getBounds());
       outline.bindPopup(

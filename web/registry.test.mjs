@@ -45,15 +45,6 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
             },
           });
         }
-        if (u.hostname === "tile.openstreetmap.org") {
-          return route.fulfill({
-            contentType: "image/png",
-            body: Buffer.from(
-              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jG1sAAAAASUVORK5CYII=",
-              "base64",
-            ),
-          });
-        }
         assert.equal(u.hostname, "assets.mandatoryfun.org");
         return route.fulfill({
           path:
@@ -129,6 +120,8 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     }
     await page.goto(base + "/map/");
     await page.getByText("4 features", { exact: true }).waitFor();
+    await page.locator(".leaflet-cartography-pane path").first().waitFor();
+    assert.equal(await page.locator(".leaflet-tile").count(), 0);
     await page.getByLabel("Satellite (rendered)").check();
     await page.locator(".leaflet-satellite-pane img").first().waitFor();
     await page.waitForFunction(() =>
@@ -138,6 +131,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     );
     await page.getByLabel("Street map").check();
     assert.equal(await page.locator(".leaflet-satellite-pane img").count(), 0);
+    await page.locator(".leaflet-cartography-pane path").first().waitFor();
     await page.getByLabel("Satellite (rendered)").check();
     await page.selectOption("#layer", "objects");
     await page.locator("path.leaflet-interactive").nth(5).waitFor();

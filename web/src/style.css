@@ -486,11 +486,15 @@ dt {
   margin: 18px 0;
 }
 #map {
+  background: #f4f2ed;
   height: 64vh;
   border-radius: 16px;
   font:
     14px "Manrope Variable",
     sans-serif;
+}
+#map.rendered-map {
+  background: #e3e6dd;
 }
 #map.rendered-map .leaflet-overlay-pane path.leaflet-interactive {
   fill-opacity: 0.025;
