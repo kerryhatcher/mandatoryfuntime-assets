@@ -144,6 +144,7 @@ recipes! {
     henry_burns_park => "../../../../../parcels/us/ga/bibb/site-henry-burns-park/geometry/mod.rs",
     hillcrest_park => "../../../../../parcels/us/ga/bibb/site-hillcrest-park/geometry/mod.rs",
     james_williams_park => "../../../../../parcels/us/ga/bibb/site-james-williams-park/geometry/mod.rs",
+    john_drew_smith_tennis_center => "../../../../../parcels/us/ga/bibb/site-john-drew-smith-tennis-center/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
