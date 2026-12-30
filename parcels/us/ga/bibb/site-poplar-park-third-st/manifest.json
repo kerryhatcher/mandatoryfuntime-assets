@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-poplar-park-third-st",
+  "name": "Poplar Park Third St \u2014 Poplar Street median, 3rd Street to Martin Luther King Jr. Boulevard, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    282.0,
+    326.0
+  ],
+  "address": "Poplar Street median, 3rd Street to Martin Luther King Jr. Boulevard",
+  "module": "poplar_park_third_st",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
