@@ -9,7 +9,7 @@ use crate::{
     models::{Item, Surface},
     watch::{self, Update},
 };
-use mft_movement::{Controller, Input, Vec2 as Motion, Vec3 as Point};
+use mft_movement::{Controller, Input, Mode, Vec2 as Motion, Vec3 as Point};
 use std::{
     collections::HashSet,
     sync::mpsc,
@@ -34,6 +34,14 @@ use winit::{
 const VERTICAL_FOV: f32 = 55.;
 const NEAR: f32 = 0.01;
 const FAR: f32 = 5000.;
+
+// Opposing keys still count as manual input and cancel an active route.
+fn flight_axis(keys: &HashSet<Key>, mode: Mode) -> Option<i8> {
+    let flying = mode == Mode::Flying;
+    let rise = keys.contains(&Key::Space) || (flying && keys.contains(&Key::E));
+    let descend = keys.contains(&Key::C) || (flying && keys.contains(&Key::Q));
+    (rise || descend).then_some(i8::from(rise) - i8::from(descend))
+}
 
 #[derive(Clone, Copy)]
 struct Visibility {
@@ -464,6 +472,7 @@ impl View {
             || self.marks.busy()
             || self.scroll != 0.
             || self.delta != Motion::ZERO
+            || flight_axis(&self.keys, self.player.mode()).is_some()
             || self.keys.iter().any(|k| {
                 matches!(
                     k,
@@ -471,8 +480,6 @@ impl View {
                         | Key::A
                         | Key::S
                         | Key::D
-                        | Key::Space
-                        | Key::C
                         | Key::Left
                         | Key::Right
                         | Key::Up
@@ -505,7 +512,7 @@ impl View {
         let input = Input {
             forward: down(Key::W) - down(Key::S),
             right: down(Key::D) - down(Key::A),
-            up: down(Key::Space) - down(Key::C),
+            up: f32::from(flight_axis(&self.keys, self.player.mode()).unwrap_or_default()),
             fast: self.keys.contains(&Key::LShift) || self.keys.contains(&Key::RShift),
             turn: Motion::new(
                 down(Key::Left) - down(Key::Right),
@@ -514,7 +521,7 @@ impl View {
             mouse: std::mem::take(&mut self.delta),
         };
         let only = self.only();
-        let clearance = if self.player.mode() == mft_movement::Mode::Flying {
+        let clearance = if self.player.mode() == Mode::Flying {
             self.player.settings.eye_height - 0.04
         } else {
             0.
@@ -523,7 +530,7 @@ impl View {
         self.player.step(input, dt, ground);
         let dir = self.player.direction();
         if self.scroll != 0. {
-            let stride = if self.player.mode() == mft_movement::Mode::Flying {
+            let stride = if self.player.mode() == Mode::Flying {
                 dir
             } else {
                 (dir * Point::new(1., 0., 1.)).normalize_or_zero()
@@ -773,7 +780,7 @@ impl View {
             || self.browser.is_some()
             || self.photos.open
             || !self.keys.is_empty()
-            || self.player.mode() == mft_movement::Mode::Landing;
+            || self.player.mode() == Mode::Landing;
         Duration::from_millis(if active {
             12
         } else if world.water_motion && self.textures && self.visibility.water {
@@ -1014,7 +1021,7 @@ impl View {
             8.,
             bg,
         );
-        let hint = "WASD move    Shift faster    F twice land / fly    Space rise    C descend    Hold left to look    Esc cancel    P Feedback";
+        let hint = "WASD move    Shift faster    F twice land / fly    E/Space rise    Q/C descend    Hold left to look    Esc cancel    P Feedback";
         painter.text(
             pos2(35., bottom - 40.),
             Align2::LEFT_CENTER,
@@ -1291,6 +1298,35 @@ pub fn run(
             _ => {}
         }
     })
+}
+
+#[cfg(test)]
+mod flight_tests {
+    use super::{HashSet, Key, Mode, flight_axis};
+
+    #[test]
+    fn flight_aliases_do_not_stack_and_opposites_cancel() {
+        let axis = |keys: &[Key]| flight_axis(&keys.iter().copied().collect(), Mode::Flying);
+        assert_eq!(axis(&[]), None);
+        for key in [Key::E, Key::Space] {
+            assert_eq!(axis(&[key]), Some(1));
+            for opposite in [Key::Q, Key::C] {
+                assert_eq!(axis(&[opposite]), Some(-1));
+                assert_eq!(axis(&[key, opposite]), Some(0));
+            }
+        }
+        assert_eq!(axis(&[Key::E, Key::Space]), Some(1));
+        assert_eq!(axis(&[Key::Q, Key::C]), Some(-1));
+    }
+
+    #[test]
+    fn q_and_e_leave_walking_and_landing_alone() {
+        for mode in [Mode::Walking, Mode::Landing] {
+            for key in [Key::Q, Key::E] {
+                assert_eq!(flight_axis(&HashSet::from([key]), mode), None);
+            }
+        }
+    }
 }
 
 #[cfg(test)]

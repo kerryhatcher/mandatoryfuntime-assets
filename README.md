@@ -72,7 +72,8 @@ The viewer watches loaded manifests and their selected GLBs. When running the ch
 | Scroll | Move forward or backward |
 | WASD, Shift | Walk at 4 m/s or run at 8 m/s |
 | Tap F twice within 350 ms | Take off or land |
-| Space, C | Rise or descend in flight |
+| E or Space | Rise in flight |
+| Q or C | Descend in flight |
 | Tab, I | Focus the next asset, toggle isolation |
 | Home, G, H | Frame all assets, toggle the grid, toggle the overlay |
 | 1 | Switch the park between photo materials with animated water and its original solid palette. |
