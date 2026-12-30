@@ -26,6 +26,7 @@ recipes! {
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
     fort_hawkins => "../../../../../parcels/us/ga/bibb/S071-0657/geometry/mod.rs",
     ocmulgee_visitor_center => "../../../../../parcels/us/ga/bibb/site-ocmulgee-visitor-center/geometry/mod.rs",
+    ocmulgee_earth_lodge => "../../../../../parcels/us/ga/bibb/site-ocmulgee-earth-lodge/geometry/mod.rs",
     ocmulgee_cornfield_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-cornfield-mound/geometry/mod.rs",
     bowden_golf_course => "../../../../../parcels/us/ga/bibb/site-bowden-golf-course/geometry/mod.rs",
 }
