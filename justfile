@@ -23,7 +23,7 @@ export:
 
 [positional-arguments]
 exteriors *ids:
-    uv run --project tools --locked python tools/exteriors/export.py "$@"
+    uv run --project tools --locked python tools/exteriors/recipes.py "$@"
 
 [positional-arguments]
 preview *args:

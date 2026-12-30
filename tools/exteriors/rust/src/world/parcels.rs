@@ -1,0 +1,13 @@
+//! Each recipe lives with the parcel it describes.
+use super::parcel::Parcel;
+macro_rules! recipes {
+    ($($name:ident => $path:literal,)*) => {
+        $(#[path = $path] pub mod $name;)*
+        pub static ALL: &[&Parcel] = &[$(&$name::PARCEL),*];
+        pub static NAMES: &[&str] = &[$(stringify!($name)),*];
+    };
+}
+
+recipes! {
+    st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
+}

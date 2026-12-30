@@ -1,0 +1,273 @@
+use super::*;
+use world::parcel::ALL_GLASS;
+const THICK: f32 = 0.05;
+/// The leaf, the glass and the knobs of a door, with its hinge at 0.
+fn shape(wide: f32, high: f32, panes: usize) -> [Batch; 3] {
+    let (mut leaf, mut glass, mut knobs) = (Batch::default(), Batch::default(), Batch::default());
+    // Six level panels, one above the other, or three below the glass.
+    let (panes, all) = (panes % ALL_GLASS, panes >= ALL_GLASS);
+    let solid = if all {
+        0.24
+    } else if panes > 0 {
+        high * 0.5
+    } else {
+        high
+    };
+    leaf.block(
+        Vec3::new(wide / 2.0, solid / 2.0, 0.0),
+        Vec3::X,
+        Vec3::new(wide - 0.02, solid, THICK),
+    );
+    if panes > 0 {
+        let (middle, tall) = ((solid + high) / 2.0, high - solid);
+        for i in 0..=panes {
+            let edge = i == 0 || i == panes;
+            let x = 0.07 + (wide - 0.14) * i as f32 / panes as f32;
+            leaf.block(
+                Vec3::new(x, middle, 0.0),
+                Vec3::X,
+                Vec3::new(if edge { 0.12 } else { 0.03 }, tall, THICK),
+            );
+        }
+        leaf.block(
+            Vec3::new(wide / 2.0, high - 0.06, 0.0),
+            Vec3::X,
+            Vec3::new(wide - 0.02, 0.12, THICK),
+        );
+        glass.block(
+            Vec3::new(wide / 2.0, middle, 0.0),
+            Vec3::X,
+            Vec3::new(wide - 0.1, tall - 0.02, 0.01),
+        );
+    }
+    for i in 0..if all {
+        0
+    } else if panes > 0 {
+        3
+    } else {
+        6
+    } {
+        let y = high * (0.1 + 0.16 * i as f32);
+        leaf.block(
+            Vec3::new(wide / 2.0, y, 0.0),
+            Vec3::X,
+            Vec3::new(wide * 0.7, high * 0.11, THICK + 0.024),
+        );
+    }
+    knobs.block(
+        Vec3::new(wide - 0.08, 0.95, 0.0),
+        Vec3::X,
+        Vec3::new(0.05, 0.05, THICK + 0.12),
+    );
+    [leaf, glass, knobs]
+}
+
+impl Scene {
+    /// Build a window backing from rectangles that touch, `inset` is how far the sheets are behind the edge of them, and `at` turns a place on the
+    /// plan into one on the map. The sheets are seen from outside only.
+    pub(in crate::city) fn dark(
+        &mut self,
+        plan: &[[f32; 4]],
+        inset: f32,
+        [low, high]: [f32; 2],
+        at: impl Fn(f32, f32) -> Vec2,
+    ) {
+        for ([a, b], out) in inner_edges(plan, inset) {
+            let [p, q, r] = [a, b, a + out].map(|p| at(p.x, p.y));
+            self.dark_sheet([p, q], r - p, [low, high]);
+        }
+    }
+
+    /// One such sheet, from place to place on the map, which is seen from the side that `out` points to.
+    pub(in crate::city) fn dark_sheet(&mut self, [p, q]: [Vec2; 2], out: Vec2, [low, high]: [f32; 2]) {
+        let up = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+        self.dark.quad(
+            [up(p, low), up(q, low), up(q, high), up(p, high)],
+            up(out, 0.0).normalize(),
+        );
+    }
+}
+
+/// Whether a door stays when the rooms go. Only a door between two rooms goes with them. The dark glass is seen from outside only, so
+/// from such a door the first sheet shows its back, whichever way one goes. From a door in an outer wall, one way leads outside. It is
+/// seen from the street, also when it is shut, and so is a door in a hall that has no glass and is always there.
+fn stays(dark: &Batch, door: &world::parcel::Door) -> bool {
+    let middle = door.hinge + Vec3::new(door.along.x * door.width, door.height, door.along.y * door.width) / 2.0;
+    let into = Vec3::new(door.into.x, 0.0, door.into.y);
+    let has_a_back_before_it = |way: Vec3| {
+        let sheets = dark.faces().filter_map(|([a, b, c], _)| {
+            let normal = (b - a).cross(c - a).normalize_or_zero();
+            let towards = way.dot(normal);
+            let far = (a - middle).dot(normal) / towards;
+            let (on, low, high) = (middle + way * far, a.min(b).min(c) - 0.1, a.max(b).max(c) + 0.1);
+            (towards.abs() > 0.01 && far >= 0.0 && on.cmpge(low).all() && on.cmple(high).all())
+                .then_some((far, towards > 0.0))
+        });
+        sheets
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .is_some_and(|(_, is_its_back)| is_its_back)
+    };
+    !(has_a_back_before_it(into) && has_a_back_before_it(-into))
+}
+
+/// The edges of what is left of touching rectangles when a strip is taken off all round, each with the way out.
+fn inner_edges(plan: &[[f32; 4]], inset: f32) -> Vec<([Vec2; 2], Vec2)> {
+    /// Edges nearer than this are one.
+    const SAME: f32 = 0.05;
+    let lines = |k: usize| {
+        let mut lines: Vec<f32> = plan.iter().flat_map(|r| [r[k], r[k + 2]]).collect();
+        lines.sort_by(f32::total_cmp);
+        lines.dedup_by(|a, b| *a - *b < SAME);
+        lines
+    };
+    let (us, vs) = (lines(0), lines(1));
+    let covered = |i: i32, j: i32| {
+        let middle = |lines: &[f32], i: i32| {
+            (i >= 0)
+                .then(|| Some((lines.get(i as usize)? + lines.get(i as usize + 1)?) / 2.0))
+                .flatten()
+        };
+        let (Some(u), Some(v)) = (middle(&us, i), middle(&vs, j)) else {
+            return false;
+        };
+        plan.iter().any(|r| r[0] < u && u < r[2] && r[1] < v && v < r[3])
+    };
+    let mut edges = Vec::new();
+    for (i, j) in (0..us.len() as i32 - 1)
+        .flat_map(|i| (0..vs.len() as i32 - 1).map(move |j| (i, j)))
+        .filter(|&(i, j)| covered(i, j))
+    {
+        let (low, high) = (
+            Vec2::new(us[i as usize], vs[j as usize]),
+            Vec2::new(us[i as usize + 1], vs[j as usize + 1]),
+        );
+        for out in [IVec2::X, IVec2::NEG_X, IVec2::Y, IVec2::NEG_Y] {
+            if covered(i + out.x, j + out.y) {
+                continue;
+            }
+            let along = out.perp().abs();
+            let (o, t) = (out.as_vec2(), along.as_vec2());
+            let line = (if out.x + out.y > 0 { high } else { low }) * o.abs() - o * inset;
+            let end = |way: i32, corner: Vec2| {
+                let next = IVec2::new(i, j) + along * way;
+                let (within, beyond) = (covered(next.x, next.y), covered(next.x + out.x, next.y + out.y));
+                // Shorter at a corner of the house, and longer where the wall turns outwards.
+                let more = if !within {
+                    -inset
+                } else if beyond {
+                    inset
+                } else {
+                    0.0
+                };
+                line + corner * t + t * way as f32 * more
+            };
+            let ends = [end(-1, low), end(1, high)];
+            if (ends[1] - ends[0]).dot(t) > 0.01 {
+                edges.push((ends, o));
+            }
+        }
+    }
+    edges
+}
+/// Write one material batch at a time. The export process supplies a fresh output directory.
+pub fn extract() {
+    use serde_json::json;
+    use std::io::Write;
+    let out = std::path::PathBuf::from(std::env::var_os("MFT_OUTPUT").unwrap());
+    let selected: Vec<_> = std::env::args().skip(1).collect();
+    let fronts: Vec<_> = MAP
+        .buildings()
+        .filter(|b| b.kind != Kind::Tower && Vec2::from(b.outline[0]).length() < 1600.)
+        .map(|b| (b, fronts::of(&b.outline)))
+        .filter(|(_, f)| !f.is_empty())
+        .collect();
+    for (&name, &parcel) in parcels::NAMES.iter().zip(parcels::ALL) {
+        if !selected.is_empty() && !selected.iter().any(|id| id == name) {
+            continue;
+        }
+        let path = out.join(name);
+
+        eprintln!("{name}");
+        let tile = parcel.detail.map_or(IVec2::ZERO, |d| map::tile_of(d.at));
+        let mut scene = for_tile(tile, Part::Contents);
+        if let Some(d) = parcel.detail {
+            (d.contents)(&mut scene);
+            let dark = std::mem::take(&mut scene.dark);
+            for door in (d.doors)().into_iter().filter(|door| stays(&dark, door)) {
+                let place = Transform::from_translation(door.hinge)
+                    .with_rotation(Quat::from_rotation_y(-door.along.to_angle()));
+                let parts = shape(door.width, door.height, door.panes);
+                for (mat, part) in [door.mat, Mat::ClearGlass, Mat::Gold].into_iter().zip(parts) {
+                    scene.mat(mat).append_at(part, place);
+                }
+            }
+            scene.mat(Mat::Glass).append(dark);
+        }
+        for b in parcel.buildings {
+            scene.building(b);
+        }
+        if let Some(extra) = parcel.extras {
+            extra(&mut scene);
+        }
+        for (b, known) in &fronts {
+            if known
+                .iter()
+                .any(|f| parcel.fronts.iter().any(|own| std::ptr::eq(*f, own)))
+            {
+                scene.map_building(b, known[0].wall);
+            }
+        }
+        let tmp = out.join("writing.tmp");
+        let mut file = std::io::BufWriter::new(std::fs::File::create(&tmp).unwrap());
+        writeln!(
+            file,
+            "{}",
+            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address})
+        )
+        .unwrap();
+        for group in ["exterior", "grounds"] {
+            if group == "grounds" {
+                if let Some(d) = parcel.detail {
+                    for t in map::around(tile) {
+                        (d.ground)(&mut scene, t);
+                    }
+                }
+            }
+            let mut batches: Vec<_> = scene.batches.drain().collect();
+            batches.sort_by_key(|((_, m), _)| format!("{m:?}"));
+            for ((_, mat), batch) in batches {
+                if batch.is_empty() {
+                    continue;
+                }
+                let (rgb, _, _) = mat.look();
+                writeln!(
+                    file,
+                    "{}",
+                    json!([
+                        group,
+                        format!("{mat:?}"),
+                        rgb,
+                        batch.positions.len(),
+                        batch.indices.len(),
+                        batch.colours.len()
+                    ])
+                )
+                .unwrap();
+                for n in batch
+                    .positions
+                    .iter()
+                    .flatten()
+                    .chain(batch.normals.iter().flatten())
+                    .chain(batch.colours.iter().flatten())
+                {
+                    file.write_all(&n.to_le_bytes()).unwrap();
+                }
+                for n in batch.indices {
+                    file.write_all(&n.to_le_bytes()).unwrap();
+                }
+            }
+        }
+        file.flush().unwrap();
+        std::fs::rename(tmp, path).unwrap();
+    }
+}

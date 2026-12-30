@@ -1,0 +1,191 @@
+# The pavements of Washington Avenue, from the drives of the post office to the lane beside the school (x -1062 to -515).
+# Traced from Macon-Bibb County's aerial photo of 2025, laid out straight along each `line`; what they are made of, the
+# yellow kerbs, the pads and the bars are from the owner's photos of 28 December 2026. README.md says how it is written.
+
+# --- West of College Street, along the post office
+line west -1062 503.6 -1047.8 499.3 -1000 484.6 -982.7 479.2 -940 467.6 -915 459.8
+walk north line=west
+at 0 -8.1 -10.1 paint=yellow
+at 7.5 -8.1 -10.1 paint=yellow end
+walk north line=west
+at 22.4 -8.2 -10.3 paint=yellow
+at 24.5 -7.85 -9.6 paint=yellow
+at 40.6 -7.4 -9.2 top=pad paint=yellow
+at 41.9 -7.35 -9.2 top=barred paint=yellow drive
+at 53.4 -7.15 -9.1 top=pad paint=yellow
+at 54.6 -7.1 -9.0 paint=yellow
+at 68 -7.0 -8.9 paint=yellow tone=pale
+at 69.6 -7.0 -8.9 paint=yellow
+at 76.2 -7.0 -8.7 top=pad paint=yellow
+at 77.4 -7.0 -8.7 top=barred paint=yellow drive
+at 89.6 -7.0 -8.6 top=pad paint=yellow
+at 90.8 -7.0 -8.6 paint=yellow tone=pale
+at 100 -6.95 -8.6 paint=yellow
+at 110 -7.05 -8.6 paint=yellow
+at 120 -7.0 -8.7 paint=yellow
+at 134 -6.8 -8.6 paint=yellow tone=pale
+at 142.2 -6.6 -9.0 paint=yellow tone=pale
+at 151.6 -6.4 -8.8 paint=yellow end
+walk south line=west
+at 0 6.5 9.9 verge=1.3
+at 17.8 6.6 9.9 drive
+at 21 6.7 9.9 verge=1.2
+at 27.2 6.9 9.9 drive
+at 29 6.9 9.9 verge=1.2
+at 45.4 7.3 9.9 drive
+at 48.2 7.35 9.9 verge=1.6
+at 51 7.5 10.4 top=brick verge=1.6
+at 66.5 7.8 10.4 drive
+at 70 7.8 10.4 verge=1.3 tone=pale
+at 85.2 7.9 10.4 drive
+at 89.2 7.9 10.3 verge=1.2
+at 101 7.8 10.2 top=brick verge=1.3
+at 107.4 7.75 10.2 drive
+at 110.4 7.7 10.2 verge=1.3 known=guess
+at 134 7.5 9.9 verge=1.0 known=guess
+at 147.6 6.6 9.0 known=guess end
+line southwest -919 468.7 -914 467.2 -911.6 467 -910.3 468.4 -908.9 474 -907.5 480
+walk southwest line=southwest soft=0.8
+at 0 0 2.2 known=guess
+at 3.4 0 2.2 top=pad drive
+at 5 0 2.2 paint=yellow
+at 9 0 2.2 top=pad drive
+at 10.6 0 2.3
+at 17.5 0 2.4 end
+
+# --- The corners at College Street, as tools/downtown.py has them
+line northwest -916 452.8 -913.5 450 -912 447 -911.5 443 -911.6 437.5 -912 430 -913 420 -916 410 -918.6 400
+walk northwest line=northwest soft=1.5
+at 0 0 -2.4 top=pad drive
+at 1.6 0 -2.4 paint=yellow
+at 4.4 0 -2.4 top=pad drive
+at 6.2 0 -2.4 paint=yellow
+at 14 0 -2.4
+at 18 0 -2.4 end
+line northeast -881.7 443.45 -886 443 -890 441.5 -893.1 440 -896.3 435 -897.5 430 -899.4 420 -901 410
+walk northeast line=northeast soft=1.5
+at 0 0 2.3 paint=yellow tone=brown
+at 7.4 0 2.4 top=pad drive
+at 9.2 0 2.4 paint=yellow tone=brown
+at 11.4 0 2.4 top=pad drive
+at 12.8 0 2.4 tone=brown
+at 21 0 2.4 tone=brown end
+line southeast -895.4 481 -896.3 473 -897 469 -896.8 466 -895.5 463 -893.5 460.5 -891 458.3 -887.5 457 -882.5 455.6
+walk southeast line=southeast soft=0.8
+at 0 0 2.2
+at 11.2 0 2.2 top=pad drive
+at 13 0 2.2 paint=yellow
+at 22.6 0 1.8 top=pad drive
+at 24.2 0 1.8 paint=yellow
+at 33.8 0 1.7 paint=yellow end
+
+# --- East of College Street
+line east -892 452.2 -870 447.2 -809.5 433.6 -796.7 432.5 -781.2 432.4 -768.7 431.3 -755.8 429.6 -750 428.4 -688.5 415.2 -668 408.3 -512 333.3
+# Along the park: old brownish flags right behind a low kerb, with no grass between.
+walk north line=east
+at 12.2 -6.25 -8.5 paint=yellow tone=pale
+at 20 -6.15 -8.7 paint=yellow tone=brown
+at 30 -6.05 -8.4 paint=yellow tone=brown
+at 52 -5.9 -8.3 paint=yellow tone=brown
+at 70 -5.75 -8.1 paint=yellow tone=brown
+at 80 -5.7 -8.0 paint=yellow tone=brown
+at 84 -5.8 -8.0 paint=yellow tone=brown
+at 88 -6.1 -8.2 paint=yellow tone=brown
+at 94 -6.35 -8.4 paint=yellow tone=brown
+at 100 -6.5 -8.7 paint=yellow tone=brown
+at 106 -6.8 -8.9 paint=yellow tone=pale
+at 112 -7.05 -9.0 paint=yellow
+at 117 -7.0 -9.0 paint=yellow
+at 123.8 -6.75 -9.0 drive tone=pale
+at 130.4 -6.45 -8.3 paint=yellow
+at 136.4 -6.0 -7.6 tone=pale
+at 141 -5.8 -7.1 paint=yellow
+at 142.6 -5.7 -7.1 tone=pale
+at 145.4 -5.45 -7.0 tone=pale
+at 146.9 -5.4 -7.0
+at 154.5 -5.15 -7.0 paint=yellow
+at 156 -5.1 -7.0
+at 168 -5.05 -6.6
+at 172 -5.1 -6.45
+at 183.6 -5.15 -6.45 tone=pale
+at 186 -5.2 -6.5
+at 188 -5.2 -6.9
+at 194 -5.3 -6.9 paint=yellow
+at 199.8 -5.25 -6.95
+at 208 -5.15 -6.9
+at 214.6 -5.0 -6.35
+at 216 -4.95 -6.0
+at 221.8 -4.95 -6.0 paint=yellow
+at 234.2 -4.7 -5.8 paint=worn
+at 246 -4.25 -5.65
+at 255.8 -4.15 -5.65 drive tone=brown
+at 263.8 -4.3 -5.65 paint=yellow tone=brown
+at 269.6 -4.3 -5.65 drive tone=brown
+at 274.6 -4.35 -5.65 paint=yellow
+at 280 -4.35 -5.65 paint=yellow tone=pale
+at 286.2 -4.35 -5.65 paint=yellow
+at 289 -4.35 -5.65 drive
+at 294.4 -4.35 -5.65 paint=yellow
+at 312.3 -4.35 -5.65 drive
+at 317.9 -4.3 -5.65 paint=yellow
+at 319.4 -4.3 -5.65 drive
+at 325 -4.3 -5.65 paint=yellow
+at 332.7 -4.3 -5.65
+at 341.6 -4.3 -5.65 drive
+at 349.8 -4.25 -5.65
+at 356.6 -4.25 -5.65 tone=pale
+at 362.8 -4.25 -5.65 tone=brown
+at 366.2 -4.25 -5.65 drive tone=pale
+at 372 -4.25 -5.65
+at 386 -4.2 -5.6 tone=brown
+at 400.5 -4.1 -5.55 end
+# By the library, and round the corner of Orange Street.
+walk south line=east
+at 9.5 5.2 6.9 paint=yellow
+at 20 5.2 6.9 paint=yellow
+at 46 5.35 7.0 paint=yellow tone=pale
+at 59.6 5.4 7.1 paint=yellow tone=pale
+at 61.4 5.6 7.15 drive tone=pale
+at 74.4 5.7 7.15 paint=yellow
+at 86 5.4 7.1 paint=yellow
+at 92 5.15 7.0 paint=yellow
+at 100 5.05 7.0 paint=yellow end
+line orangewest -793.4 437.5 -790.4 437.8 -788.4 438.4 -787 439.4 -785.5 441 -784.3 443.3
+walk orangewest line=orangewest soft=0.8
+at 0 0 1.9 paint=yellow
+at 11.2 0 1.8 paint=yellow end
+line orangeeast -774.7 442.2 -774.7 440.4 -774.3 438.9 -773 437.6 -771.5 437 -769.4 436.3
+walk orangeeast line=orangeeast soft=0.8
+at 0 0 2.0 paint=yellow
+at 9.2 0 1.8 paint=yellow end
+# College Hill Commons: its front, then its car park behind brick islands.
+walk south line=east
+at 124 4.8 6.6 paint=yellow tone=dark
+at 131 4.4 6.4 paint=yellow tone=dark
+at 139.8 4.0 6.2 paint=yellow tone=brown
+at 144.2 4.0 6.2 paint=yellow
+at 148.4 4.0 5.35 top=brick paint=yellow
+at 151.9 3.95 5.35 drive top=asphalt
+at 157.7 3.95 5.4 top=brick
+at 162.8 3.95 5.4 drive top=asphalt
+at 175.4 3.95 5.4 top=brick paint=yellow
+at 184.1 3.95 5.45 tone=pale
+at 186.6 4.0 5.4 drive
+at 189 4.0 5.3 top=brick
+at 193.3 3.95 5.2 drive top=asphalt
+at 200.6 3.8 5.0 paint=yellow
+at 209.5 3.8 5.0 paint=yellow tone=pale
+at 213 3.85 5.0 paint=yellow
+at 219.4 3.75 4.95
+at 232.8 4.15 5.4 paint=worn
+at 246 4.7 5.9 paint=worn
+at 262 4.95 6.2 tone=dark
+at 269.6 5.0 6.2 paint=yellow
+at 273.6 5.0 6.3 drive tone=pale
+at 282.6 5.0 6.3 paint=yellow tone=pale
+at 290 5.0 6.25 paint=yellow tone=brown
+at 303 5.0 6.1 paint=worn
+at 344 5.05 6.05 paint=worn
+at 358 5.05 6.15 paint=worn
+at 384 5.05 6.1 tone=brown
+at 396.8 5.05 6.15 tone=brown end
