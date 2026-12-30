@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R061-0086",
+    "name": "Highland Hills \u2014 1370 Briarcliff Rd, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1530.0,
+      -2448.0
+    ],
+    "address": "1370 Briarcliff Rd",
+    "module": "highland_hills",
+    "parcel_ids": [
+      "R061-0086"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62728258163264,
+    32.86297361903305,
+    -83.6255316123572,
+    32.86456568525056
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        3.3037109375,
+        22.602039337158203,
+        0.828125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -4.2589111328125,
+        22.858701705932617,
+        0.201171875
+      ]
+    }
+  ]
+}
