@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R072-0882",
+    "name": "Fire Station No. 1, 195 Coliseum Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      371.0,
+      -1386.0
+    ],
+    "address": "Fire Station No. 1, 195 Coliseum Drive",
+    "module": "fire_station_1",
+    "parcel_ids": [
+      "R072-0882"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.61708760820555,
+    32.845468768272056,
+    -83.61579728522861,
+    32.84657711687699
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        2.00732421875,
+        5.648199081420898,
+        9.9774169921875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.33026123046875,
+        5.416425704956055,
+        -0.3724365234375
+      ]
+    }
+  ]
+}
