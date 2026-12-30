@@ -21,8 +21,8 @@ pub mod lot;
 pub mod outdoors;
 pub mod poplar_parks;
 pub mod outlines;
-
-
+pub mod firehouse;
+pub mod park;
 pub mod parcel;
 // Measured lengths such as 3.14 m and 6.28 m are no circles.
 #[allow(clippy::approx_constant)]
@@ -50,6 +50,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = trackbeds::level(p, natural);
     let natural = roadbeds::level(p, natural);
     let natural = parcels::ellamae_league_house::level(p, natural);
+    let natural = parcels::fort_hawkins::level(p, natural);
     natural
 }
 
