@@ -23,7 +23,11 @@ Use `just build` and `just serve` for local development. Local serving rewrites 
 
 ### Rendering device
 
-The Rust library in `tools/renderer` uses wgpu with Vulkan for thumbnails, overhead previews and native XYZ blocks. The Python commands build the library with the locked Cargo dependencies on first use. Python handles geometry preparation, geographic projection, image resizing, PNG and WebP encoding and tile caching.
+The Python commands build the locked Rust extension in release mode on first use. Rust handles Vulkan rendering with wgpu 31, alpha-aware Lanczos3 resizing for thumbnails and tiles, and optional fast PNG encoding. Python prepares geometry, projects it, schedules blocks, manages the caches and writes WebP and publication PNG files.
+
+- Set `MFT_RENDER_PROFILE=1` for p50 and p95 submit-to-readback latency. Devices with timestamp queries also report Vulkan pass times. Queued latency includes time waiting for the host to collect a frame.
+- Use `MFT_PNG_MODE=fast` for local XYZ previews when larger files are acceptable. The default `publish` uses Pillow level 1. Switching modes invalidates the tile cache. Use a separate `--output` directory for experiments.
+- The thumbnail cache lives in `target/thumbnail-cache.json`. The XYZ output directory stores block, parent and large-scene occupancy caches. Changes to the rendering algorithm require updating the relevant version keys. See the [measurements](../docs/rendering-performance.md).
 
 | Setting | Behavior |
 | --- | --- |

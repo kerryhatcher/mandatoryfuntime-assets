@@ -1,5 +1,34 @@
 # Thumbnail and XYZ rendering performance
 
+## Implemented changes and validation
+
+The optimized extension uses PyO3 0.30.1, wgpu 31.0.1 and fast_image_resize 6.2.0. Two ordered readbacks share Vulkan attachments and reusable uniforms. The XYZ encoder queue holds at most 192 MiB of unprocessed RGBA data at the current resolution, separate from the two 16 MiB readbacks, image processing scratch space and scene data. The [web guide](../web/README.md) describes profiling and encoding settings.
+
+### Five-site builds
+
+Compared the original renderer at `504048d3` with the upgrade on an RTX 3060, both compiled in release mode. Each run built the same 73 blocks for the five staged authored sites into a fresh temporary directory, repeated the unchanged build, then changed only Triangle Plaza’s fingerprint. The table shows medians of three runs. Timings include the tile build and final content hashing. They exclude compilation, staging and generation of the satellite index.
+
+| Measurement | Original | Upgraded |
+| --- | ---: | ---: |
+| Cold build | 5.78 s | 4.65 s |
+| Unchanged, zero draws | 0.087 s | 0.106 s |
+| Triangle Plaza invalidation, six draws | 0.73 s | 0.77 s |
+| Process user CPU time across all three steps | 28.89 s | 11.34 s |
+| Peak resident memory | 1,428 MiB | 1,288 MiB |
+| Published PNG bytes | 14,809,872 | 14,797,909 |
+
+Cold time fell about 20%. Cold runs ranged from 5.58–7.70 seconds before and 4.50–5.32 seconds after. Small incremental jobs showed no consistent speedup. One upgraded Mesa llvmpipe run took 7.53 seconds cold and 0.115 seconds warm. A separate profiled GPU run with fast PNGs produced 18,418,629 bytes. Across its 79 draws, Vulkan pass time was 0.17 ms p50 and 0.56 ms p95. Host submit-to-readback latency was 26.21 ms p50 and 187.79 ms p95 including queueing.
+
+All 2,056 tile locations matched the earlier GPU build. All 1,400 zoom-23 PNGs matched byte for byte. For the remaining levels the mean absolute RGB differences after compositing over black and white were 0.016 and 0.020 on a 0–255 scale. Single-buffer and queued outputs had identical content hashes.
+
+For a prepared Triangle Plaza scene, rendering a 640² thumbnail including WebP encoding fell from 60.42 ms to 36.76 ms (median of 11 warmed calls per version). Drawing and resizing alone fell from 35.07 to 5.01 ms. Repeating a release preview of the scene and its two models skipped all geometry work. Removing one WebP rebuilt that file. Changing the terrain digest rebuilt the terrain and scene.
+
+### Catalog scheduling
+
+The scheduler evaluates triangle bounds for sites spanning more than 64 blocks, using the renderer’s float32 vertex positions and a two-native-pixel margin. The 996-source catalog went from 30,316 to 17,339 scheduled blocks (42.8% fewer). The initial schedule took 6.9–9.8 seconds and a cached schedule took 0.025–0.055 seconds. On RS10-0008 and S072-0172, 24 randomly sampled excluded neighbors per site all rendered transparent. Full-catalog elapsed time and exhaustive pixel equivalence remain unmeasured.
+
+## Original research
+
 Research on 2026-12-30 against commit `504048d3`. The tests used the staged Macon catalog, an RTX 3060, Rust 1.100.1 and the current Vulkan renderer built with `--release`. The experiments ran outside the production pipeline. No production dependency or output format changed.
 
 ## Decisions in priority order
