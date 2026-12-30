@@ -59,6 +59,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = roadbeds::level(p, natural);
     let natural = parcels::ellamae_league_house::level(p, natural);
     let natural = parcels::joseph_league_house::level(p, natural);
+    let natural = parcels::collins_odom_strickland_house::level(p, natural);
     let natural = parcels::cowles_cottage::level(p, natural);
     let natural = parcels::solomon_smith_martin_house::level(p, natural);
     let natural = parcels::munroe_goolsby_house::level(p, natural);
