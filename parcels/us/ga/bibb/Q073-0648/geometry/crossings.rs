@@ -251,6 +251,14 @@ pub fn draw(s: &mut Scene) {
 
 #[test]
 fn ground_cuts_match_stair_widths() {
+    crate::GRID.get_or_init(|| {
+        let mut grid: Vec<_> = [1_i32, -860, 350, 80, 80]
+            .into_iter()
+            .flat_map(i32::to_le_bytes)
+            .collect();
+        grid.resize(20 + 2 * 80 * 80, 0);
+        grid
+    });
     for ((cut, _), [foot, head]) in cellars().into_iter().zip([[WAY_IN[0], WAY_IN[1]], TO_LAWN]) {
         assert_eq!(cut, wound(Model::band(foot, head, 1.8)));
     }
