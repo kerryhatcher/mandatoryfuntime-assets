@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q082-0456",
+    "name": "1080 Third St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      247.0,
+      1178.0
+    ],
+    "address": "1080 Third St",
+    "module": "third_st_1080",
+    "parcel_ids": [
+      "Q082-0456"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63386939161595,
+    32.827490451459695,
+    -83.63301020079984,
+    32.828200338590314
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.1573944091796875,
+        1.4289849996566772,
+        -0.02392578125
+      ]
+    }
+  ]
+}
