@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R081-0045",
+    "name": "500 Martin Luther King Jr Blvd, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      410.0,
+      343.0
+    ],
+    "address": "500 Martin Luther King Jr Blvd",
+    "module": "mlk_blvd_500",
+    "parcel_ids": [
+      "R081-0045"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62707363419821,
+    32.83295445613506,
+    -83.62660837971872,
+    32.83328837395962
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.0250244140625,
+        -7.400000095367432,
+        0.25
+      ]
+    }
+  ]
+}
