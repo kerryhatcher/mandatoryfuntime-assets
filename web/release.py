@@ -23,6 +23,7 @@ TYPES = {
     ".json": "application/json",
     ".geojson": "application/geo+json",
     ".png": "image/png",
+    ".jpg": "image/jpeg",
     ".tif": "image/tiff",
     ".zip": "application/zip",
     ".gz": "application/gzip",
