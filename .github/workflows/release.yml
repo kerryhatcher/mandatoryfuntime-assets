@@ -68,6 +68,9 @@ jobs:
         run: |
           uv run --project tools --locked python -m unittest discover -s web -p test_vulkan_renderer.py
           just registry "${TAG:-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)}"
+          # The handoff test reconstructs the map from dist. Release the render
+          # cache and expanded tiles before making a second copy of the pyramid.
+          rm -r target/map-tiles web/release
           bash web/test-handoff.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.ref_type == 'tag'
@@ -108,7 +111,7 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "College Street and Washington Avenue $TAG" --generate-notes ./* ../registry.tar.gz
+            --title "Mandatory Fun Assets $TAG" --generate-notes ./* ../registry.tar.gz
       - name: Choose deployment provider
         id: provider
         env:
@@ -130,6 +133,8 @@ jobs:
           mv ../dist dist
           mv ../registry web/dist
           npm ci --prefix web --no-audit
+          python3 -m venv "$RUNNER_TEMP/r2"
+          "$RUNNER_TEMP/r2/bin/pip" install boto3==1.45.11
           python3 web/release.py "$TAG"
       - name: Publish CDN before switching the static site
         if: steps.provider.outputs.direct == 'true'
@@ -137,7 +142,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: python3 web/manage.py deploy
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ vars.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+        run: |
+          : "${CLOUDFLARE_R2_ACCESS_KEY_ID:?Set the release account token ID for R2}"
+          "$RUNNER_TEMP/r2/bin/python" web/manage.py deploy
       - name: Advance the Workers Builds production branch
         if: steps.provider.outputs.direct != 'true'
         working-directory: source

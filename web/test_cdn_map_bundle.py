@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from cdn_map_bundle import expand, publish_index, valid_map_key
+from cdn_map_bundle import BUNDLE, expand, expand_parts, package, publish_index, valid_map_key
 
 
 class MapBundleTest(unittest.TestCase):
@@ -30,7 +30,7 @@ class MapBundleTest(unittest.TestCase):
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            archive = root / "maps.zip"
+            archive = root / BUNDLE
             buffer = BytesIO()
             Image.new("RGBA", (256, 256), "red").save(buffer, format="PNG")
             png = buffer.getvalue()
@@ -42,6 +42,14 @@ class MapBundleTest(unittest.TestCase):
             self.assertEqual(set(files), {tile, descriptor})
             self.assertEqual((destination / tile).read_bytes(), png)
             self.assertEqual((destination / descriptor).read_bytes(), published)
+            self.assertEqual(list(package(archive)), [BUNDLE])
+            parts = list(package(archive, limit=200))
+            self.assertGreater(len(parts), 1)
+            self.assertFalse(archive.exists())
+            self.assertEqual(expand_parts(root, parts[::-1], root / "restored", base), files)
+            for invalid in (parts[1:], [BUNDLE, *parts]):
+                with self.assertRaises(ValueError):
+                    expand_parts(root, invalid, destination, base)
 
             with ZipFile(archive, "w") as bundle:
                 bundle.writestr(descriptor, published)
