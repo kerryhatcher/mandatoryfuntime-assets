@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0389",
+    "name": "1390 Forsyth St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1130.0,
+      868.0
+    ],
+    "address": "1390 Forsyth St",
+    "module": "forsyth_st_1390",
+    "parcel_ids": [
+      "Q073-0389"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64375573916219,
+    32.837096177272684,
+    -83.64325434243848,
+    32.837570465229724
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -3.899658203125,
+        21.976150512695312,
+        -1.85595703125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.550048828125,
+        22.190189361572266,
+        -0.2330322265625
+      ]
+    }
+  ]
+}
