@@ -910,5 +910,6 @@ recipes! {
     blvd_763 => "../../../../../parcels/us/ga/bibb/R071-0040/geometry/mod.rs",
     glenridge_dr_951 => "../../../../../parcels/us/ga/bibb/Q064-0123/geometry/mod.rs",
     hazel_st_445 => "../../../../../parcels/us/ga/bibb/Q082-0301/geometry/mod.rs",
+    houston_ave_2791 => "../../../../../parcels/us/ga/bibb/P092-0179/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
