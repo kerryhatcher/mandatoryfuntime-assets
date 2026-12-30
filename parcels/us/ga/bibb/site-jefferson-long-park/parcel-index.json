@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-jefferson-long-park",
+    "name": "Jefferson Long Park \u2014 Jefferson Long Park, 436 Pursley Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1743.0,
+      570.0
+    ],
+    "address": "Jefferson Long Park, 436 Pursley Street",
+    "module": "jefferson_long_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64792018910143,
+    32.84193388850202,
+    -83.64606165774354,
+    32.84351409421976
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.65966796875,
+        28.697546005249023,
+        -0.429443359375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.2294921875,
+        28.85000228881836,
+        0.2789306640625
+      ]
+    }
+  ]
+}
