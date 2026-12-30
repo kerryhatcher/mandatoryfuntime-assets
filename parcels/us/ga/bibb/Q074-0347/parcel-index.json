@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0347",
+    "name": "853 Washington Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -433.0,
+      284.0
+    ],
+    "address": "853 Washington Ave",
+    "module": "washington_ave_853",
+    "parcel_ids": [
+      "Q074-0347"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63410737331047,
+    32.8377159759526,
+    -83.6335076326886,
+    32.83822183744404
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.385009765625,
+        19.39999771118164,
+        -0.19500732421875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        3.350006103515625,
+        20.77299690246582,
+        0.45001220703125
+      ]
+    }
+  ]
+}
