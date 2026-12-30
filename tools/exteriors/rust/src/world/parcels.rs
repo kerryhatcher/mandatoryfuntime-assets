@@ -19,6 +19,7 @@ recipes! {
     mccrary_house => "../../../../../parcels/us/ga/bibb/site-mccrary-house/geometry/mod.rs",
     mechanics_engine_house => "../../../../../parcels/us/ga/bibb/site-mechanics-engine-house/geometry/mod.rs",
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
+    j_reids_tavern => "../../../../../parcels/us/ga/bibb/R073-0240/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
