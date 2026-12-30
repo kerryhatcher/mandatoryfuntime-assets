@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/L072-0006",
+    "name": "Georgia Industrial Home \u2014 4690 North Mumford Road, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -7004.0,
+      3884.0
+    ],
+    "address": "4690 North Mumford Road",
+    "module": "georgia_industrial_home",
+    "parcel_ids": [
+      "L072-0006"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.71561111746679,
+    32.8440874570882,
+    -83.71111235175344,
+    32.84779404001412
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.8798828125,
+        11.901267051696777,
+        -10.224609375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.5,
+        8.299999237060547,
+        -0.2998046875
+      ]
+    }
+  ]
+}
