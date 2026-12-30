@@ -32,6 +32,8 @@ fn main() {
         city::network::plan();
     } else if std::env::args().nth(1).as_deref() == Some("--network") {
         city::network::extract();
+    } else if std::env::args().nth(1).as_deref() == Some("--railroads") {
+        city::railroads::extract();
     } else if std::env::args().nth(1).as_deref() == Some("--roads") {
         city::roads::extract();
     } else {

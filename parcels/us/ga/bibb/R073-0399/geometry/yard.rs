@@ -29,9 +29,11 @@ const BAY: f32 = 6.0;
 const LOW: f32 = 3.7;
 const HIGH: f32 = 4.3;
 
-/// Where the eight through tracks cross the passage, west to east. The tracks themselves, and how they join those of today to the
-/// north and the south, are in `data/track-fixes.txt`.
-const TRACKS: [f32; 8] = [614.2, 622.6, 627.2, 635.4, 640.0, 648.2, 652.5, 661.1];
+/// Ground paint is cut away over the passage. The rail packages supply
+/// the five runs of sleepers and steel that lie on this roof.
+pub(in crate::city) fn passage_top() -> ([f32; 4], f32) {
+    (platform::PASSAGE, TRACKS_AT)
+}
 
 /// The fill that is level, and over how many metres it runs out into the ground round it.
 const LEVEL: [[f32; 4]; 2] = [[607.6, -40.0, 655.0, 306.0], [655.0, 40.0, 663.5, 306.0]];
@@ -93,7 +95,7 @@ impl Scene {
             );
             self.station_shed(PLATFORMS[i]);
         }
-        self.station_tracks_over_passage();
+        self.station_passage_ballast();
     }
 
     /// A butterfly shed: the V of its roof, one row of posts, and from each post curved brackets along and across.
@@ -179,8 +181,8 @@ impl Scene {
         }
     }
 
-    /// Over the passage the ground is cut away, and the map's tracks with it. Here is its roof, with ballast and tracks.
-    fn station_tracks_over_passage(&mut self) {
+    /// Over the passage the ground is cut away, and the map's tracks with it. The station owns the roof and its ballast.
+    fn station_passage_ballast(&mut self) {
         let [x0, z0, x1, z1] = platform::PASSAGE;
         let mut from = x0;
         for x in PLATFORMS.into_iter().chain([f32::MAX]) {
@@ -189,25 +191,6 @@ impl Scene {
                 self.fill(Mat::Dirt, [from, z0, to, z1], TRACKS_AT - 0.3, TRACKS_AT);
             }
             from = x + HALF;
-        }
-        for x in TRACKS.into_iter().filter(|x| *x < x1) {
-            for i in 0..((z1 - z0) / 0.9) as i32 {
-                let z = z0 + 0.3 + i as f32 * 0.9;
-                self.fill(
-                    Mat::Bark,
-                    [x - 1.25, z, x + 1.25, z + 0.25],
-                    TRACKS_AT,
-                    TRACKS_AT + 0.015,
-                );
-            }
-            for aside in [-0.72, 0.72] {
-                self.fill(
-                    Mat::Steel,
-                    [x + aside - 0.045, z0, x + aside + 0.045, z1],
-                    TRACKS_AT,
-                    TRACKS_AT + 0.03,
-                );
-            }
         }
     }
 }

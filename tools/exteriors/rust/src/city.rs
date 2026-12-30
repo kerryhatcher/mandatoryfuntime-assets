@@ -5,6 +5,8 @@ use std::collections::HashMap;
 pub(crate) mod devices;
 pub mod layers;
 pub mod network;
+#[path = "../../../../shared/railroads/track.rs"]
+pub mod railroads;
 pub mod roads;
 #[path = "../../../../shared/lighting/street_lights.rs"]
 pub(crate) mod street_lights;

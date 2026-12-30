@@ -6,10 +6,22 @@ use crate::{
 };
 use std::io::Write;
 struct Plan<W>(W);
-impl<W: Write> Plan<W> {
+impl<W: Write> SurfacePlan for Plan<W> {
     fn paint(&mut self, mat: Mat, outline: &[[f32; 2]], layer: i32) {
         writeln!(self.0, "[\"{mat:?}\",{layer},{outline:?}]").unwrap();
     }
+}
+
+impl SurfacePlan for Scene {
+    fn paint(&mut self, mat: Mat, outline: &[[f32; 2]], layer: i32) {
+        Scene::paint(self, mat, outline, layer);
+    }
+}
+
+/// Roads emit outlines for partitioning. Rail sections already have boundaries
+/// and send the same outlines directly to the terrain cutter.
+pub(super) trait SurfacePlan {
+    fn paint(&mut self, mat: Mat, outline: &[[f32; 2]], layer: i32);
     /// A band of `width` along a line of points.
     fn strip(&mut self, mat: Mat, points: &[[f32; 2]], width: f32, layer: i32) {
         for pair in points.windows(2) {
@@ -66,7 +78,9 @@ impl<W: Write> Plan<W> {
             }
         }
     }
+}
 
+impl<W: Write> Plan<W> {
     fn tile(&mut self, tile: IVec2, city: &map::Map) {
         let map = city.tile(tile);
         let junctions = Junctions::new(map::around(tile).flat_map(|near| &city.tile(near).roads));
@@ -181,7 +195,7 @@ fn line_marks(line: Line, aside: f32) -> Vec<(Mat, (f32, f32), f32)> {
 impl Scene {
     /// A band along a bridge, between `from` and `to` metres to one side of its middle, and
     /// between two heights above its deck. `keep` picks the stretches that have it.
-    fn band(
+    pub(super) fn band(
         &mut self,
         mat: Mat,
         bridge: &Bridge,
@@ -212,7 +226,7 @@ impl Scene {
     }
 
     /// Short marks across or along a bridge's deck, as `dashes` paints them on the ground.
-    fn deck_dashes(
+    pub(super) fn deck_dashes(
         &mut self,
         mat: Mat,
         bridge: &Bridge,
@@ -283,7 +297,7 @@ impl Scene {
             }
         }
     }
-    fn road_pier(&mut self, pier: &map::Pier) {
+    pub(super) fn bridge_pier(&mut self, pier: &map::Pier) {
         let [x, z] = [pier.top.x, pier.top.z];
         self.go_to([x, z]);
         let across = Quat::from_rotation_y(pier.heading.to_radians()) * Vec3::X;
@@ -366,7 +380,7 @@ fn draw(s: &mut Scene, cmd: &serde_json::Value) {
                 },
             });
         }
-        "pier" => s.road_pier(&map::Pier {
+        "pier" => s.bridge_pier(&map::Pier {
             width: number(0),
             heading: number(1),
             top: vec3(at[0], number(2) + GROUND_Y, at[1]),
@@ -380,9 +394,13 @@ fn draw(s: &mut Scene, cmd: &serde_json::Value) {
 }
 
 pub fn extract() {
+    extract_with(draw);
+}
+
+pub(super) fn extract_with(draw: impl Fn(&mut Scene, &serde_json::Value)) {
     let output = std::path::PathBuf::from(std::env::var_os("MFT_OUTPUT").unwrap());
     for line in std::io::stdin().lines() {
-        let recipe: Vec<serde_json::Value> = serde_json::from_str(&line.unwrap()).expect("street recipe");
+        let recipe: Vec<serde_json::Value> = serde_json::from_str(&line.unwrap()).expect("section recipe");
         let key = recipe[0].as_str().unwrap();
         assert!(key.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'));
         let mut scene = Scene {
