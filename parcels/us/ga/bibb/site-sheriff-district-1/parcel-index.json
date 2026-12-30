@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-sheriff-district-1",
+    "name": "Bibb County Sheriff's Office, District 1, 662 Shurling Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -86.0,
+      -3101.0
+    ],
+    "address": "Bibb County Sheriff's Office, District 1, 662 Shurling Drive",
+    "module": "sheriff_district_1",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6101846688666,
+    32.860648001383495,
+    -83.60937913033962,
+    32.86136873152544
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.21387481689453125,
+        19.283628463745117,
+        -0.9697265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        6.6399993896484375,
+        19.722442626953125,
+        19.945068359375
+      ]
+    }
+  ]
+}
