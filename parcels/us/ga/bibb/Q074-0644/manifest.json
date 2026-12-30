@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0644",
+  "name": "815 Poplar St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -369.0,
+    297.0
+  ],
+  "address": "815 Poplar St",
+  "module": "poplar_st_815",
+  "parcel_ids": [
+    "Q074-0644"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
