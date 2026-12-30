@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0493",
+    "name": "First Baptist Church Of Christ \u2014 511 High Place, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -435.0,
+      344.0
+    ],
+    "address": "511 High Place",
+    "module": "first_baptist_church_of_christ",
+    "parcel_ids": [
+      "Q074-0493"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63459612549678,
+    32.8372056531444,
+    -83.63379950291535,
+    32.83787585724404
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.22503662109375,
+        20.5,
+        -0.3399658203125
+      ]
+    }
+  ]
+}
