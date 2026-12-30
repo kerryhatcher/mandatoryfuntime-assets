@@ -199,6 +199,10 @@ def validate(pack, game, gis, meta):
         expected = park.interpolate(grid, vx + ox - x, vz + oz - z)
         assert np.max(abs(y - expected)) < 0.0001
     raw, _ = objects.collect(pack, kind)
+    grades = raw.get("grades", [])
+    batch_tris = defaultdict(int)
+    for bname, _, _, _, count in raw["batches"]:
+        batch_tris[bname] += count // 3
     surface_nodes = sorted({name for name, *_ in raw["surfaces"]})
     by_layer = defaultdict(sh.Polygon)
     for name in surface_nodes:
@@ -209,10 +213,14 @@ def validate(pack, game, gis, meta):
             skip_materials=True,
         ).to_geometry()
         surf.apply_transform(members[name]["matrix"])
-        tris = surf.vertices[surf.faces]
-        ground_y = park.interpolate(
-            grid, tris[:, :, 0] + ox - x, tris[:, :, 2] + oz - z
-        )
+        tris = surf.vertices[surf.faces[batch_tris[name] :]]
+        gx = tris[:, :, 0] + ox
+        gz = tris[:, :, 2] + oz
+        ground_y = park.interpolate(grid, gx - x, gz - z)
+        if grades:
+            ground_y = park.apply_grades(
+                gx.ravel(), gz.ravel(), ground_y.ravel(), grades
+            ).reshape(ground_y.shape)
         dy = tris[:, :, 1] - ground_y
         tri_layers = np.rint(dy.mean(axis=1) / 0.009).astype(int)
         assert np.all(tri_layers >= 1)

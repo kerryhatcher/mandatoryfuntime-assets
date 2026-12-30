@@ -177,7 +177,7 @@ fn seed(s: &mut Scene) -> u32 {
 
 /// A place on the ground, or some way above it.
 pub(super) fn up(p: Vec2, y: f32) -> Vec3 {
-    Vec3::new(p.x, map::ground(p) + y, p.y)
+    Vec3::new(p.x, east::graded_ground(p) + y, p.y)
 }
 /// What is left of a convex piece without the part that is in a convex hole, as convex pieces that wind the same way.
 fn cut_out(piece: &[Vec2], hole: &[[f32; 2]]) -> Vec<Vec<Vec2>> {
@@ -277,6 +277,7 @@ pub fn collect(s: &mut Scene) {
         .chain(east::cellars())
         .chain(stonework::cellars())
         .collect();
+    s.grades = east::grades();
     s.house = east::HOUSE;
     s.lawn = planting::LAWN.to_vec();
     s.group("stream");

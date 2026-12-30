@@ -37,6 +37,158 @@ const BETWEEN: &[Vec2] = &[
 ];
 pub const TOP_LANDING: &[Vec2] = &[vec2(-779.82, 420.75), vec2(-779.21, 423.0)];
 const WIDE: f32 = 2.7;
+/// Smoothstep blend distance outside `WALK`'s edges for the fitted render terrain.
+const WALK_SHOULDER: f32 = 1.5;
+/// Top reveal of the graded brick walk above the graded shoulder (matches layer-2 connecting paths).
+const WALK_TOP_OFFSET: f32 = 0.018;
+/// Skirt depth beneath the graded brick walk edges so no terrain seam can show.
+const WALK_SKIRT: f32 = 0.15;
+
+/// Smoothed longitudinal heights at each vertex of `WALK`.
+/// `WALK[0]` averages across the entrance width to remove the 12 cm raw-grid dip at Magnolia Street;
+/// `WALK[1..]` follow the centerline directly so `WALK[6]` meets `TO_STAIR[0]` flush.
+fn walk_heights() -> Vec<f32> {
+    let mut heights: Vec<f32> = WALK.iter().map(|&p| map::ground(p)).collect();
+    let dir0 = (WALK[1] - WALK[0]).normalize();
+    let across0 = dir0.perp() * (WIDE / 2.0);
+    heights[0] =
+        (map::ground(WALK[0] - across0) + heights[0] + map::ground(WALK[0] + across0)) / 3.0;
+    heights
+}
+
+/// Mitered quads `[r0, r1, l1, l0]` along `WALK` paired with `[h0, h1]` station heights.
+fn walk_quads() -> Vec<([Vec2; 4], [f32; 2])> {
+    let heights = walk_heights();
+    rough::ribbon(WALK, WIDE)
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, plan))| {
+            (
+                [
+                    Vec2::from(plan[0]),
+                    Vec2::from(plan[1]),
+                    Vec2::from(plan[2]),
+                    Vec2::from(plan[3]),
+                ],
+                [heights[i], heights[i + 1]],
+            )
+        })
+        .collect()
+}
+
+/// Outer boundary edges `(a, b, ha, hb)` of the `WALK` ribbon for exact shoulder distance queries.
+fn walk_edges(quads: &[([Vec2; 4], [f32; 2])]) -> Vec<(Vec2, Vec2, f32, f32)> {
+    let mut edges = Vec::with_capacity(quads.len() * 2 + 2);
+    for (i, &([r0, r1, l1, l0], [h0, h1])) in quads.iter().enumerate() {
+        edges.push((r0, r1, h0, h1));
+        edges.push((l0, l1, h0, h1));
+        if i == 0 {
+            edges.push((r0, l0, h0, h0));
+        }
+        if i + 1 == quads.len() {
+            edges.push((r1, l1, h1, h1));
+        }
+    }
+    edges
+}
+
+fn smoothstep(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+type WalkGradeData = (
+    Vec<([Vec2; 4], [f32; 2])>,
+    Vec<(Vec2, Vec2, f32, f32)>,
+    [f32; 4],
+);
+
+static WALK_GRADE: LazyLock<WalkGradeData> = LazyLock::new(|| {
+    let quads = walk_quads();
+    let edges = walk_edges(&quads);
+    let mut bounds = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for (a, b, _, _) in &edges {
+        for p in [a, b] {
+            bounds[0] = bounds[0].min(p.x - WALK_SHOULDER);
+            bounds[1] = bounds[1].min(p.y - WALK_SHOULDER);
+            bounds[2] = bounds[2].max(p.x + WALK_SHOULDER);
+            bounds[3] = bounds[3].max(p.y + WALK_SHOULDER);
+        }
+    }
+    (quads, edges, bounds)
+});
+
+/// Fitted ground height after leveling `WALK` crosswise and blending its `WALK_SHOULDER` shoulder.
+/// Outside the shoulder this returns raw `map::ground(p)` unchanged.
+pub fn graded_ground(p: Vec2) -> f32 {
+    let raw = map::ground(p);
+    let (quads, edges, bounds) = &*WALK_GRADE;
+    if p.x < bounds[0] || p.y < bounds[1] || p.x > bounds[2] || p.y > bounds[3] {
+        return raw;
+    }
+    for &([r0, r1, l1, l0], [h0, h1]) in quads {
+        let poly = [r0.into(), r1.into(), l1.into(), l0.into()];
+        if contains(&poly, p) {
+            let n0 = (l0 - r0).normalize().perp();
+            let n0 = if n0.dot(r1 - r0) >= 0.0 { n0 } else { -n0 };
+            let n1 = (l1 - r1).normalize().perp();
+            let n1 = if n1.dot(r0 - r1) >= 0.0 { n1 } else { -n1 };
+            let d0 = (p - r0).dot(n0).max(0.0);
+            let d1 = (p - r1).dot(n1).max(0.0);
+            let t = if d0 + d1 > 1e-6 { d0 / (d0 + d1) } else { 0.0 };
+            return h0 + (h1 - h0) * t;
+        }
+    }
+    let mut best_d2 = f32::MAX;
+    let mut best_y = raw;
+    for &(a, b, ha, hb) in edges {
+        let ab = b - a;
+        let t = ((p - a).dot(ab) / ab.length_squared().max(1e-8)).clamp(0.0, 1.0);
+        let q = a + ab * t;
+        let d2 = p.distance_squared(q);
+        if d2 < best_d2 {
+            best_d2 = d2;
+            best_y = ha + (hb - ha) * t;
+        }
+    }
+    let dist = best_d2.sqrt();
+    if dist >= WALK_SHOULDER {
+        return raw;
+    }
+    let w = smoothstep(dist / WALK_SHOULDER);
+    best_y + (raw - best_y) * w
+}
+
+/// Declarative grading specification exported to `geometry.json` so `tools/park.py` applies
+/// the exact same shoulder blend to `terrain-surface.glb` and connecting draped paths.
+pub fn grades() -> Vec<serde_json::Value> {
+    let quads = walk_quads();
+    let edges = walk_edges(&quads);
+    let quad_json: Vec<serde_json::Value> = quads
+        .iter()
+        .map(|([r0, r1, l1, l0], [h0, h1])| {
+            json!({
+                "outline": [
+                    [r0.x, r0.y],
+                    [r1.x, r1.y],
+                    [l1.x, l1.y],
+                    [l0.x, l0.y]
+                ],
+                "heights": [h0, h1]
+            })
+        })
+        .collect();
+    let edge_json: Vec<[f32; 6]> = edges
+        .into_iter()
+        .map(|(a, b, ha, hb)| [a.x, a.y, b.x, b.y, ha, hb])
+        .collect();
+    vec![json!({
+        "name": "east-walk",
+        "shoulder": WALK_SHOULDER,
+        "quads": quad_json,
+        "edges": edge_json,
+    })]
+}
 
 /// The pump house: its walls, the height of its roof, and of the ground before its door.
 pub const HOUSE: [f32; 4] = [-796.4, 390.1, -793.0, 392.2];
@@ -68,7 +220,14 @@ const FENCE: &[Vec2] = &[
 
 pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
     let [a0, b0, a1, b1] = APRON;
-    vec![(wound(rect([a0 - 0.15, b0, a1, b1])), SILL)]
+    let mut cuts = vec![(wound(rect([a0 - 0.15, b0, a1, b1])), SILL)];
+    for ([r0, r1, l1, l0], [h0, h1]) in walk_quads() {
+        cuts.push((
+            wound(vec![r0.into(), r1.into(), l1.into(), l0.into()]),
+            h0.min(h1) - 0.4,
+        ));
+    }
+    cuts
 }
 
 /// Whether `p` falls inside the pump house or its sunken entry well and surrounding walls.
@@ -116,19 +275,84 @@ pub fn build(m: &mut Model) {
             Mat::RealRubble,
             rect([a0, b - 0.12, a1, b + 0.12]),
             SILL - 0.4,
-            map::ground(vec2(a0, b)).max(map::ground(vec2(a1, b))) + 0.1,
+            graded_ground(vec2(a0, b)).max(graded_ground(vec2(a1, b))) + 0.1,
         );
     }
     m.show(
         Mat::RedBrick,
         rect([a1 - 0.02, b0, a1 + 0.12, b1]),
         SILL - 0.3,
-        map::ground(vec2(a1, middle)) + 0.03,
+        graded_ground(vec2(a1, middle)) + 0.03,
     );
+
+    m.group("east-paths");
+    build_walk(m);
+}
+
+/// Build `WALK` as a flat-across subdivided 3D brick ribbon with solid edge skirts so it has zero
+/// cross-slope or 1 m grid lumpiness and seals cleanly into the graded terrain shoulder.
+fn build_walk(m: &mut Model) {
+    let quads = walk_quads();
+    let last_seg = quads.len().saturating_sub(1);
+    for (seg, ([r0, r1, l1, l0], [h0, h1])) in quads.into_iter().enumerate() {
+        let along = (WALK[seg + 1] - WALK[seg]).normalize();
+        let len = WALK[seg].distance(WALK[seg + 1]);
+        let strips = (len / 0.5).ceil().max(1.0) as usize;
+        let top0 = h0 + WALK_TOP_OFFSET;
+        let top1 = h1 + WALK_TOP_OFFSET;
+        m.real(Mat::RealPaving, PLAIN, along, |batch| {
+            let p3 = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+            let skirt = |batch: &mut Batch, a: Vec2, b: Vec2, ya: f32, yb: f32, outward: Vec2| {
+                let n = Vec3::new(outward.x, 0.0, outward.y).normalize_or(Vec3::X);
+                batch.quad(
+                    [
+                        p3(a, ya),
+                        p3(b, yb),
+                        p3(b, yb - WALK_SKIRT),
+                        p3(a, ya - WALK_SKIRT),
+                    ],
+                    n,
+                );
+            };
+            for k in 0..strips {
+                let t0 = k as f32 / strips as f32;
+                let t1 = (k + 1) as f32 / strips as f32;
+                let (ra, rb) = (r0.lerp(r1, t0), r0.lerp(r1, t1));
+                let (la, lb) = (l0.lerp(l1, t0), l0.lerp(l1, t1));
+                let (ya, yb) = (top0 + (top1 - top0) * t0, top0 + (top1 - top0) * t1);
+                let (va, vb, vc, vd) = (p3(ra, ya), p3(rb, yb), p3(lb, yb), p3(la, ya));
+                let mut n_top = (vb - va).cross(vd - va).normalize_or(Vec3::Y);
+                if n_top.y < 0.0 {
+                    n_top = -n_top;
+                }
+                batch.triangle([va, vb, vc], n_top);
+                batch.triangle([va, vc, vd], n_top);
+                let right_dir = (rb - ra).normalize_or(along);
+                let right_out = {
+                    let p = right_dir.perp();
+                    if p.dot(ra - la) >= 0.0 { p } else { -p }
+                };
+                skirt(batch, ra, rb, ya, yb, right_out);
+                let left_dir = (lb - la).normalize_or(along);
+                let left_out = {
+                    let p = left_dir.perp();
+                    if p.dot(la - ra) >= 0.0 { p } else { -p }
+                };
+                skirt(batch, lb, la, yb, ya, left_out);
+                if seg == 0 && k == 0 {
+                    let start_out = -along;
+                    skirt(batch, la, ra, ya, ya, start_out);
+                }
+                if seg == last_seg && k + 1 == strips {
+                    let end_out = along;
+                    skirt(batch, rb, lb, yb, yb, end_out);
+                }
+            }
+        });
+    }
 }
 
 pub fn paint(s: &mut Scene, tile: IVec2) {
-    s.lay_real(tile, Mat::RealPaving, PLAIN, WALK, WIDE, 3);
     s.lay_real(tile, Mat::RealPaving, PLAIN, SIDE_WALK, 0.95, 2);
     s.lay_real(
         tile,

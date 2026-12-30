@@ -74,3 +74,42 @@ class TerrainTests(unittest.TestCase):
         land, kind, _ = topo.footprint(index, {"house": house})
         self.assertEqual(kind, "model-extent")
         self.assertEqual(land.bounds, (101, 202, 103, 204))
+
+    def test_apply_grades_and_shoulder_refinement(self):
+        import park
+
+        # Sloped 1 m grid: height rises linearly in +x from 0 to 8 m.
+        heights = np.broadcast_to(np.arange(9, dtype=float), (9, 9)).copy()
+        grade = {
+            "name": "test-walk",
+            "shoulder": 1.5,
+            "quads": [
+                {
+                    "outline": [[3.0, 2.0], [3.0, 6.0], [5.0, 6.0], [5.0, 2.0]],
+                    "heights": [4.0, 4.0],
+                }
+            ],
+            "edges": [
+                [3.0, 2.0, 3.0, 6.0, 4.0, 4.0],
+                [5.0, 2.0, 5.0, 6.0, 4.0, 4.0],
+                [3.0, 2.0, 5.0, 2.0, 4.0, 4.0],
+                [3.0, 6.0, 5.0, 6.0, 4.0, 4.0],
+            ],
+        }
+        gx = np.array([5.0, 5.75, 6.5, 7.5])
+        gz = np.array([4.0, 4.0, 4.0, 4.0])
+        raw = gx.copy()
+        graded = park.apply_grades(gx, gz, raw, [grade])
+        # On edge -> exact target 4.0; halfway across shoulder -> smoothstep(0.5)=0.5;
+        # at/beyond shoulder -> unchanged raw height.
+        np.testing.assert_allclose(graded, [4.0, 4.875, 6.5, 7.5], atol=1e-12)
+
+        land = sh.box(1.0, 1.0, 7.0, 7.0).difference(sh.box(3.0, 2.0, 5.0, 6.0))
+        raw_mesh = park.terrain(heights, land)
+        graded_mesh = park.terrain(heights, land, grade_offset=(0.0, 0.0), grades=[grade])
+        self.assertGreater(len(graded_mesh.faces), len(raw_mesh.faces))
+        # Boundary vertices on x=5, z in [2,6] sit flush at target height 4.0.
+        v = graded_mesh.vertices
+        on_east_edge = (np.abs(v[:, 0] - 5.0) < 1e-6) & (v[:, 2] >= 2.0) & (v[:, 2] <= 6.0)
+        self.assertTrue(np.any(on_east_edge))
+        np.testing.assert_allclose(v[on_east_edge, 1], 4.0, atol=1e-6)

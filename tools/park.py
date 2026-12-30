@@ -76,7 +76,66 @@ def interpolate(heights, x, z):
     )
 
 
-def terrain(heights, boundary):
+def apply_grades(gx, gz, y, grades):
+    if not grades:
+        return y
+    y = np.array(y, dtype=np.float64, copy=True)
+    for spec in grades:
+        shoulder = float(spec["shoulder"])
+        edges = np.asarray(spec["edges"], dtype=np.float64)
+        if not len(edges) or shoulder <= 0:
+            continue
+        ax, az, bx, bz, ha, hb = edges.T
+        min_x = min(ax.min(), bx.min()) - shoulder
+        max_x = max(ax.max(), bx.max()) + shoulder
+        min_z = min(az.min(), bz.min()) - shoulder
+        max_z = max(az.max(), bz.max()) + shoulder
+        near = (gx >= min_x) & (gx <= max_x) & (gz >= min_z) & (gz <= max_z)
+        if not np.any(near):
+            continue
+        idx_near = np.flatnonzero(near)
+        px = gx[idx_near, None]
+        pz = gz[idx_near, None]
+        abx = bx - ax
+        abz = bz - az
+        ab2 = np.maximum(abx * abx + abz * abz, 1e-8)
+        t = np.clip(((px - ax) * abx + (pz - az) * abz) / ab2, 0.0, 1.0)
+        qx = ax + abx * t
+        qz = az + abz * t
+        d2 = (px - qx) ** 2 + (pz - qz) ** 2
+        best = np.argmin(d2, axis=1)
+        rows = np.arange(len(idx_near))
+        dist = np.sqrt(d2[rows, best])
+        hit = dist < shoulder
+        if not np.any(hit):
+            continue
+        target = ha[best[hit]] + (hb[best[hit]] - ha[best[hit]]) * t[rows[hit], best[hit]]
+        u = np.clip(dist[hit] / shoulder, 0.0, 1.0)
+        w = u * u * (3.0 - 2.0 * u)
+        sel = idx_near[hit]
+        y[sel] = target + (y[sel] - target) * w
+    return y
+
+
+def in_grade_bounds(gx, gz, grades, pad=0.0):
+    mask = np.zeros(len(gx), dtype=bool)
+    for spec in grades:
+        shoulder = float(spec["shoulder"])
+        edges = np.asarray(spec["edges"], dtype=np.float64)
+        if not len(edges) or shoulder <= 0:
+            continue
+        ax, az, bx, bz, _, _ = edges.T
+        reach = shoulder + pad
+        mask |= (
+            (gx >= min(ax.min(), bx.min()) - reach)
+            & (gx <= max(ax.max(), bx.max()) + reach)
+            & (gz >= min(az.min(), bz.min()) - reach)
+            & (gz <= max(az.max(), bz.max()) + reach)
+        )
+    return mask
+
+
+def terrain(heights, boundary, grade_offset=None, grades=None):
     h, w = heights.shape
     assert sh.box(1, 1, w - 2, h - 2).contains(boundary)
     z, x = np.indices((h, w))
@@ -94,7 +153,34 @@ def terrain(heights, boundary):
     outer = sh.get_coordinates(clipped).reshape(-1, 4, 2)[:, :3]
     xy = np.concatenate([coords[faces[inside]], outer])
     flat, indices = np.unique(xy.reshape(-1, 2), axis=0, return_inverse=True)
+    if grades and grade_offset is not None:
+        ox, oz = grade_offset
+        tri_xy = flat[indices.reshape(-1, 3)]
+        cx = tri_xy[:, :, 0].mean(axis=1) + ox
+        cz = tri_xy[:, :, 1].mean(axis=1) + oz
+        # Refine triangles covering the graded shoulder (padded beyond the blend zone
+        # so boundary midpoints sit on ungraded linear faces with zero seam crack).
+        refine = in_grade_bounds(cx, cz, grades, pad=1.5)
+        if np.any(refine):
+            sub = tri_xy[refine]
+            a, b, c = sub[:, 0], sub[:, 1], sub[:, 2]
+            ab, bc, ca = (a + b) * 0.5, (b + c) * 0.5, (c + a) * 0.5
+            split = np.concatenate(
+                [
+                    np.stack([a, ab, ca], axis=1),
+                    np.stack([ab, b, bc], axis=1),
+                    np.stack([ca, bc, c], axis=1),
+                    np.stack([ab, bc, ca], axis=1),
+                ]
+            )
+            all_tris = np.concatenate([tri_xy[~refine], split])
+            flat, indices = np.unique(
+                all_tris.reshape(-1, 2), axis=0, return_inverse=True
+            )
     y = interpolate(heights, *flat.T)
+    if grades and grade_offset is not None:
+        ox, oz = grade_offset
+        y = apply_grades(flat[:, 0] + ox, flat[:, 1] + oz, y, grades)
     mesh = tm.Trimesh(
         np.column_stack((flat[:, 0], y, flat[:, 1])),
         indices.reshape(-1, 3),
@@ -162,6 +248,7 @@ def scenery(heights, boundary, x, z, pack, model):
     def ring(points):
         return sh.Polygon(np.asarray(points) - [x, z]).buffer(0)
 
+    grades = data.get("grades", [])
     cuts = sh.union_all([ring(outline) for outline, _ in data["cuts"]])
     # Extend the render surface to the painted islands and sign beside the parcel.
     islands = sh.union_all(
@@ -169,6 +256,11 @@ def scenery(heights, boundary, x, z, pack, model):
             ring(outline)
             for name, _, outline, *_ in data["surfaces"]
             if name in ("pavement-art", "east-paths")
+        ]
+        + [
+            ring(quad["outline"])
+            for spec in grades
+            for quad in spec.get("quads", [])
         ]
     ).convex_hull
     apron = islands.buffer(3, quad_segs=3)
@@ -208,14 +300,14 @@ def scenery(heights, boundary, x, z, pack, model):
         area = areas.get(key)
         if area is None:
             continue
-        path = terrain(heights, area)
+        path = terrain(heights, area, grade_offset=(x, z), grades=grades)
         path.apply_translation([x, layer * 0.009, z])
         path.visual.vertex_colors = np.array([*objects.colour(rgb), 1.0])
         path.metadata.update(
             recipe=recipe, tint=np.broadcast_to(tint, (len(path.vertices), 4))
         )
         groups[name].append(path)
-    return terrain(heights, ground), groups, data
+    return terrain(heights, ground, grade_offset=(x, z), grades=grades), groups, data
 
 
 def build(pack, meta, game, gis):
