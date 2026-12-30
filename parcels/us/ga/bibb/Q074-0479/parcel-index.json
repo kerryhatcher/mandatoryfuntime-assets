@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0479",
+    "name": "509 D.T. Walton Way, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -264.0,
+      379.0
+    ],
+    "address": "509 D.T. Walton Way",
+    "module": "dt_walton_way_509",
+    "parcel_ids": [
+      "Q074-0479"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63311822361466,
+    32.83625604722215,
+    -83.63274876811614,
+    32.836525499668454
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -14.77752685546875,
+        14.130264282226562,
+        -0.774993896484375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.45001220703125,
+        12.411999702453613,
+        -0.1500244140625
+      ]
+    }
+  ]
+}
