@@ -41,6 +41,18 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        -0.09999847412109375,
+        15.020000457763672,
+        1.0
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -52,5 +64,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

@@ -54,6 +54,114 @@
       ]
     },
     {
+      "id": "log-bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-01.glb",
+      "xyz_m": [
+        43.307373046875,
+        40.93802261352539,
+        -33.282958984375
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-02.glb",
+      "xyz_m": [
+        41.0360107421875,
+        40.93815231323242,
+        -25.6636962890625
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-03.glb",
+      "xyz_m": [
+        46.21795654296875,
+        40.93815231323242,
+        -31.12890625
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-04.glb",
+      "xyz_m": [
+        45.11859130859375,
+        45.08827209472656,
+        -30.0889892578125
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-05.glb",
+      "xyz_m": [
+        41.082275390625,
+        45.08827209472656,
+        -28.163330078125
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-06.glb",
+      "xyz_m": [
+        44.35577392578125,
+        45.08827209472656,
+        -26.7025146484375
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-07.glb",
+      "xyz_m": [
+        45.42657470703125,
+        45.08742904663086,
+        -33.763916015625
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-08.glb",
+      "xyz_m": [
+        44.1966552734375,
+        45.087432861328125,
+        -23.5048828125
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
+      "id": "log-bench-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "log-bench-09.glb",
+      "xyz_m": [
+        47.1607666015625,
+        38.188018798828125,
+        -29.651123046875
+      ],
+      "model": "furniture/benches/log"
+    },
+    {
       "id": "bench-01",
       "kind": "object",
       "parent": "scene",
@@ -102,6 +210,90 @@
       "model": "furniture/benches/slatted"
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        42.0,
+        37.47259521484375,
+        -16.5999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        43.70001220703125,
+        37.45050811767578,
+        -16.800048828125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        15.9000244140625,
+        33.79909896850586,
+        51.800048828125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        12.0999755859375,
+        33.727806091308594,
+        54.5
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        8.5,
+        39.51899719238281,
+        -87.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        30.0,
+        39.18199157714844,
+        -68.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        26.0,
+        38.648006439208984,
+        -74.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -114,7 +306,9 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/log": "Split log bench on splayed legs",
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

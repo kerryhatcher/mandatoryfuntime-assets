@@ -52,6 +52,78 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        22.699995040893555,
+        25.06999969482422,
+        12.800003051757812
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        11.699995040893555,
+        20.170000076293945,
+        19.800003051757812
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        18.69999885559082,
+        20.06999969482422,
+        -32.19999694824219
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        16.69999885559082,
+        20.06999969482422,
+        -32.19999694824219
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        18.69999885559082,
+        20.06999969482422,
+        -29.199996948242188
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        16.69999885559082,
+        20.06999969482422,
+        -29.199996948242188
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +135,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

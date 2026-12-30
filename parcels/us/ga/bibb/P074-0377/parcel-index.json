@@ -52,6 +52,42 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        6.9072265625,
+        30.09058380126953,
+        0.2222900390625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        6.9097900390625,
+        30.172222137451172,
+        1.7222900390625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        6.913330078125,
+        30.252357482910156,
+        3.7222900390625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +99,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

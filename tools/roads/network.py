@@ -124,6 +124,38 @@ def member(key, meta, x, z):
     )
 
 
+def write_section(source, dest, meta, raw):
+    """Write the surface and its separately selectable street furniture."""
+    key = meta["module"]
+    info, groups = meshes.read(raw / key)
+    models = info["shared_models"]
+    # A building cut can consume every surface triangle while leaving a
+    # street light visible. Require a nonempty scene and every named object.
+    if info["module"] != key or not groups or set(groups) - {key} != set(models):
+        raise ValueError(f"Missing geometry for {key}")
+    index, geometry = meshes.assemble(meta, groups, models)
+    meshes.write_pack(source, dest, index, geometry, "street-index.json", reuse=True)
+
+
+def section_files(pack):
+    """Include only the current scene's dependencies, once per asset."""
+    scene = json.loads((pack / "scene.json").read_bytes())
+    assets = {member["asset"] for member in scene["members"]}
+    if not assets or not all(re.fullmatch("[a-zA-Z0-9-]+", name) for name in assets):
+        raise ValueError(f"Invalid street assets in {pack}")
+    return [
+        pack / name
+        for name in (
+            "manifest.json",
+            "scene.json",
+            "placement.json",
+            "street-index.json",
+            "wiki.md",
+            *(name + ".glb" for name in sorted(assets)),
+        )
+    ]
+
+
 def build_tile(job):
     raw, tile, group, complete = job
     a, b = map(int, TILE.fullmatch(tile).groups())
@@ -140,11 +172,7 @@ def build_tile(job):
         else:
             meta = meta_for(key, record)
             pack = dest / meta["id"].split("/")[-1]
-            info, groups = meshes.read(raw / key)
-            if info["module"] != key or set(groups) != {key}:
-                raise ValueError(f"Missing geometry for {key}")
-            index, models = meshes.assemble(meta, groups, {})
-            meshes.write_pack(BASE, pack, index, models, "street-index.json")
+            write_section(BASE, pack, meta, raw)
             (pack / "wiki.md").write_text(
                 f"# {meta['name']}\n\n{key} · Macon, Georgia · {tile}\n\n"
                 f"Geometry from game snapshot {COMMIT}. "
@@ -202,17 +230,7 @@ def archive(tile):
     paths = [dest / "scene.json", dest / "manifest.json"]
     for m in scene["members"]:
         pack = dest / m["parcel"].split("/")[-1]
-        paths.extend(
-            pack / name
-            for name in (
-                "manifest.json",
-                "scene.json",
-                "placement.json",
-                "street-index.json",
-                "wiki.md",
-                m["node"] + ".glb",
-            )
-        )
+        paths.extend(section_files(pack))
     output = DIST / (tile + ".zip")
     with ZipFile(output, "w") as zipfile:
         for path in sorted(paths):

@@ -131,6 +131,23 @@ def validate(pack, game, gis, meta):
     if kind == "library":
         assert {"library", "library-paths"} <= nodes
     elif kind == "usps":
+        fleet = {
+            f"{prefix}-{i:02}": model
+            for prefix, model, count in [
+                ("car", "transport/cars/passenger", 23),
+                ("mail-van", "transport/postal/van", 8),
+                ("garage-truck", "transport/postal/garage", 1),
+                ("dock-truck", "transport/postal/dock", 3),
+            ]
+            for i in range(1, count + 1)
+        }
+        assert fleet == {
+            n["id"]: n["model"]
+            for n in index["nodes"]
+            if n.get("model", "").startswith("transport/")
+        }
+        assert fleet.keys() <= members.keys()
+        assert len({tuple(row[3] for row in positions[k][:3]) for k in fleet}) == len(fleet)
         assert {
             "usps",
             "postal-garage",

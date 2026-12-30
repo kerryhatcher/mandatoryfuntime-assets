@@ -50,6 +50,18 @@
       ]
     },
     {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        3.5999755859375,
+        28.253999710083008,
+        -12.5999755859375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +73,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/lantern": "Fluted lantern post"
+  },
   "terrain_coverage": "model-extent"
 }

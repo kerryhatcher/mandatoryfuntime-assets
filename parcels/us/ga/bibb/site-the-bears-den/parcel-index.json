@@ -74,6 +74,30 @@
       "model": "furniture/benches/slatted"
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        -8.20001220703125,
+        27.752498626708984,
+        15.5999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -8.9000244140625,
+        27.920501708984375,
+        16.5
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -86,7 +110,8 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "model-extent"
 }

@@ -10,6 +10,7 @@ mod block;
 mod cabin;
 pub mod grounds;
 
+use crate::city::world::outdoor_seats::log_bench;
 use std::sync::LazyLock;
 
 use glam::{IVec2, Vec2, Vec3, Vec3Swizzles, vec2, vec3};
@@ -171,25 +172,6 @@ fn logs(
 /// Pieces of wood between places `[u, y, v]`.
 fn stick(s: &mut Scene, site: &Site, ink: Ink, a: [f32; 3], b: [f32; 3], size: [f32; 2]) {
     beam(s, ink, site.p3(a[0], a[1], a[2]), site.p3(b[0], b[1], b[2]), size);
-}
-
-/// Half of a log on four legs, to sit on.
-fn log_bench(s: &mut Scene, at: Vec2, along: Vec2, y: f32, long: f32) {
-    let (d, side) = (along.normalize() * long / 2.0, along.normalize().perp());
-    let p = |t: f32, w: f32, h: f32| up2(at + d * t + side * w, y + h);
-    beam(s, C(0x8a6a4a), p(-1.0, 0.0, 0.38), p(1.0, 0.0, 0.38), [0.3, 0.13]);
-    beam(s, C(0x6f5138), p(-1.0, 0.0, 0.29), p(1.0, 0.0, 0.29), [0.2, 0.08]);
-    for t in [-0.75, 0.75] {
-        for w in [-1.0, 1.0] {
-            beam(
-                s,
-                C(0x6f5138),
-                p(t * 1.1, w * 0.19, 0.0),
-                p(t, w * 0.08, 0.28),
-                [0.06, 0.06],
-            );
-        }
-    }
 }
 
 fn up2(p: Vec2, y: f32) -> Vec3 {

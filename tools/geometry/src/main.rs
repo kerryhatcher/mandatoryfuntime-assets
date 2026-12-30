@@ -174,6 +174,14 @@ impl Scene {
     fn group(&mut self, id: impl Into<String>) {
         self.name = id.into();
     }
+    /// Return to the parent group after placing one independently selectable object.
+    fn instance(&mut self, id: String, draw: impl FnOnce(&mut Self)) {
+        assert!(!self.meshes.contains_key(&id), "duplicate object {id}");
+        let parent = std::mem::replace(&mut self.name, id);
+        draw(self);
+        assert!(self.shared_models.contains_key(&self.name));
+        self.name = parent;
+    }
     fn shared_model(&mut self, model: &'static str) {
         assert!(
             !self.name.is_empty(),

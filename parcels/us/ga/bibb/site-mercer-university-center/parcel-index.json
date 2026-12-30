@@ -50,6 +50,174 @@
       ]
     },
     {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        -45.0877685546875,
+        40.3900032043457,
+        26.359130859375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-02.glb",
+      "xyz_m": [
+        -47.6881103515625,
+        40.4900016784668,
+        36.63525390625
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-03.glb",
+      "xyz_m": [
+        -52.8394775390625,
+        40.50333786010742,
+        56.99365234375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-04.glb",
+      "xyz_m": [
+        -55.3416748046875,
+        40.4222412109375,
+        66.882080078125
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-05.glb",
+      "xyz_m": [
+        -44.9046630859375,
+        40.6911506652832,
+        81.075927734375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-06.glb",
+      "xyz_m": [
+        -23.5767822265625,
+        40.78153610229492,
+        86.47265625
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        -3.8853759765625,
+        46.62999725341797,
+        -48.4183349609375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        -0.211669921875,
+        46.62999725341797,
+        -60.8984375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        28.771484375,
+        45.97999572753906,
+        -18.4930419921875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        30.564208984375,
+        45.97999572753906,
+        -9.271484375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        20.0572509765625,
+        45.97999572753906,
+        17.9837646484375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        24.2911376953125,
+        45.97999572753906,
+        21.6339111328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-07.glb",
+      "xyz_m": [
+        34.2744140625,
+        50.12999725341797,
+        -76.9285888671875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-08.glb",
+      "xyz_m": [
+        43.3367919921875,
+        50.12999725341797,
+        -23.0595703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +229,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/lantern": "Fluted lantern post",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "model-extent"
 }

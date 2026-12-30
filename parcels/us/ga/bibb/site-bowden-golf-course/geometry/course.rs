@@ -1,6 +1,7 @@
 //! What is all over the course: greens with their pins, tees with their markers and benches, bunkers, the practice range and the
 //! ways of bare earth. It reaches further than one model may, so six parcels share it, and each has the tiles that `owner` gives it.
 
+use crate::city::world::outdoor_seats::cobble_bench;
 use std::sync::LazyLock;
 
 use glam::{IVec2, Vec2, Vec3, vec2, vec3};
@@ -343,29 +344,6 @@ fn granite(s: &mut Scene, at: Vec2, look: Vec2, high: f32) {
         [-0.09, 0.09],
     );
     slab(s, C(0x3c3f42), f, [-0.23, 0.23], [0.16, high * 0.84], [0.08, 0.1]);
-}
-
-/// A bench of cobblestones under a slab.
-fn cobble_bench(s: &mut Scene, at: Vec2, look: Vec2) {
-    let y = map::ground(at);
-    let f = Face::new(vec3(at.x, y, at.y), vec3(look.x, 0.0, look.y));
-    for u in [-0.52, 0.52] {
-        slab(s, C(0x77716a), f, [u - 0.16, u + 0.16], [-0.25, 0.38], [-0.17, 0.17]);
-        for i in 0..3 {
-            let v = 0.02 + 0.125 * i as f32;
-            for (w, d) in [(-0.075, 0.0), (0.075, 0.01)] {
-                slab(
-                    s,
-                    [C(0x8d877d), C(0x68625c), C(0x9a9388)][(i + usize::from(w > 0.0)) % 3],
-                    f,
-                    [u + w - 0.065, u + w + 0.065],
-                    [v, v + 0.105],
-                    [-0.19 - d, 0.19 + d],
-                );
-            }
-        }
-    }
-    slab(s, C(0xa9a59a), f, [-0.75, 0.75], [0.38, 0.46], [-0.22, 0.22]);
 }
 
 fn pump_house(s: &mut Scene) {

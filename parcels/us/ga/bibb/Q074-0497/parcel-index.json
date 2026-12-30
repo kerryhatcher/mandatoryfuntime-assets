@@ -56,6 +56,474 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        5.15948486328125,
+        35.519996643066406,
+        38.019561767578125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        15.1827392578125,
+        35.519996643066406,
+        33.02215576171875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        22.9683837890625,
+        35.519996643066406,
+        29.36383056640625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        31.8282470703125,
+        35.519996643066406,
+        24.94647216796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        40.598602294921875,
+        35.519996643066406,
+        20.57373046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        -3.557861328125,
+        35.519996643066406,
+        35.102783203125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-07.glb",
+      "xyz_m": [
+        11.52593994140625,
+        35.519996643066406,
+        23.89483642578125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-08.glb",
+      "xyz_m": [
+        20.47528076171875,
+        35.519996643066406,
+        19.432861328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-09.glb",
+      "xyz_m": [
+        30.319580078125,
+        35.519996643066406,
+        14.524688720703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-10.glb",
+      "xyz_m": [
+        33.690155029296875,
+        35.519996643066406,
+        -0.005950927734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-11.glb",
+      "xyz_m": [
+        -11.52813720703125,
+        36.6199951171875,
+        43.769683837890625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-12.glb",
+      "xyz_m": [
+        -13.98223876953125,
+        36.6199951171875,
+        38.8475341796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-13.glb",
+      "xyz_m": [
+        -16.659423828125,
+        36.6199951171875,
+        33.477935791015625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-14.glb",
+      "xyz_m": [
+        -19.7828369140625,
+        36.6199951171875,
+        27.21337890625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-15.glb",
+      "xyz_m": [
+        47.5426025390625,
+        35.41999816894531,
+        9.848480224609375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-16.glb",
+      "xyz_m": [
+        52.99560546875,
+        35.41999816894531,
+        12.493255615234375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-17",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-17.glb",
+      "xyz_m": [
+        -53.494873046875,
+        34.66999816894531,
+        -19.11151123046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-18",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-18.glb",
+      "xyz_m": [
+        -48.48199462890625,
+        34.66999816894531,
+        -22.728271484375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-19",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-19.glb",
+      "xyz_m": [
+        -48.3194580078125,
+        34.66999816894531,
+        -8.2830810546875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-20",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-20.glb",
+      "xyz_m": [
+        -43.93426513671875,
+        34.66999816894531,
+        -10.46942138671875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-21",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-21.glb",
+      "xyz_m": [
+        -1.83966064453125,
+        35.81999588012695,
+        -20.84173583984375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        12.686767578125,
+        31.22382354736328,
+        45.272979736328125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        13.76068115234375,
+        31.170217514038086,
+        44.737518310546875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        14.8345947265625,
+        31.164020538330078,
+        44.20208740234375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        15.90850830078125,
+        31.1845760345459,
+        43.666656494140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        16.982421875,
+        31.180585861206055,
+        43.1312255859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        18.056396484375,
+        31.14491081237793,
+        42.595794677734375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        36.492034912109375,
+        31.026662826538086,
+        33.40411376953125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        37.63104248046875,
+        30.97736167907715,
+        32.836212158203125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        38.770050048828125,
+        30.958141326904297,
+        32.268341064453125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-10.glb",
+      "xyz_m": [
+        39.9090576171875,
+        30.87339210510254,
+        31.700439453125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-11.glb",
+      "xyz_m": [
+        41.048065185546875,
+        30.797603607177734,
+        31.132568359375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-12.glb",
+      "xyz_m": [
+        42.18707275390625,
+        30.734039306640625,
+        30.564666748046875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-13.glb",
+      "xyz_m": [
+        43.326080322265625,
+        30.668750762939453,
+        29.996795654296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-14.glb",
+      "xyz_m": [
+        44.465087890625,
+        30.60053253173828,
+        29.42889404296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-15.glb",
+      "xyz_m": [
+        45.604095458984375,
+        30.559537887573242,
+        28.860992431640625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-16.glb",
+      "xyz_m": [
+        46.74310302734375,
+        30.499431610107422,
+        28.293121337890625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-17",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-17.glb",
+      "xyz_m": [
+        47.882110595703125,
+        30.410079956054688,
+        27.7252197265625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-18",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-18.glb",
+      "xyz_m": [
+        49.0211181640625,
+        30.353652954101562,
+        27.1573486328125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "bench-01",
       "kind": "object",
       "parent": "scene",
@@ -128,7 +596,9 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

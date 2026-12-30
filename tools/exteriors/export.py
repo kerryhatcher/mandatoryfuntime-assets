@@ -142,10 +142,24 @@ def build(pack, raw, sampler):
     return write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
 
 
-def write_pack(pack, dest, index, meshes, index_name="parcel-index.json"):
+def same_mesh(a, b):
+    """Allow at most one millimetre of drift from subtracting float32 world pivots."""
+    return (
+        a.vertices.shape == b.vertices.shape
+        and np.array_equal(a.faces, b.faces)
+        and np.array_equal(a.visual.vertex_colors, b.visual.vertex_colors)
+        and np.array_equal(a.vertex_normals, b.vertex_normals)
+        and np.allclose(a.vertices, b.vertices, rtol=0, atol=0.001)
+    )
+
+
+def write_pack(
+    pack, dest, index, meshes, index_name="parcel-index.json", *, reuse=False
+):
     meta = index["parcel"]
     dest.mkdir(parents=True, exist_ok=True)
     members = []
+    prototypes = defaultdict(list)
     for node in index["nodes"][1:]:
         name = node["id"]
         if not name.replace("-", "").isalnum() or node["asset"] != name + ".glb":
@@ -159,21 +173,33 @@ def write_pack(pack, dest, index, meshes, index_name="parcel-index.json"):
             or not np.isfinite(mesh.vertex_normals).all()
         ):
             raise ValueError(f"Invalid mesh in {pack}/{name}")
-        scene = tm.Scene()
-        scene.add_geometry(mesh, node_name=name, geom_name=name)
-        file = dest / node["asset"]
-        scene.export(file)
-        loaded = tm.load_scene(file, process=False)
-        if name not in loaded.graph.nodes_geometry or len(
-            loaded.geometry[name].faces
-        ) != len(mesh.faces):
-            raise ValueError(f"Failed GLB round trip for {file}")
+        # A street pack may contain many copies of a lamp. Keep one GLB for
+        # matching local geometry, with a distinct transform and ID for each copy.
+        model = node.get("model")
+        asset = name
+        if reuse and model:
+            choices = prototypes[model]
+            asset = next((key for key in choices if same_mesh(mesh, meshes[key])), name)
+            if asset == name:
+                choices.append(name)
+            else:
+                node["asset"] = asset + ".glb"
+        if name == asset:
+            scene = tm.Scene()
+            scene.add_geometry(mesh, node_name=name, geom_name=name)
+            file = dest / node["asset"]
+            scene.export(file)
+            loaded = tm.load_scene(file, process=False)
+            if name not in loaded.graph.nodes_geometry or len(
+                loaded.geometry[name].faces
+            ) != len(mesh.faces):
+                raise ValueError(f"Failed GLB round trip for {file}")
         matrix = np.eye(4)
         matrix[:3, 3] = node["xyz_m"]
         members.append(
             {
                 "parcel": meta["id"],
-                "asset": name,
+                "asset": asset,
                 "node": name,
                 "matrix": matrix.tolist(),
             }

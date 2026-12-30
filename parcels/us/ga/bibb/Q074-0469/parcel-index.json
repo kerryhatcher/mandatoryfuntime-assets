@@ -41,6 +41,18 @@
       ]
     },
     {
+      "id": "bike-rack-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bike-rack-01.glb",
+      "xyz_m": [
+        29.600006103515625,
+        7.771998882293701,
+        -37.100006103515625
+      ],
+      "model": "furniture/racks/macon"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -52,5 +64,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "furniture/racks/macon": "Macon bicycle rack with sign"
+  },
   "terrain_coverage": "parcel"
 }

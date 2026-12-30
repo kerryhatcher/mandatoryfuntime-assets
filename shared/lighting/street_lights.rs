@@ -12,7 +12,7 @@ use super::{
     *,
 };
 
-const LINES: &str = include_str!("../../data/street-lights.txt");
+const LINES: &str = include_str!("../../tools/exteriors/rust/data/street-lights.txt");
 
 /// The place of a line, which follows its kind.
 fn place(line: &str) -> [f32; 2] {
@@ -140,6 +140,15 @@ impl Light {
     }
 
     pub fn draw(&self, s: &mut Scene, at: [f32; 2]) {
+        let model = match self.style {
+            Style::Road => "lighting/posts/road",
+            Style::Post => "lighting/posts/historic",
+            Style::Mast => "lighting/masts/highway",
+        };
+        s.place("county-light", model, |s| self.draw_fixture(s, at));
+    }
+
+    fn draw_fixture(&self, s: &mut Scene, at: [f32; 2]) {
         let base = on_ground(at);
         let top = base + Vec3::Y * self.tall;
         // Several heads go round the post, the first one over the road.
@@ -230,5 +239,22 @@ impl Light {
             Vec3::new(along.x, 0.0, along.y).normalize(),
             Vec3::new(APART * 2.0 + 0.1, 0.06, 0.06),
         );
+    }
+}
+
+impl Scene {
+    /// A simple black pole with a glowing head.
+    pub(super) fn lamp(&mut self, [x, z]: [f32; 2]) {
+        self.place("lamp", "lighting/posts/simple", |s| {
+            let base = on_ground([x, z]);
+            s.mat(Mat::Metal)
+                .block(base + Vec3::Y * 2.1, Vec3::X, Vec3::new(0.12, 4.2, 0.12));
+            s.mat(Mat::Metal)
+                .block(base + Vec3::Y * 0.3, Vec3::X, Vec3::new(0.3, 0.6, 0.3));
+            s.mat(Mat::LampWhite)
+                .block(base + Vec3::Y * 4.4, Vec3::X, Vec3::new(0.34, 0.45, 0.34));
+            s.mat(Mat::Metal)
+                .block(base + Vec3::Y * 4.67, Vec3::X, Vec3::new(0.44, 0.08, 0.44));
+        });
     }
 }

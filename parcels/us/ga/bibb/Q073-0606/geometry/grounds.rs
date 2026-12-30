@@ -151,39 +151,14 @@ pub(super) fn build(m: &mut Model) {
             );
         }
     }
-    // Postal trucks backed up to the dock.
-    for v in [80.4, 88.6, 121.4] {
-        let ground = map::ground(FRAME.at(-1080.0, v));
-        let part = |m: &mut Model, mat: Mat, [u0, v0, u1, v1]: [f32; 4], low: f32, high: f32| {
-            m.solid(
-                mat,
-                FRAME.rect([u0, v + v0, u1, v + v1]),
-                ground + low,
-                ground + high,
-            )
-        };
-        part(m, Mat::WhiteCar, [-1081.2, -1.2, -1075.6, 1.2], 0.9, 3.6);
-        part(m, Mat::WhiteCar, [-1083.2, -1.05, -1081.3, 1.05], 0.5, 2.4);
-        part(m, Mat::Glass, [-1083.25, -0.9, -1082.4, 0.9], 1.5, 2.2);
-        for (u, side) in [
-            (-1082.3, -1.1),
-            (-1082.3, 0.8),
-            (-1077.2, -1.1),
-            (-1077.2, 0.8),
-        ] {
-            part(
-                m,
-                Mat::Rubber,
-                [u - 0.45, side, u + 0.45, side + 0.3],
-                -0.05,
-                0.85,
-            );
-        }
-        part(m, Mat::Navy, [-1081.22, -1.22, -1075.58, 1.22], 1.6, 1.8);
-    }
 }
 
 pub(super) fn draw(s: &mut Scene) {
+    for (i, v) in [80.4, 88.6, 121.4].into_iter().enumerate() {
+        s.instance(format!("dock-truck-{:02}", i + 1), |s| {
+            shared::transport::postal::dock(s, &FRAME, -1080.0, v)
+        });
+    }
     for i in 0..110 {
         let p = FRAME.at(-1046.9 + i as f32 * 0.25, 167.9);
         let ground = map::ground(p);
