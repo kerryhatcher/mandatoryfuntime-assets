@@ -611,6 +611,7 @@ recipes! {
     oglethorpe_st_1533 => "../../../../../parcels/us/ga/bibb/P074-0353/geometry/mod.rs",
     oglethorpe_st_1555 => "../../../../../parcels/us/ga/bibb/P074-0352/geometry/mod.rs",
     oglethorpe_st_1564 => "../../../../../parcels/us/ga/bibb/P074-0376/geometry/mod.rs",
+    oglethorpe_st_1569 => "../../../../../parcels/us/ga/bibb/P074-0351/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
