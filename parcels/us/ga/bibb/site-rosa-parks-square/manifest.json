@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-rosa-parks-square",
+  "name": "Rosa Parks Square \u2014 Rosa Parks Square, Poplar St and 1st St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -187.0,
+    279.0
+  ],
+  "address": "Rosa Parks Square, Poplar St and 1st St",
+  "module": "rosa_parks_square",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
