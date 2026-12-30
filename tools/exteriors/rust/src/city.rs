@@ -1,10 +1,12 @@
 //! Building, paving, vegetation and sign primitives in parcel coordinates.
 use crate::types::*;
 use std::collections::HashMap;
+#[path = "../../../../shared/utilities/street_devices.rs"]
 pub(crate) mod devices;
 pub mod layers;
 pub mod network;
 pub mod roads;
+#[path = "../../../../shared/lighting/street_lights.rs"]
 pub(crate) mod street_lights;
 use std::{
     f32::consts::PI,
@@ -1469,42 +1471,6 @@ impl Scene {
                 }
             });
         }
-    }
-
-    /// A fire hydrant, its large outlet to the road. One that is out of service is bagged.
-    /// The shape and colour are made up: the layer gives neither.
-    fn hydrant(&mut self, map::Hydrant { at, works }: map::Hydrant) {
-        let base = on_ground(at);
-        let road = map::toward_road(at.into());
-        let (to_road, along) = (Vec3::new(road.x, 0.0, road.y), Vec3::new(-road.y, 0.0, road.x));
-        self.mat(Mat::Yellow)
-            .block(base + Vec3::Y * 0.35, along, Vec3::new(0.24, 0.7, 0.24));
-        self.mat(Mat::Yellow)
-            .block(base + Vec3::Y * 0.6, along, Vec3::new(0.44, 0.13, 0.13));
-        self.mat(Mat::Yellow).block(
-            base + to_road * 0.14 + Vec3::Y * 0.45,
-            along,
-            Vec3::new(0.18, 0.18, 0.1),
-        );
-        self.mat(Mat::Trim)
-            .block(base + Vec3::Y * 0.74, along, Vec3::new(0.18, 0.1, 0.18));
-        if !works {
-            self.mat(Mat::DarkCloth)
-                .block(base + Vec3::Y * 0.66, along, Vec3::new(0.52, 0.42, 0.4));
-        }
-    }
-
-    /// A street lamp: one of the county's, or a guess, which is a black post with a glowing head.
-    fn lamp(&mut self, [x, z]: [f32; 2]) {
-        let base = on_ground([x, z]);
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 2.1, Vec3::X, Vec3::new(0.12, 4.2, 0.12));
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 0.3, Vec3::X, Vec3::new(0.3, 0.6, 0.3));
-        self.mat(Mat::LampWhite)
-            .block(base + Vec3::Y * 4.4, Vec3::X, Vec3::new(0.34, 0.45, 0.34));
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 4.67, Vec3::X, Vec3::new(0.44, 0.08, 0.44));
     }
 }
 

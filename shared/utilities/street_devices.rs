@@ -22,7 +22,7 @@ struct Device {
 /// when it asks.
 pub fn unlit(p: Vec2) -> bool {
     static NONE: LazyLock<Vec<Vec2>> = LazyLock::new(|| {
-        let lines = include_str!("../../data/street-devices.txt")
+        let lines = include_str!("../../tools/exteriors/rust/data/street-devices.txt")
             .lines()
             .filter_map(|line| line.strip_prefix("unlit "));
         lines
@@ -37,7 +37,7 @@ pub fn unlit(p: Vec2) -> bool {
 
 /// The poles whose places were measured, as they are in the file. The map asks before it is ready, as for `unlit`.
 pub fn measured_poles() -> Vec<Vec2> {
-    let lines = include_str!("../../data/street-devices.txt")
+    let lines = include_str!("../../tools/exteriors/rust/data/street-devices.txt")
         .lines()
         .filter(|line| line.contains(" known=measured"));
     lines
@@ -103,19 +103,19 @@ impl Scene {
     pub(super) fn device(&mut self, line: &'static str) {
         let d = &parse(line);
         match d.kind {
-            "pole" => pole(self, d),
+            "pole" => self.place("pole", "utilities/poles/overhead", |s| pole(s, d)),
             "wire" => wires(self, d),
-            "mast" => mast(self, d),
+            "mast" => self.place("signal-mast", "transport/signals/mast", |s| mast(s, d)),
             "arm" => arm(self, d),
-            "sign" => sign(self, d),
-            "walk" => walk(self, d),
+            "sign" => self.place("sign", "transport/signs/roadside", |s| sign(s, d)),
+            "walk" => self.place("walk-signal", "transport/signals/pedestrian", |s| walk(s, d)),
             "beacon" => beacon(self, d),
             "guy" => wires(self, d),
             "span" => span(self, d),
             "lanes" => lanes(self, d),
-            "light" => light(self, d),
-            "cover" => cover(self, d),
-            "cabinet" => cabinet(self, d),
+            "light" => self.place("street-light", "lighting/posts/surveyed", |s| light(s, d)),
+            "cover" => self.place("cover", "utilities/covers/street", |s| cover(s, d)),
+            "cabinet" => self.place("cabinet", "utilities/boxes/cabinet", |s| cabinet(s, d)),
             "unlit" => {}
             other => panic!("no such device as {other}"),
         }
@@ -820,5 +820,37 @@ fn sign(s: &mut Scene, d: &Device) {
             words(s, Mat::Charcoal, text.as_deref().unwrap_or(""), y, 0.9, 0.03);
         }
         other => panic!("no such sign as {other}"),
+    }
+}
+
+impl Scene {
+    /// A fire hydrant, its large outlet to the road. One that is out of service is bagged.
+    /// The shape and colour are made up: the layer gives neither.
+    pub(super) fn hydrant(&mut self, map::Hydrant { at, works }: map::Hydrant) {
+        let model = if works {
+            "utilities/hydrants/standard"
+        } else {
+            "utilities/hydrants/bagged"
+        };
+        self.place("hydrant", model, |s| {
+            let base = on_ground(at);
+            let road = map::toward_road(at.into());
+            let (to_road, along) = (Vec3::new(road.x, 0.0, road.y), Vec3::new(-road.y, 0.0, road.x));
+            s.mat(Mat::Yellow)
+                .block(base + Vec3::Y * 0.35, along, Vec3::new(0.24, 0.7, 0.24));
+            s.mat(Mat::Yellow)
+                .block(base + Vec3::Y * 0.6, along, Vec3::new(0.44, 0.13, 0.13));
+            s.mat(Mat::Yellow).block(
+                base + to_road * 0.14 + Vec3::Y * 0.45,
+                along,
+                Vec3::new(0.18, 0.18, 0.1),
+            );
+            s.mat(Mat::Trim)
+                .block(base + Vec3::Y * 0.74, along, Vec3::new(0.18, 0.1, 0.18));
+            if !works {
+                s.mat(Mat::DarkCloth)
+                    .block(base + Vec3::Y * 0.66, along, Vec3::new(0.52, 0.42, 0.4));
+            }
+        });
     }
 }
