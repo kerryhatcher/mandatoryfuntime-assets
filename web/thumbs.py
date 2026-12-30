@@ -155,6 +155,10 @@ def street_geometry(site, path, local=False):
         if area.is_empty:
             continue
         mapped = sh.transform(area, project, interleaved=False)
+        # Reprojection can collapse tiny edges or introduce self-intersections
+        # at geographic precision. Repair polygon topology before snapping.
+        if not sh.is_valid(mapped):
+            mapped = sh.buffer(sh.make_valid(mapped), 0)
         mapped = sh.set_precision(mapped, 0.0000001)
         if mapped.is_empty:
             continue
