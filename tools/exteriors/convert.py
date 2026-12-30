@@ -46,6 +46,19 @@ def bounds(low, high):
 
 def convert(module):
     info, groups = read(WORK / "raw" / module)
+    # This registry entry removes a demolished map building. The church
+    # already draws the courtyard, so keep the exclusion with that model.
+    if module == "first_presbyterian_courtyard" and not groups:
+        pack = PACKS / "Q074-0171"
+        owner = json.loads((pack / "manifest.json").read_text())
+        if owner["module"] != "first_presbyterian_church":
+            raise ValueError("Import the church before its courtyard")
+        info.update(draw_with=owner["id"], omit_map_building_at_game_xz=[-99.0, 15.0],
+                    reason="The administration building was demolished in 2024. The church exterior includes the courtyard.")
+        with (pack / "courtyard.json").open("x") as output:
+            output.write(json.dumps(info, indent=2) + "\n")
+        build(pack)
+        return pack
     if info["module"] != module or not groups:
         raise ValueError(module)
     key = next(iter(info["parcel_ids"]), "site-" + module.replace("_", "-"))

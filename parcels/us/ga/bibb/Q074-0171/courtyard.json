@@ -1,0 +1,11 @@
+{
+  "address": "682 Mulberry St",
+  "module": "first_presbyterian_courtyard",
+  "parcel_ids": [],
+  "draw_with": "us/ga/bibb/Q074-0171",
+  "omit_map_building_at_game_xz": [
+    -99.0,
+    15.0
+  ],
+  "reason": "The administration building was demolished in 2024. The church exterior includes the courtyard."
+}
