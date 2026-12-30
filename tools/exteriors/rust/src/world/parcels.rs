@@ -135,6 +135,7 @@ recipes! {
     bloomfield_park => "../../../../../parcels/us/ga/bibb/site-bloomfield-park/geometry/mod.rs",
     booker_t_washington_park => "../../../../../parcels/us/ga/bibb/site-booker-t-washington-park/geometry/mod.rs",
     central_city_park => "../../../../../parcels/us/ga/bibb/site-central-city-park/geometry/mod.rs",
+    daisy_park => "../../../../../parcels/us/ga/bibb/site-daisy-park/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
