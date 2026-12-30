@@ -1,0 +1,20 @@
+{
+  "id": "us/ga/bibb/Q073-0624",
+  "name": "544 Orange St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -733.0,
+    500.0
+  ],
+  "address": "544 Orange St",
+  "module": "orange_st_544",
+  "parcel_ids": [
+    "Q073-0624",
+    "Q073-0625",
+    "Q073-0626",
+    "Q073-0627"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
