@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0412",
+    "name": "Hotel Forty Five \u2014 401 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -126.0,
+      191.0
+    ],
+    "address": "401 Cotton Ave",
+    "module": "hotel_forty_five",
+    "parcel_ids": [
+      "Q074-0412"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63095954290145,
+    32.83668983797797,
+    -83.6301736611984,
+    32.83739973630986
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.9924240112304688,
+        0.6000000238418579,
+        1.3265380859375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.3000030517578125,
+        1.3380001783370972,
+        -1.0
+      ]
+    }
+  ]
+}
