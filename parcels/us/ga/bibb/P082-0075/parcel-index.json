@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P082-0075",
+    "name": "1535 Montpelier Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1357.0,
+      1619.0
+    ],
+    "address": "1535 Montpelier Ave",
+    "module": "montpelier_ave_1535",
+    "parcel_ids": [
+      "P082-0075"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.65044184999908,
+    32.83271455563983,
+    -83.64983357951012,
+    32.83329921212531
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        3.25634765625,
+        34.983707427978516,
+        -6.916259765625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.1817626953125,
+        35.06100845336914,
+        -0.412841796875
+      ]
+    }
+  ]
+}
