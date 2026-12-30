@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0189",
+    "name": "332 New St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -308.0,
+      44.0
+    ],
+    "address": "332 New St",
+    "module": "new_st_332",
+    "parcel_ids": [
+      "Q074-0189"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6313595184759,
+    32.83898854522132,
+    -83.63111175943651,
+    32.83917089160941
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.264434814453125,
+        6.738999843597412,
+        -0.15000152587890625
+      ]
+    }
+  ]
+}
