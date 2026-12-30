@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-the-bears-den",
+  "name": "The Bears Den \u2014 1191 Oglethorpe Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -839.0,
+    1232.0
+  ],
+  "address": "1191 Oglethorpe Street",
+  "module": "the_bears_den",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
