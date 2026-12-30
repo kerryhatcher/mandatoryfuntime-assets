@@ -767,6 +767,7 @@ recipes! {
     park_pl_975 => "../../../../../parcels/us/ga/bibb/Q081-0035/geometry/mod.rs",
     park_pl_983 => "../../../../../parcels/us/ga/bibb/Q081-0034/geometry/mod.rs",
     coleman_ave_1525 => "../../../../../parcels/us/ga/bibb/P082-0048/geometry/mod.rs",
+    coleman_ave_1549 => "../../../../../parcels/us/ga/bibb/P082-0047/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
