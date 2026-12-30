@@ -200,8 +200,3 @@ pub(super) struct Builder {
     /// How thick the walls are that come next.
     thick: f32,
 }
-
-/// Block x and z, the ceiling, how bright, and how far it reaches.
-pub type Spot = (f32, f32, f32, f32, f32);
-/// A lamp, and whether it is one of its own kind and not set in the ceiling like the rest.
-pub type Lamp = (Spot, bool);
