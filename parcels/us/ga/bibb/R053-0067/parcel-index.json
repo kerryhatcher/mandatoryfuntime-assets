@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R053-0067",
+    "name": "1855 Twin Pines Dr, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2206.0,
+      -3146.0
+    ],
+    "address": "1855 Twin Pines Dr",
+    "module": "twin_pines_dr_1855",
+    "parcel_ids": [
+      "R053-0067"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62861985043635,
+    32.8718936709022,
+    -83.62729426210964,
+    32.87296404361787
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -10.15087890625,
+        33.68564987182617,
+        -6.32080078125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.35009765625,
+        25.942779541015625,
+        0.4501953125
+      ]
+    }
+  ]
+}
