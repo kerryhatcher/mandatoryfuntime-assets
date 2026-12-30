@@ -12,6 +12,7 @@ recipes! {
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
+    terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
