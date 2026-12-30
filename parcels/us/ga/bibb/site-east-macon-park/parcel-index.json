@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-east-macon-park",
+    "name": "East Macon Park \u2014 East Macon Park, 3326 Ocmulgee East Boulevard, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      4711.0,
+      -2516.0
+    ],
+    "address": "East Macon Park, 3326 Ocmulgee East Boulevard",
+    "module": "east_macon_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.57356485211695,
+    32.829950003132,
+    -83.5697354325564,
+    32.833249844556924
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        16.0,
+        39.47502136230469,
+        7.87060546875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -2.7998046875,
+        40.00946807861328,
+        -0.1875
+      ]
+    }
+  ]
+}
