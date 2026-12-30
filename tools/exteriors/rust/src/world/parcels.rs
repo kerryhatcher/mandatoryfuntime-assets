@@ -23,6 +23,7 @@ recipes! {
     walnut_street_parking => "../../../../../parcels/us/ga/bibb/site-walnut-street-parking/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
+    porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
     levitt_house => "../../../../../parcels/us/ga/bibb/N062-0065/geometry/mod.rs",
     lustron_house => "../../../../../parcels/us/ga/bibb/N072-0368/geometry/mod.rs",
     villa_albicini => "../../../../../parcels/us/ga/bibb/L054-0024/geometry/mod.rs",
