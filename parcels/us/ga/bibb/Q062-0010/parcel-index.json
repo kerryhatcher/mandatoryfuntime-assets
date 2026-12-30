@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q062-0010",
+    "name": "Ellamae League House \u2014 1790 Waverland Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2445.0,
+      -2824.0
+    ],
+    "address": "1790 Waverland Drive",
+    "module": "ellamae_league_house",
+    "parcel_ids": [
+      "Q062-0010"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63260667860601,
+    32.87082371726677,
+    -83.63147384094032,
+    32.8718139186298
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.826171875,
+        28.309301376342773,
+        2.103515625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.14990234375,
+        27.58861541748047,
+        0.39990234375
+      ]
+    }
+  ]
+}
