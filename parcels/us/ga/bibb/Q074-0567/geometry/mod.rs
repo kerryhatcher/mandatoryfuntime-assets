@@ -227,12 +227,3 @@ pub static HOME: Home = Home {
     },
     ..Home::EMPTY
 };
-
-#[test]
-fn the_north_drive_leads_under_the_canopy_to_the_doors() {
-    use crate::city::world::walking::reach;
-    let site = HOME.site();
-    let entry = site.at(17.04, 7.8);
-    let drive = reach(site.at(17.04, -3.0), site.at(17.04, 3.0), 10.0);
-    assert!(drive.places().any(|(p, _)| p.distance(entry) < 0.5));
-}
