@@ -25,6 +25,7 @@ recipes! {
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
     joseph_league_house => "../../../../../parcels/us/ga/bibb/Q054-0034/geometry/mod.rs",
+    munroe_goolsby_house => "../../../../../parcels/us/ga/bibb/P071-0390/geometry/mod.rs",
     walter_holt_house => "../../../../../parcels/us/ga/bibb/N063-0113/geometry/mod.rs",
     al_miller_schools => "../../../../../parcels/us/ga/bibb/P081-0027/geometry/mod.rs",
     georgia_industrial_home => "../../../../../parcels/us/ga/bibb/L072-0006/geometry/mod.rs",
