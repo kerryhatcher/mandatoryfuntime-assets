@@ -96,6 +96,7 @@ recipes! {
     washington_lofts => "../../../../../parcels/us/ga/bibb/R073-0247/geometry/mod.rs",
     second_st_314_318 => "../../../../../parcels/us/ga/bibb/R073-0248/geometry/mod.rs",
     mceachern_art_center => "../../../../../parcels/us/ga/bibb/R073-0249/geometry/mod.rs",
+    pizzeria => "../../../../../parcels/us/ga/bibb/R073-0250/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
