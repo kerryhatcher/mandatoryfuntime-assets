@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0003",
+    "name": "373 Orange St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -899.0,
+      122.0
+    ],
+    "address": "373 Orange St",
+    "module": "orange_st_373",
+    "parcel_ids": [
+      "Q074-0003"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6371119623048,
+    32.84140390154918,
+    -83.63661376753952,
+    32.841786287979545
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        2.2615966796875,
+        40.31385040283203,
+        2.4139938354492188
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.2364501953125,
+        40.292537689208984,
+        0.09999847412109375
+      ]
+    }
+  ]
+}
