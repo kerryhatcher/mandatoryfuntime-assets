@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0280",
+  "name": "401 Cherry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    345.0,
+    116.0
+  ],
+  "address": "401 Cherry St",
+  "module": "cherry_st_401",
+  "parcel_ids": [
+    "R073-0280"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
