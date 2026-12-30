@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-tattnall-square-park",
+    "name": "Tattnall Square Park \u2014 Tattnall Square Park, College Street and Oglethorpe Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1131.0,
+      1414.0
+    ],
+    "address": "Tattnall Square Park, College Street and Oglethorpe Street",
+    "module": "tattnall_square_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64891574981237,
+    32.831568663638215,
+    -83.64489309695816,
+    32.83508568420503
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        4.947509765625,
+        26.6299991607666,
+        -4.142822265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.199951171875,
+        26.017366409301758,
+        0.0999755859375
+      ]
+    }
+  ]
+}
