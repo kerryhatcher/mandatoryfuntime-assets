@@ -42,6 +42,7 @@ recipes! {
     judge_anderson_house => "../../../../../parcels/us/ga/bibb/Q073-0271/geometry/mod.rs",
     lee_alumni_house => "../../../../../parcels/us/ga/bibb/site-lee-alumni-house/geometry/mod.rs",
     old_macon_library => "../../../../../parcels/us/ga/bibb/R073-0243/geometry/mod.rs",
+    bibb_county_courthouse => "../../../../../parcels/us/ga/bibb/R073-0214/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
