@@ -23,6 +23,7 @@ recipes! {
     mercer_practice_fields => "../../../../../parcels/us/ga/bibb/site-mercer-practice-fields/geometry/mod.rs",
     amerson_playground => "../../../../../parcels/us/ga/bibb/site-amerson-playground/geometry/mod.rs",
     walnut_street_parking => "../../../../../parcels/us/ga/bibb/site-walnut-street-parking/geometry/mod.rs",
+    fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     dt_walton_way_535 => "../../../../../parcels/us/ga/bibb/site-dt-walton-way-535/geometry/mod.rs",
