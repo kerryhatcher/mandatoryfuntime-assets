@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q081-0040",
+  "name": "916 Park Pl, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -570.0,
+    987.0
+  ],
+  "address": "916 Park Pl",
+  "module": "park_pl_916",
+  "parcel_ids": [
+    "Q081-0040"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
