@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R081-0036",
+  "name": "486 Martin Luther King Jr Blvd, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    419.0,
+    269.0
+  ],
+  "address": "486 Martin Luther King Jr Blvd",
+  "module": "mlk_blvd_486",
+  "parcel_ids": [
+    "R081-0036"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
