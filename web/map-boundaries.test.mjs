@@ -203,6 +203,12 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await page.getByRole("button", { name: "Zoom out" }).click();
     await paths.first().waitFor({ state: "detached" });
     assert.equal(await paths.count(), 0);
+    const plaza = parcels.find((p) => p.id.endsWith("/site-triangle-plaza"));
+    assert.equal(plaza.boundary.match, "site-boundary");
+    await page.goto("https://assets.mandatoryfun.org/map/?parcel=" + plaza.id);
+    await paths.first().waitFor();
+    await page.getByText(/Authored site boundary/).first().waitFor();
+    assert.ok(requests.includes(plaza.boundary.url));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
