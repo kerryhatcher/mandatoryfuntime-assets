@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0152",
+  "name": "1535 Hardeman Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1395.0,
+    568.0
+  ],
+  "address": "1535 Hardeman Ave",
+  "module": "hardeman_ave_1535",
+  "parcel_ids": [
+    "Q073-0152"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
