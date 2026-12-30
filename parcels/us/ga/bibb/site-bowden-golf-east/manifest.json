@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-bowden-golf-east",
+  "name": "Bowden Golf East \u2014 Bowden Golf Course, the 13th, 14th and 17th holes, the pond with its spillway and the steps up from it, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    3530.0,
+    -5266.0
+  ],
+  "address": "Bowden Golf Course, the 13th, 14th and 17th holes, the pond with its spillway and the steps up from it",
+  "module": "bowden_golf_east",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
