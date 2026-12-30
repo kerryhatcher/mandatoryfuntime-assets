@@ -23,6 +23,7 @@ recipes! {
     awning_shop => "../../../../../parcels/us/ga/bibb/R073-0239/geometry/mod.rs",
     otis_redding_museum => "../../../../../parcels/us/ga/bibb/R073-0238/geometry/mod.rs",
     braddocks => "../../../../../parcels/us/ga/bibb/R073-0237/geometry/mod.rs",
+    small_house => "../../../../../parcels/us/ga/bibb/site-small-house/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
