@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R071-0049",
+  "name": "773 North Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -497.0,
+    -1620.0
+  ],
+  "address": "773 North Ave",
+  "module": "north_ave_773",
+  "parcel_ids": [
+    "R071-0049"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
