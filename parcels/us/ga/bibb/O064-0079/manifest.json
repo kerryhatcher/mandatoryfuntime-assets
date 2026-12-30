@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O064-0079",
+  "name": "355 Vista Circle, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -4107.0,
+    781.0
+  ],
+  "address": "355 Vista Circle",
+  "module": "vista_cir_355",
+  "parcel_ids": [
+    "O064-0079"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
