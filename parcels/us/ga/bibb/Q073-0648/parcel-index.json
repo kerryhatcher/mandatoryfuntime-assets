@@ -29,7 +29,7 @@
     "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
     "boundary": "Macon-Bibb County parcel Q0730648, retrieved 2026-12-25",
     "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
-    "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
+    "credits": "Kerry Hatcher (MIT for code and models, CC BY 4.0 for photography and photo-derived textures), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
   },
   "bounds": [
     -83.6388107454,
@@ -41,7 +41,7 @@
     {
       "id": "scene",
       "kind": "scene",
-      "asset": "scene.glb"
+      "asset": "scene.json"
     },
     {
       "id": "bank-rocks",
@@ -2023,5 +2023,29 @@
         20.3845
       ]
     }
-  ]
+  ],
+  "interiors": {
+    "intersection": [
+      {
+        "parcel": "us/ga/bibb/Q073-0606",
+        "asset": "usps-interior",
+        "exterior": "usps",
+        "translation_m": [
+          -129.99075317382812,
+          29.0,
+          -3.238739013671875
+        ]
+      },
+      {
+        "parcel": "us/ga/bibb/Q073-0248",
+        "asset": "library-interior",
+        "exterior": "library",
+        "translation_m": [
+          9.0765380859375,
+          32.5,
+          81.8865966796875
+        ]
+      }
+    ]
+  }
 }

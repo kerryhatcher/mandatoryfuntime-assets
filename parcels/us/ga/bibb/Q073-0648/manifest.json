@@ -15,5 +15,5 @@
   "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
   "boundary": "Macon-Bibb County parcel Q0730648, retrieved 2026-12-25",
   "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
-  "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
+  "credits": "Kerry Hatcher (MIT for code and models, CC BY 4.0 for photography and photo-derived textures), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
 }

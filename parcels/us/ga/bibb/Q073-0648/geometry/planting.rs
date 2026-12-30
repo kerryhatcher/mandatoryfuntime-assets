@@ -153,6 +153,7 @@ fn grass(s: &mut Scene) {
         if rough::noise(Vec3::new(p.x, 0.0, p.y) * 0.9, 8) < 0.42 {
             continue;
         }
+        let on_walk = water::on_pool_walk(p);
         let foot = up(p, 0.0);
         for _ in 0..4 {
             let way = Vec2::from_angle(s.random() * 6.28);
@@ -161,9 +162,11 @@ fn grass(s: &mut Scene) {
                 LinearRgba::new(0.07 + 0.16 * dry, 0.12 + 0.07 * dry, 0.03 + 0.05 * dry, 1.0);
             let from = foot + Vec3::new(way.x, 0.0, way.y) * 0.05 * s.random();
             let bend = 0.3 + 0.5 * s.random();
-            s.single(Mat::RealGrass, colour, |batch| {
-                rough::blade(batch, from, way, long, 0.009, bend)
-            });
+            if !on_walk {
+                s.single(Mat::RealGrass, colour, |batch| {
+                    rough::blade(batch, from, way, long, 0.009, bend)
+                });
+            }
         }
     }
 }

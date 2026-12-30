@@ -402,6 +402,41 @@ pub(super) const WEST_POOL_WALK: &[Vec2] = &[
     vec2(-809.8, 395.0),
 ];
 pub(super) const WEST_POOL_WIDE: f32 = 2.5;
+const EAST_POOL_WALK: &[Vec2] = &[
+    vec2(-813.6, 377.3),
+    vec2(-801.9, 390.8),
+    vec2(-801.7, 392.4),
+    vec2(-802.7, 394.3),
+    vec2(-805.5, 395.6),
+    vec2(-811.0, 395.8),
+];
+const EAST_POOL_WIDE: f32 = 2.3;
+
+static POOL_WALK_OUTLINE: LazyLock<Vec<[f32; 2]>> = LazyLock::new(|| {
+    let west = rough::ribbon(WEST_POOL_WALK, WEST_POOL_WIDE);
+    let east = rough::ribbon(EAST_POOL_WALK, EAST_POOL_WIDE);
+    vec![
+        west[0].1[3],
+        west[0].1[2],
+        west[1].1[2],
+        east[4].1[1],
+        east[4].1[0],
+        east[3].1[0],
+        east[2].1[0],
+        east[1].1[0],
+        east[0].1[0],
+        [-813.0, 376.6],
+        [-815.5, 377.85],
+        POOL.banks[0][1],
+        POOL.banks[0][0],
+        [-819.05, 381.85],
+        west[0].1[0],
+    ]
+});
+
+pub(super) fn on_pool_walk(p: Vec2) -> bool {
+    contains(&POOL_WALK_OUTLINE, p) && !POOL.holds(p)
+}
 
 pub fn paint(s: &mut Scene, tile: IVec2) {
     // The pale walks along both sides of the pool, and round its south end.
@@ -417,16 +452,119 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         tile,
         Mat::RealConcrete,
         super::PLAIN,
-        &[
-            vec2(-813.6, 377.3),
-            vec2(-801.9, 390.8),
-            vec2(-801.7, 392.4),
-            vec2(-802.7, 394.3),
-            vec2(-805.5, 395.6),
-            vec2(-811.0, 395.8),
-        ],
-        2.3,
+        EAST_POOL_WALK,
+        EAST_POOL_WIDE,
         2,
+    );
+    let west = rough::ribbon(WEST_POOL_WALK, WEST_POOL_WIDE);
+    let east = rough::ribbon(EAST_POOL_WALK, EAST_POOL_WIDE);
+    let mut put = |way: Vec2, pts: &[[f32; 2]]| {
+        let plan = wound(pts.to_vec());
+        s.lay(tile, Mat::RealConcrete, &plan, 2);
+        s.real(Mat::RealConcrete, super::PLAIN, way, |_| {});
+    };
+    let proj = |p: [f32; 2], a: Vec2, b: Vec2| -> [f32; 2] {
+        let u = (b - a).normalize();
+        let t = (Vec2::from(p) - a).dot(u).clamp(0.0, a.distance(b));
+        (a + u * t).into()
+    };
+    // Close the north joins under the two concrete courts and extend all sides flush to the pool rim.
+    let (e0_out, e0_in, w0_in) = (east[0].1[0], east[0].1[3], west[0].1[0]);
+    put(
+        east[0].0,
+        &[[-813.0, 376.6], e0_out, e0_in, [-815.5, 377.85]],
+    );
+    put(
+        east[0].0,
+        &[[-815.5, 377.85], e0_in, POOL.banks[0][1], [-815.4, 378.05]],
+    );
+    put(
+        east[0].0,
+        &[POOL.banks[0][1], e0_in, EAST_POOL_WALK[0].into()],
+    );
+    for w in POOL.banks.windows(2) {
+        let (b0, b1) = (w[0][1], w[1][1]);
+        let p0 = proj(b0, EAST_POOL_WALK[0], EAST_POOL_WALK[1]);
+        let p1 = proj(b1, EAST_POOL_WALK[0], EAST_POOL_WALK[1]);
+        put(east[0].0, &[b0, p0, p1, b1]);
+    }
+    put(
+        east[1].0,
+        &[
+            POOL.banks[6][1],
+            EAST_POOL_WALK[1].into(),
+            EAST_POOL_WALK[2].into(),
+            POOL.banks[7][1],
+        ],
+    );
+    put(
+        east[2].0,
+        &[
+            POOL.banks[7][1],
+            EAST_POOL_WALK[2].into(),
+            EAST_POOL_WALK[3].into(),
+        ],
+    );
+    put(
+        east[3].0,
+        &[
+            POOL.banks[7][1],
+            EAST_POOL_WALK[3].into(),
+            EAST_POOL_WALK[4].into(),
+        ],
+    );
+    put(
+        east[3].0,
+        &[POOL.banks[7][1], EAST_POOL_WALK[4].into(), POOL.banks[7][0]],
+    );
+    put(
+        east[4].0,
+        &[
+            POOL.banks[7][0],
+            EAST_POOL_WALK[4].into(),
+            EAST_POOL_WALK[5].into(),
+        ],
+    );
+    put(
+        east[4].0,
+        &[
+            POOL.banks[7][0],
+            EAST_POOL_WALK[5].into(),
+            WEST_POOL_WALK[2].into(),
+        ],
+    );
+    put(
+        west[1].0,
+        &[POOL.banks[7][0], WEST_POOL_WALK[2].into(), POOL.banks[6][0]],
+    );
+    put(
+        west[0].0,
+        &[w0_in, POOL.banks[0][0], WEST_POOL_WALK[0].into()],
+    );
+    put(
+        west[0].0,
+        &[
+            POOL.banks[0][0],
+            proj(POOL.banks[0][0], WEST_POOL_WALK[0], WEST_POOL_WALK[1]),
+            WEST_POOL_WALK[0].into(),
+        ],
+    );
+    for (i, w) in POOL.banks.windows(2).enumerate() {
+        let (b0, b1) = (w[0][0], w[1][0]);
+        let (seg, a, b) = if i < 5 {
+            (west[0].0, WEST_POOL_WALK[0], WEST_POOL_WALK[1])
+        } else {
+            (west[1].0, WEST_POOL_WALK[1], WEST_POOL_WALK[2])
+        };
+        put(seg, &[b0, b1, proj(b1, a, b), proj(b0, a, b)]);
+    }
+    put(
+        west[1].0,
+        &[
+            POOL.banks[5][0],
+            proj(POOL.banks[5][0], WEST_POOL_WALK[1], WEST_POOL_WALK[2]),
+            WEST_POOL_WALK[1].into(),
+        ],
     );
     // The lip of the channel is concrete, and shows along both sides.
     for (line, wide) in STREAM {
@@ -653,16 +791,25 @@ pub fn draw(s: &mut Scene) {
     {
         let (along, middle) = ((b - a).normalize(), (a + b) / 2.0);
         let light = 1.35 + 0.5 * s.random();
-        let top = POOL.water + 0.3 + 0.05 * s.random();
+        let half = along * (a.distance(b) * 0.48);
+        let side = along.perp() * 0.21;
+        let mut local_ground = POOL.water + 0.235;
+        for u in [-1.0, 0.0, 1.0] {
+            for v in [-1.0, 0.0, 1.0] {
+                local_ground = local_ground.max(map::ground(middle + half * u + side * v));
+            }
+        }
+        let top = local_ground + 0.065 + 0.035 * s.random();
+        let bottom = POOL.water - 0.15;
         s.real(
             Mat::RealRock,
             [light * 1.2, light, light * 0.78],
             Vec2::X,
             |batch| {
                 batch.block(
-                    Vec3::new(middle.x, top - 0.2, middle.y),
+                    Vec3::new(middle.x, (top + bottom) / 2.0, middle.y),
                     Vec3::new(along.x, 0.0, along.y),
-                    Vec3::new(a.distance(b) * 0.96, 0.4, 0.42),
+                    Vec3::new(a.distance(b) * 0.96, top - bottom, 0.42),
                 )
             },
         );
