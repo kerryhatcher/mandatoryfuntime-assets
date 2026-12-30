@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0613",
+    "name": "Fire Station No. 2, 495 Monroe Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1271.0,
+      538.0
+    ],
+    "address": "Fire Station No. 2, 495 Monroe Street",
+    "module": "fire_station_2",
+    "parcel_ids": [
+      "Q073-0613"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64302101904642,
+    32.84020824284027,
+    -83.64234208947776,
+    32.84077107227544
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        2.957763671875,
+        17.336885452270508,
+        -0.6468505859375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.27001953125,
+        17.346799850463867,
+        0.0400390625
+      ]
+    }
+  ]
+}
