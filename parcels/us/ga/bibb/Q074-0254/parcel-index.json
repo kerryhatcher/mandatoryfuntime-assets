@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0254",
+    "name": "Hatcher Groover Schwartz House \u2014 1144 Georgia Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -882.0,
+      240.0
+    ],
+    "address": "1144 Georgia Ave",
+    "module": "hatcher_groover_schwartz_house",
+    "parcel_ids": [
+      "Q074-0254"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63777965178487,
+    32.84034485015871,
+    -83.63711218341224,
+    32.840938978296464
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -2.02294921875,
+        28.5,
+        -2.766998291015625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.20001220703125,
+        28.270000457763672,
+        0.0
+      ]
+    }
+  ]
+}
