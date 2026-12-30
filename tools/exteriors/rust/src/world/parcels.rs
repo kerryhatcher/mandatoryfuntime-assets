@@ -335,6 +335,7 @@ recipes! {
     new_st_169 => "../../../../../parcels/us/ga/bibb/Q074-0108/geometry/mod.rs",
     new_st_153 => "../../../../../parcels/us/ga/bibb/Q074-0109/geometry/mod.rs",
     new_st_595 => "../../../../../parcels/us/ga/bibb/Q074-0486/geometry/mod.rs",
+    new_st_175 => "../../../../../parcels/us/ga/bibb/Q074-0107/geometry/mod.rs",
     dt_walton_way_535 => "../../../../../parcels/us/ga/bibb/site-dt-walton-way-535/geometry/mod.rs",
     porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
     levitt_house => "../../../../../parcels/us/ga/bibb/N062-0065/geometry/mod.rs",
