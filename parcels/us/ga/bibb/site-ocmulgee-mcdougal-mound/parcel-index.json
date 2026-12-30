@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-ocmulgee-mcdougal-mound",
+    "name": "Ocmulgee Mcdougal Mound \u2014 McDougal Mound, Ocmulgee Mounds National Historical Park, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      989.0,
+      -1864.0
+    ],
+    "address": "McDougal Mound, Ocmulgee Mounds National Historical Park",
+    "module": "ocmulgee_mcdougal_mound",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.60891106495971,
+    32.84559599654576,
+    -83.60729321953144,
+    32.84699317215819
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        4.7930908203125,
+        13.510004043579102,
+        -4.756591796875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -4.5,
+        15.305500030517578,
+        26.25
+      ]
+    }
+  ]
+}
