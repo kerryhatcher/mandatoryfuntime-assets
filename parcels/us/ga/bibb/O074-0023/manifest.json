@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O074-0023",
+  "name": "525 Pio Nono Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -2873.0,
+    1530.0
+  ],
+  "address": "525 Pio Nono Ave",
+  "module": "pio_nono_ave_525",
+  "parcel_ids": [
+    "O074-0023"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
