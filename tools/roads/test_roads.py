@@ -56,3 +56,94 @@ class PoplarTests(unittest.TestCase):
                     endpoints.add(tuple(map(float, rest[:2])))
         self.assertTrue(rows and endpoints)
         self.assertEqual(endpoints - posts, set())
+
+
+class StreetTests(unittest.TestCase):
+    def test_covered_batches_do_not_discard_following_geometry(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "test"
+            raw.write_bytes(
+                b'{}\n["street","Concrete",[1,1,1],2,0,0]\n'
+                + bytes(48)
+                + b'["street","Asphalt",[1,1,1],3,3,0]\n'
+                + bytes(72)
+                + bytes.fromhex("00000000 01000000 02000000")
+            )
+            _, groups = export.meshes.read(raw)
+            self.assertEqual(len(groups["street"]), 1)
+            self.assertEqual(groups["street"][0][-1].tolist(), [[0, 1, 2]])
+
+    def test_tile_and_section_selection(self):
+        import network
+
+        tiles = network.load(export.packs(json.loads(export.ROUTE.read_bytes())))
+        self.assertEqual(len(tiles), 297)
+        self.assertEqual(sum(map(len, tiles.values())), 23924)
+        self.assertEqual(
+            network.select(tiles, ["636327883"]),
+            network.select(tiles, ["road-636327883"]),
+        )
+        self.assertIn(
+            "road-636327883",
+            network.select(tiles, ["streets-x-1-z1"])["streets-x-1-z1"],
+        )
+        for bad in (
+            "../poplar",
+            "--bundle",
+            "road-81063194",
+            "intersection-13219016",
+            "intersection-13219116",
+        ):
+            # The three buried sections are entirely within the bus station underpass.
+            with self.assertRaises(ValueError):
+                network.select(tiles, [bad])
+
+    def test_network_owns_each_surface_and_fixture_once(self):
+        from collections import Counter
+        import import_network as source
+        import network
+
+        index = json.loads((network.BASE / "network.json").read_bytes())
+        ways = json.loads((network.BASE / "ways.json").read_bytes())
+        pending = index["assets"]
+        posts, rows, _ = source.poplar()
+        counts = Counter()
+        for kind in ("road", "intersection"):
+            folder = network.ROOT / (kind + "s") / network.SCOPE / "network"
+            for path in folder.glob("*.jsonl"):
+                for line in path.read_bytes().splitlines():
+                    key, *commands = json.loads(line)
+                    self.assertTrue(key.startswith(kind + "-"))
+                    meta = pending.pop(key)
+                    self.assertEqual(meta["tile"], path.stem)
+                    for way in meta.get("osm_way_ids", []):
+                        self.assertIn(str(way), ways)
+                    self.assertTrue(
+                        any(op in ("Asphalt", "bridge") for op, _, _ in commands), key
+                    )
+                    for op, arg, points in commands:
+                        counts[op] += 1
+                        if op == "device":
+                            self.assertNotIn(arg, posts)
+                            posts.add(arg)
+                        if op == "slab":
+                            self.assertNotIn(arg, rows)
+                            rows.add(arg)
+                        if op == "Asphalt" and path.stem == "streets-x0-z0":
+                            poly = source.sh.Polygon(points)
+                            self.assertLess(
+                                poly.buffer(0).intersection(source.UNDERPASS).area,
+                                0.001,
+                                key,
+                            )
+        self.assertEqual(len(pending), 0)
+        self.assertEqual(rows, set(range(805)))
+        self.assertEqual(
+            posts, {arg for op, arg, _ in source.objects(set()) if op == "device"}
+        )
+        self.assertEqual(len(posts), 1569)
+        for kind, n in dict(bridge=148, pier=380, hydrant=4201).items():
+            self.assertEqual(counts[kind], n)

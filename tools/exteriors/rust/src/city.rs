@@ -2,7 +2,9 @@
 use crate::types::*;
 use std::collections::HashMap;
 pub mod layers;
-mod devices;
+pub(crate) mod devices;
+pub(crate) mod street_lights;
+pub mod network;
 pub mod roads;
 use std::{
     f32::consts::PI,

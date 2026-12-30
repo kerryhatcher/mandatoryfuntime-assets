@@ -24,6 +24,10 @@ const GROUND_Y: f32 = -0.05;
 fn main() {
     if std::env::args().nth(1).as_deref() == Some("--terrain") {
         sample_terrain();
+    } else if std::env::args().nth(1).as_deref() == Some("--street-plan") {
+        city::network::plan();
+    } else if std::env::args().nth(1).as_deref() == Some("--network") {
+        city::network::extract();
     } else if std::env::args().nth(1).as_deref() == Some("--roads") {
         city::roads::extract();
     } else {

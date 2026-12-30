@@ -1,11 +1,23 @@
 import { readFile, readdir } from "node:fs/promises";
 import { validateBytes } from "gltf-validator";
 
+const network = process.argv.includes("--network");
 const roads = process.argv.includes("--roads");
-const root = roads ? "../../target/game/poplar/" : process.argv.includes("--registry") ? "../../web/release/" : "../../dist/";
+const root = network ? "../../target/game/roads/" : roads ? "../../target/game/poplar/" : process.argv.includes("--registry") ? "../../web/release/" : "../../dist/";
 const dist = new URL(root, import.meta.url);
 let files;
-if (roads) {
+if (network) {
+  const index = JSON.parse(await readFile(new URL("../../dist/roads-network.json", import.meta.url), "utf8"));
+  files = [];
+  for (const {file, sections} of index.tiles) {
+    const dir = file.slice(0, -4);
+    const route = JSON.parse(await readFile(new URL(dir + "/scene.json", dist), "utf8"));
+    if (JSON.stringify(route.members.map(m => m.node)) !== JSON.stringify(sections))
+      throw Error("Mismatched tile " + file);
+    for (const {parcel, node} of route.members)
+      files.push(`${dir}/${parcel.split("/").at(-1)}/${node}.glb`);
+  }
+} else if (roads) {
   const route = JSON.parse(await readFile(new URL("scene.json", dist), "utf8"));
   files = route.members.map(({ parcel, node }) => `${parcel.split("/").at(-1)}/${node}.glb`);
 } else {
@@ -19,9 +31,10 @@ for (const name of files) {
       return readFile(new URL(uri, dist));
     },
   });
-  console.log(`${name}: ${issues.numErrors} errors, ${issues.numWarnings} warnings`);
+  if (!network || issues.numErrors || issues.numWarnings) console.log(`${name}: ${issues.numErrors} errors, ${issues.numWarnings} warnings`);
   if (issues.numErrors || issues.numWarnings) {
     console.error(issues.messages.slice(0, 3));
     process.exitCode = 1;
   }
 }
+if (network) console.log(`Validated ${files.length} street assets`);

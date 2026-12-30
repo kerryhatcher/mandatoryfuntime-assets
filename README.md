@@ -31,6 +31,13 @@ Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJS
 
 ## Preview a road or local exterior
 
+Open a [Macon street section or tile](roads/README.md) from this checkout. The first example opens College Street. The second loads the surrounding tile. Run `just roads` to generate all 297 tiles, or use `just roads poplar` for the original corridor.
+
+```sh
+just preview --parcel road-636327883
+just preview --parcel streets-x-1-z1
+```
+
 Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.
 
 ```sh

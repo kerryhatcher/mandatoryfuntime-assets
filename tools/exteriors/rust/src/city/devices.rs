@@ -18,6 +18,37 @@ struct Device {
     rest: HashMap<&'static str, &'static str>,
 }
 
+/// Whether a lamp of the map stands where the photos show none. It reads the file itself, as the map is not ready yet
+/// when it asks.
+pub fn unlit(p: Vec2) -> bool {
+    static NONE: LazyLock<Vec<Vec2>> = LazyLock::new(|| {
+        let lines = include_str!("../../data/street-devices.txt")
+            .lines()
+            .filter_map(|line| line.strip_prefix("unlit "));
+        lines
+            .map(|line| {
+                let mut n = line.split_whitespace().map_while(|w| w.parse().ok());
+                Vec2::new(n.next().unwrap(), n.next().unwrap())
+            })
+            .collect()
+    });
+    NONE.iter().any(|q| q.distance(p) < 0.5)
+}
+
+/// The poles whose places were measured, as they are in the file. The map asks before it is ready, as for `unlit`.
+pub fn measured_poles() -> Vec<Vec2> {
+    let lines = include_str!("../../data/street-devices.txt")
+        .lines()
+        .filter(|line| line.contains(" known=measured"));
+    lines
+        .filter_map(|line| line.strip_prefix("pole "))
+        .map(|line| {
+            let mut n = line.split_whitespace().map_while(|w| w.parse().ok());
+            Vec2::new(n.next().unwrap(), n.next().unwrap())
+        })
+        .collect()
+}
+
 impl Device {
     fn number(&self, name: &str) -> f32 {
         self.rest

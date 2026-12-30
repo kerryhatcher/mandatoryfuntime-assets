@@ -1,4 +1,5 @@
 //! Elevation grids, footprint and street context for parcel models.
+pub mod streets;
 use crate::{
     GROUND_Y,
     city::{Mat, world},
@@ -79,6 +80,28 @@ pub struct Lanes {
 }
 
 impl Lanes {
+    /// The lines between the lanes of a road this wide, as metres to the right of its middle.
+    pub fn lines(self, width: f32) -> Vec<(f32, Line)> {
+        let count = self.against + self.along + self.middle as u8;
+        if count == 0 {
+            return Vec::new();
+        }
+        let lane = (width / count as f32).min(3.4);
+        let at = |n: u8| (n as f32 - count as f32 / 2.0) * lane;
+        let edge = self.against + self.middle as u8;
+        (1..count)
+            .map(|n| {
+                let line = match () {
+                    _ if self.middle && n == self.against => Line::TurnLane { inside: 1.0 },
+                    _ if self.middle && n == edge => Line::TurnLane { inside: -1.0 },
+                    _ if n == edge => Line::DoubleYellow,
+                    _ => Line::Dashes,
+                };
+                (at(n), line)
+            })
+            .collect()
+    }
+
     /// Reads them from three digits: against, along, middle.
     fn from_code(code: f32) -> Self {
         let code = code as u16;
