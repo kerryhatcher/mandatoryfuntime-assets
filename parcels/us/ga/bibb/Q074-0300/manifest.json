@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0300",
+  "name": "994 Magnolia St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -635.0,
+    306.0
+  ],
+  "address": "994 Magnolia St",
+  "module": "magnolia_st_994",
+  "parcel_ids": [
+    "Q074-0300"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
