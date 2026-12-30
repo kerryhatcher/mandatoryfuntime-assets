@@ -1,0 +1,25 @@
+{
+  "name": "mandatoryfun-registry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node prepare.mjs && astro build && node package-worker.mjs",
+    "dev": "astro dev",
+    "test": "node --test",
+    "deploy": "cf deploy --prebuilt"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "astro": "7.5.5",
+    "cf": "1.4.0",
+    "leaflet": "1.9.4",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@cloudflare/build-output-utils": "1.0.5",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2"
+  }
+}
