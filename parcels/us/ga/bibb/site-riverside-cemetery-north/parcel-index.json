@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-riverside-cemetery-north",
+    "name": "Riverside Cemetery North \u2014 Riverside Cemetery, north part, Riverside Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2161.0,
+      -798.0
+    ],
+    "address": "Riverside Cemetery, north part, Riverside Drive",
+    "module": "riverside_cemetery_north",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64458810395195,
+    32.852816882666,
+    -83.63968676550655,
+    32.857097598503984
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.26123046875,
+        -6.146821975708008,
+        0.09454345703125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        18.35009765625,
+        0.36700373888015747,
+        90.02392578125
+      ]
+    }
+  ]
+}
