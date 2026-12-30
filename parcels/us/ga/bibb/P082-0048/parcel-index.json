@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P082-0048",
+    "name": "1525 Coleman Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1302.0,
+      1552.0
+    ],
+    "address": "1525 Coleman Ave",
+    "module": "coleman_ave_1525",
+    "parcel_ids": [
+      "P082-0048"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64942949904948,
+    32.8330234522188,
+    -83.64905915626278,
+    32.83339166640645
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.4876708984375,
+        32.612083435058594,
+        2.052001953125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.300048828125,
+        33.10763168334961,
+        -0.0438232421875
+      ]
+    }
+  ]
+}
