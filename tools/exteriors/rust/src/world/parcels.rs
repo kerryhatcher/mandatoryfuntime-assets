@@ -288,6 +288,7 @@ recipes! {
     cotton_ave_393 => "../../../../../parcels/us/ga/bibb/Q074-0176/geometry/mod.rs",
     cotton_ave_377 => "../../../../../parcels/us/ga/bibb/Q074-0177/geometry/mod.rs",
     cotton_ave_351_355 => "../../../../../parcels/us/ga/bibb/R073-0236/geometry/mod.rs",
+    cotton_ave_361 => "../../../../../parcels/us/ga/bibb/R073-0235/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     dt_walton_way_535 => "../../../../../parcels/us/ga/bibb/site-dt-walton-way-535/geometry/mod.rs",
     porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
