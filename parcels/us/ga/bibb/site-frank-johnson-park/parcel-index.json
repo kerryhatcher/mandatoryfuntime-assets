@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-frank-johnson-park",
+    "name": "Frank Johnson Park \u2014 Frank Johnson Park, 2227 Mercer University Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2044.0,
+      2881.0
+    ],
+    "address": "Frank Johnson Park, 2227 Mercer University Drive",
+    "module": "frank_johnson_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.66537742527088,
+    32.82613825387047,
+    -83.66254606703,
+    32.82853239822432
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        10.1492919921875,
+        30.02345848083496,
+        0.35546875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.949951171875,
+        29.605117797851562,
+        13.98779296875
+      ]
+    }
+  ]
+}
