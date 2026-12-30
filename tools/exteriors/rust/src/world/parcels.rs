@@ -108,6 +108,7 @@ recipes! {
     forsyth_st_835 => "../../../../../parcels/us/ga/bibb/Q074-0541/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
     poplar_park_first_st => "../../../../../parcels/us/ga/bibb/site-poplar-park-first-st/geometry/mod.rs",
+    poplar_park_second_st => "../../../../../parcels/us/ga/bibb/site-poplar-park-second-st/geometry/mod.rs",
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
     orthogeorgia_park => "../../../../../parcels/us/ga/bibb/site-orthogeorgia-park/geometry/mod.rs",
