@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0606",
+    "name": "College Street Post Office, Macon, Georgia",
+    "version": "0.1.0",
+    "snapshot_utc": "2026-12-29T00:00:00.000Z",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "crop_sha256": "85091f390f6a9570d630389ccdebec1b3bc541bac8a6785f49c8108f9a8943c7",
+    "ground_y_m": -0.05,
+    "origin_game_xz": [
+      -970,
+      395
+    ],
+    "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
+    "boundary": "Macon-Bibb County parcels Q073-0606",
+    "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)",
+    "parcel_ids": [
+      "Q073-0606"
+    ],
+    "model": "usps",
+    "game_grids": {
+      "data/ground/1m/x-2000_z0.bin": "380e04edba4fea675861fa79fdfb3a04ad6c14579036a9bb2f7e98a6da6a29ac",
+      "data/ground/1m/x-1000_z0.bin": "7959f67b7f30344cb994d98604a92ea011f67334ff702273d7a7dc6c0d121838"
+    }
+  },
+  "bounds": [
+    -83.6403833308,
+    32.8392423688,
+    -83.638325923,
+    32.8407694307
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "postal-garage",
+      "kind": "postal-garage",
+      "parent": "scene",
+      "asset": "postal-garage.glb",
+      "xyz_m": [
+        -70.9448,
+        26.8,
+        62.7953
+      ]
+    },
+    {
+      "id": "postal-yard",
+      "kind": "postal-yard",
+      "parent": "scene",
+      "asset": "postal-yard.glb",
+      "xyz_m": [
+        -56.1362,
+        27.0,
+        50.1799
+      ]
+    },
+    {
+      "id": "postal-yard-paths",
+      "kind": "postal-yard-paths",
+      "parent": "scene",
+      "asset": "postal-yard-paths.glb",
+      "xyz_m": [
+        0.0,
+        27.839,
+        0.0
+      ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "usps",
+      "kind": "usps",
+      "parent": "scene",
+      "asset": "usps.glb",
+      "xyz_m": [
+        0.0092,
+        29.0,
+        1.7613
+      ]
+    },
+    {
+      "id": "usps-paths",
+      "kind": "usps-paths",
+      "parent": "scene",
+      "asset": "usps-paths.glb",
+      "xyz_m": [
+        0.0,
+        30.0187,
+        0.0
+      ]
+    },
+    {
+      "id": "usps-interior",
+      "kind": "interior",
+      "parent": "usps",
+      "asset": "usps-interior.glb",
+      "optional": true,
+      "xyz_m": [
+        0.0092,
+        29.0,
+        1.7613
+      ]
+    }
+  ],
+  "interiors": {
+    "usps": [
+      {
+        "parcel": "us/ga/bibb/Q073-0606",
+        "asset": "usps-interior",
+        "exterior": "usps",
+        "translation_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "scene": [
+      {
+        "parcel": "us/ga/bibb/Q073-0606",
+        "asset": "usps-interior",
+        "exterior": "usps",
+        "translation_m": [
+          0.009246826171875,
+          29.0,
+          1.761260986328125
+        ]
+      }
+    ]
+  }
+}
