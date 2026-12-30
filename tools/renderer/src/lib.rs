@@ -23,15 +23,15 @@ struct Renderer {
 impl Renderer {
     #[new]
     fn new(mode: &str) -> Result<Self> {
-        let instance = gpu::Instance::new(&gpu::InstanceDescriptor {
+        let instance = gpu::Instance::new(gpu::InstanceDescriptor {
             backends: gpu::Backends::VULKAN,
-            ..Default::default()
+            ..gpu::InstanceDescriptor::new_without_display_handle()
         });
         ensure!(
             matches!(mode, "cpu" | "gpu" | "auto"),
             "expected cpu, gpu or auto"
         );
-        let mut adapters = instance.enumerate_adapters(gpu::Backends::VULKAN);
+        let mut adapters = pollster::block_on(instance.enumerate_adapters(gpu::Backends::VULKAN));
         adapters.sort_by_key(|a| match a.get_info().device_type {
             gpu::DeviceType::DiscreteGpu => 0,
             gpu::DeviceType::IntegratedGpu => 1,
@@ -42,6 +42,14 @@ impl Renderer {
             let info = adapter.get_info();
             let cpu = info.device_type == gpu::DeviceType::Cpu;
             if (mode == "cpu" && !cpu) || (mode == "gpu" && cpu) {
+                continue;
+            }
+            if ![FORMAT, DEPTH].iter().all(|&format| {
+                adapter
+                    .get_texture_format_features(format)
+                    .flags
+                    .sample_count_supported(4)
+            }) {
                 continue;
             }
             let Ok((device, queue)) =
@@ -60,11 +68,11 @@ impl Renderer {
                         module: &shader,
                         entry_point: Some("vertex"),
                         compilation_options: Default::default(),
-                        buffers: &[gpu::VertexBufferLayout {
+                        buffers: &[Some(gpu::VertexBufferLayout {
                             array_stride: STRIDE as u64,
                             step_mode: gpu::VertexStepMode::Vertex,
                             attributes: &gpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3],
-                        }],
+                        })],
                     },
                     fragment: Some(gpu::FragmentState {
                         module: &shader,
@@ -75,8 +83,8 @@ impl Renderer {
                     primitive: Default::default(),
                     depth_stencil: Some(gpu::DepthStencilState {
                         format: DEPTH,
-                        depth_write_enabled: true,
-                        depth_compare: gpu::CompareFunction::Less,
+                        depth_write_enabled: Some(true),
+                        depth_compare: Some(gpu::CompareFunction::Less),
                         stencil: Default::default(),
                         bias: Default::default(),
                     }),
@@ -84,7 +92,7 @@ impl Renderer {
                         count,
                         ..Default::default()
                     },
-                    multiview: None,
+                    multiview_mask: None,
                 })
             };
             return Ok(Self {
@@ -173,6 +181,7 @@ impl Renderer {
                 color_attachments: &[Some(gpu::RenderPassColorAttachment {
                     view: msaa.as_ref().unwrap_or(resolved),
                     resolve_target: tile.then_some(resolved),
+                    depth_slice: None,
                     ops: gpu::Operations {
                         load: gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
                         store: gpu::StoreOp::Store,
@@ -214,9 +223,9 @@ impl Renderer {
         read.slice(..).map_async(gpu::MapMode::Read, move |result| {
             let _ = send.send(result);
         });
-        self.device.poll(gpu::PollType::Wait)?;
+        self.device.poll(gpu::PollType::wait_indefinitely())?;
         recv.recv()??;
-        let mapped = read.slice(..).get_mapped_range();
+        let mapped = read.slice(..).get_mapped_range()?;
         let row_len = width as usize * 4;
         let result = if row_len == stride as usize {
             PyBytes::new(py, &mapped)
@@ -260,6 +269,7 @@ impl Frame {
                 format,
                 usage,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             })
         };
         let attachment = gpu::TextureUsages::RENDER_ATTACHMENT;

@@ -11,7 +11,7 @@ license = "MIT"
 anyhow = "1"
 pollster = "0.4"
 pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py312", "anyhow"] }
-wgpu = { version = "=25.0.2", default-features = false, features = ["vulkan", "wgsl"] }
+wgpu = { version = "=31.0.1", default-features = false, features = ["vulkan", "wgsl"] }
 
 [profile.dev]
 debug = 0
