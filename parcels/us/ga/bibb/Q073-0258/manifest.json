@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0258",
+  "name": "1083 Washington Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -771.0,
+    413.0
+  ],
+  "address": "1083 Washington Ave",
+  "module": "washington_ave_1083",
+  "parcel_ids": [
+    "Q073-0258"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
