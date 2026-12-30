@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0249",
+    "name": "Mceachern Art Center \u2014 332 2nd St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      49.0,
+      40.0
+    ],
+    "address": "332 2nd St",
+    "module": "mceachern_art_center",
+    "parcel_ids": [
+      "R073-0249"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62827442251886,
+    32.83711030238081,
+    -83.62793408521989,
+    32.83736838999067
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.2999763488769531,
+        -1.8099315166473389,
+        0.0006866455078125
+      ]
+    }
+  ]
+}
