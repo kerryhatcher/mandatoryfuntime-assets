@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P074-0377",
+    "name": "1580 Oglethorpe St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1347.0,
+      1293.0
+    ],
+    "address": "1580 Oglethorpe St",
+    "module": "oglethorpe_st_1580",
+    "parcel_ids": [
+      "P074-0377"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64823166612271,
+    32.835168494505915,
+    -83.64783284979173,
+    32.83552779653526
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.5167236328125,
+        29.182632446289062,
+        -2.06494140625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.20654296875,
+        28.908605575561523,
+        -0.14990234375
+      ]
+    }
+  ]
+}
