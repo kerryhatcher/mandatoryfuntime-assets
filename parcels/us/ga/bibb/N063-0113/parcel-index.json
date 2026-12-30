@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/N063-0113",
+    "name": "Walter Holt House \u2014 3776 Vineville Avenue, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -6041.0,
+      1080.0
+    ],
+    "address": "3776 Vineville Avenue",
+    "module": "walter_holt_house",
+    "parcel_ids": [
+      "N063-0113"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.68789358702388,
+    32.861189157792175,
+    -83.68723905963311,
+    32.8617760783138
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        5.013671875,
+        62.59700012207031,
+        -2.39697265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.39990234375,
+        63.24853515625,
+        -0.25
+      ]
+    }
+  ]
+}
