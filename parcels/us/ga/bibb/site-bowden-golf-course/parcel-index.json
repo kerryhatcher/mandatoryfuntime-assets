@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-bowden-golf-course",
+    "name": "Bowden Golf Course \u2014 Bowden Golf Course, 3111 Millerfield Road, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      3015.0,
+      -5375.0
+    ],
+    "address": "Bowden Golf Course, 3111 Millerfield Road",
+    "module": "bowden_golf_course",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.57305380760853,
+    32.85748513269888,
+    -83.56429854002053,
+    32.86545723093916
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        2.92626953125,
+        30.077016830444336,
+        71.34619140625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.497802734375,
+        29.720001220703125,
+        0.0
+      ]
+    }
+  ]
+}
