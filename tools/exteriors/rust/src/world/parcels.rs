@@ -185,6 +185,7 @@ recipes! {
     sheriff_district_2 => "../../../../../parcels/us/ga/bibb/site-sheriff-district-2/geometry/mod.rs",
     fire_station_9 => "../../../../../parcels/us/ga/bibb/site-fire-station-9/geometry/mod.rs",
     fire_station_11 => "../../../../../parcels/us/ga/bibb/site-fire-station-11/geometry/mod.rs",
+    fire_station_10 => "../../../../../parcels/us/ga/bibb/site-fire-station-10/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
