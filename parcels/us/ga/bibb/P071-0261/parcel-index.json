@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P071-0261",
+    "name": "122 Buford Pl, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2984.0,
+      894.0
+    ],
+    "address": "122 Buford Pl",
+    "module": "buford_pl_122",
+    "parcel_ids": [
+      "P071-0261"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.66016924058049,
+    32.846543729753314,
+    -83.65944438101842,
+    32.847152080800434
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.462158203125,
+        47.221961975097656,
+        1.9110107421875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.2998046875,
+        47.258304595947266,
+        -1.04998779296875
+      ]
+    }
+  ]
+}
