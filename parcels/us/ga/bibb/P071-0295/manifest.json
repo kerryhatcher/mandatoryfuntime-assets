@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P071-0295",
+  "name": "111 Buford Pl, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -2913.0,
+    879.0
+  ],
+  "address": "111 Buford Pl",
+  "module": "buford_pl_111",
+  "parcel_ids": [
+    "P071-0295"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
