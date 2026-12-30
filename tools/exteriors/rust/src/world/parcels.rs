@@ -39,6 +39,7 @@ recipes! {
     randolph_whittle_house => "../../../../../parcels/us/ga/bibb/site-randolph-whittle-house/geometry/mod.rs",
     monroe_street_apartments => "../../../../../parcels/us/ga/bibb/site-monroe-street-apartments/geometry/mod.rs",
     munroe_dunlap_snow_house => "../../../../../parcels/us/ga/bibb/site-munroe-dunlap-snow-house/geometry/mod.rs",
+    judge_anderson_house => "../../../../../parcels/us/ga/bibb/Q073-0271/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
