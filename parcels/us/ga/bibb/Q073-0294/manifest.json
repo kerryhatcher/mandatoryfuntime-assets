@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0294",
+  "name": "1384 Hardeman Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1200.0,
+    579.0
+  ],
+  "address": "1384 Hardeman Ave",
+  "module": "hardeman_ave_1384",
+  "parcel_ids": [
+    "Q073-0294"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
