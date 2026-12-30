@@ -359,6 +359,7 @@ recipes! {
     magnolia_st_1015 => "../../../../../parcels/us/ga/bibb/Q074-0267/geometry/mod.rs",
     magnolia_st_1018 => "../../../../../parcels/us/ga/bibb/Q074-0302/geometry/mod.rs",
     magnolia_st_1023 => "../../../../../parcels/us/ga/bibb/Q074-0266/geometry/mod.rs",
+    magnolia_st_1030 => "../../../../../parcels/us/ga/bibb/Q074-0303/geometry/mod.rs",
     porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
     levitt_house => "../../../../../parcels/us/ga/bibb/N062-0065/geometry/mod.rs",
     lustron_house => "../../../../../parcels/us/ga/bibb/N072-0368/geometry/mod.rs",
