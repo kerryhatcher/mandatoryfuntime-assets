@@ -160,6 +160,7 @@ recipes! {
     the_bears_den => "../../../../../parcels/us/ga/bibb/site-the-bears-den/geometry/mod.rs",
     alexander_ii_magnet_school => "../../../../../parcels/us/ga/bibb/site-alexander-ii-magnet-school/geometry/mod.rs",
     atrium_health_navicent => "../../../../../parcels/us/ga/bibb/Q073-0617/geometry/mod.rs",
+    piedmont_macon => "../../../../../parcels/us/ga/bibb/site-piedmont-macon/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
