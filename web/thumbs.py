@@ -117,7 +117,7 @@ def projection(site, local=False):
             a, b = x + ox - 3.1, -(z + oz + 3.1)
             return (
                 -83.62823370 + (a * 0.81423298 - b * 0.58053824) / east,
-                32.83779450 + (-a * 0.58053824 - b * 0.81423298) / 110900,
+                32.83779450 + (-a * 0.58053824 + b * 0.81423298) / 110900,
             )
         return project
     placement = json.loads((release / (site["file_prefix"] + "placement.json")).read_text())
