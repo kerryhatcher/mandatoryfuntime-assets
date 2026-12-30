@@ -492,6 +492,12 @@ dt {
     14px "Manrope Variable",
     sans-serif;
 }
+#map.rendered-map .leaflet-overlay-pane path.leaflet-interactive {
+  fill-opacity: 0.025;
+}
+#map.rendered-map .leaflet-tooltip {
+  opacity: 0.85;
+}
 .embed :is(header, footer, .map-tools, h1, .page p) {
   display: none;
 }

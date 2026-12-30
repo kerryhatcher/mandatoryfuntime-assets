@@ -2,11 +2,14 @@
 import Layout from "../components/Layout.astro";
 import { sites, geo, locationName } from "../data";
 import "leaflet/dist/leaflet.css";
+import { readFileSync } from "node:fs";
+const imagery = JSON.parse(readFileSync("public/satellite/index.json", "utf8"));
 const layers = sites.map((s) => ({
   id: s.id,
   name: locationName(s),
   prefix: s.file_prefix,
   parcel: geo(s, "parcel"),
+  imagery: imagery[s.id],
 }));
 ---
 
@@ -36,8 +39,8 @@ const layers = sites.map((s) => ({
     </div>
     <div id="map" data-layers={JSON.stringify(layers)}></div>
     <p>
-      Game terrain and reconstructed buildings · Parcel boundaries by Macon-Bibb
-      County Government IT GIS
+      Satellite view shows north-up renders of the reconstructed terrain and buildings.
+      Street mapping by OpenStreetMap contributors · Parcel boundaries by Macon-Bibb County Government IT GIS
     </p>
   </section>
 </Layout>
@@ -49,9 +52,50 @@ const layers = sites.map((s) => ({
   const map = L.map("map", {
     maxZoom: 23,
     minZoom: 14,
-    attributionControl: false,
+    
   });
   L.control.scale({ imperial: false }).addTo(map);
+  const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxNativeZoom: 19,
+    maxZoom: 23,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  });
+  const satellite = L.layerGroup();
+  const renders = new Map();
+  for (const site of layers) {
+    if (site.imagery) {
+      renders.set(site.id, L.imageOverlay(site.imagery.image, site.imagery.bounds, {
+        alt: site.name + " rendered from above",
+        attribution: "Mandatory Fun rendered geometry",
+      }));
+    }
+  }
+  const renderedMode = () => map.hasLayer(satellite);
+  const visibleRenders = () => {
+    if (!renderedMode()) return;
+    for (const image of renders.values()) {
+      const visible = map.getBounds().intersects(image.getBounds());
+      if (visible && !satellite.hasLayer(image)) satellite.addLayer(image);
+      if (!visible && satellite.hasLayer(image)) satellite.removeLayer(image);
+    }
+  };
+  function updateMode() {
+    const rendered = renderedMode();
+    document.querySelector("#map").classList.toggle("rendered-map", rendered);
+    visibleRenders();
+  }
+  // A satellite selection uses the street tiles as context, so the tile layer
+  // belongs to both choices. Layer control tracks the base layer independently.
+  const streetMode = L.layerGroup();
+  L.control.layers({
+    "Street map": streetMode,
+    "Satellite (rendered)": satellite,
+  }, {}, { collapsed: false }).addTo(map);
+  streets.addTo(map);
+  (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
+  map.on("baselayerchange", updateMode);
+  map.on("moveend", visibleRenders);
+  satellite.on("remove", () => satellite.clearLayers());
   const group = L.layerGroup().addTo(map);
   const place = document.querySelector("#place"),
     layer = document.querySelector("#layer");
@@ -109,6 +153,7 @@ const layers = sites.map((s) => ({
       }
     }
     map.fitBounds(bounds, { padding: [22, 22] });
+    updateMode();
     status.textContent = count + " features";
   }
   place.onchange = layer.onchange = refresh;
