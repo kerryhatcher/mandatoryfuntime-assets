@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-bowden-golf-south",
+    "name": "Bowden Golf South \u2014 Bowden Golf Course, the 1st, 2nd, 5th and 6th holes, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      3013.0,
+      -4750.0
+    ],
+    "address": "Bowden Golf Course, the 1st, 2nd, 5th and 6th holes",
+    "module": "bowden_golf_south",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.57618335898934,
+    32.85381008356587,
+    -83.56894694095341,
+    32.859966423282835
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -4.8271484375,
+        18.365436553955078,
+        0.41015625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.384521484375,
+        18.018762588500977,
+        0.0
+      ]
+    }
+  ]
+}
