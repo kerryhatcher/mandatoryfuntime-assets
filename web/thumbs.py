@@ -13,7 +13,7 @@ import numpy as np
 import trimesh
 import shapely as sh
 from pyproj import Transformer
-from tiles import build_tiles
+from tiles import build_tiles, digest
 from vulkan_renderer import frame_image, renderer
 
 root = Path(__file__).resolve().parent
@@ -26,6 +26,31 @@ light = np.array([-0.4, 0.8, 0.45])
 recipes = json.loads((root.parent / "surfaces/recipes.json").read_text())
 release = root / "release"
 sites = json.loads((release / "catalog.json").read_text())["parcels"]
+
+
+QUALITY = 92
+RENDER_KEY = digest(["rgba-lanczos3-v1", light.tolist(), recipes, QUALITY,
+                     (root.parent / "tools/renderer/src/shader.wgsl").read_text()])
+
+
+def asset_key(asset):
+    """Staging verifies catalog hashes, including shared meshes and textures."""
+    return [asset["sha256"], [
+        asset_key(sites[dep["parcel"]]["assets"][dep["asset"]])
+        for dep in asset.get("dependencies", [])
+    ]]
+
+
+def file_key(path):
+    if path.is_file():
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def write_json(path, value):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(value))
+    temp.replace(path)
 
 
 # Road and junction packages use the same game coordinate system as parcels.
@@ -64,7 +89,7 @@ def map_sources():
         if site["id"] != ident or site["kind"] not in ("road", "intersection"):
             raise ValueError(f"Invalid street manifest: {ident}")
         site.update(file_prefix=archive.stem + "-", download=entry["file"])
-        sources[ident] = (site, scene, True, "map-fir-v3-" + entry["sha256"])
+        sources[ident] = (site, scene, True, digest([RENDER_KEY, entry["sha256"]]))
     return sources
 
 
@@ -269,7 +294,7 @@ def satellite(site, xyz, colors, local=False):
     clip[:, 2] *= 0.95
     filename = prefix + "satellite.webp"
     image = render(clip, colors, *dimensions)
-    image.save(satellite_dir / filename, quality=92)
+    image.save(satellite_dir / filename, quality=QUALITY)
     to_wgs = Transformer.from_crs(3857, 4326, always_xy=True)
     west, south = to_wgs.transform(*lo[:2])
     east, north = to_wgs.transform(*hi[:2])
@@ -278,8 +303,17 @@ def satellite(site, xyz, colors, local=False):
 
 satellite_dir = root / "public/satellite"
 satellite_dir.mkdir(parents=True, exist_ok=True)
+
+
 def release_previews():
-    satellites = {}
+    cache = root.parent / "target/thumbnail-cache.json"
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    old = json.loads(cache.read_text()) if cache.is_file() else {}
+    records = {}
+    index = satellite_dir / "index.json"
+    satellites = json.loads(index.read_text()) if index.is_file() else {}
+    assets = {asset["url"].split("/")[-1]: asset
+              for site in sites.values() for asset in site["assets"].values()}
     scene_sites = {
         site["assets"]["scene"]["url"].split("/")[-1]: site
         for site in sites.values() if "scene" in site["assets"]
@@ -290,25 +324,42 @@ def release_previews():
         + sorted(release.glob("*scene.json"))
         + ([release / "intersection.json"] if (release / "intersection.json").exists() else [])
     ):
-        xyz, colors, bounds = scene_geometry(path)
-        if path.name in scene_sites:
-            site = scene_sites[path.name]
-            satellites[site["id"]] = map_preview(site, path, xyz, colors)
-            satellites[site["id"]]["fingerprint"] = scene_fingerprint(site)
-        sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
-        xyz = xyz @ camera
-        xyz -= (xyz.max(0) + xyz.min(0)) / 2
-        xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
-        xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
         size = 384
         if path.stem.endswith("scene"):
             size = 640 if sites[json.loads(path.read_text())["parcel"]].get("module") else 1440
         elif path.stem == "intersection":
             size = 1440
-        render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
-    (out / "sizes.json").write_text(json.dumps(sizes))
-    (satellite_dir / "index.json").write_text(json.dumps(satellites))
-    release_map_previews()
+        target = out / (path.stem + ".webp")
+        asset = assets.get(path.name)
+        key = digest([RENDER_KEY, camera.tolist(), size, file_key(path),
+                      asset_key(asset) if asset else None])
+        record = old.get(path.name, {})
+        if (record.get("key") == key and len(record.get("bounds", [])) == 3
+                and target.is_file() and record.get("bytes") == target.stat().st_size
+                and record.get("sha256") == file_key(target)):
+            records[path.name] = record
+            sizes[path.stem] = record["bounds"]
+            continue
+        xyz, colors, bounds = scene_geometry(path)
+        if path.name in scene_sites:
+            site = scene_sites[path.name]
+            fingerprint = scene_fingerprint(site)
+            if satellites.get(site["id"], {}).get("fingerprint") != fingerprint:
+                satellites[site["id"]] = map_preview(site, path, xyz, colors)
+                satellites[site["id"]]["fingerprint"] = fingerprint
+        sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
+        xyz = xyz @ camera
+        xyz -= (xyz.max(0) + xyz.min(0)) / 2
+        xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
+        xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
+        temporary = target.with_suffix(".tmp")
+        render(xyz, colors, size, size).save(temporary, format="WEBP", quality=QUALITY)
+        temporary.replace(target)
+        records[path.name] = {"key": key, "bounds": sizes[path.stem],
+                              "bytes": target.stat().st_size, "sha256": file_key(target)}
+    write_json(out / "sizes.json", sizes)
+    write_json(cache, records)
+    release_map_previews(index=satellites)
 
 
 def local_previews(directory):
@@ -337,29 +388,21 @@ def local_previews(directory):
 
 
 def scene_fingerprint(site):
-    asset = site["assets"]["scene"]
-    dependencies = [
-        sites[d["parcel"]]["assets"][d["asset"]]["sha256"]
-        for d in asset.get("dependencies", [])
-    ]
-    source = root.parent / "parcels" / site["id"] / "parcel.geojson"
-    boundary_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else ""
-    return hashlib.sha256(json.dumps(
-        ["map-fir-v3", asset["sha256"], dependencies, boundary_hash]
-    ).encode()).hexdigest()
+    directory = root.parent / "parcels" / site["id"]
+    return digest([RENDER_KEY, "projection-v3", asset_key(site["assets"]["scene"]),
+                   site.get("origin_game_xz"), site.get("site_boundary"),
+                   file_key(release / (site["file_prefix"] + "placement.json")),
+                   file_key(directory / "parcel.geojson"),
+                   file_key(directory / "site-boundary.geojson")])
 
 
-def release_map_previews(first=None):
-    """Generate all map assets from the staged release, without rebuilding thumbnails."""
+def release_map_previews(first=None, index=None):
+    """Generate map assets, publishing the complete index atomically."""
     index_path = satellite_dir / "index.json"
-    index = json.loads(index_path.read_text()) if index_path.exists() else {}
+    if index is None:
+        index = json.loads(index_path.read_text()) if index_path.exists() else {}
     sources = map_sources()
     index = {ident: entry for ident, entry in index.items() if ident in sources}
-
-    def save_index():
-        temporary = index_path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(index))
-        temporary.replace(index_path)
 
     for ident in sorted(sources, key=lambda ident: (ident != first, not sources[ident][2], ident)):
         site, path, local, fingerprint = sources[ident]
@@ -377,23 +420,19 @@ def release_map_previews(first=None):
                 old["coverage_verified"] = True
                 if local:
                     old.update(kind=site["kind"], title=site["name"], download=site["download"])
-                save_index()
             if not old.get("coverage_verified"):
                 street = json.loads((root / "public" / old["street"].lstrip("/")).read_text())
                 old["covered_county_ids"] = covered_county_ids(site, street["features"])
                 old["coverage_verified"] = True
-                save_index()
             if "geo_transform" not in old:
                 old["geo_transform"] = geo_transform(site)
-                save_index()
             continue
         xyz, colors, _ = scene_geometry(path, local=local)
         image = map_preview(site, path, xyz, colors, local=local)
         image["fingerprint"] = fingerprint
         index[ident] = image
-        save_index()
         print("Rendered", ident, flush=True)
-    save_index()
+    write_json(index_path, index)
 
 
 if __name__ == "__main__":
