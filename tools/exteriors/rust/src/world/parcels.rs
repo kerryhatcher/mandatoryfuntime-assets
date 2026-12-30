@@ -482,6 +482,7 @@ recipes! {
     poplar_st_512 => "../../../../../parcels/us/ga/bibb/R073-0372/geometry/mod.rs",
     poplar_st_502 => "../../../../../parcels/us/ga/bibb/R073-0371/geometry/mod.rs",
     poplar_st_478 => "../../../../../parcels/us/ga/bibb/R073-0370/geometry/mod.rs",
+    poplar_street_ln_453 => "../../../../../parcels/us/ga/bibb/R081-0022/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
