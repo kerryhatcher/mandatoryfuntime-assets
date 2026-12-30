@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-booker-t-washington-park",
+  "name": "Booker T Washington Park \u2014 Booker T. Washington Park, 401 Monroe Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1382.0,
+    337.0
+  ],
+  "address": "Booker T. Washington Park, 401 Monroe Street",
+  "module": "booker_t_washington_park",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
