@@ -1,6 +1,7 @@
 ---
 import Layout from "../../components/Layout.astro";
 import { articles } from "../../../wiki.mjs";
+import { sceneLinks } from "../../data";
 const all = articles();
 ---
 
@@ -22,7 +23,7 @@ const all = articles();
     </div>
     <div class="directory">
       {all.map((w) => (
-        <a href={w.href} data-wiki={w.search}>
+        <a href={sceneLinks.get(w.parcel) ?? w.href} data-wiki={w.search}>
           <span>{w.kind === "article" ? "Local history" : "Model notes"}</span>
           <strong>{w.title}</strong>
           <span>{w.parcel.split("/").pop()} ↗</span>

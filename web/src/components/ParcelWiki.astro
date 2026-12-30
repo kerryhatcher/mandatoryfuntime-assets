@@ -1,0 +1,67 @@
+---
+const { w, embedded = false } = Astro.props;
+const files = "/parcel-notes/" + w.parcel + "/";
+---
+
+<section class="wiki" id="about" aria-label="About this parcel">
+  <div>
+    <div class="eyebrow">
+      <i></i>
+      {w.kind === "article" ? "Local history" : "Model notes"}
+    </div>
+    {!embedded && <h1>{w.title}</h1>}
+    <p class="address">
+      {w.address}
+      {w.address.endsWith("Georgia") ? "" : ", Macon, Georgia"}
+    </p>
+    <div class="prose" set:html={w.html} />
+    {w.images.map((img) => (
+      <figure>
+        <img loading="lazy" src={files + img.file} alt={img.alt} />
+        <figcaption>
+          {img.creator} · <a href={img.source}>Original</a> ·{" "}
+          <a href={img.proof}>{img.rights}</a>
+        </figcaption>
+      </figure>
+    ))}
+    <h2>Sources</h2>
+    <ul>
+      {w.sources.map((s) => (
+        <li>
+          <a href={s.url}>{s.title} ↗</a>
+        </li>
+      ))}
+    </ul>
+    {w.kind === "model" && (
+      <p class="credit">
+        Description adapted from Kerry Hatcher’s game model notes, MIT license.
+        Model details may include estimates.
+      </p>
+    )}
+  </div>
+  <aside>
+    {embedded && (
+      <div class="related">
+        <a href={"/map/?parcel=" + w.parcel}>View parcel map</a>
+        <a href={"/browse/?parcel=" + w.parcel}>Browse models and GIS</a>
+      </div>
+    )}
+    {w.aliases.length > 0 && (
+      <>
+        <h3>Names and parcel IDs</h3>
+        {w.aliases.map((alias) => (
+          <div>{alias}</div>
+        ))}
+      </>
+    )}
+    <h3>Explore related entries</h3>
+    <div class="subjects">
+      {w.tags.map((tag) => (
+        <a href={"/wiki/?q=" + encodeURIComponent(tag)}>{tag}</a>
+      ))}
+    </div>
+    <a class="markdown" href={files + "wiki.md"} download>
+      Download Markdown ↓
+    </a>
+  </aside>
+</section>

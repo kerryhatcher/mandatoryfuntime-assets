@@ -59,4 +59,4 @@ just preview --search-parcels 'wiki:"Wesleyan Slide"'
 
 To refresh a standalone installation, import a directory containing both `parcel-index.json` and `wiki.md` with `--import-parcels DIRECTORY`. A release catalog can also provide the separate checksummed asset named `wiki`.
 
-Follow the [registry setup](../web/README.md), then run `npm run build && npm test` in `web/`. Visit `/wiki/` for the searchable directory. Articles use `/wiki/<parcel-id>/`. Only parcels in the staged game catalog have scene and map links.
+Follow the [registry setup](../web/README.md), then run `npm run build && npm test` in `web/`. Visit `/wiki/` for the searchable directory. For parcels with a published scene, the directory links directly to the asset page. The article appears below the viewer at `#about`, and `/wiki/<parcel-id>/` redirects there. Parcels without a published scene keep their standalone article until a scene is available.

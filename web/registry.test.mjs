@@ -106,10 +106,16 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
         .filter({ hasText: "Washington Memorial Library" })
         .click();
       await page.getByRole("heading", { name: "Sources" }).waitFor();
-      assert.equal(
-        await page.locator(".wiki .primary").getAttribute("href"),
-        "/assets/Q073-0248-scene/",
-      );
+      assert.equal(page.url(), base + "/assets/Q073-0248-scene/");
+      assert.equal(await page.locator("h1").count(), 1);
+      await page.locator("#launch").waitFor();
+      await page.goto(base + "/wiki/us/ga/bibb/Q073-0606/");
+      await page.waitForURL(base + "/assets/Q073-0606-scene/");
+      await page
+        .getByText("George Beattie", { exact: false })
+        .first()
+        .waitFor();
+      await page.locator('a[href="#about"]').click();
       await page.setViewportSize({ width: 375, height: 740 });
       assert.ok(
         await page.evaluate(

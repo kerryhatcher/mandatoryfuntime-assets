@@ -82,3 +82,8 @@ export const items = sites
       a.rank - b.rank || a.name.localeCompare(b.name, "en", { numeric: true }),
   );
 export const modelCount = items.filter((a) => a.format === "glb").length;
+
+// Use actual catalog URLs, including the park's unprefixed scene.
+export const sceneLinks = new Map(
+  items.filter((a) => a.id === "scene").map((a) => [a.site.id, a.href]),
+);

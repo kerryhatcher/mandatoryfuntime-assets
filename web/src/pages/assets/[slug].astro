@@ -1,10 +1,21 @@
 ---
 import Layout from "../../components/Layout.astro";
-import { items, sizes, locationName, formatBytes, catalog } from "../../data";
+import ParcelWiki from "../../components/ParcelWiki.astro";
+import { readWiki } from "../../../wiki.mjs";
+import {
+  sceneLinks,
+  items,
+  sizes,
+  locationName,
+  formatBytes,
+  catalog,
+} from "../../data";
 export function getStaticPaths() {
   return items.map((a) => ({ params: { slug: a.slug }, props: { a } }));
 }
 const { a } = Astro.props;
+const wiki = a.id === "scene" ? readWiki(a.site.id) : null;
+const scene = sceneLinks.get(a.site.id);
 const dims = sizes[a.slug];
 const url = a.url;
 const preview = a.runtime ? a.site.assets[a.runtime] : a;
@@ -38,7 +49,7 @@ const layers = (a.interiors ?? []).map((link) => {
 });
 ---
 
-<Layout title={a.name}>
+<Layout title={wiki?.title ?? a.name}>
   <p class="crumb">
     <a href="/browse/">Library</a> /{" "}
     <a href={"/browse/?parcel=" + a.site.id}>{locationName(a.site)}</a>
@@ -100,9 +111,18 @@ const layers = (a.interiors ?? []).map((link) => {
       <div class="eyebrow">
         {a.kind} / {a.format}
       </div>
-      <h1>{a.name}</h1>
+      <h1>{wiki?.title ?? a.name}</h1>
       <p>
-        {a.site.name} · <a href={`/wiki/${a.site.id}/`}>Parcel wiki ↗</a>
+        {wiki ? (
+          <a href="#about">About this parcel ↓</a>
+        ) : (
+          <>
+            {a.site.name} ·{" "}
+            <a href={scene ?? `/wiki/${a.site.id}/`}>
+              {scene ? "Parcel overview" : "Parcel wiki"} ↗
+            </a>
+          </>
+        )}
       </p>
       <a class="primary" download href={url}>
         Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} ·{" "}
@@ -149,6 +169,7 @@ const layers = (a.interiors ?? []).map((link) => {
       )}
     </aside>
   </section>
+  {wiki && <ParcelWiki w={wiki} embedded />}
 </Layout>
 <script>
   const btn = document.querySelector("#launch");

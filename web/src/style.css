@@ -705,6 +705,15 @@ dt {
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
+.detail + .wiki {
+  max-width: none;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  column-gap: 4%;
+  border-top: 1px solid var(--line);
+  padding-top: 36px;
+  scroll-margin-top: 24px;
+}
+.detail + .wiki .address { margin-top: 8px; }
 .wiki h1, .wiki-index h1 {
   margin: 14px 0;
   font-size: clamp(36px,5vw,62px);
@@ -737,7 +746,7 @@ dt {
 .directory a span { font: 12px var(--mono); color: var(--dim); }
 .directory a span:last-child { text-align:right; }
 @media(max-width:790px){
-  .wiki { grid-template-columns: 1fr; gap: 26px; }
+  .wiki, .detail + .wiki { grid-template-columns: 1fr; gap: 26px; }
   .bar nav { gap: 16px; justify-content: space-between; }
   .directory a { grid-template-columns: 1fr auto; gap: 8px; }
   .directory strong { grid-row: 2; grid-column: 1/-1; }
