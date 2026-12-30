@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0663",
+    "name": "1030 Walnut St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -770.0,
+      -177.0
+    ],
+    "address": "1030 Walnut St",
+    "module": "walnut_st_1030",
+    "parcel_ids": [
+      "Q074-0663"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63408529218337,
+    32.842919524195736,
+    -83.63367883344586,
+    32.843308689889504
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.45001220703125,
+        21.47800064086914,
+        0.25
+      ]
+    }
+  ]
+}
