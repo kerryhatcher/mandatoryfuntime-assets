@@ -116,7 +116,7 @@ def projection(site, local=False):
         def project(x, z):
             a, b = x + ox - 3.1, -(z + oz + 3.1)
             return (
-                -83.62823370 + (a * 0.81423298 - b * 0.58053824) / east,
+                -83.62823370 + (a * 0.81423298 + b * 0.58053824) / east,
                 32.83779450 + (-a * 0.58053824 + b * 0.81423298) / 110900,
             )
         return project
@@ -236,6 +236,11 @@ def local_previews(directory):
         site = {**manifest, "file_prefix": "local-" + scene.parent.name + "-"}
         xyz, colors, _ = scene_geometry(scene, local=True)
         local_index[ident] = satellite(site, xyz, colors, local=True)
+        expected = json.loads((scene.parent / "parcel-index.json").read_text())["bounds"]
+        (south, west), (north, east) = local_index[ident]["bounds"]
+        if not (expected[0] < east and west < expected[2]
+                and expected[1] < north and south < expected[3]):
+            raise ValueError(f"Local render does not intersect parcel extent: {ident}")
         local_index[ident]["street"] = street_geometry(site, scene, local=True)
         print("Rendered", ident, flush=True)
     (satellite_dir / "local-index.json").write_text(json.dumps(local_index))
