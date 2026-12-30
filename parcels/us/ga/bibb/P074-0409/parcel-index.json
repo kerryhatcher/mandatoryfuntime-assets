@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P074-0409",
+    "name": "1657 Rembert Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1430.0,
+      1298.0
+    ],
+    "address": "1657 Rembert Ave",
+    "module": "rembert_ave_1657",
+    "parcel_ids": [
+      "P074-0409"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64900245102244,
+    32.83554386045654,
+    -83.64857738882282,
+    32.83594743747841
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -1.6092529296875,
+        27.18715476989746,
+        4.1202392578125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.5,
+        27.23061180114746,
+        0.0966796875
+      ]
+    }
+  ]
+}
