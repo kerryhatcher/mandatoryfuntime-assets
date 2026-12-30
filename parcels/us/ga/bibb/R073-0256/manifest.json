@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0256",
+  "name": "396 Second St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    54.0,
+    125.0
+  ],
+  "address": "396 Second St",
+  "module": "second_st_396",
+  "parcel_ids": [
+    "R073-0256"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
