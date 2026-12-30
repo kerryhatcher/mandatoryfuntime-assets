@@ -44,6 +44,7 @@ recipes! {
     old_macon_library => "../../../../../parcels/us/ga/bibb/R073-0243/geometry/mod.rs",
     bibb_county_courthouse => "../../../../../parcels/us/ga/bibb/R073-0214/geometry/mod.rs",
     grand_opera_house => "../../../../../parcels/us/ga/bibb/site-grand-opera-house/geometry/mod.rs",
+    mulberry_st_577 => "../../../../../parcels/us/ga/bibb/R073-0184/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
