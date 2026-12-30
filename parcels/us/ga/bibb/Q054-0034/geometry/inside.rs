@@ -2,9 +2,6 @@
 
 use super::*;
 
-/// A box: `[u0, v0, u1, v1]`, from and to over the floor, and its colour.
-type Box = ([f32; 4], [f32; 2], Ink);
-
 /// A fern in a pot.
 pub fn fern(s: &mut Scene, p: Vec2, y: f32, size: f32) {
     let q = p.to_array();
