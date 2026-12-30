@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { mapParcels } from "./src/map-data.js";
 import { items, catalog } from "./src/data.js";
 
 test("every catalog entry has a versioned CDN URL, page and preview where applicable", () => {
@@ -125,9 +126,64 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       await page.setViewportSize({ width: 1280, height: 720 });
     }
     await page.goto(base + "/map/");
-    await page.getByText("4 features", { exact: true }).waitFor();
+    const parcels = mapParcels();
+    const status = page.locator(".map-key [role=status]");
+    await page
+      .getByText(parcels.length + " parcels", { exact: true })
+      .waitFor();
+    const ids = await page
+      .locator("#place option")
+      .evaluateAll((opts) => opts.slice(1).map((opt) => opt.value));
+    assert.deepEqual(
+      ids,
+      parcels.map((p) => p.id),
+    );
+    for (const p of parcels)
+      assert.ok(existsSync("dist" + p.href + "index.html"), p.id);
+    const search = page.getByRole("searchbox");
+    await search.fill("830 Poplar");
+    assert.equal(await status.textContent(), "1 parcel");
+    const popup = page.locator(".parcel-popup a");
+    assert.equal(
+      await popup.getAttribute("href"),
+      "/wiki/us/ga/bibb/Q074-0489/",
+    );
+    assert.ok(
+      await page.locator('#layer option[value="objects"]').isDisabled(),
+    );
+    await popup.click();
+    await page.getByText("View parcel map").click();
+    assert.equal(
+      await page.locator("#place").inputValue(),
+      "us/ga/bibb/Q074-0489",
+    );
+    await page.locator(".leaflet-popup-close-button").click();
+    await page.locator("path.leaflet-interactive").first().click();
+    await popup.waitFor();
+    await search.fill("no-such-parcel");
+    assert.match(await status.textContent(), /No matches/);
+    await search.fill("Q0730257");
+    assert.equal(await popup.getAttribute("href"), "/assets/Q073-0248-scene/");
+    await search.fill("Wesleyan Slide");
+    assert.equal(await popup.getAttribute("href"), "/assets/scene/");
+    await page.setViewportSize({ width: 375, height: 740 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.getByRole("button", { name: "Reset map" }).click();
     await page.selectOption("#layer", "objects");
     await page.locator("path.leaflet-interactive").nth(5).waitFor();
+    await page.getByText(/features across 3 parcels/).waitFor();
+    await page.goto(
+      base + "/map/?parcel=us/ga/bibb/Q073-0606&layer=footprints&embed=1",
+    );
+    await page
+      .getByText(/features across 1 parcel/)
+      .waitFor({ state: "attached" });
+    assert.ok(await page.locator(".map-key").isHidden());
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

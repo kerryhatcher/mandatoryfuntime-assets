@@ -21,7 +21,15 @@ npm run deploy -- --dry-run
 
 The browser test intercepts file requests with the staged release. Set CHROME_PATH for a nonstandard Chrome installation. To check production, run `LIVE_SITE=1 npm test`. Use `npm run dev` for layout work. The CDN accepts browser requests from the production site. Local 3D tests use the intercepted files.
 
-Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D** fetches the selected GLB or assembles a group from its manifests and individual models using static glTF materials. The button estimates a cold load including required members. The manifest download contains only JSON. Runtime previews share digest-named textures and count each image once in the size estimate. Individual GLB downloads still embed the textures. For animated water and shader inspection use mft-preview. The map uses the exported GeoJSON and requires no external map service.
+Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D** fetches the selected GLB or assembles a group from its manifests and individual models using static glTF materials. The button estimates a cold load including required members. The manifest download contains only JSON. Runtime previews share digest-named textures and count each image once in the size estimate. Individual GLB downloads still embed the textures. For animated water and shader inspection use mft-preview. The map requires no external map service.
+
+## Parcel map
+
+The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. A missing index, mismatched ID or invalid geographic extent fails the build.
+
+The map uses published parcel GeoJSON where available. Dashed rectangles use the model’s west, south, east and north coordinates and may overlap. They do not establish property lines. At overview zoom, points mark the centers of the outlines. A model can span multiple tax parcels.
+
+Search by name, alias, address or ID. Link to a model with `/map/?parcel=us/ga/bibb/Q074-0489` or share a search with `/map/?q=Poplar`. Detailed layers only load for parcels that publish those files. Each popup opens the scene page when available or the standalone article otherwise.
 
 ## Cloudflare releases
 
