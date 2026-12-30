@@ -132,6 +132,7 @@ recipes! {
     amerson_playground => "../../../../../parcels/us/ga/bibb/site-amerson-playground/geometry/mod.rs",
     walnut_street_parking => "../../../../../parcels/us/ga/bibb/site-walnut-street-parking/geometry/mod.rs",
     becky_cummings_park => "../../../../../parcels/us/ga/bibb/site-becky-cummings-park/geometry/mod.rs",
+    bloomfield_park => "../../../../../parcels/us/ga/bibb/site-bloomfield-park/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
