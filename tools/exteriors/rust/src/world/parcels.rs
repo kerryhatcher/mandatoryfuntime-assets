@@ -115,6 +115,7 @@ recipes! {
     poplar_st_700 => "../../../../../parcels/us/ga/bibb/Q074-0469/geometry/mod.rs",
     emergency_operations_center => "../../../../../parcels/us/ga/bibb/site-emergency-operations-center/geometry/mod.rs",
     first_baptist_church_of_christ => "../../../../../parcels/us/ga/bibb/Q074-0493/geometry/mod.rs",
+    eisenhower_pkwy_3661 => "../../../../../parcels/us/ga/bibb/site-eisenhower-pkwy-3661/geometry/mod.rs",
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
     orthogeorgia_park => "../../../../../parcels/us/ga/bibb/site-orthogeorgia-park/geometry/mod.rs",
