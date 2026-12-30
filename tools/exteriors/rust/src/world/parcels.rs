@@ -10,4 +10,5 @@ macro_rules! recipes {
 
 recipes! {
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
+    ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
 }
