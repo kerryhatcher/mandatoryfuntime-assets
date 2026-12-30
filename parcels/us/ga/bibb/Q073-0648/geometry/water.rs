@@ -1,0 +1,728 @@
+// Adapted from mandatoryfuntime 4efa165, copyright 2026 Kerry Hatcher (MIT).
+//! The artificial stream, its falls and fountain, and the reflecting pool.
+
+use std::sync::LazyLock;
+
+use super::{
+    from_line, seed,
+    stonework::{self, Rubble},
+    up,
+};
+use crate::*;
+
+/// Something that holds water: places on its two banks, in pairs from one end to the other, and the heights of its bed and its
+/// water. The four corners of two pairs must make a convex outline, as the ground is cut away between them.
+pub struct Basin {
+    banks: &'static [[[f32; 2]; 2]],
+    pub bed: f32,
+    pub water: f32,
+    /// Whether its sides are bare concrete, and no wall of rubble stands on them.
+    lined: bool,
+}
+
+impl Basin {
+    /// One bank, then the other one back.
+    pub fn outline(&self) -> Vec<[f32; 2]> {
+        wound(
+            self.banks
+                .iter()
+                .map(|pair| pair[0])
+                .chain(self.banks.iter().rev().map(|pair| pair[1]))
+                .collect(),
+        )
+    }
+
+    pub fn holds(&self, p: Vec2) -> bool {
+        contains(&self.outline(), p)
+    }
+
+    pub fn parts(&self) -> impl Iterator<Item = Vec<[f32; 2]>> {
+        self.banks
+            .windows(2)
+            .map(|w| wound(vec![w[0][0], w[1][0], w[1][1], w[0][1]]))
+    }
+}
+
+/// From the top of the slope down: the tank, the trough, the basin up to the stair, the one beyond it, the channel, the pool
+/// under the falls, and the reflecting pool at the foot of the lawn.
+pub static BASINS: [Basin; 7] = [
+    Basin {
+        banks: &[
+            [[-808.4, 421.7], [-809.0, 423.55]],
+            [[-814.3, 421.7], [-814.3, 423.55]],
+        ],
+        bed: 29.4,
+        water: 30.1,
+        lined: false,
+    },
+    Basin {
+        banks: &[
+            [[-808.4, 420.0], [-808.4, 421.7]],
+            [[-821.4, 420.0], [-821.4, 421.7]],
+        ],
+        bed: 29.1,
+        water: 29.35,
+        lined: false,
+    },
+    Basin {
+        banks: &[
+            [[-821.4, 420.0], [-821.4, 421.7]],
+            [[-821.9, 419.55], [-822.0, 421.75]],
+            [[-827.1, 419.55], [-827.1, 421.85]],
+        ],
+        bed: 28.3,
+        water: 28.7,
+        lined: false,
+    },
+    Basin {
+        banks: &[
+            [[-829.15, 419.6], [-829.15, 421.8]],
+            [[-833.9, 419.6], [-833.9, 421.6]],
+            [[-835.8, 419.25], [-837.4, 420.8]],
+        ],
+        bed: 28.3,
+        water: 28.55,
+        lined: false,
+    },
+    Basin {
+        banks: &[
+            [[-834.0, 418.45], [-834.1, 419.5]],
+            [[-835.4, 418.15], [-835.75, 419.25]],
+            [[-837.7, 418.5], [-837.45, 420.8]],
+            [[-840.0, 418.3], [-840.0, 420.2]],
+            [[-843.5, 417.9], [-845.3, 418.8]],
+            [[-846.0, 416.4], [-848.9, 416.9]],
+            [[-846.1, 416.2], [-848.8, 415.0]],
+        ],
+        bed: 27.15,
+        water: 27.38,
+        lined: false,
+    },
+    Basin {
+        banks: &[
+            [[-846.0, 416.0], [-848.5, 414.7]],
+            [[-844.2, 413.1], [-847.3, 412.9]],
+            [[-843.3, 412.3], [-846.0, 411.2]],
+            [[-841.7, 411.7], [-846.6, 410.3]],
+            [[-840.5, 410.7], [-846.4, 409.5]],
+            [[-840.3, 409.4], [-846.2, 408.6]],
+            [[-840.9, 407.8], [-846.1, 407.6]],
+            [[-842.2, 406.7], [-846.2, 406.7]],
+            [[-843.6, 406.2], [-846.5, 405.9]],
+            [[-845.3, 404.5], [-847.0, 405.3]],
+        ],
+        bed: 25.5,
+        water: 25.85,
+        lined: true,
+    },
+    Basin {
+        banks: &[
+            [[-818.4, 381.8], [-815.2, 378.0]],
+            [[-816.6, 384.0], [-813.5, 380.3]],
+            [[-815.0, 386.0], [-811.8, 382.3]],
+            [[-812.7, 388.3], [-810.0, 384.6]],
+            [[-811.2, 390.3], [-807.5, 386.7]],
+            [[-809.0, 392.0], [-806.0, 389.0]],
+            [[-807.4, 393.9], [-803.8, 391.4]],
+            [[-806.6, 394.2], [-804.2, 393.6]],
+        ],
+        bed: 22.5,
+        water: 22.95,
+        lined: true,
+    },
+];
+pub const PLUNGE: &Basin = &BASINS[5];
+pub const POOL: &Basin = &BASINS[6];
+
+/// The rubble walls round them: places with the height of the top there, and the height of the foot.
+pub const WALLS: &[Rubble] = &[
+    // On the side of the lawn: the trough, the basin, and the one beyond the stair.
+    Rubble(
+        &[
+            [-808.2, 420.0, 30.0],
+            [-821.4, 420.0, 29.8],
+            [-821.9, 419.55, 29.5],
+            [-827.1, 419.6, 29.4],
+        ],
+        26.8,
+    ),
+    Rubble(
+        &[
+            [-829.15, 419.6, 29.3],
+            [-833.9, 419.55, 29.1],
+            [-835.8, 419.2, 29.0],
+        ],
+        26.2,
+    ),
+    // On the side of the avenue.
+    Rubble(
+        &[
+            [-827.1, 421.85, 30.1],
+            [-822.0, 421.75, 30.0],
+            [-814.5, 421.7, 30.2],
+        ],
+        28.1,
+    ),
+    Rubble(
+        &[
+            [-832.3, 421.85, 29.9],
+            [-836.0, 421.05, 29.3],
+            [-840.0, 420.05, 29.0],
+            [-845.3, 418.85, 28.8],
+            [-848.95, 416.95, 28.4],
+            [-849.0, 414.9, 27.6],
+        ],
+        26.6,
+    ),
+    // The tank.
+    Rubble(
+        &[
+            [-808.2, 420.0, 30.1],
+            [-808.3, 421.7, 30.7],
+            [-809.0, 423.6, 31.1],
+            [-814.35, 423.6, 31.1],
+            [-814.35, 421.7, 30.7],
+            [-808.3, 421.7, 30.7],
+        ],
+        28.7,
+    ),
+    // The low row of single stones on the north side of the channel.
+    Rubble(
+        &[
+            [-833.75, 419.5, 28.6],
+            [-833.8, 418.3, 27.9],
+            [-835.4, 417.95, 27.9],
+            [-837.7, 418.35, 27.85],
+            [-840.0, 418.35, 27.75],
+            [-843.5, 417.85, 27.75],
+            [-845.95, 416.3, 27.7],
+        ],
+        26.0,
+    ),
+];
+
+/// The pool with the fountain, where the stream turns.
+/// On the flat: the pool with the fountain, whose arm ends at the footbridge, and the hole between the deck and the slab under the magnolias.
+pub static LOWER: [Basin; 2] = [
+    Basin {
+        banks: &[
+            [[-863.5, 387.6], [-863.4, 389.1]],
+            [[-862.6, 386.8], [-861.4, 390.4]],
+            [[-860.7, 386.6], [-859.6, 389.7]],
+            [[-859.3, 387.7], [-858.4, 389.4]],
+            [[-857.6, 388.1], [-857.0, 389.6]],
+            [[-856.1, 388.6], [-854.95, 389.7]],
+        ],
+        bed: 25.1,
+        water: 25.5,
+        lined: true,
+    },
+    Basin {
+        banks: &[
+            [[-823.35, 377.75], [-823.1, 378.95]],
+            [[-818.8, 378.4], [-819.6, 379.35]],
+        ],
+        bed: 22.9,
+        water: 23.15,
+        lined: true,
+    },
+];
+
+pub fn all() -> impl Iterator<Item = &'static Basin> {
+    BASINS.iter().chain(&LOWER)
+}
+
+const FOUNTAIN: Vec2 = vec2(-861.2, 388.4);
+/// The stretches of the stream, from its source down, and how wide each is.
+const STREAM: &[(&[Vec2], f32)] = &[
+    (
+        &[
+            vec2(-848.2, 402.6),
+            vec2(-850.5, 400.3),
+            vec2(-852.6, 398.8),
+            vec2(-854.6, 397.6),
+            vec2(-857.3, 397.9),
+            vec2(-859.1, 397.7),
+            vec2(-859.9, 396.0),
+            vec2(-860.5, 394.0),
+            vec2(-860.6, 392.0),
+            vec2(-860.5, 390.1),
+        ],
+        1.2,
+    ),
+    (
+        &[
+            vec2(-853.9, 387.6),
+            vec2(-852.8, 386.5),
+            vec2(-851.2, 385.0),
+            vec2(-849.3, 383.5),
+            vec2(-846.6, 382.3),
+            vec2(-844.3, 381.3),
+            vec2(-841.5, 380.2),
+            vec2(-838.0, 378.9),
+            vec2(-833.0, 378.3),
+            vec2(-825.8, 378.2),
+        ],
+        1.7,
+    ),
+];
+
+/// A stretch of the stream in short pieces: places along its middle with the height of the water, and how wide it is.
+type Run = (Vec<(Vec2, f32)>, f32);
+
+/// The channel of the stream, sunk into the lawn. The water never climbs.
+static CHANNEL: LazyLock<Vec<Run>> = LazyLock::new(|| {
+    let run = |line: &[Vec2], wide: f32| {
+        let pieces = outdoors::pieces(line, 1.2);
+        let mut level = f32::MAX;
+        let mut at = |p: Vec2| {
+            level = level.min(map::ground(p) - 0.15);
+            (p, level)
+        };
+        let mut places = vec![at(pieces[0].0)];
+        places.extend(pieces.iter().map(|piece| at(piece.1)));
+        (places, wide)
+    };
+    STREAM.iter().map(|(line, wide)| run(line, *wide)).collect()
+});
+
+/// The pieces of a stretch: the outline, the bed, and the water at both ends.
+fn dug((places, wide): &Run) -> Vec<(Vec<[f32; 2]>, f32, [f32; 2])> {
+    let line: Vec<Vec2> = places.iter().map(|place| place.0).collect();
+    let levels = places.windows(2).map(|w| [w[0].1, w[1].1]);
+    rough::ribbon(&line, *wide)
+        .into_iter()
+        .zip(levels)
+        .map(|((_, plan), ends)| (plan, ends[1] - 0.2, ends))
+        .collect()
+}
+
+/// The falls: the ends of the lip, the way the water goes, and the heights of the lip and of the water below.
+const FALLS: [(Vec2, Vec2, Vec2, [f32; 2]); 4] = [
+    (
+        vec2(-848.5, 414.85),
+        vec2(-846.2, 416.05),
+        vec2(0.46, -0.89),
+        [27.4, 25.85],
+    ),
+    (
+        vec2(-835.9, 419.4),
+        vec2(-837.25, 420.7),
+        vec2(-0.69, -0.72),
+        [28.58, 27.38],
+    ),
+    (
+        vec2(-821.45, 420.3),
+        vec2(-821.45, 421.4),
+        vec2(-1.0, 0.0),
+        [29.36, 28.7],
+    ),
+    (
+        vec2(-812.3, 421.45),
+        vec2(-810.9, 421.45),
+        vec2(0.0, -1.0),
+        [30.72, 29.35],
+    ),
+];
+
+pub fn near(p: Vec2, margin: f32) -> bool {
+    all().any(|basin| basin.holds(p))
+        || STREAM
+            .iter()
+            .any(|(line, wide)| from_line(p, line) < wide / 2.0 + margin)
+}
+
+/// The ground that is cut away.
+pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
+    let stream = CHANNEL
+        .iter()
+        .flat_map(dug)
+        .map(|(plan, bed, _)| (wound(plan), bed));
+    all()
+        .flat_map(|basin| basin.parts().map(|part| (part, basin.bed)))
+        .chain(stream)
+        .collect()
+}
+
+pub fn build(m: &mut Model) {
+    // The stream's channel of concrete: its bed, and a low side along each bank.
+    for (plan, bed, _) in CHANNEL.iter().flat_map(dug) {
+        let [a, b, c, d] = [0, 1, 2, 3].map(|i| Vec2::from(plan[i]));
+        for (from, to) in [(a, b), (d, c)] {
+            m.show(
+                Mat::RealConcrete,
+                Model::band(from, to, 0.16),
+                bed - 0.1,
+                map::ground(from).min(map::ground(to)) - 0.01,
+            );
+        }
+        m.floor(plan, bed, 0.1, Mat::RealConcrete, Mat::RealConcrete);
+    }
+    for (i, basin) in all().enumerate() {
+        m.group(basin_id(i));
+        m.floor(
+            basin.outline(),
+            basin.bed,
+            0.1,
+            Mat::RealConcrete,
+            Mat::RealConcrete,
+        );
+        if !basin.lined {
+            continue;
+        }
+        let banks = [0, 1].map(|side| {
+            basin
+                .banks
+                .iter()
+                .map(|pair| Vec2::from(pair[side]))
+                .collect::<Vec<_>>()
+        });
+        let ends = [basin.banks[0], basin.banks[basin.banks.len() - 1]]
+            .map(|pair| pair.map(Vec2::from).to_vec());
+        for (a, b) in banks
+            .iter()
+            .chain(&ends)
+            .flat_map(|line| outdoors::pieces(line, 0.8))
+        {
+            let ground = map::ground(a).min(map::ground(b));
+            m.show(
+                Mat::RealConcrete,
+                Model::band(a, b, 0.24),
+                basin.bed - 0.1,
+                (ground - 0.02).max(basin.water + 0.06),
+            );
+        }
+    }
+}
+
+/// The pale concrete walk along the west side of the reflecting pool.
+pub(super) const WEST_POOL_WALK: &[Vec2] = &[
+    vec2(-820.2, 382.4),
+    vec2(-811.6, 392.4),
+    vec2(-809.8, 395.0),
+];
+pub(super) const WEST_POOL_WIDE: f32 = 2.5;
+
+pub fn paint(s: &mut Scene, tile: IVec2) {
+    // The pale walks along both sides of the pool, and round its south end.
+    s.lay_real(
+        tile,
+        Mat::RealConcrete,
+        super::PLAIN,
+        WEST_POOL_WALK,
+        WEST_POOL_WIDE,
+        2,
+    );
+    s.lay_real(
+        tile,
+        Mat::RealConcrete,
+        super::PLAIN,
+        &[
+            vec2(-813.6, 377.3),
+            vec2(-801.9, 390.8),
+            vec2(-801.7, 392.4),
+            vec2(-802.7, 394.3),
+            vec2(-805.5, 395.6),
+            vec2(-811.0, 395.8),
+        ],
+        2.3,
+        2,
+    );
+    // The lip of the channel is concrete, and shows along both sides.
+    for (line, wide) in STREAM {
+        s.lay_real(tile, Mat::RealConcrete, WET, line, wide + 0.4, 4);
+    }
+}
+
+/// Concrete that is always wet: dark, with moss.
+const WET: [f32; 3] = [0.5, 0.52, 0.42];
+
+/// What the shader has to know at a corner of the water: how far down the stream it is and how far across, and how lively the water is there.
+fn flow([along, across]: [f32; 2], swift: f32) -> LinearRgba {
+    LinearRgba::new(along, across, swift, 1.0)
+}
+
+/// The surface of a basin, which is lively under the falls and calm at the other end.
+fn surface(s: &mut Scene, basin: &Basin) {
+    let middle: Vec<Vec2> = basin
+        .banks
+        .iter()
+        .map(|[a, b]| (Vec2::from(*a) + Vec2::from(*b)) / 2.0)
+        .collect();
+    let batch = s.mat(Mat::RealWater);
+    batch.tint(LinearRgba::WHITE);
+    // In small pieces, as each corner says how lively it is.
+    for w in basin.banks.windows(2) {
+        let [[a, b], [c, d]] = [w[0].map(Vec2::from), w[1].map(Vec2::from)];
+        let steps = (a.distance(c).max(b.distance(d)) / 0.8).ceil() as usize;
+        for (i, k) in (0..steps).flat_map(|i| (0..3).map(move |k| (i, k))) {
+            let at = |i: usize, k: usize| {
+                let p = a
+                    .lerp(c, i as f32 / steps as f32)
+                    .lerp(b.lerp(d, i as f32 / steps as f32), k as f32 / 3.0);
+                Vec3::new(p.x, basin.water, p.y)
+            };
+            batch.quad(
+                [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)],
+                Vec3::Y,
+            );
+        }
+    }
+    batch.tint_by(|p| {
+        let at = Vec2::new(p.x, p.z);
+        let fall = FALLS
+            .iter()
+            .filter(|fall| (fall.3[1] - basin.water).abs() < 0.05)
+            .map(|fall| at.distance((fall.0 + fall.1) / 2.0))
+            .fold(f32::MAX, f32::min);
+        flow(
+            rough::along(&middle, at),
+            0.55 + 1.7 * (1.0 - fall / 2.6).max(0.0),
+        )
+    });
+}
+
+pub fn draw(s: &mut Scene) {
+    for (i, basin) in all().enumerate() {
+        s.group(basin_id(i));
+        surface(s, basin);
+    }
+    s.group("stream");
+    for (run, (line, _)) in CHANNEL.iter().zip(STREAM) {
+        let batch = s.mat(Mat::RealWater);
+        batch.tint(LinearRgba::WHITE);
+        for (plan, _, [from, to]) in dug(run) {
+            let at = |i: usize, y: f32| Vec3::new(plan[i][0], y, plan[i][1]);
+            let normal = (at(1, to) - at(0, from))
+                .cross(at(3, from) - at(0, from))
+                .normalize();
+            batch.quad(
+                [at(3, from), at(2, to), at(1, to), at(0, from)],
+                if normal.y < 0.0 { -normal } else { normal },
+            );
+        }
+        batch.tint_by(|p| flow(rough::along(line, Vec2::new(p.x, p.z)), 1.25));
+    }
+    s.group("bank-rocks");
+    // Rocks along the banks. There is a gap at the bridge, whose walls stand there.
+    for (line, wide) in STREAM {
+        for w in line.windows(2) {
+            let (along, length) = ((w[1] - w[0]).normalize(), w[0].distance(w[1]));
+            let count = (length / 0.75).ceil() as usize;
+            for (i, side) in (0..count).flat_map(|i| [(i, -1.0), (i, 1.0)]) {
+                let p = w[0]
+                    + along * (i as f32 + s.random()) * length / count as f32
+                    + along.perp() * side * (wide / 2.0 + 0.12);
+                let size = 0.24 + 0.18 * s.random();
+                stonework::rock(s, p, size);
+            }
+        }
+    }
+    for pool in [LOWER[0].outline(), PLUNGE.outline()] {
+        for i in 0..pool.len() {
+            let (a, b) = (Vec2::from(pool[i]), Vec2::from(pool[(i + 1) % pool.len()]));
+            let count = (a.distance(b) / 0.7).ceil() as usize;
+            for k in 0..count {
+                let p = a.lerp(b, (k as f32 + 0.5) / count as f32);
+                if STREAM
+                    .iter()
+                    .all(|(line, wide)| from_line(p, line) > wide / 2.0)
+                {
+                    let size = 0.28 + 0.16 * s.random();
+                    stonework::rock(s, p, size);
+                }
+            }
+        }
+    }
+
+    for (i, (a, b, way, [lip, foot])) in FALLS.into_iter().enumerate() {
+        s.group(format!("waterfall-{:02}", i + 1));
+        let (right, long, drop) = ((b - a).normalize(), a.distance(b), lip - foot);
+        let middle = (a + b) / 2.0;
+        let place = |p: Vec2, y: f32| Vec3::new(p.x, foot + y, p.y);
+        let level = Vec3::new(right.x, 0.0, right.y);
+        // The dark wall with a ledge that stands out, water over it in streaks, and foam at its foot.
+        s.real(Mat::RealRock, [0.45, 0.45, 0.4], Vec2::X, |batch| {
+            batch.block(
+                place(middle, drop / 2.0 - 0.3),
+                level,
+                Vec3::new(long + 0.3, drop + 0.56, 0.4),
+            )
+        });
+        if i < 2 {
+            let seed = seed(s);
+            s.real(Mat::RealRock, stonework::STONES[4], Vec2::X, |batch| {
+                batch.block(
+                    place(middle + way * 0.06, drop - 0.08),
+                    level,
+                    Vec3::new(long + 0.4, 0.1, 0.44),
+                )
+            });
+            stonework::boulder(
+                s,
+                place(a - right * 0.2, drop - 0.1),
+                0.26 + (seed % 7) as f32 * 0.01,
+            );
+        }
+        // The water bends over the lip and falls away from it in a curve. Two sheets, one behind the other.
+        for (behind, wide) in [(0.0, 1.0), (0.05, 0.88)] {
+            const PARTS: usize = 8;
+            let edge = |k: usize, end: f32| {
+                let t = k as f32 / PARTS as f32;
+                let out = 0.2 - behind + (0.1 + 0.16 * drop.sqrt()) * t.sqrt();
+                let p = middle + right * end * long / 2.0 * wide + way * out;
+                place(p, drop * (1.0 - t * t) + 0.012)
+            };
+            let normal = |k: usize| {
+                let down = edge((k + 1).min(PARTS), 0.0) - edge(k.saturating_sub(1), 0.0);
+                let n = level.cross(down).normalize();
+                if n.dot(Vec3::new(way.x, 0.3, way.y)) < 0.0 {
+                    -n
+                } else {
+                    n
+                }
+            };
+            let corners =
+                (0..=PARTS).flat_map(|k| [-1.0, 1.0].map(|end| (edge(k, end), normal(k))));
+            // Seen from both sides.
+            let faces = (0..PARTS as u32)
+                .flat_map(|k| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|i| k * 2 + i));
+            s.mat(Mat::RealFall).net(corners, faces);
+        }
+        // Foam where it lands.
+        for _ in 0..(long * 14.0) as usize {
+            let p = a.lerp(b, s.random()) + way * (0.36 + 0.16 * drop.sqrt() + 0.24 * s.random());
+            let size = 0.03 + 0.07 * s.random();
+            s.tinted(0xDDE5E8, |batch| {
+                batch.tuft(place(p, 0.0), Vec3::new(size * 1.5, size * 0.6, size * 1.5))
+            });
+        }
+        if i < 2 {
+            for end in [a - right * 0.3, b + right * 0.3] {
+                for k in 0..4 {
+                    stonework::boulder(
+                        s,
+                        place(end - way * (k as f32 * 0.14 - 0.35), 0.1 + k as f32 * 0.3),
+                        0.34,
+                    );
+                }
+            }
+        }
+    }
+    s.group("pool-rocks");
+    // Boulders in the pool under the falls, and a stone in the channel.
+    for (x, z, size) in [
+        (-845.3, 407.6, 0.4),
+        (-844.6, 410.4, 0.34),
+        (-846.0, 412.9, 0.42),
+    ] {
+        stonework::boulder(s, Vec3::new(x, PLUNGE.bed + 0.25, z), size);
+    }
+    stonework::boulder(s, Vec3::new(-842.4, 27.3, 419.0), 0.3);
+    // The great flat stone at the corner of the tank.
+    s.real(Mat::RealRock, stonework::STONES[1], Vec2::X, |batch| {
+        rough::stone(
+            batch,
+            Vec3::new(-809.4, 31.2, 423.4),
+            Vec3::new(0.95, 0.15, 0.62),
+            11,
+        )
+    });
+    s.group("pipe");
+    // The pipe along the middle of the tank.
+    s.mat(Mat::Steel).block(
+        Vec3::new(-811.6, 30.25, 422.7),
+        Vec3::X,
+        Vec3::new(5.0, 0.07, 0.07),
+    );
+
+    s.group("reflecting-pool");
+    // The stones of the rim of the reflecting pool, which waves on both sides.
+    let rim = |pair: usize| {
+        POOL.banks
+            .iter()
+            .map(|banks| Vec2::from(banks[pair]))
+            .collect::<Vec<_>>()
+    };
+    let ends =
+        [POOL.banks[0], POOL.banks[POOL.banks.len() - 1]].map(|pair| pair.map(Vec2::from).to_vec());
+    for (a, b) in [rim(0), rim(1)]
+        .iter()
+        .chain(&ends)
+        .flat_map(|line| outdoors::pieces(line, 0.6))
+    {
+        let (along, middle) = ((b - a).normalize(), (a + b) / 2.0);
+        let light = 1.35 + 0.5 * s.random();
+        let top = POOL.water + 0.3 + 0.05 * s.random();
+        s.real(
+            Mat::RealRock,
+            [light * 1.2, light, light * 0.78],
+            Vec2::X,
+            |batch| {
+                batch.block(
+                    Vec3::new(middle.x, top - 0.2, middle.y),
+                    Vec3::new(along.x, 0.0, along.y),
+                    Vec3::new(a.distance(b) * 0.96, 0.4, 0.42),
+                )
+            },
+        );
+    }
+    s.group("east-kerb");
+    // The low kerb along the walk east of it.
+    for (a, b) in outdoors::pieces(
+        &[
+            vec2(-813.2, 376.2),
+            vec2(-807.4, 382.9),
+            vec2(-801.6, 389.6),
+        ],
+        1.2,
+    ) {
+        let (from, to) = (up(a, 0.06), up(b, 0.06));
+        let slope = (to - from).normalize();
+        s.mat(Mat::Stone).tilted_block(
+            (from + to) / 2.0,
+            slope,
+            (Vec3::Y - slope * slope.y).normalize(),
+            Vec3::new(from.distance(to), 0.22, 0.2),
+        );
+    }
+
+    s.group("fountain");
+    // The fountain on its pile of dark rocks.
+    for i in 0..9u32 {
+        let turn = Vec2::from_angle(i as f32 * 0.9) * if i < 6 { 0.55 } else { 0.25 };
+        s.real(Mat::RealRock, stonework::STONES[2], Vec2::X, |batch| {
+            rough::stone(
+                batch,
+                Vec3::new(
+                    FOUNTAIN.x + turn.x,
+                    LOWER[0].bed + if i < 6 { 0.35 } else { 0.72 },
+                    FOUNTAIN.y + turn.y,
+                ),
+                Vec3::new(0.48, 0.4, 0.44),
+                i + 60,
+            )
+        });
+    }
+    s.tinted(0xE4ECEE, |batch| {
+        for i in 0..6 {
+            batch.tuft(
+                up(FOUNTAIN, 0.95 + i as f32 * 0.2),
+                Vec3::new(0.05 + i as f32 * 0.012, 0.13, 0.05 + i as f32 * 0.012),
+            );
+        }
+        for i in 0..10 {
+            let way = Vec2::from_angle(i as f32 * 0.63);
+            batch.tuft(up(FOUNTAIN + way * 0.22, 1.7), Vec3::splat(0.05));
+            batch.tuft(up(FOUNTAIN + way * 0.4, 1.3), Vec3::splat(0.045));
+        }
+    });
+}
+
+fn basin_id(i: usize) -> String {
+    match i {
+        6 => "reflecting-pool".into(),
+        7 => "fountain-pool".into(),
+        _ => format!("basin-{:02}", i + 1),
+    }
+}

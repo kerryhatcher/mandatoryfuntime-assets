@@ -1,0 +1,14 @@
+[package]
+name = "mft-movement"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+description = "Renderer-independent first-person ground and flight controls"
+repository = "https://github.com/kerryhatcher/mandatoryfuntime-assets"
+license = "MIT"
+
+[lints]
+workspace = true
+
+[dependencies]
+glam = "0.33"

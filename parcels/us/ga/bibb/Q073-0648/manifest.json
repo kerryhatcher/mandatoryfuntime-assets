@@ -1,0 +1,19 @@
+{
+  "id": "us/ga/bibb/Q073-0648",
+  "name": "Washington Park, Macon, Georgia",
+  "version": "0.1.0",
+  "snapshot_utc": "2026-12-29T00:00:00.000Z",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "game_grid": "data/ground/1m/x-1000_z0.bin",
+  "game_grid_sha256": "7959f67b7f30344cb994d98604a92ea011f67334ff702273d7a7dc6c0d121838",
+  "crop_sha256": "907710611b85b2aaf11e174c6ba6b13cf9d82fb719246337fa1359caa98f6996",
+  "ground_y_m": -0.05,
+  "bridge_game_xz": [[-855.45,387.85],[-854,389.05]],
+  "bridge_wall_height_m": 0.4,
+  "bridge_wall_offset_m": 0.92,
+  "origin_game_xz": [-840,400],
+  "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
+  "boundary": "Macon-Bibb County parcel Q0730648, retrieved 2026-12-25",
+  "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)"
+}

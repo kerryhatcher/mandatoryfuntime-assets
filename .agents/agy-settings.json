@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp(mft-preview/list_feedback)",
+      "mcp(mft-preview/get_feedback)",
+      "command(just preview --check)",
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "command(gh issue list)",
+      "command(gh issue view)",
+      "command(hc templates)",
+      "command(hc ls)"
+    ],
+    "ask": [
+      "command(gh issue create)",
+      "command(hc run)",
+      "command(hc send)"
+    ]
+  }
+}

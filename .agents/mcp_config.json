@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "mft-preview": {
+      "serverUrl": "http://127.0.0.1:7880/mcp"
+    }
+  }
+}

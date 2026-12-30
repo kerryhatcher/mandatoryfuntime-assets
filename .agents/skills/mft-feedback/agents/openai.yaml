@@ -1,0 +1,4 @@
+interface:
+  display_name: "MFT Preview Feedback"
+  short_description: "Research and plan changes from preview screenshots"
+  default_prompt: "Use $mft-feedback to investigate my latest preview report, ask clarifying questions and plan a handoff."

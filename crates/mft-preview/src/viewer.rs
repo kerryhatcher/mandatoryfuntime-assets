@@ -1,0 +1,1023 @@
+use crate::navigation::{Command, Request, Route};
+use crate::{
+    Source,
+    models::{self, Item},
+};
+use mft_movement::{Controller, Input, Vec2 as Motion, Vec3 as Point};
+use std::{
+    collections::HashSet,
+    sync::mpsc,
+    thread,
+    time::{Duration, Instant},
+};
+use three_d::{
+    AmbientLight, AxisAlignedBoundingBox as Bounds, Camera, ClearState, ColorMaterial, Context,
+    CpuMesh, DirectionalLight, FrameInput, FrameInputGenerator, GUI, Gm, InnerSpace, InstancedMesh,
+    Instances, Mat4, Model, PhysicalMaterial, Srgba, SurfaceSettings, Vec3, WindowedContext,
+    degrees, egui, vec3,
+};
+use winit::{
+    event::{
+        ElementState as State, Event, MouseButton, MouseScrollDelta, VirtualKeyCode as Key,
+        WindowEvent,
+    },
+    event_loop::{ControlFlow, EventLoop},
+    window::{Window, WindowBuilder},
+};
+
+const VERTICAL_FOV: f32 = 55.;
+const NEAR: f32 = 0.01;
+const FAR: f32 = 5000.;
+
+struct Part {
+    water: bool,
+    alternate: PhysicalMaterial,
+}
+struct World {
+    parts: Vec<Vec<Part>>,
+    textures: bool,
+    items: Vec<Item>,
+    models: Vec<Model<PhysicalMaterial>>,
+    bounds: Bounds,
+    grid: Gm<InstancedMesh, ColorMaterial>,
+}
+
+impl World {
+    fn new(gl: &Context, items: Vec<Item>) -> anyhow::Result<Self> {
+        let mut bounds = Bounds::EMPTY;
+        let mut models = Vec::new();
+        let mut parts = Vec::new();
+        for item in &items {
+            bounds.expand_with_aabb(item.bounds);
+            let model = Model::<PhysicalMaterial>::new(gl, &item.cpu)?;
+            // Model::new uploads triangle primitives in CPU order.
+            parts.push(
+                item.cpu
+                    .geometries
+                    .iter()
+                    .filter(|p| matches!(p.geometry, three_d::CpuGeometry::Triangles(_)))
+                    .zip(model.iter())
+                    .map(|(cpu, gpu)| Part {
+                        water: cpu.name == "mft-water",
+                        alternate: PhysicalMaterial {
+                            albedo_texture: None,
+                            normal_texture: None,
+                            emissive_texture: None,
+                            occlusion_texture: None,
+                            metallic_roughness_texture: None,
+                            ..gpu.material.clone()
+                        },
+                    })
+                    .collect(),
+            );
+            models.push(model);
+        }
+        let spacing = if bounds.size().magnitude() > 35. {
+            5.
+        } else {
+            1.
+        };
+        let mut lines = Instances::default();
+        for i in -32_i16..=32 {
+            let d = spacing * f32::from(i);
+            for (p, size) in [
+                (vec3(d, -0.012, 0.), vec3(0.004, 0.002, 32.)),
+                (vec3(0., -0.012, d), vec3(32., 0.002, 0.004)),
+            ] {
+                lines.transformations.push(
+                    Mat4::from_translation(p + vec3(bounds.center().x, 0., bounds.center().z))
+                        * Mat4::from_nonuniform_scale(size.x * spacing, size.y, size.z * spacing),
+                );
+            }
+        }
+        let grid = Gm::new(
+            InstancedMesh::new(gl, &lines, &CpuMesh::cube()),
+            ColorMaterial {
+                color: Srgba::new_opaque(62, 76, 90),
+                ..Default::default()
+            },
+        );
+        Ok(Self {
+            items,
+            models,
+            parts,
+            textures: true,
+            bounds,
+            grid,
+        })
+    }
+
+    fn textures(&mut self, enabled: bool) {
+        if enabled != self.textures {
+            for (model, parts) in self.models.iter_mut().zip(&mut self.parts) {
+                for (gpu, part) in model.iter_mut().zip(parts) {
+                    std::mem::swap(&mut gpu.material, &mut part.alternate);
+                }
+            }
+            self.textures = enabled;
+        }
+    }
+
+    fn floor(&self, x: f32, z: f32, only: Option<usize>) -> f32 {
+        self.items
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| only.is_none_or(|index| index == *i))
+            .map(|(_, item)| item.floor(x, z))
+            .fold(0., f32::max)
+    }
+}
+
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent grid, HUD, visibility and pointer switches"
+)]
+struct View {
+    player: Controller,
+    route: Option<Route>,
+    context: serde_json::Value,
+    pending: bool,
+    textures: bool,
+    water: bool,
+    saving: Option<crate::feedback::Pending>,
+    diagnostics: crate::diagnostics::Recorder,
+    draft: Option<crate::feedback::Draft>,
+    logs: Option<crate::session::LogPanel>,
+    scroll: f32,
+    selected: Option<usize>,
+    isolated: bool,
+    grid: bool,
+    hud: bool,
+    custom_frame: bool,
+    resize_offset: Option<Motion>,
+    keys: HashSet<Key>,
+    dragging: bool,
+    delta: Motion,
+    cursor: Option<Motion>,
+}
+
+fn point(v: Vec3) -> Point {
+    Point::new(v.x, v.y, v.z)
+}
+fn vector(v: Point) -> Vec3 {
+    vec3(v.x, v.y, v.z)
+}
+
+impl View {
+    fn new(world: &World, custom_frame: bool, context: serde_json::Value) -> Self {
+        let mut view = Self {
+            route: None,
+            player: Controller::new(Point::ZERO),
+            context,
+            pending: false,
+            textures: true,
+            water: true,
+            saving: None,
+            diagnostics: crate::diagnostics::Recorder::new(),
+            draft: None,
+            logs: None,
+            scroll: 0.,
+            selected: None,
+            isolated: false,
+            grid: false,
+            hud: true,
+            custom_frame,
+            resize_offset: None,
+            keys: HashSet::new(),
+            dragging: false,
+            delta: Motion::ZERO,
+            cursor: None,
+        };
+        view.frame(world, None);
+        view
+    }
+
+    fn frame(&mut self, world: &World, index: Option<usize>) {
+        self.selected = index;
+        if index.is_none() {
+            self.isolated = false;
+        }
+        let bounds = index.map_or(world.bounds, |i| world.items[i].bounds);
+        self.player = Controller::new(Point::ZERO);
+        self.player.toggle_flight();
+        self.player.yaw = std::f32::consts::FRAC_PI_4;
+        self.player.pitch = -(1_f32 / 3_f32.sqrt()).asin();
+        let target = point(bounds.center());
+        let distance = (bounds.size().magnitude() * 0.92).max(0.05);
+        self.player.feet = target
+            - self.player.direction() * distance
+            - Point::Y * self.player.settings.eye_height;
+        self.scroll = 0.;
+        self.delta = Motion::ZERO;
+    }
+
+    fn only(&self) -> Option<usize> {
+        self.selected.filter(|_| self.isolated)
+    }
+
+    fn press(&mut self, key: Key, world: &World, now: Duration) {
+        match key {
+            Key::Home | Key::Tab | Key::I => {
+                self.cancel_route("reframe");
+                let index = match key {
+                    Key::Home => None,
+                    Key::Tab => Some(self.selected.map_or(0, |i| (i + 1) % world.items.len())),
+                    _ => {
+                        self.isolated = !self.isolated;
+                        Some(self.selected.unwrap_or(0))
+                    }
+                };
+                self.frame(world, index);
+            }
+            Key::F => {
+                self.cancel_route("flight key");
+                if self.player.tap_flight(now) {
+                    log::info!("Travel mode {:?}", self.player.mode());
+                }
+            }
+            Key::Key1 | Key::Numpad1 => self.textures = !self.textures,
+            Key::Key2 | Key::Numpad2 => self.water = !self.water,
+            Key::G => self.grid = !self.grid,
+            Key::H => self.hud = !self.hud,
+            _ => {}
+        }
+    }
+
+    fn cancel_route(&mut self, reason: &str) {
+        if self.route.take().is_some() {
+            log::info!("Path stopped ({reason})");
+        }
+    }
+
+    fn agent_request(&mut self, world: &World, cmd: Command) -> anyhow::Result<serde_json::Value> {
+        let offset = match world.items.as_slice() {
+            [item] => point(item.shift),
+            _ => Point::ZERO,
+        };
+        let only = self.only();
+        let floor = |x, z| world.floor(x, z, only);
+        let editing = self.pending || self.draft.is_some();
+        if matches!(cmd, Command::Teleport(_) | Command::Follow(_)) {
+            anyhow::ensure!(self.logs.is_none(), "Log search is open");
+            anyhow::ensure!(!editing, "Feedback editor is active");
+            anyhow::ensure!(!self.manual_input(), "Manual input is active");
+        }
+        match cmd {
+            Command::State => {}
+            Command::Stop => self.cancel_route("MCP"),
+            Command::Teleport(target) => {
+                target.apply(&mut self.player, offset, &floor)?;
+                self.cancel_route("teleport");
+                log::info!("Teleported to {}", self.pose(world));
+            }
+            Command::Follow(path) => {
+                let route = Route::start(path, &mut self.player, offset, &floor)?;
+                self.cancel_route("replacement");
+                self.route = Some(route);
+            }
+        }
+        Ok(serde_json::json!({
+            "scene": self.context, "camera": self.camera_record(world),
+            "selected_index": self.selected,"isolated":self.isolated,
+            "display":self.display(world),"saving":self.saving.is_some(),"logs_open":self.logs.is_some(),"feedback_open":editing,"path": self.route.as_ref().map(Route::status),
+            "bounds_m": [ (point(world.bounds.min())-offset).to_array(), (point(world.bounds.max())-offset).to_array() ]
+        }))
+    }
+
+    fn manual_input(&self) -> bool {
+        self.dragging
+            || self.scroll != 0.
+            || self.delta != Motion::ZERO
+            || self.keys.iter().any(|k| {
+                matches!(
+                    k,
+                    Key::W
+                        | Key::A
+                        | Key::S
+                        | Key::D
+                        | Key::Space
+                        | Key::C
+                        | Key::Left
+                        | Key::Right
+                        | Key::Up
+                        | Key::Down
+                )
+            })
+    }
+
+    fn advance_route(&mut self, world: &World, dt: f32) -> bool {
+        if self.manual_input() {
+            self.cancel_route("manual input");
+        }
+        let only = self.only();
+        let Some(route) = &mut self.route else {
+            return false;
+        };
+        if route.advance(&mut self.player, dt, &|x, z| world.floor(x, z, only)) {
+            self.route = None;
+            log::info!("Path completed at {}", self.pose(world));
+        }
+        true
+    }
+
+    fn update(&mut self, world: &World, dt: f32) -> (Vec3, Vec3) {
+        if self.advance_route(world, dt) {
+            let eye = self.player.eye();
+            return (vector(eye), vector(eye + self.player.direction()));
+        }
+        let down = |key| f32::from(u8::from(self.keys.contains(&key)));
+        let input = Input {
+            forward: down(Key::W) - down(Key::S),
+            right: down(Key::D) - down(Key::A),
+            up: down(Key::Space) - down(Key::C),
+            fast: self.keys.contains(&Key::LShift) || self.keys.contains(&Key::RShift),
+            turn: Motion::new(
+                down(Key::Left) - down(Key::Right),
+                down(Key::Up) - down(Key::Down),
+            ),
+            mouse: std::mem::take(&mut self.delta),
+        };
+        let only = self.only();
+        let clearance = if self.player.mode() == mft_movement::Mode::Flying {
+            self.player.settings.eye_height - 0.04
+        } else {
+            0.
+        };
+        let ground = |x, z| world.floor(x, z, only) - clearance;
+        self.player.step(input, dt, ground);
+        let dir = self.player.direction();
+        if self.scroll != 0. {
+            let stride = if self.player.mode() == mft_movement::Mode::Flying {
+                dir
+            } else {
+                (dir * Point::new(1., 0., 1.)).normalize_or_zero()
+            };
+            self.player.feet += stride * std::mem::take(&mut self.scroll);
+            self.player.step(Input::default(), 0., ground);
+        }
+        let eye = self.player.eye();
+        (vector(eye), vector(eye + dir))
+    }
+
+    fn display(&self, world: &World) -> serde_json::Value {
+        serde_json::json!({"textures":self.textures,"water":self.water,"water_parts":world.parts.iter().flatten().filter(|p|p.water).count()})
+    }
+
+    fn finish_save(&mut self, status: &mut String) {
+        let Some(job) = self.saving.take() else {
+            return;
+        };
+        match job.join() {
+            Ok((_, Ok(id))) => {
+                log::info!("Saved feedback {id}");
+                *status = format!("Saved {id} · $mft-feedback");
+            }
+            Ok((mut draft, Err(err))) => {
+                log::error!("Feedback save failed: {err:#}");
+                draft.failed(&err);
+                self.draft = Some(draft);
+                self.logs = None;
+                self.keys.clear();
+                self.dragging = false;
+                self.cancel_route("save error");
+                *status = "Save failed".into();
+            }
+            Err(_) => {
+                log::error!("Feedback worker panicked");
+                *status = "Save failed".into();
+            }
+        }
+    }
+
+    fn draw(
+        &mut self,
+        world: &mut World,
+        frame: &mut FrameInput,
+        gui: &mut GUI,
+        status: &mut String,
+    ) {
+        let start = Instant::now();
+        if self
+            .saving
+            .as_ref()
+            .is_some_and(thread::JoinHandle::is_finished)
+        {
+            self.finish_save(status);
+        }
+        world.textures(self.textures);
+        let (eye, target) = if self.pending || self.draft.is_some() {
+            let eye = self.player.eye();
+            (vector(eye), vector(eye + self.player.direction()))
+        } else {
+            self.update(
+                world,
+                Duration::from_secs_f64(frame.elapsed_time.max(0.) / 1000.)
+                    .as_secs_f32()
+                    .min(0.1),
+            )
+        };
+        let scene = Instant::now();
+        let cam = Camera::new_perspective(
+            frame.viewport,
+            eye,
+            target,
+            Vec3::unit_y(),
+            degrees(VERTICAL_FOV),
+            NEAR,
+            FAR,
+        );
+        let sky = AmbientLight::new(&frame.context, 0.65, Srgba::WHITE);
+        let sun = DirectionalLight::new(
+            &frame.context,
+            2.4,
+            Srgba::new_opaque(255, 244, 221),
+            vec3(-0.6, -1., -0.4),
+        );
+        let screen = frame.screen();
+        screen.clear(ClearState::color_and_depth(0.087, 0.119, 0.156, 1., 1.));
+        if self.grid {
+            screen.render(&cam, &world.grid, &[]);
+        }
+        for (i, model) in world.models.iter().enumerate() {
+            if self.only().is_none_or(|only| only == i) {
+                let visible = model
+                    .iter()
+                    .zip(&world.parts[i])
+                    .filter(|(_, p)| self.water || !p.water)
+                    .map(|(part, _)| part);
+                screen.render(&cam, visible, &[&sky, &sun]);
+            }
+        }
+        drop(screen);
+        let overlay = Instant::now();
+        self.panels(world, frame, gui, status);
+        self.diagnostics.frame(start, scene, overlay, self.pending);
+        if std::mem::take(&mut self.pending) {
+            self.capture(world, frame);
+        }
+    }
+    fn panels(
+        &mut self,
+        world: &World,
+        frame: &mut FrameInput,
+        gui: &mut GUI,
+        status: &mut String,
+    ) {
+        if self.hud || self.draft.is_some() || self.logs.is_some() {
+            let mut result = None;
+            if let Some(draft) = &mut self.draft {
+                draft.buffer_early_text(&mut frame.events);
+            }
+            gui.update(
+                &mut frame.events,
+                frame.accumulated_time,
+                frame.viewport,
+                frame.device_pixel_ratio,
+                |ui| {
+                    if self.hud {
+                        self.overlay(world, ui, status);
+                    }
+                    if let Some(draft) = &mut self.draft {
+                        result = draft.editor(ui);
+                    }
+                    if self.logs.as_mut().is_some_and(|logs| logs.show(ui)) {
+                        self.logs = None;
+                    }
+                },
+            );
+            let _ = gui.render();
+            if let Some(action) = result
+                && let Some(draft) = self.draft.take()
+            {
+                match action {
+                    crate::feedback::Action::Submit => {
+                        self.saving = Some(draft.submit());
+                        *status = "Saving feedback…".into();
+                    }
+                    crate::feedback::Action::Cancel => *status = "Feedback cancelled".into(),
+                }
+            }
+        }
+    }
+    fn capture(&mut self, world: &World, frame: &FrameInput) {
+        let mut meta = self.context.clone();
+        meta["camera"] = self.camera_record(world);
+        meta["hud"] = self.hud.into();
+        meta["selected_index"] = serde_json::json!(self.selected);
+        meta["isolated"] = self.isolated.into();
+        meta["grid"] = self.grid.into();
+        meta["display"] = self.display(world);
+        meta["diagnostics"] = self.diagnostics.snapshot();
+        let settings = &self.player.settings;
+        meta["diagnostics"]["state"] = serde_json::json!({
+            "models":world.items.len(),
+            "triangles":world.items.iter().map(|i|i.count).sum::<usize>(),
+            "device_pixel_ratio":frame.device_pixel_ratio,
+            "walk_m_s":settings.walk,"run_m_s":settings.run,
+            "fly_m_s":settings.fly,"fast_fly_m_s":settings.fly_fast,
+            "mouse_sensitivity":settings.mouse_sensitivity
+        });
+        self.draft = Some(crate::feedback::Draft::new(frame, meta));
+    }
+
+    fn camera_record(&self, world: &World) -> serde_json::Value {
+        let (space, eye) = self.coordinates(world);
+        let feet = self.player.feet;
+        let floor = world.floor(feet.x, feet.z, self.only());
+        let clearance = self.player.eye().y - floor;
+        let height = self.player.settings.eye_height;
+        serde_json::json!({
+            "space": space,
+            "mode": format!("{:?}", self.player.mode()),
+            "eye_m": [eye.x, eye.y, eye.z],
+            "feet_m": [eye.x, eye.y-height, eye.z],
+            "eye_height_m": height,
+            "height_above_floor_m": clearance,
+            "floor_y_m": eye.y-clearance,
+            "direction": self.player.direction().to_array(),
+            "yaw_deg": self.player.yaw.to_degrees().rem_euclid(360.),
+            "pitch_deg": self.player.pitch.to_degrees(),
+            "roll_deg": 0,
+            "projection": "perspective",
+            "vertical_fov_deg": VERTICAL_FOV,
+            "near_m": NEAR,
+            "far_m": FAR
+        })
+    }
+
+    fn coordinates(&self, world: &World) -> (&'static str, Vec3) {
+        let mut eye = vector(self.player.eye());
+        let space = if let [item] = world.items.as_slice() {
+            eye -= item.shift;
+            "GLB"
+        } else {
+            "Preview"
+        };
+        (space, eye)
+    }
+
+    fn pose(&self, world: &World) -> String {
+        let (space, eye) = self.coordinates(world);
+        format!(
+            "{space} eye   X {:.2}   Y {:.2}   Z {:.2} m     Yaw {:.1}°   Pitch {:+.1}°",
+            eye.x,
+            eye.y,
+            eye.z,
+            self.player.yaw.to_degrees().rem_euclid(360.),
+            self.player.pitch.to_degrees()
+        )
+    }
+
+    fn window_controls(&self, painter: &egui::Painter, top: egui::Rect, status: &str) {
+        use egui::{Align2, Color32, FontId, pos2};
+        let mode = format!("{:?}", self.player.mode()).to_uppercase();
+        let dim = Color32::from_rgb(183, 201, 215);
+        let accent = Color32::from_rgb(104, 229, 193);
+        let mut right = top.right() - 16.;
+        if self.custom_frame {
+            for icon in ["×", "□", "−"] {
+                painter.text(
+                    pos2(right, 35.),
+                    Align2::CENTER_CENTER,
+                    icon,
+                    FontId::proportional(19.),
+                    dim,
+                );
+                right -= 32.;
+            }
+        }
+        let tag = if self.isolated {
+            format!("SOLO   /   {mode}")
+        } else {
+            mode
+        };
+        painter.text(
+            pos2(right, 35.),
+            Align2::RIGHT_CENTER,
+            tag,
+            FontId::monospace(15.),
+            accent,
+        );
+        painter.text(
+            pos2(top.right() - 16., 62.),
+            Align2::RIGHT_CENTER,
+            status,
+            FontId::proportional(13.),
+            dim,
+        );
+    }
+
+    #[allow(clippy::cast_possible_truncation)]
+    fn handle_frame(&mut self, window: &Window, control: &mut ControlFlow) -> bool {
+        let Some(pos) = self.cursor else { return false };
+        if !self.custom_frame {
+            return false;
+        }
+        let scale = window.scale_factor() as f32;
+        let size = window.inner_size().to_logical::<f32>(window.scale_factor());
+        let Motion { x, y } = pos / scale;
+        let right = size.width - x;
+        // winit 0.28 cannot initiate a compositor resize on Wayland. Keep
+        // the top-left corner fixed and resize in whole logical pixels.
+        let bottom = size.height - y;
+        if (right < 8. || bottom < 8.) && !window.is_maximized() {
+            self.resize_offset = Some(Motion::new(right, bottom));
+            return true;
+        }
+        if !self.hud || y > 108. {
+            return false;
+        }
+        match right {
+            18.0..50.0 if (19.0..51.0).contains(&y) => *control = ControlFlow::Exit,
+            50.0..82.0 if (19.0..51.0).contains(&y) => {
+                window.set_maximized(!window.is_maximized());
+            }
+            82.0..114.0 if (19.0..51.0).contains(&y) => window.set_minimized(true),
+            _ => {
+                let _ = window.drag_window();
+            }
+        }
+        true
+    }
+
+    #[allow(clippy::cast_possible_truncation)]
+    fn resize_to_cursor(window: &Window, pos: Motion, offset: Motion) {
+        let scale = window.scale_factor();
+        let mut size = window.inner_size().to_logical::<f32>(scale);
+        let corner = pos / scale as f32 + offset;
+        if offset.x < 8. {
+            size.width = corner.x.round().max(680.);
+        }
+        if offset.y < 8. {
+            size.height = corner.y.round().max(360.);
+        }
+        window.set_inner_size(size);
+    }
+
+    fn overlay(&self, world: &World, ui: &egui::Ui, status: &str) {
+        use egui::{Align2, Color32, FontId, Rect, pos2, vec2};
+        let painter = ui.painter();
+        let area = ui.max_rect();
+        let accent = Color32::from_rgb(104, 229, 193);
+        let dim = Color32::from_rgb(183, 201, 215);
+        let bg = Color32::from_rgba_unmultiplied(10, 18, 28, 232);
+        let selected = self
+            .selected
+            .or_else(|| (world.items.len() == 1).then_some(0));
+        let (name, bounds, count) = selected.map_or_else(
+            || {
+                (
+                    format!("{} models", world.items.len()),
+                    world.bounds,
+                    world.items.iter().map(|i| i.count).sum(),
+                )
+            },
+            |i| {
+                let item = &world.items[i];
+                (item.label.clone(), item.bounds, item.count)
+            },
+        );
+        let size = bounds.size();
+        let top = Rect::from_min_max(pos2(18., 16.), pos2(area.right() - 18., 108.));
+        painter.rect_filled(top, 8., bg);
+        painter.text(
+            pos2(35., 34.),
+            Align2::LEFT_CENTER,
+            name,
+            FontId::proportional(19.),
+            Color32::WHITE,
+        );
+        painter.text(
+            pos2(35., 62.),
+            Align2::LEFT_CENTER,
+            format!(
+                "{:.2} × {:.2} × {:.2} m    /    {count} triangles",
+                size.x, size.y, size.z
+            ),
+            FontId::monospace(13.),
+            dim,
+        );
+        painter.text(
+            pos2(35., 87.),
+            Align2::LEFT_CENTER,
+            self.pose(world),
+            FontId::monospace(13.),
+            accent,
+        );
+        self.window_controls(painter, top, status);
+        let bottom = area.bottom() - 16.;
+        painter.rect_filled(
+            Rect::from_min_max(pos2(18., bottom - 58.), pos2(area.right() - 18., bottom)),
+            8.,
+            bg,
+        );
+        let hint = "WASD move    Shift faster    F twice land / fly    Space rise    C descend    Hold left to look    Esc cancel    P Feedback";
+        painter.text(
+            pos2(35., bottom - 40.),
+            Align2::LEFT_CENTER,
+            hint,
+            FontId::proportional(14.),
+            Color32::WHITE,
+        );
+        let on = |b: bool| if b { "on" } else { "off" };
+        painter.text(pos2(35.,bottom-18.),Align2::LEFT_CENTER,format!("Tab Next   I Solo   Home Frame all   G Grid   R Reload   H HUD   L Logs    1 Textures {}    2 Water {}",on(self.textures),on(self.water)),FontId::proportional(13.),dim);
+        {
+            let c = area.center();
+            for d in [vec2(5., 0.), vec2(0., 5.)] {
+                painter.line_segment([c - d, c + d], (1.5, Color32::WHITE));
+            }
+        }
+    }
+}
+
+fn watch(
+    files: Vec<Source>,
+    node: Option<String>,
+) -> (mpsc::Sender<()>, mpsc::Receiver<anyhow::Result<Vec<Item>>>) {
+    let (reload, signals) = mpsc::channel();
+    let (updates, receive) = mpsc::channel();
+    thread::spawn(move || {
+        let stamps = || {
+            files
+                .iter()
+                .map(|f| f.path.metadata().and_then(|m| m.modified()).ok())
+                .collect::<Vec<_>>()
+        };
+        let mut last = stamps();
+        loop {
+            let request = signals.recv_timeout(Duration::from_millis(400));
+            if matches!(request, Err(mpsc::RecvTimeoutError::Disconnected)) {
+                break;
+            }
+            let current = stamps();
+            if request.is_ok() || current != last {
+                last = current;
+                if updates.send(models::load(&files, node.as_deref())).is_err() {
+                    break;
+                }
+            }
+        }
+    });
+    (reload, receive)
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "winit supplies mouse distances as f64 while the movement controller uses f32"
+)]
+fn event(
+    view: &mut View,
+    world: &World,
+    window: &Window,
+    key_event: &WindowEvent,
+    now: Duration,
+    control: &mut ControlFlow,
+    reload: &mpsc::Sender<()>,
+) {
+    if view.pending || view.draft.is_some() || view.logs.is_some() {
+        if matches!(key_event, WindowEvent::CloseRequested) {
+            *control = ControlFlow::Exit;
+        }
+        return;
+    }
+    match key_event {
+        WindowEvent::CloseRequested => *control = ControlFlow::Exit,
+        WindowEvent::CursorLeft { .. } => {
+            view.cursor = None;
+            view.dragging = false;
+        }
+        WindowEvent::Focused(false) => {
+            view.cursor = None;
+            view.delta = Motion::ZERO;
+            view.keys.clear();
+            view.dragging = false;
+            view.resize_offset = None;
+        }
+        WindowEvent::KeyboardInput { input, .. } => {
+            if let Some(key) = input.virtual_keycode {
+                if input.state == State::Released {
+                    view.keys.remove(&key);
+                } else if view.keys.insert(key) {
+                    if view.manual_input() {
+                        view.cancel_route("manual input");
+                    }
+                    match key {
+                        Key::C
+                            if view.keys.contains(&Key::LControl)
+                                || view.keys.contains(&Key::RControl) =>
+                        {
+                            *control = ControlFlow::Exit;
+                        }
+                        Key::Escape => {
+                            view.cancel_route("Escape");
+                            view.dragging = false;
+                            view.resize_offset = None;
+                            view.delta = Motion::ZERO;
+                        }
+                        Key::P | Key::L => {
+                            view.cancel_route("opened panel");
+                            view.delta = Motion::ZERO;
+                            view.keys.clear();
+                            view.dragging = false;
+                            view.scroll = 0.;
+                            if key == Key::P {
+                                view.pending = view.saving.is_none();
+                            } else {
+                                view.logs = Some(crate::session::LogPanel::default());
+                            }
+                        }
+                        Key::R => {
+                            let _ = reload.send(());
+                        }
+                        _ => view.press(key, world, now),
+                    }
+                }
+            }
+        }
+        WindowEvent::MouseInput {
+            state,
+            button: MouseButton::Left,
+            ..
+        } => {
+            view.resize_offset = None;
+            if *state == State::Pressed && view.handle_frame(window, control) {
+                return;
+            }
+            view.dragging = *state == State::Pressed;
+            if view.dragging {
+                view.cancel_route("mouse drag");
+            }
+        }
+        WindowEvent::CursorMoved { position, .. } => {
+            let pos = Motion::new(position.x as f32, position.y as f32);
+            if let Some(offset) = view.resize_offset {
+                View::resize_to_cursor(window, pos, offset);
+            }
+            if let Some(last) = view.cursor.replace(pos)
+                && view.dragging
+            {
+                view.delta += pos - last;
+            }
+        }
+        WindowEvent::MouseWheel { delta, .. } => {
+            let ticks = match delta {
+                MouseScrollDelta::LineDelta(_, y) => *y,
+                MouseScrollDelta::PixelDelta(p) => p.y as f32 / 50.,
+            };
+            view.scroll += ticks * 0.35;
+        }
+        _ => {}
+    }
+}
+
+fn resize(
+    view: &mut View,
+    window: &Window,
+    gl: &WindowedContext,
+    frames: &mut FrameInputGenerator,
+    input: &WindowEvent,
+) {
+    let size = match input {
+        WindowEvent::Resized(size) => Some(*size),
+        // A client-driven Wayland resize updates inner_size without emitting Resized.
+        WindowEvent::CursorMoved { .. } if view.resize_offset.is_some() => {
+            let physical = window.inner_size();
+            frames.handle_winit_window_event(&WindowEvent::Resized(physical));
+            Some(physical)
+        }
+        WindowEvent::ScaleFactorChanged { new_inner_size, .. } => {
+            view.resize_offset = None;
+            view.cursor = None;
+            view.delta = Motion::ZERO;
+            Some(**new_inner_size)
+        }
+        _ => None,
+    };
+    if let Some(size) = size.filter(|s| s.width > 0 && s.height > 0) {
+        gl.resize(size);
+        window.request_redraw();
+    }
+}
+
+fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
+    Ok(
+        WindowedContext::from_winit_window(window, SurfaceSettings::default()).or_else(|_| {
+            WindowedContext::from_winit_window(
+                window,
+                SurfaceSettings {
+                    multisamples: 0,
+                    ..Default::default()
+                },
+            )
+        })?,
+    )
+}
+
+pub fn run(
+    items: Vec<Item>,
+    files: Vec<Source>,
+    node: Option<String>,
+    context: serde_json::Value,
+    commands: mpsc::Receiver<Request>,
+) -> anyhow::Result<()> {
+    let events = EventLoop::new();
+    // winit 0.28's Wayland title bar commits the old buffer at the new scale.
+    // Use the HUD as the drag handle on Wayland to avoid that protocol error.
+    #[cfg(target_os = "linux")]
+    let native_frame =
+        !winit::platform::wayland::EventLoopWindowTargetExtWayland::is_wayland(&*events);
+    #[cfg(not(target_os = "linux"))]
+    let native_frame = true;
+    let window = WindowBuilder::new()
+        .with_decorations(native_frame)
+        .with_title("MFT  /  Asset preview")
+        .with_min_inner_size(winit::dpi::LogicalSize::new(680, 360))
+        .with_inner_size(winit::dpi::LogicalSize::new(1152, 720))
+        .build(&events)?;
+    let gl = graphics(&window)?;
+    let mut frames = FrameInputGenerator::from_winit_window(&window);
+    let mut gui = GUI::new(&gl);
+    let mut world = World::new(&gl, items)?;
+    let mut view = View::new(&world, !native_frame, context);
+    let (reload, updates) = watch(files, node);
+    let start = Instant::now();
+    let mut count = 0;
+    let mut status = String::from("Watching files");
+    events.run(move |ev, _, control| {
+        let active = view.route.is_some()
+            || view.dragging
+            || view.draft.is_some()
+            || view.logs.is_some()
+            || !view.keys.is_empty()
+            || view.player.mode() == mft_movement::Mode::Landing;
+        *control = ControlFlow::WaitUntil(
+            Instant::now() + Duration::from_millis(if active { 12 } else { 190 }),
+        );
+        if matches!(ev, Event::LoopDestroyed) {
+            crate::shutdown();
+            view.finish_save(&mut status);
+            view.diagnostics.finish();
+            return;
+        }
+        if crate::stopping() {
+            *control = ControlFlow::Exit;
+            return;
+        }
+        match ev {
+            Event::MainEventsCleared => window.request_redraw(),
+            Event::RedrawRequested(_) => {
+                if !view.pending
+                    && view.draft.is_none()
+                    && let Ok(update) = updates.try_recv()
+                {
+                    match update.and_then(|items| World::new(&gl, items)) {
+                        Ok(next) => {
+                            view.cancel_route("reload");
+                            world = next;
+                            count += 1;
+                            log::info!("Reloaded preview {count}");
+                            status = format!("Reloaded {count}   /   Watching files");
+                        }
+                        Err(error) => {
+                            log::error!("Reload failed: {error:#}");
+                            status = "Reload failed · keeping last good model".into();
+                        }
+                    }
+                }
+                if let Ok((cmd, reply)) = commands.try_recv()
+                    && !reply.is_closed()
+                {
+                    let result = view.agent_request(&world, cmd);
+                    if let Err(err) = &result {
+                        log::warn!("Rejected preview command: {err}");
+                    }
+                    let _ = reply.send(result);
+                }
+                let mut frame = frames.generate(&gl);
+                if frame.viewport.width > 0 && frame.viewport.height > 0 {
+                    view.draw(&mut world, &mut frame, &mut gui, &mut status);
+                    if let Err(err) = gl.swap_buffers() {
+                        log::error!("Display error: {err}");
+                        *control = ControlFlow::Exit;
+                    }
+                }
+            }
+            Event::WindowEvent {
+                event: ref input, ..
+            } => {
+                frames.handle_winit_window_event(input);
+                event(
+                    &mut view,
+                    &world,
+                    &window,
+                    input,
+                    start.elapsed(),
+                    control,
+                    &reload,
+                );
+                resize(&mut view, &window, &gl, &mut frames, input);
+            }
+            _ => {}
+        }
+    })
+}

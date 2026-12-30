@@ -1,0 +1,74 @@
+name: Test and release assets
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*', 'us-ga-bibb-Q073-0648-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/build"
+          "$RUNNER_TEMP/build/bin/pip" install uv==0.12.5 rust-just==1.40.0
+          echo "$RUNNER_TEMP/build/bin" >> "$GITHUB_PATH"
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+      - run: just ci
+      - name: Package and exercise the release
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          if [[ -z "$TAG" ]]; then
+            TAG="us-ga-bibb-Q073-0648-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)"
+          fi
+          [[ "$TAG" =~ ^(us-ga-bibb-Q073-0648-)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          just release "$TAG"
+      - name: Validate glTF files
+        run: |
+          npm ci --prefix tools/validator --ignore-scripts --no-audit
+          node tools/validator/check.mjs
+      - name: Bundle native Linux preview on tags
+        if: github.ref_type == 'tag'
+        run: |
+          cargo build --release --locked -p mft-preview
+          target/release/mft-preview --check dist/scene.glb
+          tar -czf dist/mft-preview-linux-x86_64.tar.gz README.md LICENSE -C target/release mft-preview
+          cd dist
+          sha256sum mft-preview-linux-x86_64.tar.gz >> SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release
+          path: dist
+      - name: Publish verified files to the pushed tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Washington Park $TAG" --generate-notes ./*

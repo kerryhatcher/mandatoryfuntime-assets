@@ -1,0 +1,14 @@
+[project]
+name = "mft-export"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "trimesh",
+    "numpy",
+    "rasterio",
+    "pyproj",
+    "shapely",
+    "fiona",
+    "pillow",
+    "scipy>=1.18.1",
+]
