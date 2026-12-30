@@ -570,6 +570,7 @@ recipes! {
     college_st_753_parish_house => "../../../../../parcels/us/ga/bibb/site-college-st-753-parish-house/geometry/mod.rs",
     college_st_753_hall => "../../../../../parcels/us/ga/bibb/site-college-st-753-hall/geometry/mod.rs",
     arlington_pl_555 => "../../../../../parcels/us/ga/bibb/Q073-0286/geometry/mod.rs",
+    arlington_pl_567 => "../../../../../parcels/us/ga/bibb/Q073-0285/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
