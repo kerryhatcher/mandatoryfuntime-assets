@@ -708,6 +708,7 @@ recipes! {
     magnolia_st_1006 => "../../../../../parcels/us/ga/bibb/Q074-0301/geometry/mod.rs",
     magnolia_st_1007 => "../../../../../parcels/us/ga/bibb/Q074-0268/geometry/mod.rs",
     magnolia_st_904 => "../../../../../parcels/us/ga/bibb/Q074-0291/geometry/mod.rs",
+    magnolia_st_912 => "../../../../../parcels/us/ga/bibb/Q074-0292/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
