@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-ocmulgee-trenches",
+    "name": "Ocmulgee Trenches \u2014 Prehistoric trench, Ocmulgee Mounds National Historical Park, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      1440.0,
+      -1569.0
+    ],
+    "address": "Prehistoric trench, Ocmulgee Mounds National Historical Park",
+    "module": "ocmulgee_trenches",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.60688246142293,
+    32.841032325405344,
+    -83.60512901118871,
+    32.84250658522792
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.0380859375,
+        5.345143795013428,
+        0.004638671875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        1.863037109375,
+        7.458212375640869,
+        -19.117431640625
+      ]
+    }
+  ]
+}
