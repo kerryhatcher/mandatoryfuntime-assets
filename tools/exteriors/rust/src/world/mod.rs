@@ -46,6 +46,7 @@ use parcel::{Detail, StreetFront};
 /// Apply the site grading rules in survey order. Road and rail beds precede local corrections.
 pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = pavements::level(p, natural);
+    let natural = parcels::five_star_stadium::level(p, natural);
     let natural = trackbeds::level(p, natural);
     let natural = roadbeds::level(p, natural);
     let natural = parcels::ellamae_league_house::level(p, natural);
