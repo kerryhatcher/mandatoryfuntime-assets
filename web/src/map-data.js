@@ -4,9 +4,17 @@ import { items, sceneLinks } from "./data.js";
 
 // A release supplies optional GIS layers. The checkout defines map coverage.
 export function mapParcels({ local = false } = {}) {
-  const imagery = JSON.parse(readFileSync("public/satellite/index.json", "utf8"));
+  const boundaries = JSON.parse(
+    readFileSync("public/parcel-boundaries/index.json", "utf8"),
+  );
+  const imagery = JSON.parse(
+    readFileSync("public/satellite/index.json", "utf8"),
+  );
   if (local && existsSync("public/satellite/local-index.json"))
-    Object.assign(imagery, JSON.parse(readFileSync("public/satellite/local-index.json", "utf8")));
+    Object.assign(
+      imagery,
+      JSON.parse(readFileSync("public/satellite/local-index.json", "utf8")),
+    );
   const layers = new Map();
   for (const asset of items) {
     if (asset.format !== "geojson") continue;
@@ -34,11 +42,10 @@ export function mapParcels({ local = false } = {}) {
       )
     )
       throw Error("Invalid parcel index for " + id);
-    const { parcel: boundary, ...overlays } = layers.get(id) ?? {};
-    const geometry =
-      boundary && JSON.parse(readFileSync("release/" + boundary, "utf8"));
+    const { parcel: _boundary, ...overlays } = layers.get(id) ?? {};
     const scene = sceneLinks.get(id);
-    const readLayer = (file) => file && JSON.parse(readFileSync("release/" + file, "utf8"));
+    const readLayer = (file) =>
+      file && JSON.parse(readFileSync("release/" + file, "utf8"));
     const footprints = readLayer(overlays.footprints);
     const modeledBuildings = readLayer(overlays["modeled-buildings"]);
     return {
@@ -53,7 +60,7 @@ export function mapParcels({ local = false } = {}) {
         ? JSON.parse(readFileSync("public" + imagery[id].street, "utf8"))
         : undefined,
       buildings: footprints?.features.length ? footprints : modeledBuildings,
-      geometry: geometry?.features?.length ? geometry : undefined,
+      boundary: boundaries[id],
       href: scene ?? href,
       preview: !!scene,
     };

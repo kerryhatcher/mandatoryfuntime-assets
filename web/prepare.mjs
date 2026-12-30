@@ -1,6 +1,8 @@
 import { prepareWiki } from "./wiki.mjs";
+import { prepareBoundaries } from "./parcel-boundaries.mjs";
 import { mkdirSync, copyFileSync, readdirSync, writeFileSync } from "node:fs";
 prepareWiki();
+prepareBoundaries();
 for (const dir of ["layers", "swatches", "api/v1"])
   mkdirSync("public/" + dir, { recursive: true });
 for (const file of readdirSync("release")) {

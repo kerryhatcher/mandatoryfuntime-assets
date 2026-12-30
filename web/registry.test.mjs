@@ -131,7 +131,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page
       .getByText(parcels.length + " parcels", { exact: true })
       .waitFor();
-    assert.equal(await page.locator(".leaflet-overlay-pane path.leaflet-interactive").count(), 0);
+    assert.equal(await page.locator(".leaflet-parcel-boundaries-pane path.leaflet-interactive").count(), 0);
     const ids = await page
       .locator("#place option")
       .evaluateAll((opts) => opts.slice(1).map((opt) => opt.value));
@@ -152,6 +152,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     assert.equal(await status.textContent(), "1 parcel");
     assert.equal(await page.locator("path[stroke-dasharray]").count(), 0);
     const popup = page.locator(".parcel-popup a");
+    await popup.waitFor();
     assert.equal(
       await popup.getAttribute("href"),
       "/wiki/us/ga/bibb/Q074-0489/",
@@ -172,8 +173,10 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await search.fill("no-such-parcel");
     assert.match(await status.textContent(), /No matches/);
     await search.fill("Q0730257");
+    await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q073-0248-scene/");
     await search.fill("Wesleyan Slide");
+    await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/scene/");
     await page.setViewportSize({ width: 375, height: 740 });
     assert.ok(
