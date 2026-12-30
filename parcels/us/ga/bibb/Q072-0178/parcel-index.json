@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q072-0178",
+    "name": "252 College St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1022.0,
+      -71.0
+    ],
+    "address": "252 College St",
+    "module": "college_st_252",
+    "parcel_ids": [
+      "Q072-0178"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63697357241449,
+    32.84346893303356,
+    -83.63649883632858,
+    32.843850771427945
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.64068603515625,
+        33.34657669067383,
+        2.9263534545898438
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.050048828125,
+        33.594112396240234,
+        -0.4499969482421875
+      ]
+    }
+  ]
+}
