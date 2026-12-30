@@ -2,11 +2,13 @@
 
 import argparse
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -106,8 +108,11 @@ def build_tiles(public=PUBLIC, local=False):
     directory = public / ("satellite-tiles-local" if local else "satellite-tiles")
     directory.mkdir(parents=True, exist_ok=True)
     index_path = directory / "index.json"
-    old = json.loads(index_path.read_text()).get("levels", {}) if index_path.exists() else {}
+    cached = json.loads(index_path.read_text()) if index_path.exists() else {}
+    old = cached.get("levels", {})
+    old_empty = cached.get("empty", {})
     levels = {}
+    empty = {}
     counts = defaultdict(int)
     image.cache_clear()
 
@@ -115,18 +120,26 @@ def build_tiles(public=PUBLIC, local=False):
         key = f"{x}/{y}"
         path = tile_path(directory, z, x, y)
         if old.get(str(z), {}).get(key) == signature and path.is_file():
-            levels[str(z)][key] = signature
-            counts["reused"] += 1
-            return
+            return key, signature, "reused"
+        if old_empty.get(str(z), {}).get(key) == signature:
+            return key, signature, "empty"
         tile = render()
         if not tile.getchannel("A").getbbox():
-            return
+            return key, signature, "empty"
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")
         tile.save(temporary, format="WEBP", lossless=True, method=3)
         temporary.replace(path)
-        levels[str(z)][key] = signature
-        counts["rendered"] += 1
+        return key, signature, "rendered"
+
+    def collect(z, results):
+        levels[str(z)] = {}
+        empty[str(z)] = {}
+        for key, signature, status in results:
+            target = empty if status == "empty" else levels
+            target[str(z)][key] = signature
+            counts[status] += 1
+        print(f"Zoom {z}: {len(levels[str(z)])} tiles", flush=True)
 
     native = defaultdict(list)
     for source in sources(public, imagery):
@@ -135,27 +148,33 @@ def build_tiles(public=PUBLIC, local=False):
             for y in range(math.floor(top / TILE_SIZE), math.ceil(bottom / TILE_SIZE)):
                 native[x, y].append(source)
 
-    levels[str(MAX_ZOOM)] = {}
-    for (x, y), entries in sorted(native.items()):
+    def render_native(job):
+        (x, y), entries = job
         signature = digest([VERSION, MAX_ZOOM, x, y, [s.fingerprint for s in entries]])
-        save(MAX_ZOOM, x, y, signature, lambda: native_tile(x, y, entries))
+        return save(MAX_ZOOM, x, y, signature, lambda: native_tile(x, y, entries))
 
-    for z in range(MAX_ZOOM - 1, MIN_ZOOM - 1, -1):
-        parents = defaultdict(list)
-        for key, fingerprint in levels[str(z + 1)].items():
-            x, y = map(int, key.split("/"))
-            parents[x // 2, y // 2].append((x % 2, y % 2, fingerprint))
-        levels[str(z)] = {}
-        for (x, y), children in sorted(parents.items()):
-            children.sort()
-            signature = digest([VERSION, z, x, y, children])
-            save(z, x, y, signature, lambda: parent_tile(directory, z, x, y, children))
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+        collect(MAX_ZOOM, pool.map(render_native, sorted(native.items())))
+        for z in range(MAX_ZOOM - 1, MIN_ZOOM - 1, -1):
+            parents = defaultdict(list)
+            for key, fingerprint in levels[str(z + 1)].items():
+                x, y = map(int, key.split("/"))
+                parents[x // 2, y // 2].append((x % 2, y % 2, fingerprint))
+
+            def render_parent(job):
+                (x, y), children = job
+                children.sort()
+                signature = digest([VERSION, z, x, y, children])
+                return save(z, x, y, signature, lambda: parent_tile(directory, z, x, y, children))
+
+            collect(z, pool.map(render_parent, sorted(parents.items())))
 
     index = {
         "tileSize": TILE_SIZE,
         "minZoom": MIN_ZOOM,
         "maxZoom": MAX_ZOOM,
         "levels": levels,
+        "empty": empty,
     }
     temporary = index_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(index, separators=(",", ":")))

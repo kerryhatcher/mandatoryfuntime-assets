@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 // Resolve only catalog URLs supplied by the static page. Members carry
 // row-major transforms relative to the containing group.
-async function loadGroup(url, resources, btn) {
+export async function loadGroup(url, resources, btn = null) {
   const scene = new T.Group();
   const pending = [];
   async function collect(url, parent, expected) {
@@ -44,7 +44,8 @@ async function loadGroup(url, resources, btn) {
         else materials.set(mat.name, mat);
       });
       scene.add(part);
-      btn.textContent = "Loading " + ++done + " / " + total;
+      done++;
+      if (btn) btn.textContent = "Loading " + done + " / " + total;
     }
   }
   // Three shares in-flight image decodes by resolved URL across GLTFLoader instances.

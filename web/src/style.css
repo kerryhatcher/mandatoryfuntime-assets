@@ -508,6 +508,9 @@ dt {
 #map.rendered-map .leaflet-overlay-pane path.leaflet-interactive {
   fill-opacity: 0.025;
 }
+#map:not(.rendered-map) .leaflet-model-outlines-pane .model-outline {
+  stroke: #476c62;
+}
 #map.rendered-map .leaflet-tooltip {
   opacity: 0.85;
 }

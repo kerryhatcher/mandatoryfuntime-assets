@@ -197,6 +197,15 @@ def covered_county_ids(site, features):
     return sorted(set(covered))
 
 
+def geo_transform(site, local=False):
+    """A local WGS84 affine, suitable for precise client-side mesh projection."""
+    project = projection(site, local)
+    lon, lat = project(0, 0)
+    lon_x, lat_x = project(1, 0)
+    lon_z, lat_z = project(0, 1)
+    return [lon_x - lon, lon_z - lon, lon, lat_x - lat, lat_z - lat, lat]
+
+
 def map_preview(site, path, xyz, colors, local=False):
     image = satellite(site, xyz, colors, local=local)
     street, features = street_geometry(site, path, local=local)
@@ -204,6 +213,7 @@ def map_preview(site, path, xyz, colors, local=False):
     image["street_features"] = len(features)
     image["covered_county_ids"] = covered_county_ids(site, features)
     image["coverage_verified"] = True
+    image["geo_transform"] = geo_transform(site, local)
     return image
 
 
@@ -323,6 +333,9 @@ def release_map_previews(first=None):
                 street = json.loads((root / "public" / old["street"].lstrip("/")).read_text())
                 old["covered_county_ids"] = covered_county_ids(site, street["features"])
                 old["coverage_verified"] = True
+                save_index()
+            if "geo_transform" not in old:
+                old["geo_transform"] = geo_transform(site)
                 save_index()
             continue
         xyz, colors, _ = scene_geometry(path)
