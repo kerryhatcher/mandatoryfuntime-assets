@@ -264,6 +264,7 @@ recipes! {
     college_st_315 => "../../../../../parcels/us/ga/bibb/Q073-0091/geometry/mod.rs",
     college_st_353 => "../../../../../parcels/us/ga/bibb/Q073-0104/geometry/mod.rs",
     college_st_347 => "../../../../../parcels/us/ga/bibb/Q073-0089/geometry/mod.rs",
+    college_st_303 => "../../../../../parcels/us/ga/bibb/Q073-0611/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     dt_walton_way_535 => "../../../../../parcels/us/ga/bibb/site-dt-walton-way-535/geometry/mod.rs",
     porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
