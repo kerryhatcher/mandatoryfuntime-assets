@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P074-0316",
+  "name": "873 Linden Avenue, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1437.0,
+    1047.0
+  ],
+  "address": "873 Linden Avenue",
+  "module": "linden_ave_873",
+  "parcel_ids": [
+    "P074-0316"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
