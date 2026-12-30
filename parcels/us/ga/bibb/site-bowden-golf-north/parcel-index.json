@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-bowden-golf-north",
+    "name": "Bowden Golf North \u2014 Bowden Golf Course, the green of the 10th hole and most of the 11th, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      3219.0,
+      -5733.0
+    ],
+    "address": "Bowden Golf Course, the green of the 10th hole and most of the 11th",
+    "module": "bowden_golf_north",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.5682667057912,
+    32.86019580144362,
+    -83.56106664330761,
+    32.865864675093235
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        8.38623046875,
+        24.033897399902344,
+        -81.0947265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.1005859375,
+        24.00821304321289,
+        -0.4931640625
+      ]
+    }
+  ]
+}
