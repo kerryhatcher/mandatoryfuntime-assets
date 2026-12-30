@@ -31,6 +31,7 @@ recipes! {
     capt_anderson_house => "../../../../../parcels/us/ga/bibb/site-capt-anderson-house/geometry/mod.rs",
     cowles_house => "../../../../../parcels/us/ga/bibb/site-cowles-house/geometry/mod.rs",
     dasher_stevens_house => "../../../../../parcels/us/ga/bibb/site-dasher-stevens-house/geometry/mod.rs",
+    davis_guttenberger_house => "../../../../../parcels/us/ga/bibb/site-davis-guttenberger-house/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
