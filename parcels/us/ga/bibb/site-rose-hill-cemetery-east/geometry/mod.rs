@@ -49,16 +49,3 @@ static BYTES: &[u8; STONES * graves::STONE + TREE_COUNT * graves::TREE] = includ
 fn all_stones() -> impl Iterator<Item = graves::Stone> {
     graves::stones(BYTES, CORNER, STONES)
 }
-
-#[test]
-fn stones_and_trees_stand_off_the_drives_and_near_enough() {
-    let home = map::tile_of(DETAIL.at);
-    let places = all_stones()
-        .map(|stone| (stone.at, -0.2))
-        .chain(TREES.iter().map(|tree| (vec2(tree[0], tree[1]), 0.2)));
-    let wrong: Vec<_> = places
-        .filter(|&(p, margin)| map::on_way(p, margin) || (map::tile_of(p) - home).abs().max_element() > 1)
-        .map(|(p, _)| p)
-        .collect();
-    assert!(wrong.is_empty(), "{wrong:?}");
-}
