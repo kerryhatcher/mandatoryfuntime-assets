@@ -5,6 +5,11 @@ on:
     branches: [main]
     tags: ['v*', 'us-ga-bibb-Q073-0648-v*', 'us-ga-bibb-Q073-0248-v*', 'us-ga-bibb-Q073-0606-v*']
 
+# A PR uses its own merge ref. Keep tag publication independent of branch builds.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 permissions:
   contents: read
 

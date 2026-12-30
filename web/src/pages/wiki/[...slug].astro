@@ -1,82 +1,19 @@
 ---
 import Layout from "../../components/Layout.astro";
 import { articles } from "../../../wiki.mjs";
-import { catalog } from "../../data";
+import ParcelWiki from "../../components/ParcelWiki.astro";
+import { sceneLinks } from "../../data";
 export function getStaticPaths() {
   return articles().map((w) => ({ params: { slug: w.parcel }, props: { w } }));
 }
 const { w } = Astro.props;
-const site = catalog.parcels[w.parcel];
-const files = "/parcel-notes/" + w.parcel + "/";
+const scene = sceneLinks.get(w.parcel);
+if (scene) return Astro.redirect(scene, 301);
 ---
 
 <Layout title={w.title} active="Wiki">
   <p class="crumb">
     <a href="/wiki/">Parcel wiki</a> / {w.parcel}
   </p>
-  <section class="wiki">
-    <div>
-      <div class="eyebrow">
-        <i></i>
-        {w.kind === "article" ? "Local history" : "Model notes"}
-      </div>
-      <h1>{w.title}</h1>
-      <p class="address">
-        {w.address}
-        {w.address.endsWith("Georgia") ? "" : ", Macon, Georgia"}
-      </p>
-      <div class="prose" set:html={w.html} />
-      {w.images.map((img) => (
-        <figure>
-          <img loading="lazy" src={files + img.file} alt={img.alt} />
-          <figcaption>
-            {img.creator} · <a href={img.source}>Original</a> ·{" "}
-            <a href={img.proof}>{img.rights}</a>
-          </figcaption>
-        </figure>
-      ))}
-      <h2>Sources</h2>
-      <ul>
-        {w.sources.map((s) => (
-          <li>
-            <a href={s.url}>{s.title} ↗</a>
-          </li>
-        ))}
-      </ul>
-      {w.kind === "model" && (
-        <p class="credit">
-          Description adapted from Kerry Hatcher’s game model notes, MIT
-          license. Model details may include estimates.
-        </p>
-      )}
-    </div>
-    <aside>
-      {site && (
-        <div class="related">
-          <a class="primary" href={"/assets/" + site.file_prefix + "scene/"}>
-            Explore 3D scene ↗
-          </a>
-          <a href={"/map/?parcel=" + w.parcel}>View parcel map</a>
-          <a href={"/browse/?parcel=" + w.parcel}>Browse models and GIS</a>
-        </div>
-      )}
-      {w.aliases.length > 0 && (
-        <>
-          <h3>Names and parcel IDs</h3>
-          {w.aliases.map((alias) => (
-            <div>{alias}</div>
-          ))}
-        </>
-      )}
-      <h3>Explore related entries</h3>
-      <div class="subjects">
-        {w.tags.map((tag) => (
-          <a href={"/wiki/?q=" + encodeURIComponent(tag)}>{tag}</a>
-        ))}
-      </div>
-      <a class="markdown" href={files + "wiki.md"} download>
-        Download Markdown ↓
-      </a>
-    </aside>
-  </section>
+  <ParcelWiki w={w} />
 </Layout>

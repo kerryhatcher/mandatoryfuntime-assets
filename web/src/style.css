@@ -724,6 +724,15 @@ dt {
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
+.detail + .wiki {
+  max-width: none;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  column-gap: 4%;
+  border-top: 1px solid var(--line);
+  padding-top: 36px;
+  scroll-margin-top: 24px;
+}
+.detail + .wiki .address { margin-top: 8px; }
 .wiki h1, .wiki-index h1 {
   margin: 14px 0;
   font-size: clamp(36px,5vw,62px);
@@ -756,10 +765,44 @@ dt {
 .directory a span { font: 12px var(--mono); color: var(--dim); }
 .directory a span:last-child { text-align:right; }
 @media(max-width:790px){
-  .wiki { grid-template-columns: 1fr; gap: 26px; }
+  .wiki, .detail + .wiki { grid-template-columns: 1fr; gap: 26px; }
   .bar nav { gap: 16px; justify-content: space-between; }
   .directory a { grid-template-columns: 1fr auto; gap: 8px; }
   .directory strong { grid-row: 2; grid-column: 1/-1; }
   .directory a span:last-child { overflow-wrap: anywhere; }
   .wiki-index .search { flex-basis: 100%; }
+}
+.map-tools { gap: 10px; }
+.map-tools .search { flex: 1 1 270px; }
+.map-tools #place { width: min(350px,100%); }
+.map-tools select, .map-tools button { height: 45px; }
+.map-key {
+  display: flex;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.map-key .boundary::before, .map-key .extent::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  border: 2px solid #175744;
+  background: #17574430;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.map-key .extent::before { border: 2px dashed #b74413; background: #b7441320; }
+.map-key [role=status] { margin-left: auto; font: 13px var(--mono); }
+.embed .map-key { display: none; }
+.parcel-popup { display: grid; gap: 6px; overflow-wrap: anywhere; font: 14px/1.45 "Manrope Variable",sans-serif; }
+.parcel-popup span { font-size: 13px; color: var(--dim); }
+#map .parcel-popup a { color: #175744; font-weight: 750; }
+@media(max-width: 640px) {
+  .map-tools .search, .map-tools #place { width: 100%; }
+  .map-tools #layer { flex: 1; }
+  .map-key [role=status] { width: 100%; }
+  .map-key { font-size: 12px; column-gap: 12px; }
 }

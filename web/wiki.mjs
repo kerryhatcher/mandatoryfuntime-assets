@@ -75,6 +75,10 @@ export function parseWiki(raw, id) {
   return { ...data, body, html, search, href: "/wiki/" + id + "/" };
 }
 
+export function readWiki(id) {
+  return parseWiki(readFileSync(join("../parcels", id, "wiki.md"), "utf8"), id);
+}
+
 export function articles() {
   const root = "../parcels";
   return readdirSync(root, { recursive: true })
@@ -86,7 +90,7 @@ export function articles() {
         JSON.parse(readFileSync(join(root, path), "utf8")).id !== id
       )
         throw Error("Invalid parcel path " + id);
-      return parseWiki(readFileSync(join(root, id, "wiki.md"), "utf8"), id);
+      return readWiki(id);
     })
     .sort(
       (a, b) =>

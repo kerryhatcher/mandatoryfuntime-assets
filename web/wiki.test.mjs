@@ -2,18 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { articles, parseWiki } from "./wiki.mjs";
+import { sceneLinks } from "./src/data.js";
 const id = "us/ga/bibb/Q073-0248";
 const raw = readFileSync("../parcels/" + id + "/wiki.md", "utf8");
 
-test("each parcel has a static wiki page and its original Markdown", () => {
+test("each parcel has one article and its original Markdown", () => {
   const all = articles();
   assert.ok(all.some((a) => a.parcel === id && a.search.includes("bellamy")));
   for (const a of all) {
-    assert.ok(
-      readFileSync("dist" + a.href + "index.html", "utf8").includes(
-        a.sources[0].url.replaceAll("&", "&amp;"),
-      ),
-    );
+    const scene = sceneLinks.get(a.parcel);
+    const original = readFileSync("dist" + a.href + "index.html", "utf8");
+    if (scene) {
+      assert.ok(original.includes(scene));
+      assert.ok(!original.includes('class="prose"'));
+    }
+    const page = scene
+      ? readFileSync("dist" + scene + "index.html", "utf8")
+      : original;
+    assert.ok(page.includes('class="prose"'));
+    assert.ok(page.includes(a.sources[0].url.replaceAll("&", "&amp;")));
     assert.deepEqual(
       readFileSync("dist/parcel-notes/" + a.parcel + "/wiki.md"),
       readFileSync("../parcels/" + a.parcel + "/wiki.md"),
