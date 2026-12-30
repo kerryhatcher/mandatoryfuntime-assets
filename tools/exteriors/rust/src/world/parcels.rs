@@ -603,6 +603,7 @@ recipes! {
     lawton_ave_1713 => "../../../../../parcels/us/ga/bibb/P074-0429/geometry/mod.rs",
     oglethorpe_st_1257 => "../../../../../parcels/us/ga/bibb/Q073-0494/geometry/mod.rs",
     oglethorpe_st_1385 => "../../../../../parcels/us/ga/bibb/Q073-0476/geometry/mod.rs",
+    oglethorpe_st_1429 => "../../../../../parcels/us/ga/bibb/P074-0375/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
