@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0248",
+    "name": "Washington Memorial Library, Macon, Georgia",
+    "version": "0.1.0",
+    "snapshot_utc": "2026-12-29T00:00:00.000Z",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "crop_sha256": "32baddb8d2d5e64c25da1ce8b43d18359ba77c20de338f8d9a795d4ab30123fa",
+    "ground_y_m": -0.05,
+    "origin_game_xz": [
+      -850,
+      490
+    ],
+    "height_reference": "Game Y in metres, including GROUND_Y. No physical vertical datum.",
+    "boundary": "Macon-Bibb County parcels Q073-0248, Q073-0257",
+    "source": "https://maconbibb.spatialitics.net/server/rest/services/Hosted/Macon_Bibb_Parcels_CAMA_Current/FeatureServer/0",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County Government IT GIS (parcel and underlying game terrain)",
+    "parcel_ids": [
+      "Q073-0248",
+      "Q073-0257"
+    ],
+    "model": "library",
+    "game_grids": {
+      "data/ground/1m/x-1000_z0.bin": "7959f67b7f30344cb994d98604a92ea011f67334ff702273d7a7dc6c0d121838"
+    }
+  },
+  "bounds": [
+    -83.6390832391,
+    32.83795549,
+    -83.637895177,
+    32.8390260381
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "library",
+      "kind": "library",
+      "parent": "scene",
+      "asset": "library.glb",
+      "xyz_m": [
+        19.0765,
+        32.5,
+        -8.1134
+      ]
+    },
+    {
+      "id": "library-paths",
+      "kind": "library-paths",
+      "parent": "scene",
+      "asset": "library-paths.glb",
+      "xyz_m": [
+        19.7506,
+        31.8381,
+        -6.0915
+      ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "library-interior",
+      "kind": "interior",
+      "parent": "library",
+      "asset": "library-interior.glb",
+      "optional": true,
+      "xyz_m": [
+        19.0765,
+        32.5,
+        -8.1134
+      ]
+    }
+  ],
+  "interiors": {
+    "library": [
+      {
+        "parcel": "us/ga/bibb/Q073-0248",
+        "asset": "library-interior",
+        "exterior": "library",
+        "translation_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "scene": [
+      {
+        "parcel": "us/ga/bibb/Q073-0248",
+        "asset": "library-interior",
+        "exterior": "library",
+        "translation_m": [
+          19.0765380859375,
+          32.5,
+          -8.1134033203125
+        ]
+      }
+    ]
+  }
+}

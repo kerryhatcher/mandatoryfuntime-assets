@@ -1,0 +1,5 @@
+# Washington Memorial Library, Macon, Georgia
+
+The geometry adapts the washington_memorial_library recipes and drawing helpers in [Escape: The Moonlit Lab](https://github.com/kerryhatcher/mandatoryfuntime/tree/4efa1650847b3f1777ecf293fd1416aa99fdca5e/src/world/parcels), copyright 2026 Kerry Hatcher, under the included MIT license. See the game's [research notes](https://github.com/kerryhatcher/mandatoryfuntime/tree/4efa1650847b3f1777ecf293fd1416aa99fdca5e/docs/research) for measured features and interpretations. Room layouts and furnishings include artistic reconstruction. Materials approximate the game's shaders. This is a static scene without interactive doors or lighting.
+
+Credit Macon-Bibb County Government IT GIS for parcel boundaries Q073-0248, Q073-0257 and the ground underlying the game terrain. County data retains its source terms. The GeoTIFF, contours and standalone terrain use the game's baked one-metre grid and game Y offset. Building footprints are unions of game roof projections, including overhangs. Neither the heights nor the building outlines are survey products.
