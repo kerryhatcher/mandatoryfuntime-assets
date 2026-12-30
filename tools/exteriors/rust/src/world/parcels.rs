@@ -25,4 +25,5 @@ recipes! {
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
     fort_hawkins => "../../../../../parcels/us/ga/bibb/S071-0657/geometry/mod.rs",
+    bowden_golf_course => "../../../../../parcels/us/ga/bibb/site-bowden-golf-course/geometry/mod.rs",
 }
