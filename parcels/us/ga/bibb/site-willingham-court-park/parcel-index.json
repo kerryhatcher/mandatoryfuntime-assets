@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-willingham-court-park",
+    "name": "Willingham Court Park \u2014 Willingham Court park, 542 Willingham Court, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      529.0,
+      -1489.0
+    ],
+    "address": "Willingham Court park, 542 Willingham Court",
+    "module": "willingham_court_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.61467581895633,
+    32.8457276053244,
+    -83.61419089443137,
+    32.84618275556345
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -2.00543212890625,
+        6.403000354766846,
+        1.21923828125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.29998779296875,
+        6.359999656677246,
+        -0.4000244140625
+      ]
+    }
+  ]
+}
