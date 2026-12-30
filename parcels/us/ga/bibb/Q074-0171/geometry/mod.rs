@@ -1,5 +1,5 @@
 //! First Presbyterian Church, 682 Mulberry Street: the stucco sanctuary of 1858 with its tower and spire, the
-//! wings behind it, the courtyard finished in 2025, and the sanctuary inside. The fellowship hall is a building
+//! wings behind it, and the courtyard finished in 2025. The fellowship hall is a building
 //! of its own on the map, and has a folder of its own.
 //!
 //! Places are on the map, in metres: x along Mulberry Street and z towards the lane behind. Heights are above
