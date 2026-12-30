@@ -43,8 +43,9 @@ pub fn draw(s: &mut Scene) {
     );
     // The name, cut in a stone of the parapet.
     slab(s, PALE, poplar, [2.6, 7.4], [11.72, 12.24], [0.0, 0.05]);
+
     s.letters(
-        Mat::Stone,
+        Mat::Charcoal,
         "J.H.NAPIER BUILDING",
         poplar.p(5.0, 11.98, 0.055),
         poplar.right,

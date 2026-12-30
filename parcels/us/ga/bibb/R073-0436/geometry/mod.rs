@@ -96,10 +96,11 @@ pub static HOME: Home = Home {
         ([7.0, -0.4, 7.2, -0.05], 4.6, 4.95, C(0xd9d4c6)),
         ([7.62, -0.4, 7.82, -0.05], 4.6, 4.95, C(0xd9d4c6)),
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [4.65, 4.42],
-        text: "GOLD BAR",
+        text: "GOLDEN MARBLE CAFE",
         dot: 0.034,
         mat: Mat::Yellow,
         board: Plank::None,

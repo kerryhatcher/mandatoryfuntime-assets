@@ -108,18 +108,19 @@ pub static HOME: Home = Home {
         ([7.62, -0.4, 7.82, -0.05], 4.6, 4.95, C(0xd9d4c6)),
         ([8.24, -0.4, 8.44, -0.05], 4.6, 4.95, C(0xd9d4c6)),
     ],
+
     signs: &[
         Plate {
             on: On::Front(0.0),
-            at: [4.95, 4.6],
-            text: "WESLEYAN COLLEGE",
+            at: [4.95, 4.43],
+            text: "WILLOW ARCH",
             dot: 0.022,
             mat: Mat::Trim,
-            board: Plank::Flat(2.6, 0.42, C(0x4b2a78)),
+            board: Plank::Flat(2.6, 0.28, C(0x4b2a78)),
         },
         Plate {
             on: On::Front(0.0),
-            at: [4.95, 4.28],
+            at: [4.95, 4.17],
             text: "LEADERSHIP LAB",
             dot: 0.018,
             mat: Mat::Trim,

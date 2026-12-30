@@ -18,10 +18,11 @@ static BUILDING: Building<'static> = Building {
     wall: Mat::RedBrick,
     front: Some(Front {
         faces: faces_plaza,
+
         mat: Mat::TanBrick,
         base: Mat::TanBrick,
         trim: Mat::Trim,
-        sign: "BRADDOCK'S",
+        sign: "COPPER FINCH CORNER",
         upper: Upper::Sashes(&[0.2, 0.52, 0.82], 2.2, 2.3),
         parapet: &[(0.02, 0.98, 0.9)],
         crown: Crown::Cornice,

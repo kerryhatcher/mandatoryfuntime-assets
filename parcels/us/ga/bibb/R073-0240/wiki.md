@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-J. Reid's Tavern.
+Cotton Corner Kitchen.

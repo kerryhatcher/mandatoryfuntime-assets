@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-five-star-stadium"
-title: "Five Star Stadium — Five Star Stadium, Mercer University"
-address: "Five Star Stadium, Mercer University"
+title: "Panda Bowl, Macon University"
+address: "Panda Bowl, Macon University"
 aliases: []
 tags: ["house", "exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-Five Star Stadium at Mercer: the sunken field, both stands with every row to walk on, the press box, the concession stands, the board over the bank, the gate on University Center Drive, and the Homer and Ruth Drake Field House, which can be walked into.
+Panda Bowl at Macon University: the sunken field, both stands with every row to walk on, the press box, the concession stands, the board over the bank, the gate on University Center Drive, and the Homer and Ruth Drake Field House, which can be walked into.

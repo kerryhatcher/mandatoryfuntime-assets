@@ -304,8 +304,16 @@ fn entrance(s: &mut Scene) {
     disc(s, C(0x8a3a2a), f, cap, 0.38, 0.055);
     poly(s, C(0xc58a60), f, &circle(cap[0], cap[1], 0.38, 3.5, 5.9, 12), 0.06);
     slab(s, C(0x8f3226), f, [-0.62, 0.62], [30.17, 30.5], [0.0, 0.06]);
-    s.letters(Mat::Butter, "THE", f.p(0.0, 30.46, 0.065), f.right, f.out, 0.008);
-    s.letters(Mat::Butter, "BEARS DEN", f.p(0.0, 30.36, 0.065), f.right, f.out, 0.0195);
+
+    s.letters(
+        Mat::Trim,
+        "SKILLET FINCH",
+        f.p(0.0, 30.405, 0.065),
+        f.right,
+        f.out,
+        0.014,
+    );
+    s.letters(Mat::Trim, "KITCHEN", f.p(0.0, 30.255, 0.065), f.right, f.out, 0.012);
     // The frame of the glass doors, which `inside` hangs.
     for side in [-1.0, 1.0] {
         slab(
@@ -414,9 +422,10 @@ fn corner(s: &mut Scene) {
                 [yard::DECK + 2.12, yard::DECK + 2.4],
                 [0.0, 0.05],
             );
+
             s.letters(
                 Mat::Charcoal,
-                "TAKE OUT",
+                "PICK UP",
                 f.p(0.0, yard::DECK + 2.32, 0.055),
                 f.right,
                 f.out,

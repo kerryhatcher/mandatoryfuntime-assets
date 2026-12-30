@@ -1,7 +1,7 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/R073-0234"
-title: "The Vault — 353 2nd St"
+title: "The Corner Building — 353 2nd St"
 address: "353 2nd St"
 aliases: ["R073-0234"]
 tags: ["exterior"]
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The Vault, a bank of 1898.
+The Corner Building, a bank of 1898.

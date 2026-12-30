@@ -76,11 +76,22 @@ fn luce(s: &mut Scene) {
         }
     }
     // The names on the roof, on frames that follow the curve.
-    for (text, a, b) in [("ATRIUM HEALTH", 6, 8), ("THE MEDICAL CENTER", 2, 5)] {
+
+    for (text, a, b) in [("MACON MEDICAL CENTER", 6, 8), ("MAIN ENTRANCE", 2, 5)] {
         let (a, b) = (Vec2::from(CURVE[a]), Vec2::from(CURVE[b]));
         let normal = -(b - a).normalize().perp();
         let mid = (a + b) / 2.0;
         let f = Face::new(Vec3::new(mid.x, 0.0, mid.y), Vec3::new(normal.x, 0.0, normal.y));
+
+        let span = text.len() as f32 * 0.54;
+        slab(
+            s,
+            M(Mat::Navy),
+            f,
+            [-span, span],
+            [LUCE_TOP + 1.02, LUCE_TOP + 2.55],
+            [1.53, 1.65],
+        );
         s.letters(Mat::LitSign, text, f.p(0.0, LUCE_TOP + 1.8, 1.7), f.right, f.out, 0.17);
         let half = text.len() as f32 * 0.5;
         slab(
@@ -215,9 +226,11 @@ fn surgery(s: &mut Scene) {
     // The name on the roof, on its scaffold.
     let top = SURGERY_TOP;
     let f = Face::new(Vec3::new(-350.0, 0.0, z0 + 0.8), Vec3::NEG_Z);
+
+    slab(s, M(Mat::Navy), f, [-10.7, 10.7], [top + 2.2, top + 3.8], [-0.02, 0.08]);
     s.letters(
         Mat::LitSign,
-        "THE MEDICAL CENTER",
+        "MACON MEDICAL CENTER",
         f.p(0.0, top + 3.0, 0.1),
         f.right,
         f.out,

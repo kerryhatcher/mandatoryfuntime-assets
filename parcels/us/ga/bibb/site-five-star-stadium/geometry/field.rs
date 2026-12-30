@@ -42,7 +42,8 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         } else {
             [50.0 * YARD, LONG]
         };
-        lay(Mat::Coral, [near, -WIDE, far, WIDE], 4);
+
+        lay(Mat::Charcoal, [near, -WIDE, far, WIDE], 4);
         lay(
             WHITE,
             [-LONG - 0.12, side * WIDE - 0.12, LONG + 0.12, side * WIDE + 0.12],
@@ -78,25 +79,25 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
             );
         }
     }
+    flat(s, tile, Mat::PaintGrey, "MACON", [-50.4, -0.4], ACROSS, [0.97, 0.88], 5);
+    flat(s, tile, WHITE, "MACON", [-50.55, -0.4], ACROSS, [0.93, 0.8], 6);
     flat(
         s,
         tile,
         Mat::PaintGrey,
-        "MERCER",
-        [-50.4, -0.4],
-        ACROSS,
-        [0.97, 0.88],
+        "PANDAS",
+        [50.4, -0.2],
+        -ACROSS,
+        [0.95, 0.88],
         5,
     );
-    flat(s, tile, WHITE, "MERCER", [-50.55, -0.4], ACROSS, [0.93, 0.8], 6);
-    flat(s, tile, Mat::PaintGrey, "BEARS", [50.4, -0.2], -ACROSS, [0.95, 0.88], 5);
-    flat(s, tile, WHITE, "BEARS", [50.55, -0.2], -ACROSS, [0.91, 0.8], 6);
+    flat(s, tile, WHITE, "PANDAS", [50.55, -0.2], -ACROSS, [0.91, 0.8], 6);
     for side in [-1.0, 1.0] {
         flat(
             s,
             tile,
             WHITE,
-            "SOCON",
+            "CAMPUS LEAGUE",
             [side * 23.0, side * -11.3],
             ALONG * side,
             [0.24, 0.45],
@@ -104,33 +105,19 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         );
     }
     s.artwork(|s| {
-        // The M in the middle, with a plain bear's head on it.
-        for (mat, grow, layer) in [(WHITE, 0.25, 5), (Mat::Coral, 0.0, 6)] {
-            for r in [[-4.3, -3.2, -1.5, 3.2], [1.5, -3.2, 4.3, 3.2]] {
-                s.lay(
-                    tile,
-                    mat,
-                    &rect([r[0] - grow, r[1] - grow, r[2] + grow, r[3] + grow]),
-                    layer,
-                );
-            }
-            let v = [
-                [-1.6, 3.2 + grow],
-                [1.6, 3.2 + grow],
-                [0.5, -1.2 - grow],
-                [-0.5, -1.2 - grow],
-            ];
-            s.lay(tile, mat, &plan(&v), layer);
-        }
-        let disc = |a: f32, b: f32, r: f32| outdoors::round(at(a, b), r, 16);
+        // A panda with rounded ears and dark eye patches, clear of the yard numbers.
+        let disc = |a: f32, b: f32, r: f32| outdoors::round(at(a, b), r, 20);
+        let black = Mat::Charcoal;
         for (mat, a, b, r, layer) in [
-            (Mat::Charcoal, 0.0, 0.2, 2.1, 7),
-            (Mat::Charcoal, -1.7, 1.9, 0.75, 7),
-            (Mat::Charcoal, 1.7, 1.9, 0.75, 7),
-            (WHITE, 0.0, -0.75, 0.95, 8),
-            (WHITE, -0.8, 0.8, 0.28, 8),
-            (WHITE, 0.8, 0.8, 0.28, 8),
-            (Mat::Charcoal, 0.0, -0.4, 0.38, 9),
+            (black, -2.25, 2.1, 1.05, 5),
+            (black, 2.25, 2.1, 1.05, 5),
+            (black, 0., 0., 3., 6),
+            (WHITE, 0., 0., 2.85, 7),
+            (black, -1.15, 0.42, 0.84, 8),
+            (black, 1.15, 0.42, 0.84, 8),
+            (WHITE, -1., 0.55, 0.22, 9),
+            (WHITE, 1., 0.55, 0.22, 9),
+            (black, 0., -0.78, 0.41, 8),
         ] {
             s.lay(tile, mat, &disc(a, b, r), layer);
         }
@@ -234,9 +221,10 @@ pub fn draw(s: &mut Scene) {
         beam(s, yellow, p3(bar, 3.05, -2.87), p3(bar, 3.05, 2.87), 0.16, 0.16);
         for b in [-2.82, 2.82] {
             beam(s, yellow, p3(bar, 3.0, b), p3(bar, 12.2, b), 0.1, 0.1);
+
             block(
                 s,
-                C(0xd9662c),
+                C(0xf5f5ef),
                 p3(bar, 12.35, b),
                 way(ACROSS),
                 Vec3::new(0.02, 0.35, 0.12),
@@ -308,10 +296,11 @@ pub fn draw(s: &mut Scene) {
             0.115,
         );
     }
+
     words(
         s,
         M(Mat::Trim),
-        "FIVE STAR STADIUM",
+        "PANDA BOWL",
         p3(FACE + 0.1, 5.25, middle),
         way(ACROSS),
         Vec3::Y,

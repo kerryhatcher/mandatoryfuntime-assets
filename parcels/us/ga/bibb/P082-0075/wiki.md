@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1535 Montpelier Avenue: the plaza of Mercer Village, with raised beds, a slanting walk and lamps.
+1535 Montpelier Avenue: the plaza of University Village, with raised beds, a slanting walk and lamps.

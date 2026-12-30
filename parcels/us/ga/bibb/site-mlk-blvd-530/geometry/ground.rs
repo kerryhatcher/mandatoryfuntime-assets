@@ -21,7 +21,7 @@ pub fn doors() -> Vec<Door> {
     vec![
         door(
             "capricorn_530",
-            "Mercer Music at Capricorn",
+            "Macon University Sound Loft",
             [5.75, 1.15],
             south,
             east,
@@ -39,7 +39,7 @@ pub fn doors() -> Vec<Door> {
         ),
         door(
             "capricorn_side",
-            "Mercer Music at Capricorn",
+            "Macon University Sound Loft",
             [LONG - 0.12, c + 0.05],
             east,
             -south,

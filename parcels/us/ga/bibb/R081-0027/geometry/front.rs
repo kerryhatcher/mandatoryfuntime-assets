@@ -125,14 +125,8 @@ pub fn draw(s: &mut Scene) {
     slab(s, CREAM, f, [18.75, C_END], [-1.42, -1.34], [0.0, 0.3]);
     slab(s, TEAL, f, [18.7, C_END], [-1.34, -1.12], [-0.02, 0.4]);
     let sign = f.moved(22.2, -1.55, 0.125);
-    s.letters(
-        Mat::Trim,
-        "FIRST CHOICE PRIMARY CARE",
-        sign.at,
-        sign.right,
-        sign.out,
-        0.034,
-    );
+
+    s.letters(Mat::Trim, "CLOVER ARCH CARE", sign.at, sign.right, sign.out, 0.034);
 }
 
 /// Glass with a bar across near its top, over a panel when `sill` is above its foot.

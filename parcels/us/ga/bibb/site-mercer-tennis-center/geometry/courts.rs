@@ -224,9 +224,10 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         // An M in orange beside the court.
         for (row, [from, to]) in runs('M') {
             let (u, v) = (7.95 - to as f32 * 0.22, -7.1 + row as f32 * 0.2);
+
             s.lay(
                 tile,
-                Mat::Orange,
+                Mat::Charcoal,
                 &part([u, v, u + (to - from) as f32 * 0.22, v + 0.2]),
                 5,
             );
@@ -386,14 +387,14 @@ pub fn draw(s: &mut Scene) {
     words(
         s,
         C(0xf5f5ef),
-        "MERCER M TENNIS",
+        "MACON TENNIS",
         lift(middle, high + 0.32) + toward * 0.05,
         right,
         Vec3::Y,
         0.075,
     );
     // Each half has a name column ending at the left edge of the first score box.
-    let team = "MERCER";
+    let team = "MACON UNIVERSITY";
     let half = wide / 4.0;
     let score_left = -0.1 - 0.12;
     let label = (score_left - half) * 0.5;

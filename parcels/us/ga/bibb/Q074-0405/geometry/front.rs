@@ -124,9 +124,13 @@ fn shop(s: &mut Scene, f: Face) {
     let words = |s: &mut Scene, mat, text: &str, u: f32, y: f32, pixel: f32| {
         s.letters(mat, text, f.p(u, y, -0.115), f.right, f.out, pixel)
     };
-    words(s, Mat::Teal, "LA-Z-BOY", 7.8, 5.75, 0.022);
-    words(s, Mat::Teal, "COMFORT", 7.8, 5.42, 0.016);
-    for (text, y) in [("BERT MAXWELL", 5.25), ("FURNITURE", 5.0), ("479 SECOND ST", 4.75)] {
+
+    // Inside the 1.28 m pane, below the horizontal bar at 6.3 m.
+    for (word, y) in [("CLOUD", 6.04), ("CUSHION", 5.8), ("WORKS", 5.56)] {
+        words(s, Mat::Trim, word, 7.81, y, 0.022);
+    }
+    words(s, Mat::Trim, "COMFORT", 7.81, 5.28, 0.016);
+    for (text, y) in [("PORCHBIRD", 5.25), ("FURNITURE", 5.0), ("479 SECOND ST", 4.75)] {
         words(s, Mat::Trim, text, 15.53, y, 0.016);
     }
     // Boards that lean behind the glass.
@@ -304,11 +308,13 @@ fn brick(s: &mut Scene, f: Face) {
         &[[mid - 0.72, 14.13], [mid + 0.72, 14.13], [mid, 15.0]],
         0.05,
     );
-    s.letters(Mat::Stone, PLAQUE, f.p(mid, 14.32, 0.06), f.right, f.out, 0.028);
+
+    s.letters(Mat::Charcoal, PLAQUE, f.p(mid, 14.32, 0.06), f.right, f.out, 0.013);
 }
 
 /// The name on the plaque in the gable.
-const PLAQUE: &str = "BAYNE";
+
+const PLAQUE: &str = "BAYLEAF BEND";
 
 /// The wall on the alley: tall windows with bars, others bricked up, and lamps on a pipe.
 fn alley(s: &mut Scene) {

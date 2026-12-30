@@ -1,7 +1,7 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/R073-0247"
-title: "Washington Lofts — 582 Mulberry St"
+title: "Mulberry Street Lofts — 582 Mulberry St"
 address: "582 Mulberry St"
 aliases: ["R073-0247"]
 tags: ["exterior"]
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The Washington Lofts, at the corner of Mulberry Street and 2nd Street.
+The Mulberry Street Lofts, at the corner of Mulberry Street and 2nd Street.

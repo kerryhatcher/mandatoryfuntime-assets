@@ -79,17 +79,19 @@ pub fn draw(s: &mut Scene) {
     // The board on the band, in plain letters.
     let f = SITE.facing(-0.9);
     slab(s, C(0x2f7a4a), f, [24.4, 28.6], [-1.75, -0.3], [0.0, 0.14]);
-    s.letters(Mat::Trim, "RAFFIELD", f.p(26.5, -0.95, 0.15), f.right, f.out, 0.055);
-    s.letters(Mat::Lemon, "TIRE MASTER", f.p(26.5, -1.5, 0.15), f.right, f.out, 0.045);
+
+    s.letters(Mat::Trim, "AXLE FINCH", f.p(26.5, -0.95, 0.15), f.right, f.out, 0.055);
+    s.letters(Mat::Lemon, "TIRES", f.p(26.5, -1.5, 0.15), f.right, f.out, 0.045);
     for (d, turn) in [(0.2, 1.0), (-0.2, -1.0)] {
         let f = if turn > 0.0 {
             SITE.right(SIGN[0] + d)
         } else {
             SITE.left(SIGN[0] + d)
         };
+
         slab(
             s,
-            C(0x2c4a7c),
+            C(0x20553b),
             f,
             [turn * SIGN[1] - 1.5, turn * SIGN[1] + 1.5],
             [0.8, 1.8],

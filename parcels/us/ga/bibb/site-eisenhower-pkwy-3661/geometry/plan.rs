@@ -73,13 +73,13 @@ const WEST: [f32; 2] = [-1.0, 0.0];
 const EAST: [f32; 2] = [1.0, 0.0];
 
 const WAYS: [Way; 11] = [
-    way([-113.0, -69.0], LOWER, 8.0, NORTH, "MACON MALL"),
-    way([-113.0, 58.0], UPPER, 8.0, SOUTH, "MACON MALL"),
-    way([85.0, -69.0], UPPER, 8.0, NORTH, "MACON MALL"),
-    way([85.0, 70.0], LOWER, 8.0, SOUTH, "CAFE CAROUSEL"),
-    way([-165.0, 47.0], UPPER, 7.0, SOUTH, "BURLINGTON"),
-    way([-202.0, 0.0], UPPER, 7.0, WEST, "BURLINGTON"),
-    way([-20.0, -140.0], LOWER, 7.0, NORTH, "RHYTHM & RALLY"),
+    way([-113.0, -69.0], LOWER, 8.0, NORTH, "TWIN LANTERN MALL"),
+    way([-113.0, 58.0], UPPER, 8.0, SOUTH, "TWIN LANTERN MALL"),
+    way([85.0, -69.0], UPPER, 8.0, NORTH, "TWIN LANTERN MALL"),
+    way([85.0, 70.0], LOWER, 8.0, SOUTH, "WHIRLIGIG LUNCH"),
+    way([-165.0, 47.0], UPPER, 7.0, SOUTH, "BUTTON TRAIL"),
+    way([-202.0, 0.0], UPPER, 7.0, WEST, "BUTTON TRAIL"),
+    way([-20.0, -140.0], LOWER, 7.0, NORTH, "PADDLE PARADE COURTS"),
     way([-18.0, 88.0], UPPER, 7.0, WEST, ""),
     way([57.0, 100.0], LOWER, 7.0, EAST, ""),
     way([165.0, 0.0], LOWER, 7.0, EAST, ""),
@@ -234,7 +234,7 @@ fn outside(m: &mut Model) {
             door - side + out * 3.0,
             door + side + out * 3.0,
         ];
-        let red = way.sign == "MACON MALL";
+        let red = way.sign == "TWIN LANTERN MALL";
         m.show(
             if red { Mat::RedCloth } else { Mat::Charcoal },
             FRAME.outline(&canopy.map(Into::into)),

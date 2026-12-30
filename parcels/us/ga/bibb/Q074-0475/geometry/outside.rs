@@ -153,7 +153,8 @@ pub fn door() -> Door {
     let flat = |v: Vec3| Vec2::new(v.x, v.z);
     Door {
         id: "macon_rocks",
-        label: "Macon Rocks",
+
+        label: "Crag & Cricket Climbing",
         hinge: f.p(LEAF[1] - 0.05, FLOOR, -DEEP - 0.05),
         along: -flat(f.right),
         into: -flat(f.out),
@@ -351,8 +352,9 @@ fn sign(s: &mut Scene, f: Face) {
     let middle = 4.25;
     slab(s, FRAME, f, [2.42, 6.08], [16.57, 17.38], [0.0, 0.14]);
     slab(s, PALE, f, [2.4, 6.1], [16.55, 17.4], [0.14, 0.17]);
-    s.letters(Mat::Green, "MACON", f.p(3.45, 17.09, 0.172), f.right, f.out, 0.05);
-    s.letters(Mat::Charcoal, "ROCKS", f.p(5.08, 17.09, 0.172), f.right, f.out, 0.05);
+
+    s.letters(Mat::Green, "CRAG &", f.p(3.36, 17.09, 0.172), f.right, f.out, 0.04);
+    s.letters(Mat::Charcoal, "CRICKET", f.p(5.02, 17.09, 0.172), f.right, f.out, 0.04);
     s.letters(
         Mat::Charcoal,
         "CLIMBING + FITNESS",
@@ -449,7 +451,7 @@ pub fn draw(s: &mut Scene) {
         slab(s, C(0x6e5f5e), house, u, [y, y + 0.08], [-0.4, 0.05]);
     }
     entrance(s, house);
-    sign(s, house);
+    s.signage(|s| sign(s, house));
     // The pipe down the joint of the two fronts.
     slab(s, CAPPED, house, [wide - 0.45, wide - 0.1], [24.0, 24.35], [0.0, 0.28]);
     slab(s, CAPPED, house, [wide - 0.31, wide - 0.21], [13.2, 24.0], [0.0, 0.09]);

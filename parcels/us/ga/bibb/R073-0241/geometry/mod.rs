@@ -13,10 +13,11 @@ pub static PARCEL: Parcel = Parcel {
 /// The florist's shopfront on Mulberry Street, at the corner.
 static FLORIST: Front<'static> = Front {
     faces: faces_plaza,
+
     mat: Mat::Cream,
     base: Mat::Navy,
     trim: Mat::Navy,
-    sign: "LAWRENCE MAYER FLORIST",
+    sign: "PETAL WAGON ON MULBERRY",
     upper: Upper::Bays(0),
     parapet: &[],
     crown: Crown::Line,
@@ -49,10 +50,11 @@ static BUILDING: Building<'static> = Building {
     wall: Mat::Cream,
     front: Some(Front {
         faces: faces_plaza,
+
         mat: Mat::Cream,
         base: Mat::Navy,
         trim: Mat::Navy,
-        sign: "THE MULE BARN",
+        sign: "THE LANTERN STABLE",
         upper: Upper::Bays(5),
         parapet: &[],
         crown: Crown::Line,

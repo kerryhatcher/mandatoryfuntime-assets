@@ -15,7 +15,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Atrium Health Navicent Rehabilitation Hospital, 3351 Northside Drive",
+    address: "Macon Medical Center Rehabilitation Hospital, 3351 Northside Drive",
     evidence: &[
         Evidence {
             what: "Outline of all wings, eaves, ridges, flat roofs and the machines on them",
@@ -779,9 +779,9 @@ static SIGN: Home = Home {
         Plate {
             on: On::Front(-0.26),
             at: [0.0, 3.6],
-            text: "Atrium Health",
-            dot: 0.018,
-            mat: Mat::Teal,
+            text: "Macon Medical Center",
+            dot: 0.014,
+            mat: Mat::Plum,
             board: Plank::None,
         },
         Plate {

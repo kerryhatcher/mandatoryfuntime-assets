@@ -131,10 +131,11 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         })
         .chain([[5.7, 4.3], [-5.7, 4.3]])
         .collect();
-    s.lay(tile, Mat::Orange, &plan(&apron), 5);
+
+    s.lay(tile, Mat::Charcoal, &plan(&apron), 5);
     s.lay(tile, Mat::Coral, &outdoors::round(at(0.0, 0.0), 4.3, 28), 6);
     s.signage(|s| {
-        for (i, c) in "MERCER".chars().enumerate() {
+        for (i, c) in "MACON".chars().enumerate() {
             let a: f32 = (-52.0_f32 + 20.8 * i as f32).to_radians();
             // Read from the seats: the first letter is at their left, which is the side of the left field.
             let middle = Vec2::new(-a.sin(), -a.cos()) * 6.15;
@@ -244,7 +245,7 @@ pub fn build(m: &mut Model) {
             );
             if tall > 2.0 {
                 m.show(
-                    Mat::Orange,
+                    Mat::Charcoal,
                     Model::band(a - long, b + long, 0.2),
                     high + tall,
                     high + tall + 0.08,
@@ -352,19 +353,21 @@ pub fn draw(s: &mut Scene) {
         slab(s, C(0x1d2124), [0.0, 1.0], [low, high], 0.0, 0.5);
         let face = |f: f32, y: f32| lift(a + long * f + toward * 0.28, y);
         if i == 0 {
-            slab(s, C(0xd9662c), [0.0, 1.0], [high, high + 0.12], 0.0, 0.56);
+            slab(s, C(0xf5f5ef), [0.0, 1.0], [high, high + 0.12], 0.0, 0.56);
             slab(s, C(0x22262a), [0.22, 0.78], [high + 0.12, high + 1.0], 0.0, 0.3);
+
             words(
                 s,
                 C(0xf2f0ea),
-                "MERCER BEARS",
+                "MACON PANDAS",
                 lift(a + long * 0.5 + toward * 0.18, high + 0.55),
                 right,
                 Vec3::Y,
                 0.09,
             );
             let from = |x: f32| if right.dot(way(long)) > 0.0 { x } else { 1.0 - x };
-            for (text, y) in [("GUEST", 2.6), ("MERCER", 1.7)] {
+
+            for (text, y) in [("GUEST", 2.6), ("MACON", 1.7)] {
                 words(s, C(0xf2f0ea), text, face(from(0.13), low + y), right, Vec3::Y, 0.06);
                 for k in 0..10 {
                     slab(

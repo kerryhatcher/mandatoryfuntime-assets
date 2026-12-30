@@ -96,7 +96,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Left(-6.35),
             at: [20.9, 3.35],
-            text: "MERCER",
+            text: "MACON UNIVERSITY",
             dot: 0.055,
             mat: Mat::Charcoal,
             board: Plank::None,
@@ -104,7 +104,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Left(-6.35),
             at: [20.9, 2.75],
-            text: "GOLF & TENNIS",
+            text: "COURTS",
             dot: 0.055,
             mat: Mat::Charcoal,
             board: Plank::None,
@@ -128,7 +128,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Right(4.25),
             at: [29.7, 2.35],
-            text: "MU",
+            text: "U",
             dot: 0.07,
             mat: Mat::Charcoal,
             board: Plank::None,
@@ -430,7 +430,8 @@ pub fn draw(s: &mut Scene) {
         let at = spot(u, v);
         let foot = [at.x, at.y];
         drum(s, DARK, foot, (deck + 0.7, 0.025), (deck + 2.75, 0.025), 6, 0.0);
-        drum(s, C(0xd9662c), foot, (deck + 1.2, 0.24), (deck + 2.6, 0.06), 9, 0.0);
+
+        drum(s, C(0xf5f5ef), foot, (deck + 1.2, 0.24), (deck + 2.6, 0.06), 9, 0.0);
         for i in 0..4 {
             let out = chair_way(i);
             let seat = at + out * 0.86;

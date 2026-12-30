@@ -255,6 +255,7 @@ pub static HOME: Home = Home {
         ([56.4, 24.5], 16.2),
         ([56.4, 38.6], 16.2),
     ],
+
     signs: &[
         Plate {
             on: On::Front(0.5),
@@ -267,7 +268,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Front(0.0),
             at: [19.05, 1.95],
-            text: "Neel's",
+            text: "Cotton Spool Lofts",
             dot: 0.022,
             mat: Mat::Trim,
             board: Plank::Flat(0.36, 0.42, C(0x1d2a3a)),

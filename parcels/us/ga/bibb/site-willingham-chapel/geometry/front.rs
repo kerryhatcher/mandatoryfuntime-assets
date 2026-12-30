@@ -368,5 +368,6 @@ fn door(s: &mut Scene, f: Face) {
     slab(s, M(Mat::SignGlow), f, [-0.12, 0.12], [2.55, 2.92], [0.33, 0.67]);
     slab(s, M(Mat::Metal), f, [-0.03, 0.03], [3.0, 3.08], [0.0, 0.5]);
     slab(s, C(0xd9d3c4), f, [-1.4, 1.4], [4.6, 5.05], [0.0, 0.06]);
-    s.letters(Mat::Metal, "CHAPEL", f.p(0.0, 4.95, 0.065), f.right, f.out, 0.034);
+
+    s.letters(Mat::Metal, "CHAPEL", f.p(0.0, 4.825, 0.065), f.right, f.out, 0.034);
 }

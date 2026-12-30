@@ -183,10 +183,11 @@ fn sign(s: &mut Scene) {
     let f = Face::new(Vec3::new(SIGN.x, foot, SIGN.y), Vec3::Z);
     slab(s, C(0x6f6558), f, [-0.07, 0.07], [-0.3, 3.35], [-0.07, 0.07]);
     slab(s, IRON, f, [-0.48, 0.48], [1.85, 3.1], [0.07, 0.1]);
+
     for (text, y, pixel) in [
         ("PRIVATE PARKING", 2.98, 0.0095),
         ("24-7", 2.84, 0.0095),
-        ("BERT MAXWELL", 2.7, 0.0095),
+        ("PORCHBIRD", 2.7, 0.0095),
         ("CUSTOMER PARKING", 2.56, 0.0092),
         ("ALL OTHERS TOWED", 2.08, 0.0092),
         ("AT OWNERS EXPENSE", 1.94, 0.0075),

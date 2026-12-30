@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-576 Poplar Street: Grant's Lounge, a music club since 1971, under two storeys of tall windows.
+576 Poplar Street: Backbeat Lantern Hall, a music club since 1971, under two storeys of tall windows.

@@ -254,7 +254,7 @@ pub fn draw(s: &mut Scene) {
         [0.045, 0.1],
     );
 
-    sign(s, front.moved(-1.62, FLOOR + 1.42, 0.0));
+    s.signage(|s| sign(s, front.moved(-1.62, FLOOR + 1.42, 0.0)));
 
     // The chimney at the back, and the vent of a stove.
     let stack = at(-5.4, 0.0);
@@ -378,47 +378,26 @@ fn sign(s: &mut Scene, f: Face) {
     // From the photo's dots to metres.
     let put = |[x, y]: [f32; 2]| [(x - 437.0) * 0.00178, (620.0 - y) * 0.00155];
     prism(s, C(0xb8bd92), f, &SHAPE.map(put), [0.0, 0.06]);
-    for (words, x, y) in [
-        ("BSA", 335.0, 295.0),
-        ("TROOP", 355.0, 408.0),
-        ("170", 512.0, 520.0),
-        ("MACON", 335.0, 835.0),
-        ("GA", 578.0, 835.0),
+    for (words, x, y, dot) in [
+        ("MACON", 375.0, 285.0, 0.010),
+        ("TRAIL CLUB", 365.0, 353.0, 0.007),
+        ("MACON", 335.0, 835.0, 0.0155),
+        ("GA", 578.0, 835.0, 0.0155),
     ] {
         let [u, v] = put([x, y]);
-        s.letters(Mat::Charcoal, words, f.p(u, v, 0.064), f.right, f.out, 0.0155);
+        s.letters(Mat::Charcoal, words, f.p(u, v, 0.064), f.right, f.out, dot);
     }
-    // The badge of the scouts: a lily with three leaves, tied at the foot.
-    let yellow = C(0xd3c14e);
-    let mut leaf = |points: &[[f32; 2]]| {
+    // The trail club's pine on the state outline.
+    for (top, base, half) in [(495.0, 615.0, 65.0), (565.0, 695.0, 92.0)] {
+        let tree = [[330.0, top], [330.0 + half, base], [330.0 - half, base]];
         prism(
             s,
-            yellow,
+            C(0x205347),
             f,
-            &points.iter().map(|&p| put(p)).collect::<Vec<_>>(),
-            [0.06, 0.068],
-        )
-    };
-    leaf(&[
-        [330.0, 495.0],
-        [358.0, 560.0],
-        [348.0, 680.0],
-        [312.0, 680.0],
-        [302.0, 560.0],
-    ]);
-    leaf(&[
-        [240.0, 560.0],
-        [275.0, 550.0],
-        [298.0, 600.0],
-        [306.0, 675.0],
-        [280.0, 660.0],
-    ]);
-    leaf(&[
-        [420.0, 560.0],
-        [385.0, 550.0],
-        [362.0, 600.0],
-        [354.0, 675.0],
-        [380.0, 660.0],
-    ]);
-    leaf(&[[262.0, 690.0], [398.0, 690.0], [375.0, 745.0], [285.0, 745.0]]);
+            &tree.map(put),
+            [0.06, if top < 500.0 { 0.070 } else { 0.068 }],
+        );
+    }
+    let trunk = [[315.0, 695.0], [345.0, 695.0], [345.0, 745.0], [315.0, 745.0]];
+    prism(s, C(0x60482a), f, &trunk.map(put), [0.06, 0.068]);
 }

@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-497 Second Street: Andalusia, a Spanish restaurant under an upper floor of painted brick, on the corner of Poplar Street.
+497 Second Street: Saffron Sparrow Table, a Spanish restaurant under an upper floor of painted brick, on the corner of Poplar Street.

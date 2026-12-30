@@ -20,7 +20,7 @@ const LINTEL: f32 = FLOOR + 2.24;
 pub fn doors() -> [Door; 2] {
     let leaf = |id, side: f32| Door {
         id,
-        label: "Ocmulgee",
+        label: "River Pebble Kitchen",
         hinge: SITE.p3(MEET - side * (LEAF + 0.005), FLOOR, DEEP),
         along: SITE.0.u * side,
         into: SITE.0.v,
@@ -114,7 +114,7 @@ pub fn draw(s: &mut Scene) {
     }
     shop_front(s, f);
     rest(s);
-    hanging_sign(s, f);
+    s.signage(|s| hanging_sign(s, f));
     // White pipes at both ends.
     for u in [0.1, WIDE - 0.1] {
         slab(s, WHITE, f, [u - 0.05, u + 0.05], [4.4, 9.7], [0.0, 0.1]);
@@ -213,7 +213,8 @@ fn shop_front(s: &mut Scene, f: Face) {
         ],
     );
     // The name.
-    s.letters(Mat::Charcoal, NAME, f.p(3.9, 4.0, 0.03), f.right, f.out, 0.04);
+
+    s.letters(Mat::Charcoal, NAME, f.p(3.9, 4.0, 0.03), f.right, f.out, 0.026);
 }
 
 /// The round wooden sign that hangs from a bracket over the middle pier: an arrowhead with a tree over a river.
@@ -228,57 +229,12 @@ fn hanging_sign(s: &mut Scene, f: Face) {
         let g = own.moved(way * 0.9, 4.18, 0.0);
         disc(s, C(0xb07a45), g, [0.0, 0.0], 0.56, 0.0);
         ring(s, BLACK, g, [0.0, 0.0], 0.52, 0.58, [-0.05, 0.012]);
-        ring(s, BLACK, g, [0.0, 0.0], 0.36, 0.38, [0.0, 0.01]);
-        emblem(s, BLACK, C(0xb07a45), g.moved(0.0, 0.0, 0.004), 0.3);
-        slab(s, BLACK, g, [-0.36, 0.36], [-0.41, -0.29], [0.0, 0.014]);
-        s.letters(Mat::Butter, NAME, g.p(0.0, -0.35, 0.02), g.right, g.out, 0.011);
+
+        s.letters(Mat::Charcoal, NAME, g.p(0.0, 0.0, 0.02), g.right, g.out, 0.008);
     }
 }
 
 /// An arrowhead with a tree and a river in it, so far from its middle to its point.
-pub fn emblem(s: &mut Scene, ink: Ink, field: Ink, f: Face, r: f32) {
-    let at = |[x, y]: [f32; 2]| [x * r, y * r];
-    poly(
-        s,
-        ink,
-        f,
-        &[
-            [0.0, 1.0],
-            [-0.42, 0.25],
-            [-0.62, -0.45],
-            [-0.36, -0.8],
-            [0.36, -0.8],
-            [0.62, -0.45],
-            [0.42, 0.25],
-        ]
-        .map(at),
-        0.004,
-    );
-    for (y, half) in [(0.12, 0.2), (-0.06, 0.26), (-0.26, 0.32)] {
-        poly(
-            s,
-            field,
-            f,
-            &[[0.05 - half, y], [0.05 + half, y], [0.05, y + 0.36]].map(at),
-            0.008,
-        );
-    }
-    poly(
-        s,
-        field,
-        f,
-        &[
-            [-0.5, -0.36],
-            [0.1, -0.44],
-            [0.5, -0.36],
-            [0.44, -0.5],
-            [0.0, -0.6],
-            [-0.46, -0.52],
-        ]
-        .map(at),
-        0.008,
-    );
-}
 
 fn rest(s: &mut Scene) {
     let windows = [-12.4, -9.1, -5.8, -2.5].map(|u| Gap::new(u, 0.5, [5.6, 7.6], 0.0));

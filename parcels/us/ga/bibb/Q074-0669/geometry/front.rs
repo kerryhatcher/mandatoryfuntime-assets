@@ -216,26 +216,25 @@ pub fn draw(s: &mut Scene) {
             0.012,
         );
         // The board of the business, with three bars in blue and grey.
+
         slab(
             s,
-            C(0xb4b6b8),
+            C(0xe0ddd2),
             own,
             [middle - 0.29, middle + 0.29],
             [28.65, 29.58],
             [-0.02, 0.0],
         );
-        for (i, paint) in [C(0x33507c), C(0x6f7884), C(0x3a4149)].into_iter().enumerate() {
-            let u = middle - 0.15 + 0.15 * i as f32;
-            slab(s, paint, own, [u - 0.05, u + 0.05], [28.98, 29.48], [0.0, 0.006]);
+        for (i, word) in ["THREE", "KITES", "ON THE", "HILL"].iter().enumerate() {
+            s.letters(
+                Mat::Charcoal,
+                word,
+                own.p(middle, 29.4 - i as f32 * 0.19, 0.006),
+                own.right,
+                own.out,
+                0.014,
+            );
         }
-        s.letters(
-            Mat::Charcoal,
-            "BEY",
-            own.p(middle, 28.82, 0.006),
-            own.right,
-            own.out,
-            0.022,
-        );
     }
     for [u, v] in POTS {
         let p = site.at(u, v);

@@ -181,8 +181,9 @@ fn awnings(s: &mut Scene) {
             [out, out + 0.02],
         );
         let at = f.p(u, (spring + edge) / 2.0 + 0.22, out + 0.035);
-        s.letters(Mat::Navy, "WMGT", at, f.right, f.out, 0.022);
-        s.letters(Mat::RedCloth, "41", at + Vec3::Y * 0.28, f.right, f.out, 0.04);
+
+        s.letters(Mat::Navy, "LANTERN NEWS", at, f.right, f.out, 0.021);
+        s.letters(Mat::BlueCloth, "CHANNEL 8", at + Vec3::Y * 0.22, f.right, f.out, 0.019);
     }
 }
 
@@ -191,8 +192,16 @@ fn sign(s: &mut Scene) {
     slab(s, M(Mat::Charcoal), f, [11.85, 14.95], [-2.0, 0.1], [0.11, 0.2]);
     slab(s, M(Mat::WhitePaint), f, [11.93, 14.87], [-1.92, 0.02], [0.2, 0.22]);
     slab(s, M(Mat::BlueCloth), f, [11.93, 14.87], [-1.92, -1.4], [0.22, 0.235]);
-    s.letters(Mat::RedCloth, "41", f.p(13.4, -0.65, 0.235), f.right, f.out, 0.15);
-    s.letters(Mat::WhitePaint, "WMGT", f.p(13.4, -1.66, 0.25), f.right, f.out, 0.045);
+
+    s.letters(Mat::Navy, "CHANNEL 8", f.p(13.4, -0.65, 0.235), f.right, f.out, 0.048);
+    s.letters(
+        Mat::WhitePaint,
+        "LANTERN NEWS",
+        f.p(13.4, -1.66, 0.25),
+        f.right,
+        f.out,
+        0.036,
+    );
 }
 
 /// A slim mast with three legs, from the ground behind the cut corner.

@@ -406,22 +406,16 @@ fn number_536(s: &mut Scene, f: Face) {
     }
     // A plain sign by the lobby, a call box, and a round plaque.
     slab(s, C(0xe3e1da), f, [9.0, 11.6], [-2.6, -1.4], [0.05, 0.1]);
+
     s.letters(
         Mat::Charcoal,
-        "MERCER MUSIC",
+        "UNIVERSITY SOUND",
         f.p(10.3, -1.78, 0.105),
         f.right,
         f.out,
         0.027,
     );
-    s.letters(
-        Mat::Charcoal,
-        "AT CAPRICORN",
-        f.p(10.3, -2.2, 0.105),
-        f.right,
-        f.out,
-        0.027,
-    );
+    s.letters(Mat::Charcoal, "LOFT", f.p(10.3, -2.2, 0.105), f.right, f.out, 0.027);
     disc(s, C(0x23332f), f, [15.15, -2.4], 0.28, 0.17);
     ring(s, C(0xb9bdb8), f, [15.15, -2.4], 0.25, 0.3, [0.14, 0.185]);
 }

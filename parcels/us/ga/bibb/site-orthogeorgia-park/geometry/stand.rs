@@ -6,7 +6,8 @@ use super::*;
 const BRICK: Mat = Mat::RedBrick;
 const CAP: Mat = Mat::Stone;
 const SEAT: Ink = C(0xaeb4b8);
-const ORANGE: Ink = C(0xd9662c);
+
+const TEAM_WHITE: Ink = C(0xf5f5ef);
 const STEEL: Ink = C(0x8f969a);
 /// The walk along the front, how deep and high each row is, and how many there are.
 const FIRST: f32 = 32.48;
@@ -266,8 +267,8 @@ pub fn draw(s: &mut Scene) {
                 for i in 0..count {
                     let p = |x: f32| a.lerp(b, (i as f32 + 0.5 + x) / count as f32);
                     let seat = [p(-0.42), p(0.42)];
-                    plank(s, ORANGE, seat, -0.26, [y + 0.38, y + 0.44], 0.38);
-                    plank(s, ORANGE, seat, -0.05, [y + 0.44, y + 0.82], 0.05);
+                    plank(s, TEAM_WHITE, seat, -0.26, [y + 0.38, y + 0.44], 0.38);
+                    plank(s, TEAM_WHITE, seat, -0.05, [y + 0.44, y + 0.82], 0.05);
                 }
             }
             // Benches of aluminium along the arms.

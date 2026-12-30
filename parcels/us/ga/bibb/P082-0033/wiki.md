@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1675 Montpelier Avenue: the second building of the Lofts at Mercer Village, with shops below and three floors of student lofts above, and the large car park behind it. A shop, the stairs and two of the lofts can be walked into.
+1675 Montpelier Avenue: the second building of the Lofts at University Village, with shops below and three floors of student lofts above, and the large car park behind it. A shop, the stairs and two of the lofts can be walked into.

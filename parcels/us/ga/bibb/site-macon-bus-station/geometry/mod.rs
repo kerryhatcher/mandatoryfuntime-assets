@@ -30,7 +30,7 @@ pub static PARCEL: Parcel = Parcel {
             from: "Lidar survey GA_Central_5_2018",
         },
         Evidence {
-            what: "Canopy, wall, underpass arches and what the paintings show, drawn much more simply than they are",
+            what: "Canopy, wall, underpass arches and locations of painted panels",
             known: Known::Seen,
             from: "Google Street View, from the owner",
         },

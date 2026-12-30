@@ -208,8 +208,9 @@ fn iron_arch(m: &mut Site) {
     let y = 6.05;
     let (a, b) = (a.with_y(GROUND + y), b.with_y(GROUND + y));
     m.beam(Mat::Trim, a, b, 0.24, 0.04);
+
     m.sign(
-        "HOME OF MACON BACON",
+        "HOME OF MACON MOONBATS",
         Mat::Navy,
         bay.at(bay.tunnel, v - 0.03),
         y,

@@ -120,7 +120,7 @@ fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], words: f32) {
         slab(s, GILT, f, [u - 0.12, u + 0.12], [low + 0.1, high - 0.36], [0.0, 0.24]);
         disc(s, BLACK, f, [u, high + 0.12], 0.17, 0.2);
     }
-    let (tall, text) = (0.34, "COLLEGE HILL COMMONS");
+    let (tall, text) = (0.34, "BUTTONWOOD STEPS");
     let long = text.len() as f32 * 0.8 * tall;
     let Ink::C(gilt) = GILT else { return };
     lettering(s, gilt, text, tall, 0.045, |x, y| {
@@ -423,7 +423,7 @@ fn hanging_sign(s: &mut Scene, front: Face, west: Face) {
             ..board
         },
     ] {
-        for (words, y) in [("COLLEGE", 0.45), ("HILL", 0.14)] {
+        for (words, y) in [("BUTTONWOOD", 0.45), ("STEPS", 0.14)] {
             let (tall, long) = (0.2, words.len() as f32 * 0.8 * 0.2);
             lettering(s, 0xe2e0da, words, tall, 0.022, |x, h| {
                 turned.p(x - long / 2.0, y + tall - h, 0.035)

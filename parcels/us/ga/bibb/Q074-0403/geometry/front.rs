@@ -327,9 +327,11 @@ fn shops(s: &mut Scene, f: Face) {
     let words = |s: &mut Scene, text: &str, u: f32| {
         s.letters(Mat::WhitePaint, text, f.p(u, 10.0, -0.095), f.right, f.out, 0.034)
     };
-    words(s, "MACON", 18.0);
+
+    words(s, "POPLAR", 18.0);
     words(s, "ARTS", 20.15);
-    words(s, "ALLIANCE", 22.3);
+
+    words(s, "CIRCLE", 22.3);
     // Tubs with clipped bushes beside the door.
     for way in [-1.0, 1.0] {
         let p = SITE.at(MIDDLE + way * 2.0, -0.62);

@@ -35,7 +35,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "University Center and Hawkins Arena, Mercer University",
+    address: "Macon University Center and Hawkins Arena",
     evidence: &[
         Evidence {
             what: "Outline, every roof with its height, towers, gables, skylights; the ground on all sides, which gives the three floors",
@@ -82,7 +82,7 @@ const BRICK: Ink = C(0x94523f);
 const STONE: Ink = C(0xd9cfba);
 
 const WHITE: Ink = C(0xecebe5);
-const ORANGE: Ink = C(0xe8722a);
+const TEAM_WHITE: Ink = C(0xf5f5ef);
 const DARK: Ink = C(0x23282c);
 const COAT: Coat = Coat {
     wall: BRICK,

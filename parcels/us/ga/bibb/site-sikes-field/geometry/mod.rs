@@ -33,7 +33,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Sikes Field at the Skelton Complex, Mercer University",
+    address: "Sikes Field at the Skelton Complex, Macon University",
     evidence: &[
         Evidence {
             what: "Fence, dugouts, press box, masts and board: place and height; the ground",
@@ -155,6 +155,7 @@ static PRESS: Home = Home {
         floor: Mat::Steel,
         ..Porch::EMPTY
     }],
+
     awnings: &[Awning {
         on: On::Front(0.0),
         span: [-3.3, 3.3],
@@ -162,7 +163,7 @@ static PRESS: Home = Home {
         down: 0.3,
         out: 0.75,
         edge: 0.16,
-        ink: C(0xd9662c),
+        ink: C(0xf5f5ef),
     }],
     envelope: Some(&Envelope {
         name: "sikes_press_box",
@@ -350,8 +351,9 @@ static MODEL: LazyLock<Model> = LazyLock::new(|| {
             28.2,
             WALK + 0.85,
         );
+
         m.show(
-            Mat::Orange,
+            Mat::Charcoal,
             Model::band(w[0] - long, w[1] + long, 0.22),
             WALK + 0.85,
             WALK + 0.92,
@@ -408,7 +410,8 @@ static MODEL: LazyLock<Model> = LazyLock::new(|| {
     for (home, [u0, u1]) in [(&EAST, [-6.6, 3.0]), (&SOUTH, [-6.6, 3.0])] {
         let site = home.site();
         let (a, b) = (site.at(u0, -0.75), site.at(u1, -0.75));
-        m.solid(Mat::Orange, Model::band(a, b, 0.14), 29.62, 29.78);
+
+        m.solid(Mat::Charcoal, Model::band(a, b, 0.14), 29.62, 29.78);
         m.edge(a, b, 0.12, 28.5, 29.75);
         for i in 0..=5 {
             let p = a.lerp(b, 0.01 + 0.98 * i as f32 / 5.0);
@@ -425,8 +428,9 @@ static MODEL: LazyLock<Model> = LazyLock::new(|| {
                 low - 0.4,
                 high + 1.8,
             );
+
             m.show(
-                Mat::Orange,
+                Mat::Charcoal,
                 Model::band(a - long, b + long, 0.18),
                 high + 1.8,
                 high + 1.87,
@@ -595,7 +599,7 @@ fn paint(s: &mut Scene, tile: IVec2) {
     );
     // The letters behind the plate, read from the seats.
     s.signage(|s| {
-        for (i, c) in "MU".chars().enumerate() {
+        for (i, c) in "U".chars().enumerate() {
             for (row, [from, to]) in runs(c) {
                 let u = |x: usize| 1.55 - (i as f32 * 6.0 + x as f32) * 0.28;
                 let v = -6.6 + (6.0 - row as f32) * 0.28;
@@ -645,9 +649,10 @@ fn draw(s: &mut Scene) {
     // Benches of orange boards on frames, one to each row.
     for ([a, b], back, y) in rows() {
         let middle = (a + b) / 2.0 + back * 0.5;
+
         block(
             s,
-            C(0xe2824d),
+            C(0xf5f5ef),
             lift(middle, y + 0.42),
             way((b - a).normalize()),
             Vec3::new(a.distance(b) - 0.36, 0.05, 0.28),
@@ -687,22 +692,23 @@ fn draw(s: &mut Scene) {
     for u in [-2.92, 2.92] {
         block(
             s,
-            C(0xd9662c),
+            C(0xf5f5ef),
             on(u, top + 0.7, 0.05),
             way(U),
             Vec3::new(0.1, 1.3, 0.04),
         );
     }
+
     words(
         s,
         C(0xf2f0ea),
-        "MERCER",
+        "MACON",
         on(-1.65, top + 0.72, 0.06),
         way(U),
         Vec3::Y,
         0.058,
     );
-    words(s, C(0xd9662c), "MU", on(0.0, top + 0.72, 0.06), way(U), Vec3::Y, 0.08);
+    words(s, C(0xf5f5ef), "U", on(0.0, top + 0.72, 0.06), way(U), Vec3::Y, 0.08);
     words(
         s,
         C(0xf2f0ea),
@@ -802,7 +808,8 @@ fn draw(s: &mut Scene) {
             let x = wide * (i as f32 / 10.0 - 0.5);
             lift(middle, high + 0.75 - 0.5 * (2.0 * x / wide).powi(2)) + right * x
         };
-        beam(s, C(0xd9662c), q(i), q(i + 1), 0.9, 0.12);
+
+        beam(s, C(0xf5f5ef), q(i), q(i + 1), 0.9, 0.12);
     }
     words(
         s,

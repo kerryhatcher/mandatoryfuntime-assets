@@ -18,10 +18,11 @@ static BUILDING: Building<'static> = Building {
     wall: Mat::GreyBrick,
     front: Some(Front {
         faces: faces_plaza,
+
         mat: Mat::GreyBrick,
         base: Mat::Stone,
         trim: Mat::Trim,
-        sign: "OTIS REDDING MUSEUM",
+        sign: "THE POCKET SOUL MUSEUM",
         upper: Upper::Sashes(&[0.13, 0.28, 0.43, 0.57, 0.72, 0.86], 0.95, 1.6),
         parapet: &[(0.0, 0.06, 0.5), (0.3, 0.7, 0.45), (0.38, 0.62, 0.75), (0.94, 1.0, 0.5)],
         crown: Crown::Diamonds,

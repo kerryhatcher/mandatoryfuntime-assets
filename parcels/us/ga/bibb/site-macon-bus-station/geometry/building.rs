@@ -4,22 +4,6 @@ use crate::city::world::masonry::Face;
 
 use super::*;
 
-/// The colours of the pieces in the large paintings.
-const PIECES: [Mat; 12] = [
-    Mat::Orange,
-    Mat::Yellow,
-    Mat::Coral,
-    Mat::Teal,
-    Mat::PaleBlue,
-    Mat::Purple,
-    Mat::Rose,
-    Mat::Green,
-    Mat::RedCloth,
-    Mat::BlueCloth,
-    Mat::Lemon,
-    Mat::Plum,
-];
-
 impl Scene {
     pub(in crate::city) fn bus_station(&mut self) {
         self.bus_station_shell();
@@ -90,28 +74,37 @@ impl Scene {
     }
 
     /// A patchwork of bright triangles over a wall, `wide` by `tall` from `low`.
-    fn patchwork(&mut self, face: Face, (left, wide): (f32, f32), (low, tall): (f32, f32), forward: f32) {
-        let (across, up) = ((wide / 1.7).ceil() as usize, (tall / 1.5).ceil() as usize);
-        // The corners of the pieces are shifted about, but not those on the edges.
-        let corner = |i: usize, j: usize| {
-            let shift = |salt: u32, edge: bool| {
-                if edge {
-                    0.0
-                } else {
-                    chance(IVec2::new(i as i32 * 7 + face_seed(face), j as i32), salt) - 0.5
-                }
-            };
-            let x = left + wide * (i as f32 + shift(3, i == 0 || i == across) * 0.8) / across as f32;
-            let y = low + tall * (j as f32 + shift(4, j == 0 || j == up) * 0.8) / up as f32;
-            face.at(x, y, forward)
+    fn river_hills(&mut self, face: Face, (left, wide): (f32, f32), (low, tall): (f32, f32)) {
+        let steps = (wide * 2.0).ceil() as usize;
+        let edge = |i: usize| {
+            let t = i as f32 / steps as f32;
+            let point = |height: f32| face.at(left + wide * t, low + tall * height, 0.03);
+            [
+                point(0.0),
+                point(0.23 + 0.05 * (t * 11.0).sin()),
+                point(0.40 + 0.10 * (t * 9.0).cos()),
+                point(0.58 + 0.09 * (t * 14.0).sin()),
+                point(1.0),
+            ]
         };
-        for (i, j) in (0..across).flat_map(|i| (0..up).map(move |j| (i, j))) {
-            let [a, b, c, d] = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)];
-            for (half, triangle) in [[a, b, c], [a, c, d]].into_iter().enumerate() {
-                let pick = chance(IVec2::new(i as i32 + face_seed(face), j as i32 * 2 + half as i32), 11);
-                self.mat(PIECES[(pick * 12.0) as usize % 12])
-                    .triangle(triangle, face.out);
+        for i in 0..steps {
+            let (a, b) = (edge(i), edge(i + 1));
+            for (j, mat) in [Mat::PaleBlue, Mat::Teal, Mat::Plum, Mat::Coral]
+                .into_iter()
+                .enumerate()
+            {
+                self.mat(mat).quad([a[j], b[j], b[j + 1], a[j + 1]], face.out);
             }
+        }
+        if wide > tall {
+            self.dot(
+                Mat::Lemon,
+                face,
+                left + wide * 0.27,
+                low + tall * 0.82,
+                tall * 0.12,
+                0.035,
+            );
         }
     }
 
@@ -167,14 +160,6 @@ impl Scene {
         self.dot(Mat::Bark, face, x, low + tall, 0.18, 0.07);
     }
 
-    /// A musician's head and shoulders, playing towards `way`: -1 for the left, 1 for the right.
-    fn musician(&mut self, face: Face, x: f32, y: f32, way: f32, coat: Mat) {
-        self.dot(coat, face, x - way * 0.5, y - 1.5, 1.2, 0.09);
-        self.dot(Mat::OrangeBrick, face, x - way * 0.25, y, 0.75, 0.1);
-        self.dot(Mat::BrownShingle, face, x - way * 0.45, y + 0.35, 0.55, 0.11);
-        self.dot(Mat::BrownShingle, face, x + way * 0.1, y + 0.12, 0.08, 0.12);
-    }
-
     fn bus_station_paintings(&mut self) {
         // Behind the canopy: a painting for each stretch of the wall.
         let length = WALL[3] - WALL[1];
@@ -214,55 +199,20 @@ impl Scene {
             }
         }
 
-        // The north end: the patchwork, with the city's skyline, a bus, the sun and birds.
-        let (from, to) = NORTH_END;
-        let wide = from.distance(to);
-        let face = Face::between(from, to, map::ground(from));
-        self.patchwork(face, (-wide / 2.0, wide), (-0.5, 6.4), 0.03);
-        for (x, tall, broad) in [
-            (-6.3, 3.0, 0.5),
-            (-5.7, 3.9, 0.25),
-            (-5.1, 3.6, 0.6),
-            (-4.3, 4.2, 0.25),
-            (-3.7, 2.8, 0.7),
-            (-2.9, 3.2, 0.5),
-        ] {
-            self.on_face(Mat::Charcoal, face, x, (1.6, tall), broad, 0.0, 0.06);
-            self.mat(Mat::Charcoal).triangle(
-                [
-                    face.at(x - broad / 2.0, tall, 0.06),
-                    face.at(x + broad / 2.0, tall, 0.06),
-                    face.at(x, tall + 0.7, 0.06),
-                ],
-                face.out,
+        for (from, to) in [NORTH_END, SOUTH_END] {
+            let wide = from.distance(to);
+            self.river_hills(
+                Face::between(from, to, map::ground(from)),
+                (-wide / 2.0, wide),
+                (-0.5, 6.4),
             );
         }
-        self.on_face(Mat::Trim, face, -4.6, (0.45, 2.1), 3.2, 0.0, 0.09);
-        self.on_face(Mat::Glass, face, -4.6, (1.2, 1.85), 2.9, 0.09, 0.02);
-        self.on_face(Mat::Teal, face, -4.6, (0.75, 1.0), 3.2, 0.09, 0.02);
-        for x in [-5.6, -3.6] {
-            self.dot(Mat::Rubber, face, x, 0.45, 0.32, 0.12);
-        }
-        self.dot(Mat::Yellow, face, 3.4, 4.2, 1.3, 0.05);
-        self.dot(Mat::Trim, face, 3.4, 4.2, 0.9, 0.06);
-        self.bird(face, 0.4, 3.8, 0.08, 1.0);
-        self.bird(face, 2.9, 4.0, 0.08, 1.1);
-
-        // The south end, and the underpass's face with its two musicians.
-        let (from, to) = SOUTH_END;
-        let wide = from.distance(to);
-        self.patchwork(
-            Face::between(from, to, map::ground(from)),
-            (-wide / 2.0, wide),
-            (-0.5, 6.4),
-            0.03,
-        );
 
         let (x, middle) = PORTAL;
         let face = Face::west(x, middle, underpass::road(x));
-        self.patchwork(face, (-12.0, 24.0), (4.5, 2.1), 0.03);
+        self.river_hills(face, (-12.0, 24.0), (4.5, 2.1));
         for [a, b] in PIERS.into_iter().chain([LAST_PIER]) {
-            self.patchwork(face, (a, b - a), (-0.5, 5.0), 0.03);
+            self.river_hills(face, (a, b - a), (-0.5, 5.0));
         }
         // Round heads in the two footways' openings.
         for way in [-9.5_f32, 9.5] {
@@ -294,27 +244,6 @@ impl Scene {
             face.right,
             face.out,
             0.032,
-        );
-
-        // A violin on the north side, a trumpet on the south.
-        self.musician(face, -10.4, 5.4, 1.0, Mat::Teal);
-        self.bar(Mat::OakFloor, face, (-9.9, 4.9), (-8.6, 5.3), 0.14, 0.5);
-        self.bar(Mat::Charcoal, face, (-8.6, 5.3), (-7.0, 5.8), 0.16, 0.12);
-        self.bar(Mat::Trim, face, (-9.6, 5.9), (-9.0, 4.3), 0.2, 0.05);
-        self.musician(face, 10.3, 5.5, -1.0, Mat::BlueCloth);
-        for y in [5.15, 5.45] {
-            self.bar(Mat::Gold, face, (9.6, y), (5.8, y), 0.14, 0.1);
-        }
-        for x in [7.9, 8.3, 8.7] {
-            self.bar(Mat::Gold, face, (x, 5.05), (x, 5.85), 0.16, 0.14);
-        }
-        self.mat(Mat::Gold).triangle(
-            [
-                face.at(6.0, 5.3, 0.17),
-                face.at(4.9, 6.05, 0.17),
-                face.at(4.9, 4.55, 0.17),
-            ],
-            face.out,
         );
     }
 
@@ -392,11 +321,6 @@ impl Scene {
 }
 
 /// A number that differs from one wall to the next, for the shapes of their pieces.
-fn face_seed(face: Face) -> i32 {
-    let at = face.at(0.0, 0.0, 0.0);
-    (at.x * 13.0 + at.z * 7.0) as i32
-}
-
 #[test]
 fn platform_cut_follows_every_grid_point() {
     let mut scene = Scene::default();

@@ -352,7 +352,8 @@ fn poplar(s: &mut Scene) {
     slab(s, C(0x59605f), f, [0.3, MIDDLE], [12.62, 12.72], [-0.36, 0.06]);
     slab(s, OLD_BRICK, f, [TURN, MIDDLE], [12.4, 12.62], [-0.3, 0.14]);
     // The old name, painted on the brick and faded.
-    for (i, c) in "THE DANNENBERG CO.".chars().enumerate().filter(|(_, c)| *c != ' ') {
+
+    for (i, c) in "TWIN GABLE LOFTS".chars().enumerate().filter(|(_, c)| *c != ' ') {
         let at = f.moved(12.2 + 1.85 * i as f32, 10.98, 0.012);
         s.letters(Mat::Putty, &c.to_string(), at.at, at.right, at.out, 0.15);
     }

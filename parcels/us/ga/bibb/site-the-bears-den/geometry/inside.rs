@@ -21,9 +21,10 @@ pub const SHOP: [f32; 2] = [1244.52, 1245.58];
 pub fn doors() -> Vec<Door> {
     let z = ENTRY[3] - IN;
     let wide = (FRONT[1] - FRONT[0]) / 2.0 - 0.035;
+
     let leaf = |id, x: f32, along: Vec2| Door {
         id,
-        label: "The Bear's Den front door",
+        label: "Skillet Finch Kitchen front door",
         hinge: Vec3::new(x, FLOOR, z),
         along,
         into: Vec2::NEG_Y,

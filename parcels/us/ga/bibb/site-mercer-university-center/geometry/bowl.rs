@@ -335,7 +335,7 @@ fn basket(s: &mut Scene, [u, v]: [f32; 2], side: f32, y: f32) {
     );
     cuboid(
         s,
-        ORANGE,
+        TEAM_WHITE,
         [u - 0.3, u + 0.3],
         [y + 3.08, y + 3.12],
         [v - side * 0.03 - 0.01, v - side * 0.03 + 0.01],
@@ -345,7 +345,7 @@ fn basket(s: &mut Scene, [u, v]: [f32; 2], side: f32, y: f32) {
         p3(u + 0.23 * a.cos(), y + 3.05, v - side * 0.38 + 0.23 * a.sin())
     };
     for i in 0..12 {
-        beam(s, ORANGE, spot(i), spot(i + 1), 0.025, 0.025);
+        beam(s, TEAM_WHITE, spot(i), spot(i + 1), 0.025, 0.025);
         let low = |i: usize| spot(i).lerp(p3(u, y + 2.6, v - side * 0.38), 0.4) - Vec3::Y * 0.27;
         beam(s, M(Mat::Trim), spot(i), low(i + 1), 0.012, 0.012);
     }
@@ -365,7 +365,7 @@ fn chairs(s: &mut Scene, row: &Row) {
             {
                 cuboid(
                     s,
-                    ORANGE,
+                    TEAM_WHITE,
                     [u - du, u + du],
                     [row.y + low, row.y + high],
                     [v - dv, v + dv],
@@ -437,10 +437,11 @@ fn floor_of_the_arena(s: &mut Scene) {
             [u - wide - 1.0, a.min(b), u + wide + 1.0, a.max(b)],
             [LOW + 0.004, LOW + 0.01],
         );
+
         words(
             s,
-            ORANGE,
-            "MERCER",
+            TEAM_WHITE,
+            "MACON UNIVERSITY",
             p3(u, LOW + 0.01, (a + b) / 2.0),
             along() * -side,
             inward() * -side,
@@ -466,7 +467,7 @@ fn floor_of_the_arena(s: &mut Scene) {
         );
     }
     court(s, DARK, C(0xe79a2e), MIDDLE, HALF, LOW);
-    words(s, ORANGE, "M", p3(u, LOW + 0.03, v), inward(), -along(), 0.34);
+    words(s, TEAM_WHITE, "M", p3(u, LOW + 0.03, v), inward(), -along(), 0.34);
     // The table's white front, and folding chairs of both teams.
     cuboid(s, WHITE, [133.95, 133.98], [LOW + 0.1, LOW + 0.74], [57.8, 73.4]);
     for i in 0..38 {
@@ -516,8 +517,8 @@ fn balcony(s: &mut Scene) {
     for v in [42.0, 58.5, 75.0] {
         words(
             s,
-            M(Mat::Orange),
-            "MERCER BASKETBALL",
+            M(Mat::Charcoal),
+            "MACON BASKETBALL",
             p3(116.56, y - 0.25, v),
             inward(),
             Vec3::Y,
@@ -583,7 +584,7 @@ fn ceiling(s: &mut Scene) {
         } else if i % 2 == 0 {
             DARK
         } else {
-            ORANGE
+            TEAM_WHITE
         };
         cuboid(s, paint, [u - 0.6, u + 0.6], [3.3, 5.2], [91.86, 91.89]);
         cuboid(
@@ -591,7 +592,7 @@ fn ceiling(s: &mut Scene) {
             if plum {
                 WHITE
             } else if i % 2 == 0 {
-                ORANGE
+                TEAM_WHITE
             } else {
                 WHITE
             },
@@ -653,10 +654,11 @@ fn screens(s: &mut Scene) {
             Vec3::Y,
             0.045,
         );
+
         words(
             s,
-            M(Mat::Orange),
-            "GO BEARS",
+            M(Mat::Charcoal),
+            "GO PANDAS",
             face + out * 1.53 + Vec3::Y * 1.83,
             right,
             Vec3::Y,
@@ -724,7 +726,7 @@ fn pool(s: &mut Scene) {
                 let v = v0 + 0.1 + k as f32 * 0.5;
                 strip(
                     s,
-                    if k % 4 < 2 { ORANGE } else { WHITE },
+                    if k % 4 < 2 { TEAM_WHITE } else { WHITE },
                     [u - 0.05, v, u + 0.05, v + 0.42],
                     [LOW + 0.036, LOW + 0.1],
                 );

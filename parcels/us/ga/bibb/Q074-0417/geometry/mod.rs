@@ -60,7 +60,8 @@ pub static PARCEL: Parcel = Parcel {
 };
 
 /// The words on its signs. What the real ones say about beer is left out, since children play this.
-const NAME: &str = "OCMULGEE";
+
+const NAME: &str = "RIVER PEBBLE KITCHEN";
 
 static DETAIL: Detail = Detail {
     at: Vec2::new(52.0, 282.0),

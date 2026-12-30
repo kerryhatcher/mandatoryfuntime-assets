@@ -145,8 +145,16 @@ fn bar_front(s: &mut Scene, f: Face) {
     }
     slab(s, NAVY, f, [9.55, 10.8], [-4.7, -2.95], [SET, SET + 0.07]);
     slab(s, C(0x22243a), f, [9.8, 10.5], [-3.95, -3.35], [SET, SET + 0.08]);
-    s.letters(Mat::Trim, "VICE", f.p(10.15, -3.62, SET + 0.085), f.right, f.out, 0.026);
-    s.letters(Mat::Trim, "BAR", f.p(10.15, -3.83, SET + 0.085), f.right, f.out, 0.014);
+
+    s.letters(
+        Mat::Trim,
+        "VELVET KITE",
+        f.p(10.15, -3.62, SET + 0.085),
+        f.right,
+        f.out,
+        0.0095,
+    );
+    s.letters(Mat::Trim, "CAFE", f.p(10.15, -3.83, SET + 0.085), f.right, f.out, 0.014);
     // A shelf to stand at, along the first window.
     slab(s, C(0x9a6b3a), f, [2.7, 5.55], [-3.95, -3.88], [SET + 0.06, 0.32]);
 }
@@ -217,22 +225,16 @@ fn others(s: &mut Scene, f: Face) {
         &[(Bay::Door, 1.1, SET)],
     );
     shopfront(s, f, [20.7, SET], y, red, &[(Bay::Glass, 2.5, SET)]);
+
     s.letters(
         Mat::Trim,
-        "EDWARD'S",
+        "SIDEWALK",
         f.p(18.6, -3.65, SET + 0.03),
         f.right,
         f.out,
         0.03,
     );
-    s.letters(
-        Mat::Trim,
-        "BARBER SHOP",
-        f.p(18.6, -3.95, SET + 0.03),
-        f.right,
-        f.out,
-        0.02,
-    );
+    s.letters(Mat::Trim, "SNIPS", f.p(18.6, -3.95, SET + 0.03), f.right, f.out, 0.02);
     for [u, y] in [
         [21.3, -3.6],
         [21.7, -3.3],

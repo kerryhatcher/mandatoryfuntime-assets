@@ -29,7 +29,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Newton Hall, Mercer University",
+    address: "Newton Hall, Macon University",
     evidence: &[
         Evidence {
             what: "Outline, eaves, ridges and roof slopes of every part, and the tower up to the tips of its gables",

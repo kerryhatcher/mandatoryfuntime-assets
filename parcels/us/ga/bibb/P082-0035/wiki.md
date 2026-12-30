@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1605 Montpelier Avenue: the block of shops and restaurants of Mercer Village at the corner of Coleman and Montpelier Avenues, with its car park.
+1605 Montpelier Avenue: the block of shops and restaurants of University Village at the corner of Coleman and Montpelier Avenues, with its car park.

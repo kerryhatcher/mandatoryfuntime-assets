@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The Dempsey, 523 Cherry Street: a hotel of nine storeys opened in 1913, now apartments. Pale brick over a stone base, with bay windows in tiers on both streets.
+the historic hotel, 523 Cherry Street: a hotel of nine storeys opened in 1913, now apartments. Pale brick over a stone base, with bay windows in tiers on both streets.

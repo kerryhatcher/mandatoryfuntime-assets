@@ -129,7 +129,8 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
 
 pub fn signs(m: &mut Model) {
     let ends = line(&NAME);
-    for (i, word) in ["ZELMA", "REDDING", "AMPHITHEATER"].into_iter().enumerate() {
+
+    for (i, word) in ["SONGBIRD", "STEPS", "AMPHITHEATER"].into_iter().enumerate() {
         // The last word is on the straight end.
         let (a, b) = if i == 2 {
             (ends[3], ends[4])
@@ -148,7 +149,7 @@ pub fn signs(m: &mut Model) {
     }
     // The name on both sides of the screen.
     for (middle, out) in [(SITE.at(4.4, -0.42), -SITE.0.v), (SITE.at(-0.42, 4.6), -SITE.0.u)] {
-        for (text, y, dot) in [("OTIS REDDING", 4.2, 0.05), ("CENTER FOR THE ARTS", 3.55, 0.035)] {
+        for (text, y, dot) in [("POCKET SOUL", 4.2, 0.05), ("ARTS CENTER", 3.55, 0.035)] {
             m.sign(text, Mat::Trim, middle, FLOOR + y, out, dot);
         }
     }

@@ -38,7 +38,7 @@ use crate::city::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "OrthoGeorgia Park, Mercer University",
+    address: "Panda Diamond, Macon University",
     evidence: &[
         Evidence {
             what: "Rows of the stand, their height and depth; the level behind them, dugouts, roofs and walls",

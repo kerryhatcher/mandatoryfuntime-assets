@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-orthogeorgia-park"
-title: "Orthogeorgia Park — OrthoGeorgia Park, Mercer University"
-address: "OrthoGeorgia Park, Mercer University"
+title: "Panda Diamond, Macon University"
+address: "Panda Diamond, Macon University"
 aliases: []
 tags: ["park", "exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-OrthoGeorgia Park at Mercer, with Claude Smith Field: the stand round home plate with every row to walk on, both dugouts, the front building with its passage, suites and press room, the wings with their covered walks, and the performance center of 2026.
+Panda Diamond at Macon University, with Claude Smith Field: the stand round home plate with every row to walk on, both dugouts, the front building with its passage, suites and press room, the wings with their covered walks, and the performance center of 2026.

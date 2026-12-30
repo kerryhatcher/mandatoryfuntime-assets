@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-555 Poplar Street, the Johnson Lofts: a furniture store of 1908 with a marble front, now flats over the offices of NewTown Macon.
+555 Poplar Street, the Pocket Park Lofts: a furniture store of 1908 with a marble front, now flats over the offices of Porchlight Neighbors.

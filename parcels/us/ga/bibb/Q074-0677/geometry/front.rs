@@ -17,7 +17,7 @@ pub const HEAD: [f32; 2] = [1.3, 1.62];
 pub fn door() -> Door {
     Door {
         id: "dannenberg_west",
-        label: "Dannenberg West",
+        label: "Twin Gable West",
         hinge: SITE.p3(DOOR[0] + 0.07, FLOOR, 0.12),
         along: SITE.0.u,
         into: SITE.0.v,

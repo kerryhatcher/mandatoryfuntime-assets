@@ -26,7 +26,7 @@ const HEAD: f32 = ENTRY + 2.2;
 pub fn door() -> Door {
     Door {
         id: "olivers_perch",
-        label: "Perch",
+        label: "Rooftop Wren",
         hinge: SITE.p3(WAY[0] + 0.05, ENTRY, 0.1),
         along: SITE.0.u,
         into: -SITE.0.v,
@@ -117,9 +117,10 @@ fn poplar(s: &mut Scene) {
         sheet3(s, COAL, &line, line[0] + (f.out + Vec3::Y) * FAR);
         sheet3(s, COAL, &line, line[0] - (f.out + Vec3::Y) * FAR);
     }
+
     s.letters(
         Mat::Gold,
-        "PERCH",
+        "ROOFTOP WREN",
         f.p((a + b) / 2.0, 2.425, 1.256),
         f.right,
         f.out,
@@ -265,7 +266,15 @@ fn second(s: &mut Scene) {
     );
     slab(s, BLACK, f, [-REAR, 0.0], [3.75, 5.0], [-0.3, 0.09]);
     slab(s, BLACK, f, [-REAR, 0.0], [FOOT, 0.3], [-0.3, 0.05]);
-    s.letters(Mat::Gold, "OLIVER'S", f.p(-4.8, 4.5, 0.098), f.right, f.out, 0.1);
+
+    s.letters(
+        Mat::Gold,
+        "CORNER APRON BISTRO",
+        f.p(-4.8, 4.5, 0.098),
+        f.right,
+        f.out,
+        0.071,
+    );
     let coat = Coat {
         post: BLACK,
         frame: BLACK,
@@ -289,7 +298,15 @@ fn second(s: &mut Scene) {
     ];
     shopfront(s, f, [0.1 - REAR, -0.1], y, coat, &bays);
     // The name again on the glass, under two rings.
-    s.letters(Mat::Trim, "OLIVER'S", f.p(-6.6, 1.55, -0.08), f.right, f.out, 0.018);
+
+    s.letters(
+        Mat::Trim,
+        "CORNER APRON BISTRO",
+        f.p(-6.6, 1.55, -0.08),
+        f.right,
+        f.out,
+        0.007,
+    );
     for u in [-6.7, -6.5] {
         ring(s, M(Mat::Trim), f, [u, 2.0], 0.17, 0.19, [-0.085, -0.078]);
     }

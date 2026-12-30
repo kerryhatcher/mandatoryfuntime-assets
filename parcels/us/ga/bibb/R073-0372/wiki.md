@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-512 Poplar Street: the open side of Kudzu Seafood, with a porch on the street and a bar on its roof.
+512 Poplar Street: the open side of Pepperfin Seafood, with a porch on the street and a bar on its roof.

@@ -194,7 +194,7 @@ fn neighbour() -> Vec<[f32; 2]> {
 fn doors() -> Vec<Door> {
     vec![Door {
         id: "hh_front",
-        label: "H&H front door",
+        label: "Biscuit & Banjo front door",
         hinge: spot(WALL / 2.0, DOOR[0], 0.0),
         along: across(),
         into: back(),

@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-496 Second Street: Oliver's Corner Bistro, two storeys of painted brick at the corner of Poplar Street, with Perch, its private dining room, upstairs.
+496 Second Street: Corner Apron Bistro, two storeys of painted brick at the corner of Poplar Street, with Perch, its private dining room, upstairs.

@@ -31,7 +31,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Betts Stadium, Mercer University",
+    address: "Betts Stadium, Macon University",
     evidence: &[
         Evidence {
             what: "The stand with its rows, press box, house, masts and board: place and height; the ground",
@@ -130,12 +130,13 @@ static PRESS: Home = Home {
             ],
         ),
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [0.0, 4.55],
-        text: "MU",
-        dot: 0.14,
-        mat: Mat::Cream,
+        text: "MACON UNIVERSITY",
+        dot: 0.052,
+        mat: Mat::Navy,
         board: Plank::None,
     }],
     envelope: Some(&Envelope {

@@ -103,8 +103,16 @@ pub fn draw(s: &mut Scene) {
     }
     // The name on the box over the front, by day in dark letters.
     let f = front(-5.0);
-    s.letters(Mat::Charcoal, "PIEDMONT", f.p(0.0, 31.6, 0.05), f.right, f.out, 0.34);
-    slab(s, M(Mat::Orange), f, [-8.6, 8.6], [29.3, 29.6], [0.0, 0.06]);
+
+    s.letters(
+        Mat::Navy,
+        "REDBUD BEND HOSPITAL",
+        f.p(0.0, 31.6, 0.05),
+        f.right,
+        f.out,
+        0.136,
+    );
+    slab(s, M(Mat::Navy), f, [-8.6, 8.6], [29.3, 29.6], [0.0, 0.06]);
     // Masts and dishes on the roof.
     for (u, v, high) in [
         (-22.0, -9.0, 5.0),

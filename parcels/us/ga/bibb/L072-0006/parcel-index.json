@@ -2,7 +2,7 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/L072-0006",
-    "name": "Georgia Industrial Home \u2014 4690 North Mumford Road, Macon, Georgia",
+    "name": "Hickory Bell Campus \u2014 4690 North Mumford Road, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
@@ -28,6 +28,17 @@
       "id": "scene",
       "kind": "scene",
       "asset": "scene.json"
+    },
+    {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "exterior",

@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-563 Cherry St: Fresh Produce Records: a narrow shop of 1900 with red painted piers and a black front, and three tall round-headed windows in white surrounds above.
+563 Cherry St: Needle & Nectar Records: a narrow shop of 1900 with red painted piers and a black front, and three tall round-headed windows in white surrounds above.

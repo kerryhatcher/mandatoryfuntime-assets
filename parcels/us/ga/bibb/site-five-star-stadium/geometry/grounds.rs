@@ -606,7 +606,8 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
     ] {
         s.lay(tile, Mat::RedPaver, &rect(r), 5);
     }
-    for (mat, grow, layer) in [(Mat::WhitePaint, 0.2, 5), (Mat::Coral, 0.0, 6)] {
+
+    for (mat, grow, layer) in [(Mat::WhitePaint, 0.2, 5), (Mat::Charcoal, 0.0, 6)] {
         s.lay(
             tile,
             mat,
@@ -733,7 +734,7 @@ pub fn draw(s: &mut Scene) {
         } else {
             cuboid(
                 s,
-                C(0xd9662c),
+                C(0xf5f5ef),
                 [a + 0.06, a + 2.4],
                 [top - 1.4, top],
                 [b - 0.012, b + 0.012],
@@ -748,7 +749,8 @@ pub fn draw(s: &mut Scene) {
         }
     }
     // What the gate says, and its leaves of iron.
-    for (a, word) in GATES.into_iter().zip(["FIVE", "STAR", "STADIUM"]) {
+
+    for (a, word) in GATES.into_iter().zip(["PANDA", "BOWL", "FIELD"]) {
         stands::words(
             s,
             C(0x2b2723),

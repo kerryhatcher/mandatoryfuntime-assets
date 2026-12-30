@@ -13,7 +13,7 @@ const LEDGE: f32 = 20.85;
 pub fn doors() -> [Door; 2] {
     let leaf = |id, u: f32, way: f32| Door {
         id,
-        label: "Bear's Books",
+        label: "Bookmark Badger",
         hinge: SITE.p3(u, FLOOR, 0.1),
         along: SITE.0.u * way,
         into: SITE.0.v,
@@ -368,8 +368,8 @@ fn books_front(s: &mut Scene, f: Face) {
     let y = [20.62, 21.12];
     SITE.cuboid(s, CREAM, [u - 0.014, u + 0.014], y, [-1.15, -0.24]);
     for (f, at) in [(SITE.right(u + 0.014), -0.695), (SITE.left(u - 0.014), 0.695)] {
-        s.letters(Mat::Teal, "BEAR'S", f.p(at, 20.92, 0.004), f.right, f.out, 0.026);
-        s.letters(Mat::Orange, "BOOKS", f.p(at, 20.73, 0.004), f.right, f.out, 0.012);
+        s.letters(Mat::Teal, "BOOKMARK", f.p(at, 20.92, 0.004), f.right, f.out, 0.017);
+        s.letters(Mat::Orange, "BADGER", f.p(at, 20.73, 0.004), f.right, f.out, 0.012);
     }
 }
 

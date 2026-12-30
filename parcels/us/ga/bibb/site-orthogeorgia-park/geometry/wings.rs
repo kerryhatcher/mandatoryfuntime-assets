@@ -212,7 +212,7 @@ pub fn build(m: &mut Model) {
             m.solid(Mat::Steel, outdoors::round(p, 0.38, 14), LEVEL + 1.02, LEVEL + 1.07);
             for dt in [-0.72, 0.72] {
                 m.solid(
-                    Mat::Orange,
+                    Mat::Charcoal,
                     outdoors::round(edge(t + dt, 23.6), 0.18, 10),
                     LEVEL + 0.68,
                     LEVEL + 0.76,

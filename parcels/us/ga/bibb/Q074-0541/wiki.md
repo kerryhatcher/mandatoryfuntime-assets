@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-827 to 841 Forsyth Street: four old shops side by side, of which 835 is Bear's Books.
+827 to 841 Forsyth Street: four old shops side by side, of which 835 is Bookmark Badger.

@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The W. G. Lee Alumni House of Mercer University, 1270 Ash Street: a frame house of the late 1800s behind two floors of porches, with turned posts, spindles and lattice, and an eight-sided pavilion at one corner.
+The W. G. Lee Alumni House of Macon University, 1270 Ash Street: a frame house of the late 1800s behind two floors of porches, with turned posts, spindles and lattice, and an eight-sided pavilion at one corner.

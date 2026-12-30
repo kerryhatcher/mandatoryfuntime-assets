@@ -606,16 +606,17 @@ pub fn draw(s: &mut Scene) {
         lift(middle, high + 1.35 - 0.75 * (2.0 * x / wide).powi(2)) + right * x
     };
     for i in 0..12 {
-        beam(s, C(0xd9662c), arch(i), arch(i + 1), 0.9, 0.12);
+        beam(s, C(0xf5f5ef), arch(i), arch(i + 1), 0.9, 0.12);
     }
     for x in [-wide / 2.0 + 0.1, wide / 2.0 - 0.1] {
         let foot = lift(middle, high) + right * x;
         beam(s, C(0x1d2124), foot, foot + Vec3::Y * 0.7, 0.18, 0.18);
     }
+
     words(
         s,
         C(0xf2f0ea),
-        "BETTS MU STADIUM",
+        "BETTS STADIUM",
         lift(middle, high + 1.18) + way(toward) * 0.08,
         right,
         Vec3::Y,

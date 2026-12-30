@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The Cowles House, 988 Bond Street, now Mercer's Woodruff House: a stucco mansion of 1836 on the top of the hill, with Roman Doric columns on three sides, a low wing at each end behind, two outbuildings, and a carved garden house.
+The Cowles House, 988 Bond Street, now Macon University's Woodruff House: a stucco mansion of 1836 on the top of the hill, with Roman Doric columns on three sides, a low wing at each end behind, two outbuildings, and a carved garden house.

@@ -31,22 +31,16 @@ pub fn draw(s: &mut Scene) {
     slab(s, SHADE, f, [0.0, WIDE], [4.95, 5.08], [0.0, 0.07]);
     // The board of the sign, with a diamond on it.
     slab(s, BLACK, f, [2.35, 4.6], [5.15, 6.3], [0.0, 0.06]);
-    prism(
-        s,
-        C(0x8a8a86),
-        f,
-        &[[2.75, 5.72], [3.475, 5.2], [4.2, 5.72], [3.475, 6.25]],
-        [0.06, 0.066],
+
+    s.letters(
+        Mat::Trim,
+        "SECOND STREET",
+        f.p(3.475, 5.93, 0.085),
+        f.right,
+        f.out,
+        0.025,
     );
-    prism(
-        s,
-        BLACK,
-        f,
-        &[[2.83, 5.72], [3.475, 5.26], [4.12, 5.72], [3.475, 6.19]],
-        [0.06, 0.072],
-    );
-    slab(s, BLACK, f, [2.45, 4.5], [5.62, 5.88], [0.06, 0.078]);
-    s.letters(Mat::Trim, "REDEMPTION", f.p(3.475, 5.75, 0.085), f.right, f.out, 0.031);
+    s.letters(Mat::Gold, "SUNBEAM", f.p(3.475, 5.53, 0.085), f.right, f.out, 0.04);
     // Piers, and the shop front with its doorway set back.
     for u in [[0.0, 0.5], [WIDE - 0.5, WIDE]] {
         slab(s, PALE, f, u, [FOOT, HEAD], [-0.3, 0.0]);

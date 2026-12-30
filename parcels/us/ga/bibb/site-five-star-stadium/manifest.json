@@ -1,13 +1,13 @@
 {
   "id": "us/ga/bibb/site-five-star-stadium",
-  "name": "Five Star Stadium \u2014 Five Star Stadium, Mercer University, Macon, Georgia",
+  "name": "Panda Bowl, Macon University, Macon, Georgia",
   "version": "0.1.0",
   "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
   "origin_game_xz": [
     -1125.0,
     2282.0
   ],
-  "address": "Five Star Stadium, Mercer University",
+  "address": "Panda Bowl, Macon University",
   "module": "five_star_stadium",
   "parcel_ids": [],
   "boundary": "Model extent only, not a surveyed parcel boundary",

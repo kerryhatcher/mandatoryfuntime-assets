@@ -17,7 +17,7 @@ const FLOOR: f32 = 33.05;
 const SHINGLE: Ink = C(0x4b4d50);
 const WALL: Ink = C(0xcbbfa6);
 const TRIM: Ink = C(0xe8e4da);
-const RED: Ink = C(0xc23a2c);
+const NAVY: Ink = C(0x1f3855);
 
 /// The four slopes of the roof.
 pub fn slopes() -> [([Vec3; 4], Vec3); 4] {
@@ -128,8 +128,18 @@ pub fn draw(s: &mut Scene) {
             [0.05, 0.12],
         );
     }
-    slab(s, RED, f, [-3.4, 3.4], [2.5, 2.95], [0.0, 0.1]);
-    s.letters(Mat::LitSign, "CIRCLE K", f.p(0.0, 2.73, 0.12), f.right, f.out, 0.05);
+
+    // The low porch hides the wall above the doors. Letter its front edge.
+    let fascia = Face::new(at((p0 + p1) / 2.0, PORCH_EAVE, out), way(0.0, -1.0));
+    slab(s, NAVY, fascia, [-3.4, 3.4], [-0.47, -0.02], [0.03, 0.1]);
+    s.letters(
+        Mat::LitSign,
+        "FIREFLY FILL-UP",
+        fascia.p(0.0, -0.245, 0.12),
+        fascia.right,
+        fascia.out,
+        0.05,
+    );
     // Posts at the outer edge of the porch.
     for u in posts() {
         let y = map::ground(FRAME.at(u, out + 0.25));

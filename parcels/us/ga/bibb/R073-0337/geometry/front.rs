@@ -27,7 +27,7 @@ const OPENINGS: [f32; 10] = [2.6, 5.4, 7.75, 10.88, 13.22, 25.5, 27.85, 30.95, 3
 pub fn doors() -> Vec<Door> {
     let door = |id, hinge: f32, along: f32| Door {
         id,
-        label: "Serenity",
+        label: "Moonbeam Arcade Hall",
         hinge: SITE.p3(hinge, FLOOR, 0.2),
         along: turn(Vec2::new(along, 0.0)),
         into: turn(Vec2::Y),
@@ -202,16 +202,10 @@ fn gable_top(s: &mut Scene, f: Face) {
 /// The lounge's banner, over its own shop front.
 fn banner(s: &mut Scene, f: Face) {
     slab(s, C(0x191a1e), f, [10.42, 13.5], [-0.12, 1.4], [0.0, 0.03]);
-    s.letters(Mat::Coral, "SERENITY", f.p(11.96, 0.72, 0.035), f.right, f.out, 0.058);
-    s.letters(
-        Mat::Gold,
-        "ENTERTAINMENT",
-        f.p(11.96, 0.38, 0.035),
-        f.right,
-        f.out,
-        0.026,
-    );
-    s.letters(Mat::Gold, "COMPLEX", f.p(11.96, 0.12, 0.035), f.right, f.out, 0.026);
+
+    s.letters(Mat::Coral, "MOONBEAM", f.p(11.96, 0.86, 0.035), f.right, f.out, 0.058);
+    s.letters(Mat::Gold, "ARCADE", f.p(11.96, 0.38, 0.035), f.right, f.out, 0.026);
+    s.letters(Mat::Gold, "HALL", f.p(11.96, 0.12, 0.035), f.right, f.out, 0.026);
 }
 
 fn shop(s: &mut Scene, f: Face, i: usize) {

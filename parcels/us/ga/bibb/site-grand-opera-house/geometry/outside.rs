@@ -350,9 +350,10 @@ fn marquee(s: &mut Scene) {
     body(s, Mat::Gold, 13.3, (5.35, 5.45), 2.65);
     face.slab(s, Mat::Plum, (-5.7, 5.7), (3.9, 5.0), 0.05);
     let out = Vec3::Z;
+
     s.letters(
         Mat::LitSign,
-        "PIEDMONT GRAND",
+        "GRAND OPERA HOUSE",
         face.at(0.0, 4.45) + out * 0.08,
         Vec3::X,
         out,

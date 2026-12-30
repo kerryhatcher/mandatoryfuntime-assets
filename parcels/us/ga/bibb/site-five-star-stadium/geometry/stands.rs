@@ -25,7 +25,8 @@ const CUT: usize = 4;
 /// Where the brick wall under the upper rows is.
 const UNDER: f32 = 57.2;
 const SEAT: Ink = C(0xaeb4b8);
-const ORANGE: Ink = C(0xd9662c);
+
+const TEAM_WHITE: Ink = C(0xf5f5ef);
 const BRICK: Mat = Mat::RedBrick;
 const CAP: Mat = Mat::Stone;
 
@@ -454,7 +455,7 @@ pub fn draw(s: &mut Scene) {
                     let a = a + (b - a) * (i as f32 + 0.5) / count as f32;
                     plank(
                         s,
-                        ORANGE,
+                        TEAM_WHITE,
                         row.side,
                         [a - 0.21, a + 0.21],
                         q,
@@ -463,7 +464,7 @@ pub fn draw(s: &mut Scene) {
                     );
                     plank(
                         s,
-                        ORANGE,
+                        TEAM_WHITE,
                         row.side,
                         [a - 0.21, a + 0.21],
                         q + 0.15,
@@ -501,7 +502,12 @@ pub fn draw(s: &mut Scene) {
     }
     steel(s);
     // Pennants behind the last row.
-    for (a, colour) in (0..8).map(|i| (-36.0 + i as f32 * 10.2, if i % 2 == 0 { ORANGE } else { M(Mat::Trim) })) {
+    for (a, colour) in (0..8).map(|i| {
+        (
+            -36.0 + i as f32 * 10.2,
+            if i % 2 == 0 { TEAM_WHITE } else { M(Mat::Trim) },
+        )
+    }) {
         let p = spot(MAIN, a, FIRST + DEEP * COUNT as f32 + 0.06);
         drum(
             s,
@@ -639,9 +645,10 @@ fn steel(s: &mut Scene) {
     let mut word = |text: &str, middle: f32, paint: Ink, size: f32| {
         words(s, paint, text, up(middle, q + 0.14, 14.9), way(ALONG), Vec3::Y, size)
     };
-    word("MERCER", -7.6, M(Mat::Trim), 0.2);
-    word("BEARS", 7.4, M(Mat::Trim), 0.2);
-    word("M", 0.0, ORANGE, 0.24);
+
+    word("MACON", -7.6, M(Mat::Trim), 0.2);
+    word("PANDAS", 7.4, M(Mat::Trim), 0.2);
+    word("M", 0.0, TEAM_WHITE, 0.24);
 }
 
 /// Words of dots: their middle, the way they run, and up.

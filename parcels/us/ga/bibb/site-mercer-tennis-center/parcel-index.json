@@ -2,14 +2,14 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/site-mercer-tennis-center",
-    "name": "Mercer Tennis Center \u2014 Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University, Macon, Georgia",
+    "name": "Macon University Courts, College Street, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
       -1024.0,
       2167.0
     ],
-    "address": "Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University",
+    "address": "Macon University Courts, College Street",
     "module": "mercer_tennis_center",
     "parcel_ids": [],
     "boundary": "Model extent only, not a surveyed parcel boundary",
@@ -28,12 +28,23 @@
       "asset": "scene.json"
     },
     {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -1.4825439453125,
+        -1.5,
         24.930500030517578,
         -0.0400390625
       ]

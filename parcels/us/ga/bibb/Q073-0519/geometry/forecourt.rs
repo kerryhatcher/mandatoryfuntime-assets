@@ -13,8 +13,8 @@ const BIN: [f32; 4] = [PEN[0] + 0.7, PEN[1] + 1.3, PEN[2] - 0.7, PEN[3] - 0.5];
 /// The price sign, at the corner of the forecourt by Forsyth Street.
 const SIGN: [f32; 2] = [9.5, -26.2];
 
-const WHITE: Ink = C(0xeae7df);
-const RED: Ink = C(0xc23a2c);
+const WHITE: Ink = C(0xbdebd9);
+const NAVY: Ink = C(0x1f3855);
 const DARK: Ink = C(0x2d2f33);
 
 fn columns() -> impl Iterator<Item = [f32; 2]> {
@@ -113,7 +113,7 @@ pub fn draw(s: &mut Scene) {
     ] {
         boxed(s, WHITE, plan, [low - 0.02, high - 0.3]);
         let wide = [plan[0] - 0.02, plan[1] - 0.02, plan[2] + 0.02, plan[3] + 0.02];
-        boxed(s, RED, wide, [high - 0.42, high]);
+        boxed(s, NAVY, wide, [high - 0.42, high]);
     }
     for i in 0..18 {
         let v = v0 + 0.6 + i as f32 * 0.82;
@@ -141,9 +141,10 @@ pub fn draw(s: &mut Scene) {
         (at(u1 + 0.03, 0.0, (v0 + v1) / 2.0), way(1.0, 0.0)),
     ] {
         let f = Face::new(place, out);
+
         s.letters(
-            Mat::RedCloth,
-            "CIRCLE K",
+            Mat::Navy,
+            "FIREFLY FILL-UP",
             f.p(0.0, (low + high - 0.42) / 2.0, 0.02),
             f.right,
             f.out,
@@ -158,7 +159,7 @@ pub fn draw(s: &mut Scene) {
             [u - 0.18, v - 0.18, u + 0.18, v + 0.18],
             [y - 0.2, low + 0.02],
         );
-        boxed(s, RED, [u - 0.2, v - 0.2, u + 0.2, v + 0.2], [y - 0.2, y + 1.0]);
+        boxed(s, NAVY, [u - 0.2, v - 0.2, u + 0.2, v + 0.2], [y - 0.2, y + 1.0]);
     }
     for [a, b, c, d] in ISLANDS {
         let (u, v) = ((a + c) / 2.0, (b + d) / 2.0);
@@ -166,7 +167,7 @@ pub fn draw(s: &mut Scene) {
         boxed(s, M(Mat::Concrete), [a, b, c, d], [y - 0.3, y + 0.16]);
         let y = y + 0.16;
         boxed(s, WHITE, [u - 0.55, v - 0.3, u + 0.55, v + 0.3], [y, y + 1.75]);
-        boxed(s, RED, [u - 0.57, v - 0.32, u + 0.57, v + 0.32], [y + 1.75, y + 2.05]);
+        boxed(s, NAVY, [u - 0.57, v - 0.32, u + 0.57, v + 0.32], [y + 1.75, y + 2.05]);
         for side in [-1.0, 1.0] {
             let f = Face::new(at(u, y, v + side * 0.3), way(0.0, side));
             slab(s, DARK, f, [-0.45, 0.45], [0.95, 1.6], [0.0, 0.02]);
@@ -196,8 +197,16 @@ pub fn draw(s: &mut Scene) {
     boxed(s, WHITE, [u - 1.0, v - 0.13, u + 1.0, v + 0.13], [y + 0.8, y + 3.0]);
     for side in [-1.0, 1.0] {
         let f = Face::new(at(u, y, v + side * 0.13), way(0.0, side));
-        slab(s, RED, f, [-0.95, 0.95], [2.2, 2.95], [0.0, 0.02]);
-        s.letters(Mat::LitSign, "CIRCLE K", f.p(0.0, 2.58, 0.03), f.right, f.out, 0.035);
+
+        slab(s, NAVY, f, [-0.95, 0.95], [2.2, 2.95], [0.0, 0.02]);
+        s.letters(
+            Mat::LitSign,
+            "FIREFLY FILL-UP",
+            f.p(0.0, 2.58, 0.03),
+            f.right,
+            f.out,
+            0.019,
+        );
         slab(s, DARK, f, [-0.95, 0.95], [0.9, 2.1], [0.0, 0.02]);
         s.letters(Mat::LitSign, "REG 2.89", f.p(0.0, 1.78, 0.03), f.right, f.out, 0.035);
         s.letters(Mat::LitSign, "DSL 3.49", f.p(0.0, 1.24, 0.03), f.right, f.out, 0.035);

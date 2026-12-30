@@ -400,9 +400,10 @@ fn pink(s: &mut Scene, f: Face) {
         [door.foot + 0.25, door.foot + 2.05],
         [-0.25, -0.19],
     );
+
     s.letters(
         Mat::Trim,
-        "MMI",
+        "SBC",
         f.p(door.u, door.foot + 1.55, -0.185),
         f.right,
         f.out,
@@ -435,7 +436,15 @@ fn pink(s: &mut Scene, f: Face) {
             [5.2, 5.75],
             [-0.025, 0.0],
         );
-        s.letters(Mat::Trim, "MMI", own.p(middle, 5.55, 0.006), own.right, own.out, 0.036);
+
+        s.letters(
+            Mat::Trim,
+            "SYCAMORE BELL",
+            own.p(middle, 5.55, 0.006),
+            own.right,
+            own.out,
+            0.0105,
+        );
         s.letters(
             Mat::Trim,
             "CAPITAL",

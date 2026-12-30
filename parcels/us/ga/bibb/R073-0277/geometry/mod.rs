@@ -86,6 +86,7 @@ pub static HOME: Home = Home {
         edge: 0.22,
         ink: C(0x1b1c1f),
     }],
+
     signs: &[
         Plate {
             on: On::Front(0.0),
@@ -98,7 +99,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Front(-1.42),
             at: [10.55, 2.75],
-            text: "MERCER",
+            text: "MACON UNIVERSITY",
             dot: 0.03,
             mat: Mat::Trim,
             board: Plank::None,

@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The Captain R. J. Anderson House, 1730 West End Avenue, on the campus of Mercer University: a frame cottage with three gables in a row, trimmed with scalloped boards, and a porch set back between its two wings.
+The Captain R. J. Anderson House, 1730 West End Avenue, on the campus of Macon University: a frame cottage with three gables in a row, trimmed with scalloped boards, and a porch set back between its two wings.

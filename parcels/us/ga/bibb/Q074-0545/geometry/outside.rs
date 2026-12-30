@@ -6,41 +6,14 @@ use crate::city::world::art::{Place, Shape};
 /// The height of the neighbouring building's parapet.
 pub const NEIGHBOUR: f32 = 9.0;
 
-/// The hanging sign: the mushroom and the restaurant's name on white.
+/// A sunny egg over the door.
 fn hanging_sign() -> Vec<Shape> {
-    let ink = 0x14141a;
-    let mut shapes = vec![Shape::rect(0xf2f0ea, [0.0, 0.0, 150.0, 100.0])];
-    shapes.push(Shape::Poly(
-        ink,
-        vec![
-            [55.0, 34.0],
-            [60.0, 18.0],
-            [68.0, 9.0],
-            [75.0, 7.0],
-            [83.0, 9.0],
-            [91.0, 18.0],
-            [97.0, 34.0],
-            [84.0, 40.0],
-            [79.0, 37.0],
-            [81.0, 52.0],
-            [92.0, 56.0],
-            [58.0, 56.0],
-            [71.0, 52.0],
-            [72.0, 37.0],
-            [67.0, 40.0],
-        ],
-    ));
-    shapes.push(Shape::Text(ink, "H&H", [75.0, 68.0], 2.6));
-    shapes.push(Shape::Text(ink, "RESTAURANT", [75.0, 87.0], 2.2));
-    for (y, colour) in [(30.0, 0x2a6ac0), (44.0, 0x1c9c6c)] {
-        for x in [14.0, 136.0] {
-            shapes.push(Shape::Poly(
-                colour,
-                vec![[x - 10.0, y], [x, y - 5.0], [x + 10.0, y], [x, y + 5.0]],
-            ));
-        }
-    }
-    shapes
+    vec![
+        Shape::rect(0x223e52, [0., 0., 150., 100.]),
+        Shape::Ellipse(0xffefd6, [75., 34.], [44., 25.], -8.),
+        Shape::Ellipse(0xf8bb55, [81., 33.], [17., 16.], 0.),
+        Shape::Text(0xffefd6, "BREAKFAST", [75., 79.], 2.2),
+    ]
 }
 
 impl Scene {
@@ -181,27 +154,36 @@ impl Scene {
             ];
             self.picture(board, [160.0, 80.0], 0.8 / 160.0, 1.0, &words);
         }
-        // The round plaque of Macon's music registry by the door.
-        let plaque = [
-            Shape::Ellipse(0xb8bcb8, [50.0, 50.0], [50.0, 50.0], 0.0),
-            Shape::Ellipse(0x1c3c30, [50.0, 50.0], [46.0, 46.0], 0.0),
-            Shape::Text(0xd8dcd8, "H&H", [50.0, 32.0], 1.8),
-            Shape::Text(0xd8dcd8, "RESTAURANT", [50.0, 49.0], 1.2),
-            Shape::Text(0xd8dcd8, "MUSIC REGISTRY", [50.0, 70.0], 0.9),
-        ];
-        let corner = spot(-0.02, 1.0, 1.95);
-        self.picture(
-            Place {
-                corner,
-                right: flat(-across()),
-                down: Vec3::NEG_Y,
-                out,
-            },
-            [100.0, 100.0],
-            0.0055,
-            1.5,
-            &plaque,
-        );
+        self.artwork(|s| {
+            // The round plaque of Macon's music registry by the door.
+            let plaque = [
+                Shape::Ellipse(0xb8bcb8, [50.0, 50.0], [50.0, 50.0], 0.0),
+                Shape::Ellipse(0x1c3c30, [50.0, 50.0], [46.0, 46.0], 0.0),
+            ];
+            let corner = spot(-0.02, 1.0, 1.95);
+            s.picture(
+                Place {
+                    corner,
+                    right: flat(-across()),
+                    down: Vec3::NEG_Y,
+                    out,
+                },
+                [100.0, 100.0],
+                0.0055,
+                1.5,
+                &plaque,
+            );
+            let right = flat(-across());
+            // Even the larger lettering has finer strokes than the plaque's 1.5-unit grid.
+            for (text, row, dot) in [
+                ("BISCUIT & BANJO", 32.0, 0.0048),
+                ("RESTAURANT", 49.0, 0.0066),
+                ("MUSIC REGISTRY", 70.0, 0.00495),
+            ] {
+                let at = corner + right * 0.275 - Vec3::Y * (row * 0.0055) + out * 0.003;
+                s.letters(Mat::Trim, text, at, right, out, dot);
+            }
+        });
     }
 
     /// The two-storey building of pale brick to the other side, with shopfronts and tall upstairs windows.

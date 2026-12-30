@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-mercer-university-center"
-title: "Mercer University Center — University Center and Hawkins Arena, Mercer University"
-address: "University Center and Hawkins Arena, Mercer University"
+title: "Macon University Center and Hawkins Arena"
+address: "Macon University Center and Hawkins Arena"
 aliases: []
 tags: ["exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The University Center of Mercer University with Hawkins Arena: the long hall under its skylights, the food court with its terrace, the gym with a track round it, the pool, and the arena with every row of its seats.
+The University Center of Macon University with Hawkins Arena: the long hall under its skylights, the food court with its terrace, the gym with a track round it, the pool, and the arena with every row of its seats.
