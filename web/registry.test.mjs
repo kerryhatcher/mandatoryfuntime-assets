@@ -233,11 +233,12 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.selectOption("#layer", "parcel");
     await search.fill("no-such-parcel");
     assert.match(await status.textContent(), /No matches/);
+    await popup.waitFor({ state: "hidden" });
     await search.fill("Q0730257");
-    await popup.waitFor();
+    await page.locator('.parcel-popup a[href="/assets/Q073-0248-scene/"]').waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q073-0248-scene/");
     await search.fill("Wesleyan Slide");
-    await popup.waitFor();
+    await page.locator('.parcel-popup a[href="/assets/scene/"]').waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/scene/");
     await page.setViewportSize({ width: 375, height: 740 });
     assert.ok(

@@ -605,6 +605,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         else params.delete(k);
       }
       history.replaceState(null, "", url);
+      map.closePopup();
       group.clearLayers();
       boundaryGroup.clearLayers();
       boundaryKey = "";
