@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0497",
+    "name": "905 High St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -538.0,
+      407.0
+    ],
+    "address": "905 High St",
+    "module": "high_st_905",
+    "parcel_ids": [
+      "Q074-0497",
+      "Q074-0498",
+      "Q074-0494",
+      "Q074-0495",
+      "Q074-0496"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63645639101975,
+    32.836805969817824,
+    -83.63451216373547,
+    32.83842860286241
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.3240966796875,
+        25.185888290405273,
+        -0.39654541015625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.2579345703125,
+        26.400127410888672,
+        -0.41705322265625
+      ]
+    }
+  ]
+}
