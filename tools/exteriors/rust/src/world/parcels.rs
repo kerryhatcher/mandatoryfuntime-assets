@@ -162,6 +162,7 @@ recipes! {
     atrium_health_navicent => "../../../../../parcels/us/ga/bibb/Q073-0617/geometry/mod.rs",
     piedmont_macon => "../../../../../parcels/us/ga/bibb/site-piedmont-macon/geometry/mod.rs",
     piedmont_macon_north => "../../../../../parcels/us/ga/bibb/site-piedmont-macon-north/geometry/mod.rs",
+    willingham_chapel => "../../../../../parcels/us/ga/bibb/site-willingham-chapel/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
