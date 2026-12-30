@@ -1,5 +1,7 @@
 mod marks;
 mod photos;
+#[cfg(target_os = "linux")]
+mod software;
 use crate::navigation::{Command, Request, Route};
 use crate::{
     Source,
@@ -1179,7 +1181,7 @@ fn resize(
 }
 
 fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
-    Ok(
+    let result =
         WindowedContext::from_winit_window(window, SurfaceSettings::default()).or_else(|_| {
             WindowedContext::from_winit_window(
                 window,
@@ -1188,8 +1190,12 @@ fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
                     ..Default::default()
                 },
             )
-        })?,
-    )
+        });
+    #[cfg(target_os = "linux")]
+    if let Err(error) = &result {
+        software::retry_on_oom(error)?;
+    }
+    Ok(result?)
 }
 
 pub fn run(

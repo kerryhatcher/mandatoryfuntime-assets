@@ -8,6 +8,8 @@ import numpy as np
 import trimesh
 from PIL import Image
 
+from thumbnail_buffers import render_rgba
+
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
 out.mkdir(parents=True, exist_ok=True)
@@ -96,18 +98,13 @@ for path in (
     size = 384
     if path.stem.endswith("scene"):
         size = 640 if sites[json.loads(path.read_text())["parcel"]].get("module") else 1440
-    fb = ctx.simple_framebuffer((size * 2, size * 2), components=4)
-    fb.use()
-    fb.clear()
-    buffer = ctx.buffer(np.column_stack((xyz, np.concatenate(colors))).astype("f4"))
-    vao = ctx.simple_vertex_array(program, buffer, "position", "rgb")
-    vao.render()
-    img = Image.frombytes("RGBA", fb.size, fb.read(components=4)).transpose(
+    dimensions = (size * 2, size * 2)
+    vertices = np.column_stack((xyz, np.concatenate(colors))).astype("f4")
+    pixels = render_rgba(ctx, program, vertices, dimensions)
+    img = Image.frombytes("RGBA", dimensions, pixels).transpose(
         Image.Transpose.FLIP_TOP_BOTTOM
     )
     img.resize((size, size), Image.Resampling.LANCZOS).save(
         out / (path.stem + ".webp"), quality=92
     )
-    for resource in [vao, buffer, fb]:
-        resource.release()
 (out / "sizes.json").write_text(json.dumps(sizes))

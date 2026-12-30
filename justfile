@@ -1,4 +1,5 @@
 ci:
+    python3 -m unittest discover -s web
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
     cargo test --workspace --locked

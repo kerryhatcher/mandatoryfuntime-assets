@@ -58,6 +58,8 @@ The library spans two tax parcels. Its single catalog entry under `us/ga/bibb/Q0
 
 You start in flight looking down at 35.3° from a 45° diagonal with a perspective camera. The top bar records the eye position in metres and the camera angles for screenshots. A single file uses its original GLB coordinates, including when inspecting a node. Lists use the shared preview coordinates. Yaw runs from 0° facing −Z to 90° facing −X. Positive pitch looks up. Both mouse axes use the game's normal directions.
 
+On Linux, if the graphics driver runs out of memory while opening the window, the preview retries once with Mesa software rendering when its EGL driver is installed. This can reduce the frame rate.
+
 On Linux with Wayland, drag the top info bar to move between monitors. Press H to restore the bar if hidden. Drag the right or bottom edge to resize or use the minimize, maximize and close buttons at the top right.
 
 Press **F3** to browse parcels and assets. Type a place, parcel ID, asset or node such as `Macon bench` or `stream.water`. Select a row and click **Load**, double-click the row, or press Enter. **Whole parcel** opens the complete scene. Loading a new selection frames it and updates the active feedback and MCP context.
