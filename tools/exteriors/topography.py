@@ -210,7 +210,11 @@ def write(folder, index, meshes, process, pack=None):
         )
     ox, oz = meta["origin_game_xz"]
     mesh.apply_translation([x - ox, 0, z - oz])
-    mesh.visual.vertex_colors = [51, 72, 25, 255]
+    # Linear RGB bytes, matching the exterior mesh palette.
+    rgb = meta.get("terrain_color", [51, 72, 25])
+    if len(rgb) != 3 or any(type(c) is not int or not 0 <= c <= 255 for c in rgb):
+        raise ValueError(f"Invalid terrain_color in {pack}")
+    mesh.visual.vertex_colors = [*rgb, 255]
     meshes["terrain"] = mesh
     index["nodes"].append(
         dict(

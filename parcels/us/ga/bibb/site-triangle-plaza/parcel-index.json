@@ -14,7 +14,12 @@
     "parcel_ids": [],
     "boundary": "Authored game site boundary",
     "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
-    "site_boundary": "site-boundary.geojson"
+    "site_boundary": "site-boundary.geojson",
+    "terrain_color": [
+      27,
+      26,
+      23
+    ]
   },
   "bounds": [
     -83.62885285512121,

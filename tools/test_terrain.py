@@ -88,7 +88,7 @@ class TerrainTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 topo.footprint(index, {}, pack)
             feature = dict(type="Feature", id=meta["id"], geometry=mapping(ll),
-                           properties=dict(source="fixture"))
+                           properties=dict(source="fixture", trace_date="2026-12-30"))
             path.write_text(json.dumps(feature))
             for ids in ([], ["existing"]):
                 meta["parcel_ids"] = ids
@@ -101,3 +101,27 @@ class TerrainTests(unittest.TestCase):
                 path.write_text(json.dumps(feature | change))
                 with self.assertRaises(ValueError):
                     topo.footprint(index, {}, pack)
+
+    def test_real_site_edges(self):
+        root = Path(__file__).resolve().parents[1] / "parcels/us/ga/bibb"
+
+        def load(key):
+            pack = root / key
+            index = json.loads((pack / "parcel-index.json").read_text())
+            meta = json.loads((pack / "manifest.json").read_text())
+            self.assertEqual(index["parcel"], meta)
+            land, kind, _ = topo.footprint(index, {}, pack)
+            self.assertEqual(kind, "site-boundary")
+            return land.buffer(0.001)
+
+        plaza = load("site-triangle-plaza")
+        self.assertTrue(plaza.covers(sh.Point(2.107, 33.936)))
+        self.assertFalse(plaza.covers(sh.Point(-20, 10)))
+        self.assertTrue(plaza.covers(sh.Point(-25.4, 56.2)))
+        park = load("Q073-0648")
+        self.assertTrue(park.covers(sh.Point(-779.78, 420.88)))
+        self.assertTrue(load("site-att-georgia-ave").covers(sh.Point(-696, 136)))
+        self.assertTrue(load("R073-0283").covers(sh.Point(335, 26)))
+        median = load("site-poplar-park-first-st")
+        self.assertTrue(median.covers(sh.Point(-61.2, 326)))
+        self.assertFalse(median.covers(sh.Point(-100, 318)))
