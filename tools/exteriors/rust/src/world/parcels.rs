@@ -907,5 +907,6 @@ recipes! {
     vineville_ave_2607 => "../../../../../parcels/us/ga/bibb/O072-0133/geometry/mod.rs",
     vista_cir_355 => "../../../../../parcels/us/ga/bibb/O064-0079/geometry/mod.rs",
     balkcom_ave_335 => "../../../../../parcels/us/ga/bibb/S071-0523/geometry/mod.rs",
+    blvd_763 => "../../../../../parcels/us/ga/bibb/R071-0040/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
