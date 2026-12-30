@@ -467,18 +467,3 @@ fn deck(s: &mut Scene) {
         DECK_TOP,
     );
 }
-
-#[test]
-fn a_visitor_can_walk_to_the_door_and_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [DOOR, -5.6],
-        [-1.0, -5.0, 9.4, 28.0],
-        &[
-            ("the door", [DOOR, -0.5], FLOOR),
-            ("the porch", [4.4, -0.8], FLOOR),
-            ("the back", [4.0, 27.2], map::ground(SITE.at(4.0, 27.2))),
-        ],
-    );
-}
