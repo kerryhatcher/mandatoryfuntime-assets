@@ -39,8 +39,9 @@ const layers = sites.map((s) => ({
     </div>
     <div id="map" data-layers={JSON.stringify(layers)}></div>
     <p>
-      Satellite view shows north-up renders of the reconstructed terrain and buildings.
-      Street mapping by OpenStreetMap contributors · Parcel boundaries by Macon-Bibb County Government IT GIS
+      Satellite view shows north-up renders of the reconstructed terrain and
+      buildings. Street mapping by OpenStreetMap contributors · Parcel
+      boundaries by Macon-Bibb County Government IT GIS
     </p>
   </section>
 </Layout>
@@ -52,22 +53,32 @@ const layers = sites.map((s) => ({
   const map = L.map("map", {
     maxZoom: 23,
     minZoom: 14,
-    
   });
   L.control.scale({ imperial: false }).addTo(map);
-  const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxNativeZoom: 19,
-    maxZoom: 23,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-  });
+  const streets = L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxNativeZoom: 19,
+      maxZoom: 23,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    },
+  );
   const satellite = L.layerGroup();
+  map.createPane("satellite");
+  map.getPane("satellite").style.zIndex = "350";
+  map.getPane("satellite").style.pointerEvents = "none";
   const renders = new Map();
   for (const site of layers) {
     if (site.imagery) {
-      renders.set(site.id, L.imageOverlay(site.imagery.image, site.imagery.bounds, {
-        alt: site.name + " rendered from above",
-        attribution: "Mandatory Fun rendered geometry",
-      }));
+      renders.set(
+        site.id,
+        L.imageOverlay(site.imagery.image, site.imagery.bounds, {
+          pane: "satellite",
+          alt: site.name + " rendered from above",
+          attribution: "Mandatory Fun rendered geometry",
+        }),
+      );
     }
   }
   const renderedMode = () => map.hasLayer(satellite);
@@ -87,10 +98,16 @@ const layers = sites.map((s) => ({
   // A satellite selection uses the street tiles as context, so the tile layer
   // belongs to both choices. Layer control tracks the base layer independently.
   const streetMode = L.layerGroup();
-  L.control.layers({
-    "Street map": streetMode,
-    "Satellite (rendered)": satellite,
-  }, {}, { collapsed: false }).addTo(map);
+  L.control
+    .layers(
+      {
+        "Street map": streetMode,
+        "Satellite (rendered)": satellite,
+      },
+      {},
+      { collapsed: false },
+    )
+    .addTo(map);
   streets.addTo(map);
   (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
   map.on("baselayerchange", updateMode);
