@@ -4,13 +4,10 @@
 
 use glam::Vec2;
 
-use crate::city::{
-    world::{
+use crate::city::world::{
         lot::{Edge, Lot},
         parcel::*,
-    },
-    *,
-};
+    };
 
 pub static PARCEL: Parcel = Parcel {
     numbers: &["Q074-0524"],
