@@ -182,6 +182,7 @@ recipes! {
     law_enforcement_center => "../../../../../parcels/us/ga/bibb/site-law-enforcement-center/geometry/mod.rs",
     rehabilitation_hospital => "../../../../../parcels/us/ga/bibb/site-rehabilitation-hospital/geometry/mod.rs",
     sheriff_district_1 => "../../../../../parcels/us/ga/bibb/site-sheriff-district-1/geometry/mod.rs",
+    sheriff_district_2 => "../../../../../parcels/us/ga/bibb/site-sheriff-district-2/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
