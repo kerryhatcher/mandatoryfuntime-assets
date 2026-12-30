@@ -62,6 +62,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = parcels::ocmulgee_visitor_center::level(p, natural);
     let natural = parcels::ocmulgee_earth_lodge::level(p, natural);
     let natural = parcels::ocmulgee_cornfield_mound::level(p, natural);
+    let natural = parcels::ocmulgee_trading_post::level(p, natural);
     let natural = parcels::bowden_golf_course::level(p, natural);
     natural
 }
@@ -69,6 +70,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
 pub fn patches() -> impl Iterator<Item = &'static map::Patch> {
     static PATCHED: &[&map::Patch] = &[
         &parcels::ocmulgee_cornfield_mound::PATCH,
+        &parcels::ocmulgee_trading_post::PATCH,
     ];
     PATCHED.iter().copied().chain(&parcels::bowden_golf_course::PATCHES)
 }
