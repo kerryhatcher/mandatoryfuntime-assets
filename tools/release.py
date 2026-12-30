@@ -261,6 +261,7 @@ def release(tag, output):
                 "sites.py",
                 "objects.py",
                 "terrain.py",
+                "site_boundary.py",
                 "materials.py",
                 "shared.py",
                 "snapshot.py",

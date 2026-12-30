@@ -164,17 +164,6 @@ def scenery(heights, boundary, x, z, pack, model):
         return sh.Polygon(np.asarray(points) - [x, z]).buffer(0)
 
     cuts = sh.union_all([ring(outline) for outline, _ in data["cuts"]])
-    # Extend the render surface to the painted islands and sign beside the parcel.
-    islands = sh.union_all(
-        [
-            ring(outline)
-            for name, _, outline, *_ in data["surfaces"]
-            if name in ("pavement-art", "east-paths")
-        ]
-    ).convex_hull
-    apron = islands.buffer(3, quad_segs=3)
-    if model == "park":
-        boundary = boundary.union(ring(data["lawn"])).union(apron)
     ground = boundary.difference(cuts)
     layers = defaultdict(list)
     for name, rgb, outline, layer, recipe, tint in data["surfaces"]:
