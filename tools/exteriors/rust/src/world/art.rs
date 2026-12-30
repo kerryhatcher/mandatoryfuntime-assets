@@ -123,25 +123,27 @@ impl Scene {
 
     /// Paints a picture of `size` pixels, each `scale` metres wide, in squares of `cell` pixels.
     pub(in crate::city) fn picture(&mut self, place: Place, size: [f32; 2], scale: f32, cell: f32, shapes: &[Shape]) {
-        let (columns, rows) = ((size[0] / cell).round() as usize, (size[1] / cell).round() as usize);
-        let squares = squares(shapes, columns, rows, cell);
-        let at = |column: usize, row: usize| {
-            place.corner + (place.right * column as f32 + place.down * row as f32) * cell * scale
-        };
-        for row in 0..rows {
-            let mut start = 0;
-            // One face for each run of one colour.
-            for column in 1..=columns {
-                let colour = squares[row * columns + start];
-                if column < columns && squares[row * columns + column] == colour {
-                    continue;
+        self.artwork(|s| {
+            let (columns, rows) = ((size[0] / cell).round() as usize, (size[1] / cell).round() as usize);
+            let squares = squares(shapes, columns, rows, cell);
+            let at = |column: usize, row: usize| {
+                place.corner + (place.right * column as f32 + place.down * row as f32) * cell * scale
+            };
+            for row in 0..rows {
+                let mut start = 0;
+                // One face for each run of one colour.
+                for column in 1..=columns {
+                    let colour = squares[row * columns + start];
+                    if column < columns && squares[row * columns + column] == colour {
+                        continue;
+                    }
+                    if let Some(rgb) = colour {
+                        let corners = [at(start, row), at(column, row), at(column, row + 1), at(start, row + 1)];
+                        s.tinted(rgb, |batch| batch.quad(corners, place.out));
+                    }
+                    start = column;
                 }
-                if let Some(rgb) = colour {
-                    let corners = [at(start, row), at(column, row), at(column, row + 1), at(start, row + 1)];
-                    self.tinted(rgb, |batch| batch.quad(corners, place.out));
-                }
-                start = column;
             }
-        }
+        });
     }
 }

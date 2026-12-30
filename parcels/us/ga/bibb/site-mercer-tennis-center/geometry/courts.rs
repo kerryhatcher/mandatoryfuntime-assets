@@ -370,8 +370,9 @@ pub fn draw(s: &mut Scene) {
     // The board: two halves with the lines of the matches, and the name over it.
     let (a, b, [low, high]) = (Vec2::from(BOARD.0), Vec2::from(BOARD.1), BOARD.2);
     let long = (b - a).normalize();
-    let toward = Vec3::X;
-    let right = Vec3::Y.cross(toward).normalize();
+    // The board angles slightly east as it runs south. Follow its face all the way across.
+    let toward = way(-long.perp());
+    let right = -way(long);
     let middle = (a + b) / 2.0;
     let wide = a.distance(b);
     block(
@@ -384,18 +385,24 @@ pub fn draw(s: &mut Scene) {
     let on = |x: f32, y: f32| lift(middle, y) + right * x + toward * 0.135;
     words(
         s,
-        C(0xe8b27a),
+        C(0xf5f5ef),
         "MERCER M TENNIS",
         lift(middle, high + 0.32) + toward * 0.05,
         right,
         Vec3::Y,
         0.075,
     );
-    for x in [-wide / 4.0, wide / 4.0] {
+    // Each half has a name column ending at the left edge of the first score box.
+    let team = "MERCER";
+    let half = wide / 4.0;
+    let score_left = -0.1 - 0.12;
+    let label = (score_left - half) * 0.5;
+    let pixel = (half + score_left - 0.16) / (team.len() * 6 - 1) as f32;
+    for x in [-half, half] {
         for row in 0..3 {
-            let y = high - 0.42 - row as f32 * 0.82;
-            words(s, C(0xf2f0ea), "MERCER", on(x - 1.05, y), right, Vec3::Y, 0.026);
-            words(s, C(0xf2f0ea), "GUEST", on(x - 1.1, y - 0.36), right, Vec3::Y, 0.026);
+            let y = high - 0.42 - row as f32 * 0.75;
+            words(s, C(0xf2f0ea), team, on(x + label, y), right, Vec3::Y, pixel);
+            words(s, C(0xf2f0ea), "GUEST", on(x + label, y - 0.36), right, Vec3::Y, 0.026);
             for i in 0..5 {
                 for down in [0.0, 0.36] {
                     block(

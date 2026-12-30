@@ -436,42 +436,44 @@ pub fn draw(s: &mut Scene) {
             beam(s, M(Mat::Steel), q(27.98, 0.0), q(28.2, 0.42), 0.025, 0.025);
         }
     }
-    // The orange M on the white wall of the treatment room, with a dark bear's head of plain shapes.
-    let y = main + LOW + 2.2;
-    let on = |v: f32, y: f32, out: f32| {
-        let p = spot(-15.6 - out, v);
-        Vec3::new(p.x, y, p.y)
-    };
-    for (c, wide, high, out) in [(C(0xf2f0ea), 0.8, 2.0, 0.0), (C(0xd9662c), 0.66, 1.86, 0.012)] {
-        for v in [23.0, 25.4] {
-            block(s, c, on(v, y, out), way(ALONG), Vec3::new(wide, high, 0.02));
+    s.artwork(|s| {
+        // The orange M on the white wall of the treatment room, with a dark bear's head of plain shapes.
+        let y = main + LOW + 2.2;
+        let on = |v: f32, y: f32, out: f32| {
+            let p = spot(-15.6 - out, v);
+            Vec3::new(p.x, y, p.y)
+        };
+        for (c, wide, high, out) in [(C(0xf2f0ea), 0.8, 2.0, 0.0), (C(0xd9662c), 0.66, 1.86, 0.012)] {
+            for v in [23.0, 25.4] {
+                block(s, c, on(v, y, out), way(ALONG), Vec3::new(wide, high, 0.02));
+            }
+            beam(
+                s,
+                c,
+                on(23.2, y + high * 0.4, out),
+                on(24.2, y - high * 0.36, out),
+                wide * 0.6,
+                0.02,
+            );
+            beam(
+                s,
+                c,
+                on(25.2, y + high * 0.4, out),
+                on(24.2, y - high * 0.36, out),
+                wide * 0.6,
+                0.02,
+            );
         }
-        beam(
-            s,
-            c,
-            on(23.2, y + high * 0.4, out),
-            on(24.2, y - high * 0.36, out),
-            wide * 0.6,
-            0.02,
-        );
-        beam(
-            s,
-            c,
-            on(25.2, y + high * 0.4, out),
-            on(24.2, y - high * 0.36, out),
-            wide * 0.6,
-            0.02,
-        );
-    }
-    for (v, dy, wide, high, c, out) in [
-        (24.2, 0.05, 1.1, 0.95, 0x23272b, 0.03),
-        (23.75, 0.55, 0.36, 0.32, 0x23272b, 0.03),
-        (24.65, 0.55, 0.36, 0.32, 0x23272b, 0.03),
-        (24.2, -0.18, 0.5, 0.36, 0xf2f0ea, 0.045),
-        (24.0, 0.2, 0.14, 0.1, 0xf2f0ea, 0.045),
-        (24.4, 0.2, 0.14, 0.1, 0xf2f0ea, 0.045),
-        (24.2, -0.08, 0.2, 0.12, 0x23272b, 0.06),
-    ] {
-        block(s, C(c), on(v, y + dy, out), way(ALONG), Vec3::new(wide, high, 0.02));
-    }
+        for (v, dy, wide, high, c, out) in [
+            (24.2, 0.05, 1.1, 0.95, 0x23272b, 0.03),
+            (23.75, 0.55, 0.36, 0.32, 0x23272b, 0.03),
+            (24.65, 0.55, 0.36, 0.32, 0x23272b, 0.03),
+            (24.2, -0.18, 0.5, 0.36, 0xf2f0ea, 0.045),
+            (24.0, 0.2, 0.14, 0.1, 0xf2f0ea, 0.045),
+            (24.4, 0.2, 0.14, 0.1, 0xf2f0ea, 0.045),
+            (24.2, -0.08, 0.2, 0.12, 0x23272b, 0.06),
+        ] {
+            block(s, C(c), on(v, y + dy, out), way(ALONG), Vec3::new(wide, high, 0.02));
+        }
+    });
 }

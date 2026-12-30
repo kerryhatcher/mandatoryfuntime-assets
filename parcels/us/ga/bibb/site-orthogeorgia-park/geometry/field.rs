@@ -133,34 +133,36 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         .collect();
     s.lay(tile, Mat::Orange, &plan(&apron), 5);
     s.lay(tile, Mat::Coral, &outdoors::round(at(0.0, 0.0), 4.3, 28), 6);
-    for (i, c) in "MERCER".chars().enumerate() {
-        let a: f32 = (-52.0_f32 + 20.8 * i as f32).to_radians();
-        // Read from the seats: the first letter is at their left, which is the side of the left field.
-        let middle = Vec2::new(-a.sin(), -a.cos()) * 6.15;
-        let up = -middle.normalize();
-        let right = Vec2::new(-up.y, up.x);
-        for (mat, grow, layer) in [(Mat::WhitePaint, 0.07, 7), (Mat::Charcoal, 0.0, 8)] {
-            for (row, [from, to]) in runs(c) {
-                let x = [from as f32 - 2.5, to as f32 - 2.5].map(|x| x * 0.27);
-                let y = (3.5 - row as f32) * 0.27;
-                let corner = |x: f32, y: f32| {
-                    let p = middle + right * x + up * y;
-                    [p.x, p.y]
-                };
-                s.lay(
-                    tile,
-                    mat,
-                    &plan(&[
-                        corner(x[0] - grow, y + grow),
-                        corner(x[1] + grow, y + grow),
-                        corner(x[1] + grow, y - 0.27 - grow),
-                        corner(x[0] - grow, y - 0.27 - grow),
-                    ]),
-                    layer,
-                );
+    s.signage(|s| {
+        for (i, c) in "MERCER".chars().enumerate() {
+            let a: f32 = (-52.0_f32 + 20.8 * i as f32).to_radians();
+            // Read from the seats: the first letter is at their left, which is the side of the left field.
+            let middle = Vec2::new(-a.sin(), -a.cos()) * 6.15;
+            let up = -middle.normalize();
+            let right = Vec2::new(-up.y, up.x);
+            for (mat, grow, layer) in [(Mat::WhitePaint, 0.07, 7), (Mat::Charcoal, 0.0, 8)] {
+                for (row, [from, to]) in runs(c) {
+                    let x = [from as f32 - 2.5, to as f32 - 2.5].map(|x| x * 0.27);
+                    let y = (3.5 - row as f32) * 0.27;
+                    let corner = |x: f32, y: f32| {
+                        let p = middle + right * x + up * y;
+                        [p.x, p.y]
+                    };
+                    s.lay(
+                        tile,
+                        mat,
+                        &plan(&[
+                            corner(x[0] - grow, y + grow),
+                            corner(x[1] + grow, y + grow),
+                            corner(x[1] + grow, y - 0.27 - grow),
+                            corner(x[0] - grow, y - 0.27 - grow),
+                        ]),
+                        layer,
+                    );
+                }
             }
         }
-    }
+    });
     let white = Mat::WhitePaint;
     // The lines, the plate, the bases and the plate of the pitcher.
     for (side, far) in [(1.0, 97.5), (-1.0, 90.0)] {

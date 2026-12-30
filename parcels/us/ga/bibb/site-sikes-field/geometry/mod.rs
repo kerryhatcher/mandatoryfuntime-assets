@@ -594,18 +594,20 @@ fn paint(s: &mut Scene, tile: IVec2) {
         6,
     );
     // The letters behind the plate, read from the seats.
-    for (i, c) in "MU".chars().enumerate() {
-        for (row, [from, to]) in runs(c) {
-            let u = |x: usize| 1.55 - (i as f32 * 6.0 + x as f32) * 0.28;
-            let v = -6.6 + (6.0 - row as f32) * 0.28;
-            s.lay(
-                tile,
-                Mat::WhitePaint,
-                &plan(&[[u(from), v], [u(to), v], [u(to), v + 0.28], [u(from), v + 0.28]]),
-                5,
-            );
+    s.signage(|s| {
+        for (i, c) in "MU".chars().enumerate() {
+            for (row, [from, to]) in runs(c) {
+                let u = |x: usize| 1.55 - (i as f32 * 6.0 + x as f32) * 0.28;
+                let v = -6.6 + (6.0 - row as f32) * 0.28;
+                s.lay(
+                    tile,
+                    Mat::WhitePaint,
+                    &plan(&[[u(from), v], [u(to), v], [u(to), v + 0.28], [u(from), v + 0.28]]),
+                    5,
+                );
+            }
         }
-    }
+    });
     for (side, t, w) in YARDS {
         s.lay(tile, Mat::Concrete, &strip(side, t, w), 3);
     }

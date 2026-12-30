@@ -103,62 +103,66 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
             6,
         );
     }
-    // The M in the middle, with a plain bear's head on it.
-    for (mat, grow, layer) in [(WHITE, 0.25, 5), (Mat::Coral, 0.0, 6)] {
-        for r in [[-4.3, -3.2, -1.5, 3.2], [1.5, -3.2, 4.3, 3.2]] {
-            s.lay(
-                tile,
-                mat,
-                &rect([r[0] - grow, r[1] - grow, r[2] + grow, r[3] + grow]),
-                layer,
-            );
+    s.artwork(|s| {
+        // The M in the middle, with a plain bear's head on it.
+        for (mat, grow, layer) in [(WHITE, 0.25, 5), (Mat::Coral, 0.0, 6)] {
+            for r in [[-4.3, -3.2, -1.5, 3.2], [1.5, -3.2, 4.3, 3.2]] {
+                s.lay(
+                    tile,
+                    mat,
+                    &rect([r[0] - grow, r[1] - grow, r[2] + grow, r[3] + grow]),
+                    layer,
+                );
+            }
+            let v = [
+                [-1.6, 3.2 + grow],
+                [1.6, 3.2 + grow],
+                [0.5, -1.2 - grow],
+                [-0.5, -1.2 - grow],
+            ];
+            s.lay(tile, mat, &plan(&v), layer);
         }
-        let v = [
-            [-1.6, 3.2 + grow],
-            [1.6, 3.2 + grow],
-            [0.5, -1.2 - grow],
-            [-0.5, -1.2 - grow],
-        ];
-        s.lay(tile, mat, &plan(&v), layer);
-    }
-    let disc = |a: f32, b: f32, r: f32| outdoors::round(at(a, b), r, 16);
-    for (mat, a, b, r, layer) in [
-        (Mat::Charcoal, 0.0, 0.2, 2.1, 7),
-        (Mat::Charcoal, -1.7, 1.9, 0.75, 7),
-        (Mat::Charcoal, 1.7, 1.9, 0.75, 7),
-        (WHITE, 0.0, -0.75, 0.95, 8),
-        (WHITE, -0.8, 0.8, 0.28, 8),
-        (WHITE, 0.8, 0.8, 0.28, 8),
-        (Mat::Charcoal, 0.0, -0.4, 0.38, 9),
-    ] {
-        s.lay(tile, mat, &disc(a, b, r), layer);
-    }
+        let disc = |a: f32, b: f32, r: f32| outdoors::round(at(a, b), r, 16);
+        for (mat, a, b, r, layer) in [
+            (Mat::Charcoal, 0.0, 0.2, 2.1, 7),
+            (Mat::Charcoal, -1.7, 1.9, 0.75, 7),
+            (Mat::Charcoal, 1.7, 1.9, 0.75, 7),
+            (WHITE, 0.0, -0.75, 0.95, 8),
+            (WHITE, -0.8, 0.8, 0.28, 8),
+            (WHITE, 0.8, 0.8, 0.28, 8),
+            (Mat::Charcoal, 0.0, -0.4, 0.38, 9),
+        ] {
+            s.lay(tile, mat, &disc(a, b, r), layer);
+        }
+    });
 }
 
 /// Words flat on the turf: their middle, which way they run, and the size of a dot along and up.
 #[allow(clippy::too_many_arguments)]
 fn flat(s: &mut Scene, tile: IVec2, mat: Mat, text: &str, [a, b]: [f32; 2], right: Vec2, dot: [f32; 2], layer: i32) {
-    // Up is to the left of the way that they run, as seen from above.
-    let up = Vec2::new(right.y, -right.x);
-    let start = -(text.len() as f32 * 6.0 - 1.0) / 2.0;
-    for (i, c) in text.chars().enumerate() {
-        for (row, [from, to]) in runs(c) {
-            let x = |v: usize| (start + i as f32 * 6.0 + v as f32) * dot[0];
-            let y = (3.5 - row as f32) * dot[1];
-            let corner = |x: f32, y: f32| <[f32; 2]>::from(at(a, b) + right * x + up * y);
-            s.lay(
-                tile,
-                mat,
-                &wound(vec![
-                    corner(x(from), y),
-                    corner(x(to), y),
-                    corner(x(to), y - dot[1]),
-                    corner(x(from), y - dot[1]),
-                ]),
-                layer,
-            );
+    s.signage(|s| {
+        // Up is to the left of the way that they run, as seen from above.
+        let up = Vec2::new(right.y, -right.x);
+        let start = -(text.len() as f32 * 6.0 - 1.0) / 2.0;
+        for (i, c) in text.chars().enumerate() {
+            for (row, [from, to]) in runs(c) {
+                let x = |v: usize| (start + i as f32 * 6.0 + v as f32) * dot[0];
+                let y = (3.5 - row as f32) * dot[1];
+                let corner = |x: f32, y: f32| <[f32; 2]>::from(at(a, b) + right * x + up * y);
+                s.lay(
+                    tile,
+                    mat,
+                    &wound(vec![
+                        corner(x(from), y),
+                        corner(x(to), y),
+                        corner(x(to), y - dot[1]),
+                        corner(x(from), y - dot[1]),
+                    ]),
+                    layer,
+                );
+            }
         }
-    }
+    });
 }
 
 /// Where each goal post stands, and where its bar is.

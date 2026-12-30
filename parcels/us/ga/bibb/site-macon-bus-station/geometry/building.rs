@@ -23,7 +23,7 @@ const PIECES: [Mat; 12] = [
 impl Scene {
     pub(in crate::city) fn bus_station(&mut self) {
         self.bus_station_shell();
-        self.bus_station_paintings();
+        self.artwork(Scene::bus_station_paintings);
         self.bus_station_furniture();
         self.underpass_details();
     }

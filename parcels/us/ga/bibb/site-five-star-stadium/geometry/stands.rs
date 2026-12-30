@@ -646,19 +646,21 @@ fn steel(s: &mut Scene) {
 
 /// Words of dots: their middle, the way they run, and up.
 pub fn words(s: &mut Scene, paint: Ink, text: &str, middle: Vec3, right: Vec3, up: Vec3, dot: f32) {
-    let start = -(text.chars().count() as f32 * 6.0 - 1.0) / 2.0;
-    ink(s, paint, |t| {
-        for (i, c) in text.chars().enumerate() {
-            for (row, [from, to]) in runs(c) {
-                let x = start + i as f32 * 6.0 + (from + to) as f32 / 2.0;
-                t.tilted_block(
-                    middle + right * x * dot + up * (3.0 - row as f32) * dot,
-                    right,
-                    up,
-                    Vec3::new((to - from) as f32 * dot, dot, 0.05),
-                );
+    s.signage(|s| {
+        let start = -(text.chars().count() as f32 * 6.0 - 1.0) / 2.0;
+        ink(s, paint, |t| {
+            for (i, c) in text.chars().enumerate() {
+                for (row, [from, to]) in runs(c) {
+                    let x = start + i as f32 * 6.0 + (from + to) as f32 / 2.0;
+                    t.tilted_block(
+                        middle + right * x * dot + up * (3.0 - row as f32) * dot,
+                        right,
+                        up,
+                        Vec3::new((to - from) as f32 * dot, dot, 0.05),
+                    );
+                }
             }
-        }
+        });
     });
 }
 

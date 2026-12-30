@@ -576,8 +576,16 @@ fn near_box(b: &[f32; 4], p: Vec2, margin: f32) -> bool {
 
 type Batches = HashMap<(IVec2, Mat), Batch>;
 
+/// Optional parcel meshes. Street recipes and shared instances draw normally.
+#[derive(Default)]
+struct Appearance {
+    artwork: Batches,
+    signage: Batches,
+}
+
 #[derive(Default)]
 pub struct Scene {
+    appearance: Option<Box<Appearance>>,
     batches: Batches,
     model: Option<&'static str>,
     counters: HashMap<&'static str, usize>,
@@ -594,6 +602,25 @@ pub struct Scene {
 }
 
 impl Scene {
+    /// The outermost layer owns nested calls, including letters on painted murals.
+    fn decorate(&mut self, layer: fn(&mut Appearance) -> &mut Batches, draw: impl FnOnce(&mut Self)) {
+        let Some(mut layers) = self.appearance.take() else {
+            return draw(self);
+        };
+        std::mem::swap(&mut self.batches, layer(&mut layers));
+        draw(self);
+        std::mem::swap(&mut self.batches, layer(&mut layers));
+        self.appearance = Some(layers);
+    }
+
+    fn artwork(&mut self, draw: impl FnOnce(&mut Self)) {
+        self.decorate(|a| &mut a.artwork, draw);
+    }
+
+    fn signage(&mut self, draw: impl FnOnce(&mut Self)) {
+        self.decorate(|a| &mut a.signage, draw);
+    }
+
     /// Puts what follows into the square of ground round `at`.
     fn go_to(&mut self, at: [f32; 2]) {
         if !self.one_tile {
@@ -1396,24 +1423,26 @@ impl Scene {
             }
         }
         if !front.sign.is_empty() {
-            // Keep the board and its margins clear of the projecting door hood.
-            let mut pixel = 0.05_f32;
-            for &(from, to, opening) in front.street {
-                if opening == Opening::HoodedDoor {
-                    let edge = (from - 0.5).max(0.5 - to) * length - 0.4;
-                    let available = 2.0 * (edge - 0.1) - 0.3;
-                    if available > 0.0 {
-                        pixel = pixel.min(available / (front.sign.len() * 6) as f32);
+            self.signage(|s| {
+                // Keep the board and its margins clear of the projecting door hood.
+                let mut pixel = 0.05_f32;
+                for &(from, to, opening) in front.street {
+                    if opening == Opening::HoodedDoor {
+                        let edge = (from - 0.5).max(0.5 - to) * length - 0.4;
+                        let available = 2.0 * (edge - 0.1) - 0.3;
+                        if available > 0.0 {
+                            pixel = pixel.min(available / (front.sign.len() * 6) as f32);
+                        }
                     }
                 }
-            }
-            let board = middle + out * 0.16 + up(2.95);
-            self.mat(Mat::Charcoal).block(
-                board,
-                right,
-                Vec3::new(front.sign.len() as f32 * 6.0 * pixel + 0.3, 0.5, 0.1),
-            );
-            self.text(front.sign, board + out * 0.07, right, out, pixel);
+                let board = middle + out * 0.16 + up(2.95);
+                s.mat(Mat::Charcoal).block(
+                    board,
+                    right,
+                    Vec3::new(front.sign.len() as f32 * 6.0 * pixel + 0.3, 0.5, 0.1),
+                );
+                s.text(front.sign, board + out * 0.07, right, out, pixel);
+            });
         }
     }
 
@@ -1492,18 +1521,20 @@ impl Scene {
 
     /// As `letters`, for words that run any way on a wall: the way they read, and the way their tops point.
     fn letters_along(&mut self, mat: Mat, text: &str, at: Vec3, (right, up): (Vec3, Vec3), out: Vec3, pixel: f32) {
-        let start = -(text.len() as f32 * 6.0 - 1.0) / 2.0;
-        for (i, c) in text.chars().enumerate() {
-            for (row, bits) in letter(c).into_iter().enumerate() {
-                for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
-                    let x = start + i as f32 * 6.0 + column as f32 + 0.5;
-                    let centre = at + right * x * pixel + up * (3.0 - row as f32) * pixel;
-                    let (u, v) = (right * pixel / 2.0, up * pixel / 2.0);
-                    self.mat(mat)
-                        .quad([centre - u - v, centre + u - v, centre + u + v, centre - u + v], out);
+        self.signage(|s| {
+            let start = -(text.len() as f32 * 6.0 - 1.0) / 2.0;
+            for (i, c) in text.chars().enumerate() {
+                for (row, bits) in letter(c).into_iter().enumerate() {
+                    for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
+                        let x = start + i as f32 * 6.0 + column as f32 + 0.5;
+                        let centre = at + right * x * pixel + up * (3.0 - row as f32) * pixel;
+                        let (u, v) = (right * pixel / 2.0, up * pixel / 2.0);
+                        s.mat(mat)
+                            .quad([centre - u - v, centre + u - v, centre + u + v, centre - u + v], out);
+                    }
                 }
             }
-        }
+        });
     }
 
     fn car(&mut self, at: [f32; 2], heading: f32) {
