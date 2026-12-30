@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0373",
+  "name": "516 Poplar St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    150.0,
+    370.0
+  ],
+  "address": "516 Poplar St",
+  "module": "poplar_st_516",
+  "parcel_ids": [
+    "R073-0373"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
