@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0648",
+  "name": "457 New St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -353.0,
+    266.0
+  ],
+  "address": "457 New St",
+  "module": "new_st_457",
+  "parcel_ids": [
+    "Q074-0648"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
