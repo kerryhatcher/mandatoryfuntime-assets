@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O072-0133",
+  "name": "2607 Vineville Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -3182.0,
+    1095.0
+  ],
+  "address": "2607 Vineville Ave",
+  "module": "vineville_ave_2607",
+  "parcel_ids": [
+    "O072-0133"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
