@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-transportation-management-center",
+  "name": "Transportation Management Center \u2014 415 Oak Street, also 773 and 775 Martin Luther King Jr. Boulevard, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    341.0,
+    832.0
+  ],
+  "address": "415 Oak Street, also 773 and 775 Martin Luther King Jr. Boulevard",
+  "module": "transportation_management_center",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
