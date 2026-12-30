@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-mercer-university-center",
+    "name": "Mercer University Center \u2014 University Center and Hawkins Arena, Mercer University, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1240.0,
+      2014.0
+    ],
+    "address": "University Center and Hawkins Arena, Mercer University",
+    "module": "mercer_university_center",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.65280312867138,
+    32.828386830691656,
+    -83.65035659121386,
+    32.830600434703015
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.1640625,
+        29.909908294677734,
+        0.1357421875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -18.028564453125,
+        39.0800666809082,
+        -4.161376953125
+      ]
+    }
+  ]
+}
