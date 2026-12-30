@@ -901,5 +901,6 @@ recipes! {
     cleveland_ave_221 => "../../../../../parcels/us/ga/bibb/P071-0515/geometry/mod.rs",
     hillcrest_ave_2733 => "../../../../../parcels/us/ga/bibb/O074-0215/geometry/mod.rs",
     napier_ave_2585 => "../../../../../parcels/us/ga/bibb/O074-0573/geometry/mod.rs",
+    twin_pines_dr_1855 => "../../../../../parcels/us/ga/bibb/R053-0067/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
