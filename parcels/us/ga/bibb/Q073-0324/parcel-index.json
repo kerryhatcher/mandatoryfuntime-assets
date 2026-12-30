@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0324",
+    "name": "685 College Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -893.0,
+      766.0
+    ],
+    "address": "685 College Street",
+    "module": "college_st_685",
+    "parcel_ids": [
+      "Q073-0324",
+      "Q073-0323"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64157608534441,
+    32.83624594651053,
+    -83.64004324120823,
+    32.83743027712217
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -4.0150146484375,
+        35.19999694824219,
+        -2.52716064453125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.07891845703125,
+        33.702186584472656,
+        2.68408203125
+      ]
+    }
+  ]
+}
