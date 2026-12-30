@@ -408,6 +408,7 @@ recipes! {
     al_miller_schools => "../../../../../parcels/us/ga/bibb/P081-0027/geometry/mod.rs",
     georgia_industrial_home => "../../../../../parcels/us/ga/bibb/L072-0006/geometry/mod.rs",
     cherokee_brick => "../../../../../parcels/us/ga/bibb/Q094-0001/geometry/mod.rs",
+    cherokee_brick_mine => "../../../../../parcels/us/ga/bibb/RS10-0008/geometry/mod.rs",
     railroad_overpass => "../../../../../parcels/us/ga/bibb/S072-0172/geometry/mod.rs",
     fort_hawkins => "../../../../../parcels/us/ga/bibb/S071-0657/geometry/mod.rs",
     ocmulgee_visitor_center => "../../../../../parcels/us/ga/bibb/site-ocmulgee-visitor-center/geometry/mod.rs",
