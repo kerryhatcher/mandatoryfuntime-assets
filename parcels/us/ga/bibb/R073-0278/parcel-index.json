@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0278",
+    "name": "425 Cherry St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      316.0,
+      105.0
+    ],
+    "address": "425 Cherry St",
+    "module": "cherry_st_425",
+    "parcel_ids": [
+      "R073-0278"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62640451531642,
+    32.83512155816132,
+    -83.62595865367015,
+    32.835594934136346
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.23394775390625,
+        -4.343592166900635,
+        0.461456298828125
+      ]
+    }
+  ]
+}
