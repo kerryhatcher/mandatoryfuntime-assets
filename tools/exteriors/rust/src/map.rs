@@ -776,7 +776,7 @@ fn parse(texts: &[&str]) -> Map {
         match words[0] {
             "building" => {
                 let mut plan = points(4);
-
+                world::parcels::cherry_st_596::fit_neighbor(&mut plan);
                 let (tile, outline) = round_outline(&mut map, plan);
                 let kind = match words[3] {
                     "house" => Kind::House,
