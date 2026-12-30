@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-west-macon-park",
+    "name": "West Macon Park \u2014 West Macon Park, 5018 West Macon Park Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -6852.0,
+      6215.0
+    ],
+    "address": "West Macon Park, 5018 West Macon Park Drive",
+    "module": "west_macon_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.72840994627583,
+    32.82636128789092,
+    -83.7245878812297,
+    32.82968871209832
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        10.267578125,
+        40.50950622558594,
+        -0.1962890625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -13.9287109375,
+        40.73443603515625,
+        10.66552734375
+      ]
+    }
+  ]
+}
