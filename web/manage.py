@@ -28,6 +28,17 @@ def run(*args, cwd=WEB):
 
 def registry(tag, snapshot):
     release.stage(tag, snapshot)
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    run(
+        "uv",
+        "run",
+        "--project",
+        "tools",
+        "--locked",
+        "python",
+        "tools/verify_terrain.py",
+        cwd=PROJECT,
+    )
     run(
         "npm",
         "ci",
@@ -39,7 +50,6 @@ def registry(tag, snapshot):
     )
     run("node", "tools/validator/check.mjs", "--registry", cwd=PROJECT)
     os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
-    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     run(
         "uv",
         "run",
@@ -75,7 +85,11 @@ def verify():
         checks[name] = checksum
     if set(checks) != {p.name for p in CDN.iterdir() if p.name != "SHA256SUMS"}:
         raise ValueError("CDN files do not match checksum list")
-    if (SITE / "layers").exists() or any(SITE.rglob("*.geojson")):
+    if (
+        (SITE / "layers").exists()
+        or any(SITE.rglob("*.geojson"))
+        or any(SITE.rglob("*.tif"))
+    ):
         raise ValueError("GIS layers belong on the CDN")
     page = (SITE / "map/index.html").read_text()
     files = re.findall(
@@ -165,6 +179,11 @@ def serve(site_port, cdn_port):
             self.send_header(
                 "Access-Control-Allow-Origin", f"http://127.0.0.1:{site_port}"
             )
+            if self.path.split("?")[0].endswith(".tif"):
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header(
+                    "Access-Control-Expose-Headers", "Accept-Ranges, Content-Range"
+                )
             self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
@@ -176,6 +195,30 @@ def serve(site_port, cdn_port):
             path = Path(self.translate_path(self.path))
             if path.is_dir() and self.path.split("?")[0].endswith("/"):
                 path = path / "index.html"
+            # GDAL /vsicurl reads a COG in single byte ranges. Match R2 locally.
+            if path.suffix == ".tif" and path.is_file():
+                size = path.stat().st_size
+                request = re.fullmatch(
+                    r"bytes=([0-9]*)-([0-9]*)", self.headers.get("Range", "")
+                )
+                if request and any(request.groups()):
+                    left, right = request.groups()
+                    start = int(left) if left else max(0, size - int(right))
+                    end = min(int(right), size - 1) if left and right else size - 1
+                    if start > end:
+                        self.send_response(416)
+                        self.send_header("Content-Range", f"bytes */{size}")
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return None
+                    self.send_response(206)
+                    self.send_header("Content-Type", "image/tiff")
+                    self.send_header("Content-Length", str(end - start + 1))
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                    self.end_headers()
+                    with path.open("rb") as stream:
+                        stream.seek(start)
+                        return BytesIO(stream.read(end - start + 1))
             if path.is_file() and (
                 path.suffix == ".html"
                 or path.name == "catalog.json"

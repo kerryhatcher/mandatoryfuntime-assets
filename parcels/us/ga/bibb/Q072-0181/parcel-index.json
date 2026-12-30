@@ -50,6 +50,18 @@
         34.70296859741211,
         0.09999847412109375
       ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
     }
-  ]
+  ],
+  "terrain_coverage": "parcel"
 }

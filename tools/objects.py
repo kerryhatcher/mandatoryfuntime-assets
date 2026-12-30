@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 import trimesh as tm
+from terrain import read_grid
 
 
 def colour(rgb):
@@ -20,6 +21,8 @@ def collect(pack=None, model="park"):
     manifest = Path(__file__).resolve().parent / "geometry/Cargo.toml"
     groups = defaultdict(list)
     with TemporaryDirectory() as tmp:
+        grid = Path(tmp) / "ground.bin"
+        grid.write_bytes(read_grid(pack / "ground.tif"))
         subprocess.run(
             [
                 "cargo",
@@ -30,7 +33,7 @@ def collect(pack=None, model="park"):
                 manifest,
                 "--",
                 tmp,
-                pack / "ground.bin",
+                grid,
                 model,
             ],
             check=True,

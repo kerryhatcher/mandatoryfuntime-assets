@@ -14,6 +14,8 @@ import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "parcels/us/ga/bibb"
+sys.path.insert(0, str(ROOT / "tools"))
+from exteriors import topography
 
 
 def save(path, value):
@@ -128,11 +130,12 @@ def assemble(meta, groups, instances):
     return index, meshes
 
 
-def build(pack, raw):
+def build(pack, raw, sampler):
     index, meshes = generate(pack, raw)
     meta = index["parcel"]
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
+    topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler)
     return write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
 
 
@@ -214,8 +217,25 @@ def export(packs):
             check=True,
             env=dict(os.environ, MFT_OUTPUT=directory),
         )
-        for pack in packs:
-            print(build(pack, Path(directory)))
+        with subprocess.Popen(
+            [
+                "cargo",
+                "run",
+                "--quiet",
+                "--locked",
+                "--manifest-path",
+                cargo,
+                "--",
+                "--terrain",
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+        ) as sampler:
+            for pack in packs:
+                print(build(pack, Path(directory), sampler), flush=True)
+            sampler.stdin.close()
+            if sampler.wait():
+                raise RuntimeError("Terrain sampling failed")
 
 
 if __name__ == "__main__":

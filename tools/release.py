@@ -259,6 +259,7 @@ def release(tag, output):
                 "park.py",
                 "sites.py",
                 "objects.py",
+                "terrain.py",
                 "materials.py",
                 "shared.py",
                 "snapshot.py",
@@ -279,7 +280,7 @@ def release(tag, output):
                 p
                 for p in pack.rglob("*")
                 if p.is_file()
-                and p.suffix in {".rs", ".json", ".bin", ".geojson", ".md"}
+                and p.suffix in {".rs", ".json", ".tif", ".geojson", ".md"}
             )
         common = {"LICENSE": ROOT / "LICENSE", "README.md": ROOT / "README.md"}
         archive(

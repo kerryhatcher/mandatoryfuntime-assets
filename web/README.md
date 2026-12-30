@@ -24,6 +24,10 @@ Use `just build` and `just serve` for local development. Local serving rewrites 
 
 Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D** fetches the selected GLB or assembles a group from its manifests and individual models using static glTF materials. The button estimates a cold load including required members. The manifest download contains only JSON. Runtime previews share digest-named textures and count each image once in the size estimate. Individual GLB downloads still embed the textures. For animated water and shader inspection use mft-preview. The map requires no external map service.
 
+## Terrain
+
+The CDN serves [parcel terrain and regional COGs](../docs/terrain.md). Each parcel page links to its elevation raster, contours and coverage polygon. The downloads page links to the regional index and individual tiles. Use `just terrain-verify` after staging to compare raster samples with the actual meshes.
+
 ## Parcel scenes
 
 `just release` builds the core sites first, then runs `just parcel-scenes`. This exports each additional parcel and packages the scene manifest, separate GLBs, parcel index and wiki in `dist/parcel-scenes.zip`. Each scene retains the version from its own manifest. The registry expands the archive, checks the size and SHA-256 of every member and builds a parcel-only catalog. The legacy intersection stays in the original core packages. The Scenes filter, map and wiki all link to the same individual scene page.
@@ -36,7 +40,7 @@ Run `node tools/validator/check.mjs --registry` after staging to check all GLBs.
 
 The browser fetches the parcel index, GeoJSON, map script and Leaflet stylesheet from R2. The static site contains the map page and shared layout. The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. A missing index, mismatched ID or invalid geographic extent fails the build.
 
-The map uses published parcel GeoJSON where available. Dashed rectangles use the model’s west, south, east and north coordinates and may overlap. They do not establish property lines. At overview zoom, points mark the centers of the outlines. A model can span multiple tax parcels.
+The map uses published parcel GeoJSON where available. Dashed outlines represent the modeled site extent and may overlap. Select a parcel or narrow the search to ten sites or fewer to view one-metre contours. They do not establish property lines. At overview zoom, points mark the centers of the outlines. A model can span multiple tax parcels.
 
 Search by name, alias, address or ID. Link to a model with `/map/?parcel=us/ga/bibb/Q074-0489` or share a search with `/map/?q=Poplar`. Detailed layers only load for parcels that publish those files. Each popup opens the scene page when available or the standalone article otherwise.
 

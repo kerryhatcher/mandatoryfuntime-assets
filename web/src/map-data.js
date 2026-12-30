@@ -32,10 +32,15 @@ export function mapParcels() {
       )
     )
       throw Error("Invalid parcel index for " + id);
-    const { parcel: boundary, ...overlays } = layers.get(id) ?? {};
+    const {
+      parcel: boundary,
+      "model-extent": extent,
+      ...overlays
+    } = layers.get(id) ?? {};
+    const outline = boundary ?? extent;
     const geometry =
-      boundary &&
-      JSON.parse(readFileSync("release/" + boundary.split("/").pop(), "utf8"));
+      outline &&
+      JSON.parse(readFileSync("release/" + outline.split("/").pop(), "utf8"));
     const scene = sceneLinks.get(id);
     return {
       id,
@@ -44,7 +49,8 @@ export function mapParcels() {
       aliases,
       bounds,
       overlays,
-      geometry: geometry?.features?.length ? geometry : undefined,
+      geometry: boundary && geometry?.features?.length ? geometry : undefined,
+      extent: extent ? geometry : undefined,
       href: scene ?? href,
       preview: !!scene,
     };

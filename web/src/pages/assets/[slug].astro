@@ -94,7 +94,7 @@ const layers = (a.interiors ?? []).map((link) => {
       ) : a.format === "geojson" ? (
         <iframe
           title="Parcel map"
-          src={"/map/?layer=" + a.id + "&parcel=" + a.site.id + "&embed=1"}
+          src={"/map/?layer=" + (a.id === "model-extent" ? "parcel" : a.id) + "&parcel=" + a.site.id + "&embed=1"}
         ></iframe>
       ) : (
         <div class="viewer">
@@ -128,6 +128,20 @@ const layers = (a.interiors ?? []).map((link) => {
         Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} ·{" "}
         {formatBytes(a.bytes)} ↓
       </a>
+      {(wiki || a.id === "game-height") && a.site.assets["game-height"] && (
+        <div class="parts">
+          <h2>Game terrain</h2>
+          <p>
+            {a.site.terrain_coverage === "model-extent" ? "Model extent only" : "County parcel coverage"}.
+            Heights are metres from the game origin.
+          </p>
+          <a href={a.site.assets["game-height"].url}>Elevation GeoTIFF ↓</a>
+          <a href={a.site.assets.contours.url}>1 m contours (GeoJSON) ↓</a>
+          <a href={(a.site.assets.parcel ?? a.site.assets["model-extent"]).url}>
+            {a.site.assets.parcel ? "Parcel boundary" : "Model extent"} (GeoJSON) ↓
+          </a>
+        </div>
+      )}
       {wiki && a.site.module && (
         <div class="parts">
           <h2>Scene files</h2>

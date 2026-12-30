@@ -2,6 +2,9 @@
 import Layout from "../components/Layout.astro";
 import { readFileSync } from "node:fs";
 import { sites, catalog, files, locationName, formatBytes } from "../data";
+const terrain = files.includes("regional-terrain.json")
+  ? JSON.parse(readFileSync("release/regional-terrain.json", "utf8"))
+  : null;
 const streets = files.includes("roads-poplar.json")
   ? JSON.parse(readFileSync("release/roads-poplar.json", "utf8"))
   : null;
@@ -16,6 +19,26 @@ const streets = files.includes("roads-poplar.json")
       your game. Verify files against{" "}
       <a href={catalog.base + "SHA256SUMS"}>SHA256SUMS</a>.
     </p>
+    {terrain && (
+      <section>
+        <h2>Regional game terrain</h2>
+        <p>
+          Download the <a href={catalog.base + "regional-terrain.json"}>tile index</a>
+          {" "}or open a Cloud Optimized GeoTIFF in a GIS client. Regional tiles
+          contain the game's input elevations. Parcel downloads include local grading.
+          Heights use the game's vertical origin.
+        </p>
+        <details>
+          <summary>Elevation tiles ({terrain.tiles.length})</summary>
+          {terrain.tiles.map((tile) => (
+            <div class="row">
+              <strong>{tile.layer}</strong>
+              <a href={catalog.base + tile.file}>{tile.file} · {formatBytes(tile.bytes)}</a>
+            </div>
+          ))}
+        </details>
+      </section>
+    )}
     {streets && (
       <section id="poplar">
         <h2>Washington Avenue and Poplar Street</h2>
@@ -44,6 +67,7 @@ const streets = files.includes("roads-poplar.json")
           .map((n) => (
             <a href={catalog.base + s.file_prefix + n}>{n}</a>
           ))}
+        {s.assets["game-height"] && <a href={s.assets["game-height"].url}>GeoTIFF</a>}
         <a href={"/assets/" + s.file_prefix + "scene/"}>Preview</a>
         <a href={s.assets.scene.url} download>
           scene.json

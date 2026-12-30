@@ -25,6 +25,10 @@ Run `just preview` in the assets checkout. The native picker starts in downtown 
 
 Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by name, address, alias or parcel ID. Click a marker or list row to select it, then press **Enter** or click **Open preview**. The previewer builds missing scenes on first use. **F2** opens the map again. **Esc** returns to the current scene or exits if no scene is open.
 
+## Terrain and GIS
+
+Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
+
 ## Preview a road or local exterior
 
 Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.

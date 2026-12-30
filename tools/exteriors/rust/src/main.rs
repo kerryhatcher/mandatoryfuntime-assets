@@ -22,7 +22,9 @@ mod map;
 mod types;
 const GROUND_Y: f32 = -0.05;
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--roads") {
+    if std::env::args().nth(1).as_deref() == Some("--terrain") {
+        sample_terrain();
+    } else if std::env::args().nth(1).as_deref() == Some("--roads") {
         city::roads::extract();
     } else {
         city::layers::extract();
@@ -55,5 +57,30 @@ mod tests {
             assert_eq!(meta["parcel_ids"], serde_json::json!(recipe.numbers), "{name}");
         }
         assert!(modules.is_empty(), "unmatched modules: {:?}", modules.keys());
+    }
+}
+
+/// Stream requested windows of the final game surface. Reuse the game's
+/// cached, graded corners across parcels, including shared edges.
+fn sample_terrain() {
+    use std::io::{BufRead, Write};
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    for request in std::io::stdin().lock().lines() {
+        let [x, z, w, h]: [i32; 4] = serde_json::from_str(&request.unwrap()).expect("expected [x,z,width,height]");
+        assert!(w > 0 && h > 0 && [x, z, w - 1, h - 1].iter().all(|v| v % map::STEPS == 0));
+        for j in z..z + h {
+            for i in x..x + w {
+                let y = map::ground(Vec2::new(i as f32, j as f32));
+                assert!(y.is_finite());
+                out.write_all(&y.to_le_bytes()).unwrap();
+            }
+        }
+        for j in z / map::STEPS..(z + h - 1) / map::STEPS {
+            for i in x / map::STEPS..(x + w - 1) / map::STEPS {
+                out.write_all(&[u8::from(map::is_fine(glam::IVec2::new(i, j)))])
+                    .unwrap();
+            }
+        }
+        out.flush().unwrap();
     }
 }

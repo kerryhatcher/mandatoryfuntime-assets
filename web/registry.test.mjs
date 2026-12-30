@@ -20,6 +20,26 @@ test("Poplar downloads link to the complete corridor and all individual packs", 
   }
 });
 
+test("terrain files cover every scene and use the CDN", () => {
+  const tiles = JSON.parse(readFileSync("release/regional-terrain.json")).tiles;
+  const page = readFileSync("dist/downloads/index.html", "utf8");
+  assert.ok(page.includes(catalog.base + "regional-terrain.json"));
+  assert.equal(tiles.length, 146);
+  for (const { file, sha256 } of tiles) {
+    assert.ok(page.includes(catalog.base + file));
+    const bytes = readFileSync("release/" + file);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256);
+  }
+  for (const { assets, module } of Object.values(catalog.parcels)) {
+    assert.equal(assets["game-height"].format, "tif");
+    assert.equal(assets.terrain.format, "glb");
+    assert.equal(assets.contours.format, "geojson");
+    assert.ok(assets.parcel || assets["model-extent"]);
+    if (module)
+      assert.ok(assets.scene.dependencies.some((d) => d.asset === "terrain"));
+  }
+});
+
 test("every catalog entry has a versioned CDN URL, page and preview where applicable", () => {
   assert.deepEqual(
     JSON.parse(readFileSync("dist/api/v1/catalog.json")),
@@ -199,6 +219,9 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.locator(".leaflet-popup-close-button").click();
     await page.locator("path.leaflet-interactive").first().click();
     await popup.waitFor();
+    await page.selectOption("#layer", "contours");
+    await page.getByText(/features across 1 parcel/).waitFor();
+    await page.selectOption("#layer", "parcel");
     await search.fill("no-such-parcel");
     assert.match(await status.textContent(), /No matches/);
     await search.fill("Q0730257");

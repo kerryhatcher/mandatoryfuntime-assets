@@ -4,10 +4,10 @@ use std::{env, fmt::Write, fs, path::Path};
 
 const FOLDERS: [(&str, &str, &str); 5] = [
     ("MAP", "map", "txt"),
-    ("GROUND_1M", "ground/1m", "bin"),
-    ("GROUND_10M", "ground/10m", "bin"),
-    ("GROUND_TRACKS", "ground/tracks", "bin"),
-    ("GROUND_100M", "ground/100m", "bin"),
+    ("GROUND_1M", "ground/1m", "tif"),
+    ("GROUND_10M", "ground/10m", "tif"),
+    ("GROUND_TRACKS", "ground/tracks", "tif"),
+    ("GROUND_100M", "ground/100m", "tif"),
 ];
 
 fn main() {
@@ -20,6 +20,11 @@ fn main() {
     let data = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("data");
     let mut code = String::new();
     println!("cargo::rerun-if-changed=build.rs");
+    let ground = data.join("ground");
+    let index = ground.join("tiles.json");
+    println!("cargo::rerun-if-changed={}", index.display());
+    let tiles: serde_json::Value = serde_json::from_slice(&fs::read(index).unwrap()).unwrap();
+    let out = std::path::PathBuf::from(env::var_os("OUT_DIR").unwrap());
     for (name, folder, ending) in FOLDERS {
         let folder = data.join(folder);
         println!("cargo::rerun-if-changed={}", folder.display());
@@ -37,9 +42,15 @@ fn main() {
             ("[u8]", "include_bytes")
         };
         writeln!(code, "pub static {name}: &[&{kind}] = &[").unwrap();
-        paths
-            .iter()
-            .for_each(|path| writeln!(code, "    {include}!({path:?}),").unwrap());
+        for mut path in paths {
+            if ending == "tif" {
+                let key = path.strip_prefix(&ground).unwrap().to_str().unwrap().replace('\\', "/");
+                let bytes = decode(&path, &tiles[&key]);
+                path = out.join(key.replace('/', "_")).with_extension("bin");
+                fs::write(&path, bytes).unwrap();
+            }
+            writeln!(code, "    {include}!({path:?}),").unwrap();
+        }
         writeln!(code, "];").unwrap();
     }
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("parts.rs"), code).unwrap();
@@ -71,4 +82,42 @@ fn streets(root: &Path) -> String {
     }
     code.push_str("];\n");
     code
+}
+
+// Keep the game reader unchanged. Recreate the exact little-endian buffers
+// from the full resolution TIFF band, never from its display overviews.
+fn decode(path: &Path, tile: &serde_json::Value) -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+    use tiff::decoder::{Decoder, DecodingResult};
+    let mut decoder = Decoder::new(std::io::BufReader::new(fs::File::open(path).unwrap())).unwrap();
+    let (w, h) = decoder.dimensions().unwrap();
+    let DecodingResult::I16(samples) = decoder.read_image().unwrap() else {
+        panic!("expected signed centimetres: {}", path.display());
+    };
+    assert_eq!(samples.len(), (w * h) as usize);
+    let [step, x, z]: [i32; 3] = serde_json::from_value(tile["grid"].clone()).unwrap();
+    let mut bytes = Vec::new();
+    if let Some(squares) = tile["squares"].as_array() {
+        for square in squares {
+            let [a, b]: [i16; 2] = serde_json::from_value(square.clone()).unwrap();
+            bytes.extend(a.to_le_bytes());
+            bytes.extend(b.to_le_bytes());
+            let i = (i32::from(a) * 5 - x) as usize;
+            let j = (i32::from(b) * 5 - z) as usize;
+            for row in j..j + 5 {
+                let start = row * w as usize + i;
+                bytes.extend(samples[start..start + 5].iter().flat_map(|v| v.to_le_bytes()));
+            }
+        }
+    } else {
+        bytes.extend([step, x, z, w as i32, h as i32].into_iter().flat_map(i32::to_le_bytes));
+        bytes.extend(samples.into_iter().flat_map(i16::to_le_bytes));
+    }
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&bytes)),
+        tile["sha256"],
+        "height mismatch: {}",
+        path.display()
+    );
+    bytes
 }

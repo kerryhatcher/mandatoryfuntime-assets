@@ -40,7 +40,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       data-local={import.meta.env.DEV ? JSON.stringify(parcels) : undefined}
     ></div>
     <p>
-      Zoom in to see outlines. Dashed boxes show the area covered by a model and
+      Zoom in to see outlines. Dashed outlines show the area covered by a model and
       can overlap. County parcel boundaries come from Macon-Bibb County
       Government IT GIS. Detailed layers show only parcels with published data.
     </p>
@@ -191,6 +191,10 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           ? L.geoJSON(p.geometry, {
               style: { color, weight: 2, fillOpacity: 0.23 },
             })
+          : p.extent
+          ? L.geoJSON(p.extent, {
+              style: { color, weight: 1.5, dashArray: "5 4", fillOpacity: 0.14 },
+            })
           : L.rectangle(
               [
                 [s, w],
@@ -221,6 +225,10 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         status.textContent =
           visible.length + (visible.length === 1 ? " parcel" : " parcels");
         if (!params.has("embed")) single?.openPopup();
+        return;
+      }
+      if (key === "contours" && visible.length > 10) {
+        status.textContent = "Select a parcel or narrow the search to 10 sites to load contours.";
         return;
       }
       status.textContent = "Loading…";

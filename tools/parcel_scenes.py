@@ -1,12 +1,49 @@
 """Bundle standalone exterior exports for release transport, keeping each GLB independent."""
 
 import json
+import shutil
 from hashlib import file_digest, sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
+
+
+def regional_tiles():
+    """Publish individual COGs for range readers, with a relocatable index."""
+    root = ROOT / "tools/exteriors/rust/data/ground"
+    tiles = []
+    for name, info in json.loads((root / "tiles.json").read_text()).items():
+        path = root / name
+        dest = DIST / ("ground-" + name.replace("/", "-"))
+        shutil.copyfile(path, dest)
+        tiles.append(
+            dict(
+                file=dest.name,
+                grid=info["grid"],
+                layer=path.parent.name,
+                bytes=dest.stat().st_size,
+                sha256=sha256(dest.read_bytes()).hexdigest(),
+            )
+        )
+        yield dest
+    index = DIST / "regional-terrain.json"
+    index.write_text(
+        json.dumps(
+            dict(
+                crs="EPSG:4326",
+                height="Game Y in metres, no physical vertical datum",
+                encoding="Int16 centimetres. Apply TIFF scale 0.01 and offset -0.05 after masking NoData.",
+                grid="Spacing in metres, first game column and first game row",
+                source="Mandatory Fun Time game terrain, Macon-Bibb County Government IT GIS",
+                tiles=tiles,
+            ),
+            indent=2,
+        )
+        + "\n"
+    )
+    yield index
 
 
 def build():
@@ -38,13 +75,19 @@ def build():
                 n["id"] for n in index["nodes"] if n["id"] != "scene"
             }:
                 raise ValueError(f"Inconsistent dependencies for {key}")
+            coverage = index["terrain_coverage"]
+            if coverage not in ("parcel", "model-extent") or "terrain" not in members:
+                raise ValueError(f"Missing terrain for {key}")
+            gis = ROOT / "target/gis" / folder.name
+            layers = ["game-height.tif", "contours.geojson", coverage + ".geojson"]
             for name in [
+                *layers,
                 "scene.json",
                 "parcel-index.json",
                 "wiki.md",
                 *(m + ".glb" for m in sorted(members)),
             ]:
-                data = (folder / name).read_bytes()
+                data = ((gis if name in layers else folder) / name).read_bytes()
                 filename = prefix + name
                 if filename in names:
                     raise ValueError(filename)
@@ -53,7 +96,7 @@ def build():
                 assets[Path(name).stem] = dict(
                     url=filename,
                     format=Path(name).suffix[1:],
-                    group="game",
+                    group="gis" if name in layers else "game",
                     bytes=len(data),
                     sha256=sha256(data).hexdigest(),
                     dependencies=[],
@@ -64,19 +107,23 @@ def build():
             extras[key] = dict(
                 **meta,
                 bounds=index["bounds"],
+                terrain_coverage=coverage,
                 file_prefix=prefix,
                 assets=assets,
                 attribution=prefix + "wiki.md",
             )
         bundle.writestr(ZipInfo("parcels.json"), json.dumps(extras), ZIP_DEFLATED)
     sums = DIST / "SHA256SUMS"
+    outputs = [output, *regional_tiles()]
+    replace = {p.name for p in outputs}
     lines = [
         line
         for line in sums.read_text().splitlines()
-        if not line.endswith("  " + output.name)
+        if line.split("  ")[1] not in replace
     ]
-    with output.open("rb") as stream:
-        lines.append(file_digest(stream, "sha256").hexdigest() + "  " + output.name)
+    for path in outputs:
+        with path.open("rb") as stream:
+            lines.append(file_digest(stream, "sha256").hexdigest() + "  " + path.name)
     sums.write_text("\n".join(lines) + "\n")
     print(f"Packaged {len(extras)} standalone parcels")
 

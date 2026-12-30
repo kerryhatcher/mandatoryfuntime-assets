@@ -1,4 +1,5 @@
 ci:
+    just terrain-check
     python3 -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/roads
     cargo fmt --all --check
@@ -76,3 +77,16 @@ deploy-site:
 
 verify-live:
     cd web && LIVE_SITE=1 npm test
+
+# Verify lossless regional grids and terrain export invariants without PostGIS.
+terrain-check:
+    uv run --project tools --locked python tools/migrate_terrain.py
+    uv run --project tools --locked python -m unittest discover -s tools -p test_terrain.py
+
+# Refresh only the county outlines from local PostGIS.
+terrain-boundaries:
+    python3 tools/snapshot_boundaries.py
+
+# Compare staged CDN height values and exported GLB vertices.
+terrain-verify:
+    OPENBLAS_NUM_THREADS=1 uv run --project tools --locked python tools/verify_terrain.py

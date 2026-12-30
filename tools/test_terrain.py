@@ -1,0 +1,76 @@
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import rasterio
+import shapely as sh
+from exteriors import topography as topo
+from shapely.affinity import affine_transform
+from shapely.geometry import mapping
+from terrain import GAME_TO_WGS
+
+
+class TerrainTests(unittest.TestCase):
+    def test_graded_grid_mask_and_mesh(self):
+        # Force a non-planar cell with a known diagonal, clipped through its middle.
+        grid = np.zeros((6, 6), dtype="<f4")
+        grid[2, 2] = 4
+        fine = np.ones((1, 1), dtype=bool)
+        land = sh.box(1.25, 1.25, 3.5, 3.5)
+        ll = affine_transform(land, GAME_TO_WGS.to_shapely())
+        stream = SimpleNamespace(
+            stdin=io.BytesIO(), stdout=io.BytesIO(grid.tobytes() + fine.tobytes())
+        )
+        meta = dict(parcel_ids=["lot"], origin_game_xz=[1, 1], game_commit="test")
+        index = dict(parcel=meta, nodes=[], bounds=ll.bounds)
+        meshes = {}
+        from unittest.mock import patch
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(
+                topo,
+                "county",
+                return_value={
+                    "lot": dict(type="Feature", geometry=mapping(ll), properties={})
+                },
+            ),
+        ):
+            topo.write(Path(tmp), index, meshes, stream)
+            self.assertEqual(json.loads(stream.stdin.getvalue()), [0, 0, 6, 6])
+            with rasterio.open(Path(tmp) / "game-height.tif") as src:
+                self.assertEqual(src.tags(ns="IMAGE_STRUCTURE")["LAYOUT"], "COG")
+                self.assertEqual(src.compression.name.lower(), "zstd")
+                self.assertEqual(src.crs.to_epsg(), 4326)
+                np.testing.assert_allclose(
+                    src.xy(2, 2), GAME_TO_WGS @ (2, 2), atol=1e-10, rtol=0
+                )
+                heights = src.read(1, masked=True)
+                self.assertEqual(heights.count(), 4)
+                self.assertEqual(heights[2, 2], 4)
+            vertices = meshes["terrain"].vertices
+            self.assertTrue(
+                np.any(np.all(np.isclose(vertices, [0.25, 0, 0.25]), axis=1))
+            )
+            self.assertTrue(np.any(np.all(np.isclose(vertices, [1, 4, 1]), axis=1)))
+            lines = json.loads((Path(tmp) / "contours.geojson").read_text())["features"]
+            self.assertIn(2, [f["properties"]["game_y_m"] for f in lines])
+
+    def test_coarse_and_fine_with_hole(self):
+        grid = np.zeros((6, 11), dtype="<f4")
+        land = sh.box(0, 0, 10, 5).difference(sh.box(6, 1, 7, 2))
+        mesh = topo.surface(grid, np.array([[False, True]]), land)
+        self.assertAlmostEqual(mesh.area, 49)
+        self.assertEqual(len(mesh.faces), 2 + 2 * 24)
+
+    def test_missing_county_polygon(self):
+        meta = dict(id="test", parcel_ids=[], origin_game_xz=[100, 200])
+        index = dict(parcel=meta, nodes=[{}, dict(id="house", xyz_m=[2, 0, 3])])
+        house = SimpleNamespace(bounds=np.array([[-1.0, 0.0, -1.0], [1.0, 2.0, 1.0]]))
+        land, kind, _ = topo.footprint(index, {"house": house})
+        self.assertEqual(kind, "model-extent")
+        self.assertEqual(land.bounds, (101, 202, 103, 204))

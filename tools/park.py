@@ -12,7 +12,7 @@ import materials
 import shared
 import fiona
 import numpy as np
-import rasterio
+from terrain import cog, read_grid
 import shapely as sh
 import trimesh as tm
 from affine import Affine
@@ -40,7 +40,7 @@ def project_geometry(geo, transform):
 
 
 def grid(pack, meta):
-    raw = (pack / "ground.bin").read_bytes()
+    raw = read_grid(pack / "ground.tif")
     assert hashlib.sha256(raw).hexdigest() == meta["crop_sha256"]
     step, x, z, w, h = struct.unpack_from("<5i", raw)
     assert step == 1
@@ -237,25 +237,8 @@ def build(pack, meta, game, gis):
     rows, cols = np.indices(heights.shape)
     mask = sh.intersects_xy(boundary, cols, rows)
     raster = np.where(mask, heights, -9999).astype("float32")
-    with rasterio.open(
-        gis / "game-height.tif",
-        "w",
-        driver="COG",
-        height=len(rows),
-        width=rows.shape[1],
-        count=1,
-        dtype="float32",
-        crs="EPSG:2240",
-        nodata=-9999,
-        transform=pixel * Affine.translation(-0.5, -0.5),
-        compress="DEFLATE",
-    ) as dst:
-        dst.write(raster, 1)
-        dst.update_tags(
-            AREA_OR_POINT="Point",
-            HEIGHT_REFERENCE=meta["height_reference"],
-            GAME_COMMIT=meta["game_commit"],
-        )
+    cog(gis / "game-height.tif", raster, pixel, crs="EPSG:2240",
+        nodata=-9999, GAME_COMMIT=meta["game_commit"])
     contours = []
     for level in range(math.ceil(mesh.bounds[0, 1]), math.ceil(mesh.bounds[1, 1])):
         lines = tm.intersections.mesh_plane(mesh, [0, 1, 0], [0, level, 0])

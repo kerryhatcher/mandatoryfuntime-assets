@@ -74,9 +74,21 @@
         41.19775390625
       ],
       "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "shared_models": {
     "furniture/benches/slatted": "Slatted bench with iron legs"
-  }
+  },
+  "terrain_coverage": "parcel"
 }

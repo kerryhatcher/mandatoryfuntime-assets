@@ -1,1 +1,2 @@
 parcels/**/geometry/**/*.bin binary
+*.tif binary

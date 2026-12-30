@@ -76,7 +76,7 @@ impl Checkout {
             self.roads = true;
             return;
         }
-        if dir == game || (dir.parent() == Some(&game) && dir.join("terrain.glb").is_file()) {
+        if dir == game {
             self.park = self.root.join("tools/export.py").is_file();
             return;
         }
@@ -86,7 +86,7 @@ impl Checkout {
         let Some(id) = dir.file_name().and_then(|s| s.to_str()) else {
             return;
         };
-        self.include_exterior(id);
+        self.include_parcel(id);
     }
 
     fn include_parcel(&mut self, id: &str) {
@@ -115,6 +115,7 @@ impl Checkout {
         let mut stamps = Stamps::new();
         let mut watch = |path: &str| collect(&self.root.join(path), &mut stamps);
         watch("shared");
+        watch("tools/terrain.py");
         if self.park {
             for path in [
                 "parcels",
@@ -139,6 +140,8 @@ impl Checkout {
         if self.roads || !self.exteriors.is_empty() {
             for path in [
                 "tools/exteriors/export.py",
+                "tools/exteriors/topography.py",
+                "tools/exteriors/boundaries.geojson",
                 "tools/exteriors/rust/Cargo.toml",
                 "tools/exteriors/rust/Cargo.lock",
                 "tools/exteriors/rust/build.rs",
@@ -466,6 +469,7 @@ mod tests {
         };
         for relative in [
             "target/game/Q074-0171/scene.json",
+            "target/game/Q074-0171/terrain.glb",
             "imports/Q074-0171/scene.json",
             "tools/exteriors/export.py",
             "parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",

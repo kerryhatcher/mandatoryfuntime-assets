@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from terrain import write_grid
 
 from snapshot import PACK, REV
 
@@ -62,7 +63,7 @@ def snapshot(game):
                 crop.extend(raw[offset + 2 * begin : offset + 2 * end])
         assert len(crop) == 20 + width * height * 2
         meta["crop_sha256"] = hashlib.sha256(crop).hexdigest()
-        (pack / "ground.bin").write_bytes(crop)
+        write_grid(pack / "ground.tif", crop)
         features = []
         for ident in ids:
             sql = f"""SELECT ST_AsGeoJSON(ST_ForcePolygonCCW(ST_Transform(geom,4326)),10)

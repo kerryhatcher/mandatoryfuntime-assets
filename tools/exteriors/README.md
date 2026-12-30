@@ -16,7 +16,7 @@ Start in the parcel's `geometry/mod.rs`. The module defines the site, evidence, 
 
 [Shared architecture](../../shared/architecture/) builds walls, roofs and façades. [Shared landscape code](../../shared/landscape/) builds parks and grounds. Slatted benches use [the same recipe as Washington Park](../../shared/furniture/benches.rs). Each gets its own node, placement and searchable model ID. The crate includes local map, pavement and elevation data for fitting the models to their surroundings. Grading rules run in the order in `world/mod.rs`. Some recipes reuse helpers from other parcels. Compiling the registry together lets shared street fronts use the same building footprint. A building can therefore appear in more than one frontage pack. No game checkout or Bevy installation is required.
 
-The generator emits exterior and grounds batches, including window backing and closed doors. Some shells need floor outlines to locate the outside edges and openings. There is no separate room layer. Opaque vertex colours approximate glass and shader effects. Model bounds are not survey boundaries.
+The generator emits a separate [terrain mesh and GIS layers](../../docs/terrain.md) plus exterior and grounds batches, including window backing and closed doors. Some shells need floor outlines to locate the outside edges and openings. There is no separate room layer. Opaque vertex colours approximate glass and shader effects. Model bounds are not survey boundaries.
 
 The Python exporter converts each batch group into a GLB, checks the node and triangle count after loading it, and writes the scene, placement, manifest and index under `target/game/<ID>/`. Copy the generated `parcel-index.json` back beside the source manifest when changing the bounds or pivots.
 
