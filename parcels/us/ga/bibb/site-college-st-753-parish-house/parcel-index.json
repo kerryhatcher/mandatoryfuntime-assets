@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-college-st-753-parish-house",
+    "name": "College St 753 Parish House \u2014 753 College St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -861.0,
+      857.0
+    ],
+    "address": "753 College St",
+    "module": "college_st_753_parish_house",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6412417504215,
+    32.835891502186676,
+    -83.64094423031862,
+    32.83612162335351
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.794189453125,
+        32.36788558959961,
+        -0.4014892578125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        10.6959228515625,
+        35.129817962646484,
+        1.4271240234375
+      ]
+    }
+  ]
+}
