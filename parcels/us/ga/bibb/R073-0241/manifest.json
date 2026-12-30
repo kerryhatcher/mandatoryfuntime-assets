@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0241",
+  "name": "Mule Barn And Florist \u2014 610 Mulberry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -9.0,
+    9.0
+  ],
+  "address": "610 Mulberry St",
+  "module": "mule_barn_and_florist",
+  "parcel_ids": [
+    "R073-0241"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
