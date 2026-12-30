@@ -875,5 +875,6 @@ recipes! {
     college_st_965 => "../../../../../parcels/us/ga/bibb/Q073-0486/geometry/mod.rs",
     college_st_980 => "../../../../../parcels/us/ga/bibb/Q073-0489/geometry/mod.rs",
     orange_st_851 => "../../../../../parcels/us/ga/bibb/Q073-0537/geometry/mod.rs",
+    georgia_ave_1021 => "../../../../../parcels/us/ga/bibb/Q074-0041/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
