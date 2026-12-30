@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P101-0204",
+    "name": "Fire Station No. 7, 1109 Rocky Creek Road, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      747.0,
+      5709.0
+    ],
+    "address": "Fire Station No. 7, 1109 Rocky Creek Road",
+    "module": "fire_station_7",
+    "parcel_ids": [
+      "P101-0204"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.657941834182,
+    32.79133505882906,
+    -83.65648775144801,
+    32.79258622186138
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.6722412109375,
+        8.426392555236816,
+        1.62109375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.16357421875,
+        7.152924537658691,
+        0.279296875
+      ]
+    }
+  ]
+}
