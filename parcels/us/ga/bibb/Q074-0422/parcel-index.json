@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0422",
+    "name": "552 Poplar St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      88.0,
+      385.0
+    ],
+    "address": "552 Poplar St",
+    "module": "poplar_st_552",
+    "parcel_ids": [
+      "Q074-0422",
+      "Q074-0688"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63023099117288,
+    32.83418447891528,
+    -83.62956638959724,
+    32.83481875569914
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.3000030517578125,
+        -4.0,
+        -0.350006103515625
+      ]
+    }
+  ]
+}
