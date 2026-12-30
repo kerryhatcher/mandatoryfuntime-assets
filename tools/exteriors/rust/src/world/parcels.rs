@@ -27,6 +27,7 @@ recipes! {
     fort_hawkins => "../../../../../parcels/us/ga/bibb/S071-0657/geometry/mod.rs",
     ocmulgee_visitor_center => "../../../../../parcels/us/ga/bibb/site-ocmulgee-visitor-center/geometry/mod.rs",
     ocmulgee_earth_lodge => "../../../../../parcels/us/ga/bibb/site-ocmulgee-earth-lodge/geometry/mod.rs",
+    ocmulgee_mcdougal_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-mcdougal-mound/geometry/mod.rs",
     ocmulgee_lamar_mounds => "../../../../../parcels/us/ga/bibb/site-ocmulgee-lamar-mounds/geometry/mod.rs",
     ocmulgee_cornfield_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-cornfield-mound/geometry/mod.rs",
     ocmulgee_trading_post => "../../../../../parcels/us/ga/bibb/site-ocmulgee-trading-post/geometry/mod.rs",

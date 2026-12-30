@@ -61,6 +61,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = parcels::fort_hawkins::level(p, natural);
     let natural = parcels::ocmulgee_visitor_center::level(p, natural);
     let natural = parcels::ocmulgee_earth_lodge::level(p, natural);
+    let natural = parcels::ocmulgee_mcdougal_mound::level(p, natural);
     let natural = parcels::ocmulgee_lamar_mounds::level(p, natural);
     let natural = parcels::ocmulgee_cornfield_mound::level(p, natural);
     let natural = parcels::ocmulgee_trading_post::level(p, natural);
