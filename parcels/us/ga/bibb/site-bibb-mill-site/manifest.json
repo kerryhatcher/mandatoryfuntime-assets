@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-bibb-mill-site",
+  "name": "Bibb Mill Site \u2014 Bibb Mill site, 200 and 240 Clinton Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    652.0,
+    -907.0
+  ],
+  "address": "Bibb Mill site, 200 and 240 Clinton Street",
+  "module": "bibb_mill_site",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
