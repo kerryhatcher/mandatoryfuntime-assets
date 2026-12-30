@@ -9,19 +9,23 @@ import json
 import math
 import os
 
-import moderngl as gl
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
 
 import thumbs
+from render_coverage import occupied
+from vulkan_renderer import frame_image, native, Renderer as VulkanRenderer
 from tiles import pixel, TILE_SIZE, digest, MIN_ZOOM
 
 NATIVE_ZOOM = 23
 BLOCK_ZOOM = 20
 BLOCK_SIZE = TILE_SIZE * 2 ** (NATIVE_ZOOM - BLOCK_ZOOM)
 WORLD = 2 * math.pi * 6378137
-VERSION = "native-xyz-png-v1"
+PNG_MODE = os.environ.get("MFT_PNG_MODE", "publish")
+if PNG_MODE not in ("publish", "fast"):
+    raise ValueError("MFT_PNG_MODE must be publish or fast")
+VERSION = "native-xyz-fir-v2-" + PNG_MODE
 ROOT = thumbs.root.parent / "target/map-tiles"
 
 
@@ -35,21 +39,19 @@ def put_tile(root, z, x, y, tile):
     path = tile_path(root, z, x, y)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    tile.save(temporary, format="PNG", compress_level=1)
+    if PNG_MODE == "fast":
+        temporary.write_bytes(native().fast_png(tile.tobytes(), tile.size))
+    else:
+        tile.save(temporary, format="PNG", compress_level=1)
     temporary.replace(path)
     return f"{x}/{y}"
 
 
 def encode_block(root, x, y, rgba):
-    image = Image.frombytes("RGBA", (BLOCK_SIZE, BLOCK_SIZE), rgba).transpose(
-        Image.Transpose.FLIP_TOP_BOTTOM
-    )
     levels = {}
     for z in range(NATIVE_ZOOM, BLOCK_ZOOM - 1, -1):
         count = 2 ** (z - BLOCK_ZOOM)
-        scaled = image if z == NATIVE_ZOOM else image.resize(
-            (TILE_SIZE * count, TILE_SIZE * count), Image.Resampling.LANCZOS
-        )
+        scaled = frame_image(rgba, (BLOCK_SIZE, BLOCK_SIZE), (TILE_SIZE * count,) * 2)
         keys = []
         for dx in range(count):
             for dy in range(count):
@@ -67,76 +69,71 @@ def encode_parent(root, z, x, y, children):
     for dx, dy in children:
         with Image.open(tile_path(root, z + 1, x * 2 + dx, y * 2 + dy)) as im:
             mosaic.paste(im, (dx * TILE_SIZE, dy * TILE_SIZE))
-    return put_tile(root, z, x, y, mosaic.resize(
-        (TILE_SIZE, TILE_SIZE), Image.Resampling.LANCZOS
-    ))
+    size = (TILE_SIZE, TILE_SIZE)
+    data = native().resize(mosaic.tobytes(), mosaic.size, size)
+    return put_tile(root, z, x, y, Image.frombytes("RGBA", size, data))
+
+
+PROJECT = Transformer.from_crs(4326, 3857, always_xy=True)
+ANCHOR = PROJECT.transform(-83.638, 32.838)
+
+
+def projected(xyz, project):
+    lon, lat = project(xyz[:, 0], xyz[:, 2])
+    east, north = PROJECT.transform(lon, lat)
+    return (east - ANCHOR[0]).astype("f4"), (north - ANCHOR[1]).astype("f4")
+
+
+def block_meshes(source):
+    site, scene, local, _ = source
+    project = thumbs.projection(site, local=local)
+    width = WORLD / 2**BLOCK_ZOOM
+    for matrix, mesh, _ in thumbs.geometry(scene, np.eye(4), local=local):
+        xyz = thumbs.trimesh.transform_points(mesh.vertices, matrix)
+        east, north = projected(xyz, project)
+        yield ((east.astype(float) + ANCHOR[0] + WORLD / 2) / width,
+               (WORLD / 2 - ANCHOR[1] - north.astype(float)) / width, mesh.faces)
 
 
 class Renderer:
-    def __init__(self):
-        self.ctx = thumbs.ctx
-        self.ctx.enable(gl.DEPTH_TEST)
-        self.program = self.ctx.program(
-            vertex_shader="""#version 330
-in vec3 position;
-in vec3 rgb;
-uniform vec2 center;
-uniform float half_width;
-out vec3 color;
-void main() {
-    gl_Position=vec4((position.xy-center)/half_width,-position.z/1000.,1.);
-    color=rgb;
-}
-""",
-            fragment_shader="""#version 330
-in vec3 color;
-out vec4 pixel;
-void main(){pixel=vec4(pow(max(color,vec3(0.)),vec3(.4545)),1.);}
-""",
-        )
-        self.color = self.ctx.renderbuffer((BLOCK_SIZE, BLOCK_SIZE), components=4, samples=4)
-        self.depth = self.ctx.depth_renderbuffer((BLOCK_SIZE, BLOCK_SIZE), samples=4)
-        self.msaa = self.ctx.framebuffer(self.color, self.depth)
-        self.fb = self.ctx.simple_framebuffer((BLOCK_SIZE, BLOCK_SIZE), components=4)
+    def __init__(self, sources):
+        self.sources = sources
+        self.device = VulkanRenderer()
+        self.keys = {ident: i for i, ident in enumerate(sources, start=1)}
         self.cache = OrderedDict()
         self.cache_bytes = 0
-        self.project = Transformer.from_crs(4326, 3857, always_xy=True)
-        self.anchor = self.project.transform(-83.638, 32.838)
+
 
     def geometry(self, ident):
         if ident in self.cache:
-            entry = self.cache.pop(ident)
-            self.cache[ident] = entry
-            return entry[0]
-        site = thumbs.sites[ident]
-        scene = thumbs.release / site["assets"]["scene"]["url"].split("/")[-1]
-        xyz, colors, _ = thumbs.scene_geometry(scene)
-        lon, lat = thumbs.projection(site)(xyz[:, 0], xyz[:, 2])
-        east, north = self.project.transform(lon, lat)
-        vertices = np.column_stack((east - self.anchor[0], north - self.anchor[1], xyz[:, 1], colors)).astype("f4")
-        buffer = self.ctx.buffer(vertices)
-        vao = self.ctx.simple_vertex_array(self.program, buffer, "position", "rgb")
-        self.cache[ident] = (vao, buffer, vertices.nbytes)
+            self.cache.move_to_end(ident)
+            return self.keys[ident]
+        site, scene, local, _ = self.sources[ident]
+        xyz, colors, _ = thumbs.scene_geometry(scene, local=local)
+        east, north = projected(xyz, thumbs.projection(site, local=local))
+        vertices = np.column_stack((east, north, xyz[:, 1], colors)).astype("f4")
+        self.device.upload(self.keys[ident], vertices)
+        self.cache[ident] = vertices.nbytes
         self.cache_bytes += vertices.nbytes
-        while self.cache_bytes > 768 * 1024**2 and len(self.cache) > 1:
-            _, (old_vao, old_buffer, size) = self.cache.popitem(last=False)
-            old_vao.release()
-            old_buffer.release()
-            self.cache_bytes -= size
-        return vao
+        return self.keys[ident]
 
-    def render(self, x, y, entries):
+    def submit(self, x, y, entries):
         width = WORLD / 2**BLOCK_ZOOM
-        center = ((x + .5) * width - WORLD / 2 - self.anchor[0],
-                  WORLD / 2 - (y + .5) * width - self.anchor[1])
-        self.msaa.use()
-        self.msaa.clear(0, 0, 0, 0)
-        self.program["center"].value = center
-        self.program["half_width"].value = width / 2
-        for ident in entries:
-            self.geometry(ident).render()
-        self.ctx.copy_framebuffer(self.fb, self.msaa)
-        return self.fb.read(components=4)
+        center = ((x + .5) * width - WORLD / 2 - ANCHOR[0],
+                  WORLD / 2 - (y + .5) * width - ANCHOR[1])
+        # Do not evict any of this block's meshes until the draw is submitted.
+        ids = [self.geometry(ident) for ident in entries]
+        self.device.submit(
+            (BLOCK_SIZE, BLOCK_SIZE), ids,
+            tile_view=[*center, 2 / width, -0.001],
+        )
+        while self.cache_bytes > 768 * 1024**2 and len(self.cache) > 1:
+            ident, size = self.cache.popitem(last=False)
+            self.device.drop(self.keys[ident])
+            self.cache_bytes -= size
+
+    def receive(self):
+        return self.device.receive()
 
 
 def ranges(keys):
@@ -162,12 +159,10 @@ def atomic_json(path, value):
     temporary.replace(path)
 
 
-def build(root=ROOT):
-    root.mkdir(parents=True, exist_ok=True)
-    imagery = json.loads((thumbs.satellite_dir / "index.json").read_text())
-    expected = {ident for ident, site in thumbs.sites.items() if "scene" in site["assets"]}
-    if set(imagery) != expected:
-        raise ValueError("Render the complete staged scene catalog first")
+def schedule(root, imagery, sources):
+    cache = root / "occupancy-cache.json"
+    old = json.loads(cache.read_text()) if cache.exists() else {}
+    current = {}
     block_sites = defaultdict(list)
     areas = {}
     for ident, entry in imagery.items():
@@ -175,17 +170,42 @@ def build(root=ROOT):
         left, top = pixel(w, n, BLOCK_ZOOM)
         right, bottom = pixel(e, s, BLOCK_ZOOM)
         areas[ident] = (right - left) * (bottom - top)
-        for x in range(math.floor(left / TILE_SIZE), math.ceil(right / TILE_SIZE)):
-            for y in range(math.floor(top / TILE_SIZE), math.ceil(bottom / TILE_SIZE)):
-                block_sites[x, y].append(ident)
+        x0, y0 = math.floor(left / TILE_SIZE), math.floor(top / TILE_SIZE)
+        x1, y1 = math.ceil(right / TILE_SIZE), math.ceil(bottom / TILE_SIZE)
+        if (x1 - x0) * (y1 - y0) <= 64:
+            candidates = ((x, y) for x in range(x0, x1) for y in range(y0, y1))
+        else:
+            bounds = x0, y0, x1, y1
+            # Two native pixels cover float32 center rounding and MSAA at city scale.
+            margin = 2 / BLOCK_SIZE
+            key = digest(["grid-v1", BLOCK_ZOOM, ANCHOR, margin, bounds, sources[ident][3]])
+            record = old.get(ident, {})
+            if record.get("key") != key:
+                cells = occupied(bounds, block_meshes(sources[ident]), margin)
+                record = {"key": key, "cells": cells}
+            current[ident] = record
+            candidates = record["cells"]
+        for x, y in candidates:
+            block_sites[x, y].append(ident)
+    atomic_json(cache, current)
     for entries in block_sites.values():
         entries.sort(key=lambda ident: (areas[ident], ident))
 
+    return block_sites
+
+
+def build(root=ROOT):
+    root.mkdir(parents=True, exist_ok=True)
+    imagery = json.loads((thumbs.satellite_dir / "index.json").read_text())
+    sources = thumbs.map_sources()
+    if set(imagery) != set(sources):
+        raise ValueError("Render the complete staged scene catalog first")
+    block_sites = schedule(root, imagery, sources)
     cache_path = root / "block-cache.json"
     old = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     blocks = {}
     pending = deque()
-    renderer = Renderer()
+    renderer = None
     print(f"Rendering {len(block_sites)} blocks at native zoom {NATIVE_ZOOM}", flush=True)
 
     def harvest():
@@ -195,10 +215,22 @@ def build(root=ROOT):
             atomic_json(cache_path, {**old, **blocks})
             print(f"Blocks {len(blocks)}/{len(block_sites)}", flush=True)
 
-    with ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 1)) as pool:
+    in_flight = deque()
+    # Bound raw RGBA data awaiting encoding to 192 MiB, plus two GPU readbacks.
+    capacity = max(1, (192 * 1024**2) // (BLOCK_SIZE**2 * 4))
+    workers = min(capacity, os.cpu_count() or 1)
+
+    def enqueue_oldest():
+        key, signature, x, y = in_flight.popleft()
+        if len(pending) >= capacity:
+            harvest()
+        rgba = renderer.receive()
+        pending.append((key, signature, pool.submit(encode_block, root, x, y, rgba)))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for (x, y), entries in sorted(block_sites.items()):
             key = f"{x}/{y}"
-            signature = digest([VERSION, key, [(ident, imagery[ident]["fingerprint"]) for ident in entries]])
+            signature = digest([VERSION, key, [(ident, sources[ident][3], imagery[ident]["fingerprint"]) for ident in entries]])
             cached = old.get(key, {})
             if cached.get("fingerprint") == signature and all(
                 tile_path(root, int(z), *map(int, tile.split("/"))).is_file()
@@ -206,10 +238,14 @@ def build(root=ROOT):
             ):
                 blocks[key] = cached
                 continue
-            rgba = renderer.render(x, y, entries)
-            pending.append((key, signature, pool.submit(encode_block, root, x, y, rgba)))
-            if len(pending) >= 12:
-                harvest()
+            if renderer is None:
+                renderer = Renderer(sources)
+            renderer.submit(x, y, entries)
+            in_flight.append((key, signature, x, y))
+            if len(in_flight) == 2:
+                enqueue_oldest()
+        while in_flight:
+            enqueue_oldest()
         while pending:
             harvest()
         atomic_json(cache_path, blocks)

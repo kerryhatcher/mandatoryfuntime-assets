@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "playwright-core";
-import { mapParcels } from "./src/map-data.js";
+import { mapParcels, mapRoads } from "./src/map-data.js";
 import { catalog } from "./src/data.js";
 import { readdirSync } from "node:fs";
 
@@ -10,7 +10,7 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
   const parcels = mapParcels();
   const boundaries = parcels.filter((p) => p.boundary);
   assert.ok(boundaries.length > 0);
-  assert.ok(boundaries.every((p) => p.hasStreet || p.imagery));
+  assert.ok(boundaries.every((p) => p.hasStreet || p.imagery || p.boundary.match === "site-boundary"));
   for (const parcel of boundaries) {
     assert.ok(parcel.boundary.url.startsWith(catalog.base));
     const file = JSON.parse(
@@ -34,6 +34,40 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
   assert.deepEqual(tilejson.tiles, [
     catalog.base + prefix + "/{z}/{x}/{y}.png",
   ]);
+  const park = parcels.find((parcel) => parcel.id === "us/ga/bibb/Q073-0648");
+  assert.ok(park?.streets);
+  const parkGeometry = JSON.parse(
+    readFileSync("release/" + park.streets.slice(catalog.base.length)),
+  );
+  for (const asset of ["bench-01", "lamp-01"]) {
+    assert.ok(
+      parkGeometry.features.some(
+        (feature) =>
+          feature.properties.asset_id === asset &&
+          feature.properties.kind === "object",
+      ),
+    );
+  }
+  const roads = mapRoads();
+  if (existsSync("release/roads-poplar.json")) {
+    const { assets } = JSON.parse(readFileSync("release/roads-poplar.json"));
+    const expected = new Set(assets.map((asset) => asset.id));
+    assert.ok(
+      [...expected].every((id) => roads.some((road) => road.id === id)),
+    );
+    for (const road of roads) {
+      const geometry = JSON.parse(
+        readFileSync("release/" + road.streets.slice(catalog.base.length)),
+      );
+      assert.ok(
+        geometry.features.some((feature) => feature.properties.kind === "road"),
+      );
+      assert.ok(road.href.startsWith(catalog.base));
+    }
+    const map = JSON.parse(readFileSync("release/map.json"));
+    assert.deepEqual(map.roads, roads);
+    assert.equal(map.parcels.length, parcels.length);
+  }
   const boundaryUrls = new Set(boundaries.map((p) => p.boundary.url));
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
@@ -80,6 +114,19 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     assert.equal(requests.length, 0);
     assert.equal(await paths.count(), 0);
 
+    if (roads.length) {
+      await page.goto(
+        "https://assets.mandatoryfun.org/map/?parcel=us/ga/bibb/Q074-0489",
+      );
+      const roadPaths = page.locator(".leaflet-road-cartography-pane path");
+      await roadPaths.first().waitFor();
+      await page.getByLabel("Satellite (rendered)").check();
+      await page
+        .locator('.leaflet-satellite-pane img[src*="/satellite/"]')
+        .first()
+        .waitFor();
+      await roadPaths.first().waitFor({ state: "detached" });
+    }
     const station = parcels.find((p) => p.id === "us/ga/bibb/Q073-0613");
     const target =
       station?.hasStreet && station?.imagery
@@ -92,9 +139,9 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await page.locator(".leaflet-cartography-pane path").first().waitFor();
     await paths.first().waitFor();
     assert.ok(requests.length > 0 && requests.length <= boundaries.length);
-    await page.getByLabel("County parcel boundaries").uncheck();
+    await page.getByLabel("County and site boundaries").uncheck();
     assert.equal(await paths.count(), 0);
-    await page.getByLabel("County parcel boundaries").check();
+    await page.getByLabel("County and site boundaries").check();
     await paths.first().waitFor();
     await page.getByLabel("Satellite (rendered)").check();
     const tiles = page.locator(
@@ -156,6 +203,12 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await page.getByRole("button", { name: "Zoom out" }).click();
     await paths.first().waitFor({ state: "detached" });
     assert.equal(await paths.count(), 0);
+    const plaza = parcels.find((p) => p.id.endsWith("/site-triangle-plaza"));
+    assert.equal(plaza.boundary.match, "site-boundary");
+    await page.goto("https://assets.mandatoryfun.org/map/?parcel=" + plaza.id);
+    await paths.first().waitFor();
+    await page.getByText(/Authored site boundary/).first().waitFor();
+    assert.ok(requests.includes(plaza.boundary.url));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

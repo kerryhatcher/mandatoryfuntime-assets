@@ -31,6 +31,8 @@ Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by 
 
 ## Terrain and GIS
 
+See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Plaza and other places outside county parcels.
+
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
 ## Preview the Terminal Station railroad

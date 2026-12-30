@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "mft-renderer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+fast_image_resize = "=6.2.0"
+png = "=0.18.1"
+pollster = "0.4"
+pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py312", "anyhow"] }
+wgpu = { version = "=31.0.1", default-features = false, features = ["vulkan", "wgsl"] }
+
+[profile.dev]
+debug = 0
+
+[lib]
+name = "mft_renderer"
+crate-type = ["cdylib"]

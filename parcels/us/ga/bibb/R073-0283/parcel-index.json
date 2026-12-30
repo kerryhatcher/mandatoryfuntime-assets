@@ -14,14 +14,15 @@
     "parcel_ids": [
       "R073-0283"
     ],
-    "boundary": "Model extent only, not a surveyed parcel boundary",
-    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+    "boundary": "Authored game site boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
+    "site_boundary": "site-boundary.geojson"
   },
   "bounds": [
-    -83.62603873399135,
-    32.835424453929974,
-    -83.62500681995712,
-    32.83627075123167
+    -83.6260156,
+    32.8354379,
+    -83.6250238,
+    32.8362674
   ],
   "nodes": [
     {
@@ -52,5 +53,5 @@
       ]
     }
   ],
-  "terrain_coverage": "parcel"
+  "terrain_coverage": "site-boundary"
 }

@@ -143,6 +143,7 @@ impl Checkout {
         let mut watch = |path: &str| collect(&self.root.join(path), &mut stamps);
         watch("shared");
         watch("tools/terrain.py");
+        watch("tools/site_boundary.py");
         if self.park {
             for path in [
                 "parcels",

@@ -89,6 +89,7 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
       hasStreet,
       buildings,
       boundary:
+        boundaries[id]?.match === "site-boundary" ||
         (hasStreet || satellite) &&
         ((!satellite?.coverage_verified &&
           boundaries[id]?.match !== "extent-overlap") ||
@@ -104,6 +105,37 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
   });
 }
 
+export function mapRoads({ localUrls = false } = {}) {
+  const imagery = JSON.parse(
+    readFileSync("public/satellite/index.json", "utf8"),
+  );
+  return Object.entries(imagery)
+    .filter(([, entry]) => ["road", "intersection"].includes(entry.kind))
+    .map(([id, entry]) => {
+      const [[south, west], [north, east]] = entry.bounds;
+      return {
+        id,
+        title: entry.title,
+        address: "",
+        bounds: [west, south, east, north],
+        kind: entry.kind,
+        hasStreet: entry.street_features > 0,
+        streets: vectorUrl(entry.street, localUrls, id, "streets"),
+        href: localUrls
+          ? "/__local-release/" + entry.download
+          : catalog.base + entry.download,
+        preview: false,
+      };
+    });
+}
+
+export function mapData(options = {}) {
+  return {
+    parcels: mapParcels(options),
+    roads: mapRoads({ localUrls: options.localUrls ?? options.local }),
+  };
+}
+
 export const mapFilename = "map.json";
 
 export function mapVectorFiles() {
@@ -117,5 +149,7 @@ export function mapVectorFiles() {
         "public" + parcel.boundary.url,
       );
   }
+  for (const road of mapRoads({ localUrls: true }))
+    files.set(vectorName(road.id, "streets"), "public" + road.streets);
   return files;
 }

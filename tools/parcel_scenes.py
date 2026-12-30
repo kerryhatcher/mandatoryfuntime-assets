@@ -76,7 +76,7 @@ def build():
             }:
                 raise ValueError(f"Inconsistent dependencies for {key}")
             coverage = index["terrain_coverage"]
-            if coverage not in ("parcel", "model-extent") or "terrain" not in members:
+            if coverage not in ("parcel", "model-extent", "site-boundary") or "terrain" not in members:
                 raise ValueError(f"Missing terrain for {key}")
             gis = ROOT / "target/gis" / folder.name
             layers = ["game-height.tif", "contours.geojson", coverage + ".geojson"]

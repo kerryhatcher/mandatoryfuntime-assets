@@ -12,14 +12,15 @@
     "address": "Poplar Street median, 1st to 2nd Street",
     "module": "poplar_park_first_st",
     "parcel_ids": [],
-    "boundary": "Model extent only, not a surveyed parcel boundary",
-    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+    "boundary": "Authored game site boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
+    "site_boundary": "site-boundary.geojson"
   },
   "bounds": [
-    -83.6314665138285,
-    32.83526586406445,
-    -83.63016537681825,
-    32.83613733042108
+    -83.63139205819033,
+    32.83532653201798,
+    -83.6302300390745,
+    32.836070773194066
   ],
   "nodes": [
     {
@@ -354,5 +355,5 @@
     "lighting/masts/twin": "Twin-arm black light mast",
     "lighting/posts/lantern": "Fluted lantern post"
   },
-  "terrain_coverage": "model-extent"
+  "terrain_coverage": "site-boundary"
 }

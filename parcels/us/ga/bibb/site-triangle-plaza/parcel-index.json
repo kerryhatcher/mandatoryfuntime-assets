@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-triangle-plaza",
+    "name": "Triangle Plaza, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      2,
+      34
+    ],
+    "address": "Cotton Avenue at Second and Mulberry Streets",
+    "module": "triangle_plaza",
+    "parcel_ids": [],
+    "boundary": "Authored game site boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
+    "site_boundary": "site-boundary.geojson",
+    "terrain_color": [
+      27,
+      26,
+      23
+    ]
+  },
+  "bounds": [
+    -83.62885285512121,
+    32.83734307752032,
+    -83.62816403363884,
+    32.837729351194426
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -7.550000190734863,
+        -0.7260000109672546,
+        -6.399999618530273
+      ]
+    },
+    {
+      "id": "column-tree-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-01.glb",
+      "xyz_m": [
+        -2.700000047683716,
+        -0.028999924659729004,
+        6.400001525878906
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-02.glb",
+      "xyz_m": [
+        -10.800000190734863,
+        -0.04999995231628418,
+        2.4000015258789062
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-03.glb",
+      "xyz_m": [
+        -5.699999809265137,
+        -0.059999942779541016,
+        -5.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-04.glb",
+      "xyz_m": [
+        4.800000190734863,
+        -0.3680001497268677,
+        -20.100000381469727
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-05.glb",
+      "xyz_m": [
+        4.400000095367432,
+        -0.07199990749359131,
+        -2.5999984741210938
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-06.glb",
+      "xyz_m": [
+        -21.299999237060547,
+        -0.015999913215637207,
+        16.900001525878906
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-07.glb",
+      "xyz_m": [
+        4.5,
+        -0.03299999237060547,
+        6.700000762939453
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-08.glb",
+      "xyz_m": [
+        -16.0,
+        -0.04999995231628418,
+        9.900001525878906
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-09.glb",
+      "xyz_m": [
+        -0.7000000476837158,
+        -0.2239999771118164,
+        -12.600000381469727
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-10.glb",
+      "xyz_m": [
+        7.600000381469727,
+        -0.32399994134902954,
+        -21.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-11.glb",
+      "xyz_m": [
+        6.800000190734863,
+        -0.23199999332427979,
+        -13.5
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-12.glb",
+      "xyz_m": [
+        7.199999809265137,
+        -0.13200008869171143,
+        -4.399999618530273
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-13.glb",
+      "xyz_m": [
+        7.199999809265137,
+        -0.023999929428100586,
+        4.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-14.glb",
+      "xyz_m": [
+        0.7999999523162842,
+        0.004000067710876465,
+        9.200000762939453
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-15.glb",
+      "xyz_m": [
+        1.1999998092651367,
+        -0.06599998474121094,
+        0.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "column-tree-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "column-tree-16.glb",
+      "xyz_m": [
+        -7.0,
+        -0.029999971389770508,
+        10.0
+      ],
+      "model": "vegetation/trees/column"
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "shared_models": {
+    "vegetation/trees/column": "Columnar tree in a grate"
+  },
+  "terrain_coverage": "site-boundary"
+}

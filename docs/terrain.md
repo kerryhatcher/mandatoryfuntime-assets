@@ -26,7 +26,7 @@ Open `target/gis/Q074-0489/game-height.tif` in QGIS. The game files are under `t
 | `game-height` | Zstandard-compressed float32 COG, one sample per metre, NoData −9999. Pixel centres are game grid vertices. |
 | `terrain` | Clipped glTF binary in metres. Use the scene's game XZ origin for placement. The original three scenes use a fitted surface with cutouts and also provide this uncut mesh. |
 | `contours` | WGS84 GeoJSON sliced at whole metres from terrain triangles. A flat site can have an empty collection. |
-| `parcel` or `model-extent` | County features or a model coverage polygon. Only the first represents county parcel data. |
+| `parcel`, `site-boundary` or `model-extent` | County features, an [authored game footprint](unparceled-sites.md) or the model envelope. |
 
 All elevations are game Y, with no physical vertical datum. The exterior sampler calls Rust `map::ground` after grading and uses `map::is_fine` to reproduce the 1 m and 5 m triangles. Interpolated metre samples on a coarse face add no survey detail. The original park, library and post office retain their pinned game crops, EPSG:2240 horizontal coordinates in US survey feet and existing terrain generator. Exterior and regional COGs use the rotated game grid in EPSG:4326. The affine transform preserves the game's sample positions without resampling north-up.
 

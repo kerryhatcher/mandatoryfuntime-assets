@@ -13,6 +13,21 @@ use three_d::egui::{
 const INK: Color32 = Color32::from_rgb(22, 33, 44);
 const MINT: Color32 = Color32::from_rgb(104, 229, 193);
 const MODEL: Color32 = Color32::from_rgb(185, 70, 22);
+const SITE: Color32 = Color32::from_rgb(117, 70, 152);
+
+// Even-odd containment handles holes and disjoint polygon parts.
+fn contains_site(rings: &[Vec<Pos2>], point: Pos2) -> bool {
+    rings
+        .iter()
+        .flat_map(|ring| ring.windows(2))
+        .fold(false, |inside, edge| {
+            let (a, b) = (edge[0], edge[1]);
+            inside
+                ^ ((a.y > point.y) != (b.y > point.y)
+                    && point.x < a.x + (point.y - a.y) * (b.x - a.x) / (b.y - a.y))
+        })
+}
+
 const COUNTY: Color32 = Color32::from_rgb(12, 106, 76);
 const ACTIVE: Color32 = Color32::from_rgb(23, 80, 198);
 
@@ -221,7 +236,11 @@ impl Picker {
             if ui.button(" Downtown ").clicked() {
                 self.downtown();
             }
-            for (color, label) in [(MODEL, "Model extent"), (COUNTY, "County boundary")] {
+            for (color, label) in [
+                (MODEL, "Model extent"),
+                (COUNTY, "County boundary"),
+                (SITE, "Authored site"),
+            ] {
                 let (r, _) = ui.allocate_exact_size(vec2(9., 16.), Sense::hover());
                 ui.painter().circle_filled(r.center(), 4., color);
                 ui.colored_label(color, label);
@@ -287,6 +306,8 @@ impl Picker {
             let selected = self.selected == Some(i);
             let color = if selected {
                 ACTIVE
+            } else if p.authored {
+                SITE
             } else if p.rings.is_empty() {
                 MODEL
             } else {
@@ -321,7 +342,16 @@ impl Picker {
             }
             if let Some(pos) = mouse {
                 let d = pos.distance(r.center());
-                if d <= distance && (d < 9. || (scale >= 0.6 && r.contains(pos))) {
+                let hit = if p.authored && scale >= 0.6 && r.size().max_elem() >= 8. {
+                    r.contains(pos)
+                        && contains_site(
+                            &p.rings,
+                            self.camera.center + (pos - area.center()) / scale,
+                        )
+                } else {
+                    d < 9. || (scale >= 0.6 && r.contains(pos))
+                };
+                if d <= distance && hit {
                     distance = d;
                     closest = Some(i);
                 }
@@ -458,7 +488,18 @@ mod tests {
     }
 
     #[test]
-    fn checkout_map_finds_aliases_addresses_and_model_extents() -> Result<()> {
+    fn authored_hit_test_excludes_corners_and_holes() {
+        let rings = vec![
+            vec![pos2(0., 0.), pos2(10., 0.), pos2(0., 10.), pos2(0., 0.)],
+            vec![pos2(1., 1.), pos2(3., 1.), pos2(1., 3.), pos2(1., 1.)],
+        ];
+        assert!(contains_site(&rings, pos2(4., 4.)));
+        assert!(!contains_site(&rings, pos2(9., 9.)));
+        assert!(!contains_site(&rings, pos2(1.5, 1.5)));
+    }
+
+    #[test]
+    fn checkout_map_finds_aliases_addresses_and_boundaries() -> Result<()> {
         let mut map = checkout()?;
         assert!(!map.streets.is_empty());
         assert_eq!(map.places.len(), map.matches.len());

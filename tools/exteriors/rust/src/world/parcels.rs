@@ -940,4 +940,6 @@ recipes! {
     spring_st_862_864 => "../../../../../parcels/us/ga/bibb/Q081-0051/geometry/mod.rs",
     third_st_1080 => "../../../../../parcels/us/ga/bibb/Q082-0456/geometry/mod.rs",
     third_st_577 => "../../../../../parcels/us/ga/bibb/Q082-0473/geometry/mod.rs",
+    triangle_plaza => "../../../../../parcels/us/ga/bibb/site-triangle-plaza/geometry/mod.rs",
+    att_georgia_ave => "../../../../../parcels/us/ga/bibb/site-att-georgia-ave/geometry/mod.rs",
 }
