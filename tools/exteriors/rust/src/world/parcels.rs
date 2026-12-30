@@ -932,4 +932,5 @@ recipes! {
     cotton_ave_463 => "../../../../../parcels/us/ga/bibb/Q074-0375/geometry/mod.rs",
     first_st_452 => "../../../../../parcels/us/ga/bibb/Q074-0401/geometry/mod.rs",
     hotel_forty_five => "../../../../../parcels/us/ga/bibb/Q074-0412/geometry/mod.rs",
+    cotton_ave_477 => "../../../../../parcels/us/ga/bibb/Q074-0374/geometry/mod.rs",
 }
