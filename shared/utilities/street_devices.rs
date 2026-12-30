@@ -93,6 +93,15 @@ fn parse(line: &'static str) -> Device {
     }
 }
 
+/// These fixtures are mounted on the divider and belong to the underpass.
+pub(crate) fn wall_lights() -> impl Iterator<Item = (Vec2, f32, Vec3)> {
+    include_str!("../../tools/exteriors/rust/data/street-devices.txt")
+        .lines()
+        .filter(|line| line.starts_with("wall-light "))
+        .map(parse)
+        .map(|d| (d.at, d.number("tall"), d.face()))
+}
+
 const WOOD: Ink = C(0x5d5044);
 const STEEL: Ink = C(0x8f9496);
 const BLACK: Ink = C(0x17181a);

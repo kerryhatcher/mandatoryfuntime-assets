@@ -13,7 +13,10 @@ use crate::{
     city::{self, Mat, Scene},
 };
 
-const FILES: &[&str] = &[include_str!("../../data/pavements/washington-avenue.txt")];
+const FILES: &[&str] = &[
+    include_str!("../../data/pavements/washington-avenue.txt"),
+    include_str!("../../data/pavements/third-cherry.txt"),
+];
 
 /// How far the ground is under the top of the slabs.
 const UNDER: f32 = 0.08;

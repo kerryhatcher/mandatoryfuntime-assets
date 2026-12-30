@@ -34,6 +34,20 @@ impl Scene {
         for (plan, y) in platform() {
             self.fill(Mat::Concrete, plan, y - 1.0, y - 0.02);
         }
+        // The street rises and falls between the level slabs. Close the
+        // exposed side of its cut all the way to each metre of the terrain
+        // grid. The slabs themselves already face out towards the street.
+        let side = |z: f32| {
+            let p = Vec2::new(PLATFORM_EDGE, z);
+            [Vec3::new(p.x, map::ground(p), z), Vec3::new(p.x, street(z) - 1.0, z)]
+        };
+        let mut last = side(CANOPY[1]);
+        for z in CANOPY[1] as i32 + 1..=WALL[3] as i32 {
+            let next = side(z as f32);
+            self.mat(Mat::Concrete)
+                .quad([last[0], next[0], next[1], last[1]], Vec3::X);
+            last = next;
+        }
         for i in 0..STEPS {
             let (z0, z1) = step(i);
             let y = street((z0 + z1) / 2.0);
@@ -381,4 +395,14 @@ impl Scene {
 fn face_seed(face: Face) -> i32 {
     let at = face.at(0.0, 0.0, 0.0);
     (at.x * 13.0 + at.z * 7.0) as i32
+}
+
+#[test]
+fn platform_cut_follows_every_grid_point() {
+    let mut scene = Scene::default();
+    scene.bus_station_shell();
+    for z in CANOPY[1] as i32 + 1..=WALL[3] as i32 {
+        let p = Vec2::new(PLATFORM_EDGE, z as f32);
+        assert!(scene.mat(Mat::Concrete).positions.contains(&[p.x, map::ground(p), p.y]));
+    }
 }

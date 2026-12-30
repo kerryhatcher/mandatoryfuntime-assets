@@ -8,6 +8,15 @@ use crate::{
     city::{Mat, Scene, chance, offset, on_ground, world::art::Rgb},
 };
 
+const NE_LANDING: &[[f32; 2]] = &[
+    [-171.8, 244.0],
+    [-167.8, 250.0],
+    [-166.0, 254.0],
+    [-163.4, 254.0],
+    [-162.7, 243.0],
+    [-164.0, 240.0],
+    [-172.0, 240.0],
+];
 const BRICK: Rgb = 0x964C3A;
 const COPING: Rgb = 0xE4E2DA;
 const CONCRETE: Rgb = 0xD6D6D0;
@@ -191,7 +200,7 @@ fn circle([x, z]: [f32; 2], radius: f32) -> Vec<[f32; 2]> {
 impl Scene {
     /// A surface of any colour that follows the ground.
     pub(super) fn park_surface(&mut self, rgb: Rgb, outline: &[[f32; 2]], layer: i32) {
-        self.paint(Mat::Paint, outline, layer);
+        self.paint(Mat::Paint, &crate::city::world::kit::wound(outline.to_vec()), layer);
         self.tinted(rgb, |_| {});
     }
 
@@ -283,7 +292,12 @@ impl Scene {
             [-193.0, 249.0],
             [-198.0, 252.0],
         ];
-        self.park_surface(0x9E5442, &band, 5);
+
+        // Keep the backing on the same level as the bricks, including
+        // where the ground drops beneath the top of the stairs.
+        self.tinted(0x9E5442, |b| {
+            b.sheet(&crate::city::world::kit::wound(band.to_vec()), LAWN + 0.05, true)
+        });
         self.park_herringbone([-202.0, 244.6, -174.0, 252.0], LAWN + 0.052, |p| contains(&band, p));
         let entrance = [[-169.0, 272.5], [-164.5, 272.5], [-164.5, 278.5], [-169.0, 278.5]];
         self.park_surface(0x9E5442, &entrance, 5);
@@ -348,19 +362,8 @@ impl Scene {
             ],
             6,
         );
-        self.park_surface(
-            CONCRETE,
-            &[
-                [-171.8, 244.0],
-                [-167.8, 250.0],
-                [-166.0, 254.0],
-                [-163.4, 254.0],
-                [-162.7, 243.0],
-                [-164.0, 240.0],
-                [-172.0, 240.0],
-            ],
-            6,
-        );
+
+        self.park_surface(CONCRETE, NE_LANDING, 6);
     }
 
     /// Brickwork with white coping along a run.
@@ -509,6 +512,16 @@ impl Scene {
             let p = NE_TOP + NE_DOWN * s + NE_DOWN.perp() * aside;
             Vec3::new(p.x, y, p.y)
         };
+
+        // The last grid triangles of the upper walk slope down under the
+        // first tread. Carry the level concrete over them to its straight edge.
+        let apron = map::FINE * std::f32::consts::SQRT_2;
+        self.park_solid_box(
+            CONCRETE,
+            place(-apron / 2.0, 0.0, LAWN - 0.165),
+            down,
+            Vec3::new(apron, 0.4, NE_HALF * 2.0),
+        );
         let rise = (LAWN - NE_FOOT) / 14.0;
         let going = 2.6 / 7.0;
         for (start, first) in [(0.0, LAWN), (3.9, LAWN - 7.0 * rise)] {

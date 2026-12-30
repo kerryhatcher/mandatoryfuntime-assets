@@ -175,7 +175,7 @@ def objects(skip):
             width, heading, x, y, z = map(float, words[1:])
             yield ["pier", [width, heading, y, deck], [[x, z]]]
     for words in records(DATA / "street-devices.txt"):
-        if words[0] == "unlit":
+        if words[0] in {"unlit", "wall-light"}:  # Divider lights belong to the underpass.
             continue
         ident = next(v[3:] for v in words if v.startswith("id="))
         if ident not in skip:

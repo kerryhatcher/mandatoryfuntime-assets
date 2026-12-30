@@ -1,7 +1,8 @@
 //! Lays out the mall from tables: the roofs, the outside walls and doors, the floors round their wells, the stairs,
 //! the shops and the large stores.
 
-use glam::Vec2;
+use crate::batch::Batch;
+use glam::{Vec2, Vec3};
 
 use super::FRAME;
 use crate::{
@@ -98,7 +99,58 @@ pub struct Apron {
 
 /// How far out from its door a walk meets the ground.
 const APRON: f32 = 10.0;
+const THICK: f32 = 0.3;
 
+impl Apron {
+    /// The cut follows the actual terrain across the width of the walk, but
+    /// the slab slopes only along its length. Its fourth edge meets the mall.
+    pub fn close_cut(&self, concrete: &mut Batch) {
+        let along = self.head - self.foot;
+        for edge in self.plan.windows(2) {
+            let (a, b) = (Vec2::from(edge[0]), Vec2::from(edge[1]));
+            let side = (b - a).normalize().perp();
+            let out = Vec3::new(side.x, 0., side.y);
+            // Split where the edge crosses a grid line or the diagonal
+            // between the two triangles of a terrain square (map::in_square).
+            let mut cuts = vec![0., 1.];
+            for axis in [Vec2::X, Vec2::Y, Vec2::ONE] {
+                let (u, v) = (a.dot(axis) / map::FINE, b.dot(axis) / map::FINE);
+                for i in u.min(v).floor() as i32 + 1..v.max(u).ceil() as i32 {
+                    cuts.push((i as f32 - u) / (v - u));
+                }
+            }
+            cuts.sort_by(f32::total_cmp);
+            cuts.dedup_by(|a, b| (*a - *b).abs() < 0.0001);
+            let section = |t| {
+                let p = a.lerp(b, t);
+                let y = self.from + (self.to - self.from) * (p - self.foot).dot(along) / along.length_squared();
+                let ground = map::ground(p);
+                let at = |h| Vec3::new(p.x, h, p.y);
+                // Face the walk above the slab, and face out below it,
+                // down past the lawn drawn 9 cm below ground.
+                [
+                    at(y.max(ground)),
+                    at(y),
+                    at(y - THICK),
+                    at((y - THICK).min(ground - 0.10)),
+                ]
+            };
+            let mut last = section(0.);
+            for &t in &cuts[1..] {
+                let next = section(t);
+                for (i, normal) in [(0, -out), (2, out)] {
+                    if last[i] != last[i + 1] {
+                        concrete.triangle([last[i], last[i + 1], next[i]], normal);
+                    }
+                    if next[i] != next[i + 1] {
+                        concrete.triangle([next[i], next[i + 1], last[i + 1]], normal);
+                    }
+                }
+                last = next;
+            }
+        }
+    }
+}
 pub fn aprons() -> impl Iterator<Item = Apron> {
     WAYS.iter().map(|way| {
         let (at, out) = (Vec2::from(way.at), Vec2::from(way.out));
@@ -190,14 +242,28 @@ fn outside(m: &mut Model) {
             way.floor + 3.8,
         );
         if !way.sign.is_empty() {
+            let face = [
+                door + side + out * 2.92,
+                door - side + out * 2.92,
+                door - side + out * 3.05,
+                door + side + out * 3.05,
+            ];
+            m.show(
+                Mat::Navy,
+                FRAME.outline(&face.map(Into::into)),
+                way.floor + 3.8,
+                way.floor + 5.0,
+            );
             let out = FRAME.u * out.x + FRAME.v * out.y;
+
+            let pixel = ((way.width + 0.6) / (6 * way.sign.len()) as f32).min(0.11);
             m.sign(
                 way.sign,
                 Mat::LitSign,
                 at(door.into()) + out * 3.1,
                 way.floor + 4.4,
                 out,
-                0.11,
+                pixel,
             );
         }
         m.light(at((door - out * 2.0).into()), way.floor + 3.2, 120_000.0, 12.0);
@@ -209,7 +275,7 @@ fn outside(m: &mut Model) {
             apron.wide,
             apron.from,
             apron.to,
-            0.3,
+            THICK,
             Mat::Concrete,
             Mat::Concrete,
         );
@@ -230,6 +296,9 @@ fn outside(m: &mut Model) {
 
 /// The white round drum at the corner of the south store, the two green domes, and the raised boxes on the roofs.
 fn roofline(m: &mut Model) {
+    for roof in &ROOFS {
+        m.show(Mat::Roof, FRAME.rect(roof.plan), roof.top - 0.2, roof.top);
+    }
     let ring = |m: &mut Model, mat: Mat, [u, v]: [f32; 2], r: f32, low: f32, high: f32| {
         let corners: Vec<[f32; 2]> = (0..16)
             .map(|i| {
@@ -282,4 +351,20 @@ pub fn build() -> Model {
     outside(&mut m);
     roofline(&mut m);
     m
+}
+
+#[test]
+fn every_entrance_closes_the_gap_to_the_terrain() {
+    assert_eq!(aprons().count(), 11);
+    for apron in aprons() {
+        let mut b = Batch::default();
+        apron.close_cut(&mut b);
+        assert!(!b.indices.is_empty());
+        assert!(b.positions.iter().flatten().all(|n| n.is_finite()));
+    }
+    let mut model = Model::default();
+    roofline(&mut model);
+    for roof in &ROOFS {
+        assert!(model.parts.iter().any(|part| part.plan == FRAME.rect(roof.plan)));
+    }
 }

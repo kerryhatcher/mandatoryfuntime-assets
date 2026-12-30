@@ -101,6 +101,24 @@ class StreetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 network.select(tiles, [bad])
 
+    def test_third_and_cherry_and_craft_corrections(self):
+        import network
+
+        def commands(kind, tile, key, op):
+            path = network.ROOT / kind / network.SCOPE / "network" / (tile + ".jsonl")
+            row = next(
+                r
+                for r in map(json.loads, path.read_bytes().splitlines())
+                if r[0] == key
+            )
+            return [points for name, _, points in row[1:] if name == op]
+
+        cherry = ("roads", "streets-x0-z0", "road-81084174")
+        self.assertEqual(len(commands(*cherry, "slab")), 24)
+        self.assertIn([[227.3, 141.8]], commands(*cherry, "car"))
+        craft = ("intersections", "streets-x-2-z0", "intersection-13218213")
+        self.assertEqual(len(commands(*craft, "Concrete")), 1)
+
     def test_network_owns_each_surface_and_fixture_once(self):
         from collections import Counter
         import import_network as source
@@ -140,7 +158,7 @@ class StreetTests(unittest.TestCase):
                                 key,
                             )
         self.assertEqual(len(pending), 0)
-        self.assertEqual(rows, set(range(805)))
+        self.assertEqual(rows, set(range(856)))
         self.assertEqual(
             posts, {arg for op, arg, _ in source.objects(set()) if op == "device"}
         )

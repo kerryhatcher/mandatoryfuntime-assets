@@ -1,5 +1,7 @@
 //! The pickleball house, the restrooms and the pavilion.
 
+use std::sync::LazyLock;
+
 use super::{features::PATIO, *};
 use crate::city::world::kit::Frame;
 
@@ -11,7 +13,8 @@ const PORCH_ROOF: [f32; 2] = [35.8, 36.2];
 pub const RESTROOMS: [f32; 4] = [-1095.6, 1452.0, -1088.1, 1460.3];
 pub const RESTROOMS_ROOF: [f32; 2] = [34.4, 35.4];
 /// The pavilion, which stands askew: `u` runs along it.
-const PAVILION: Frame = Frame {
+
+pub(super) const PAVILION: Frame = Frame {
     origin: Vec2::new(-1077.0, 1482.4),
     u: Vec2::new(0.5863, 0.8101),
     v: Vec2::new(0.8101, -0.5863),
@@ -52,11 +55,106 @@ fn pavilion_posts() -> impl Iterator<Item = Vec2> {
 }
 
 /// The tables under the pavilion, and south of the house, with the way that each lies.
-fn tables() -> Vec<(Vec2, Vec2)> {
-    let inside = (0..3).flat_map(|i| [2.7, 5.4].map(|v| (PAVILION.at(2.8 + i as f32 * 3.7, v), PAVILION.u)));
-    inside
-        .chain([vec2(-1083.2, 1365.6), vec2(-1072.0, 1367.6), vec2(-1063.8, 1366.4)].map(|p| (p, Vec2::X)))
-        .collect()
+
+// The roof hides the floor. Estimate four rises of 14 cm from the walk on the playground side.
+const MID: f32 = LONG / 2.0;
+const FRONT: f32 = WIDE - 0.35;
+const TREAD: f32 = 0.45;
+const RISE: f32 = 0.14;
+const HALF: f32 = 1.15;
+
+pub(super) fn deck_height() -> f32 {
+    map::ground(PAVILION.at(MID, FRONT + 4.0 * TREAD)) + 4.0 * RISE
+}
+
+pub(super) static PLATFORM: LazyLock<Model> = LazyLock::new(|| {
+    let mut m = Model::default();
+    let y = deck_height();
+    // Terminate the slab at the guard so there is no walkable ledge outside it.
+    let edge = 0.72;
+    m.floor(
+        PAVILION.rect([edge, edge, LONG - edge, WIDE - edge]),
+        y,
+        1.1,
+        Mat::Concrete,
+        Mat::Concrete,
+    );
+    m.floor(
+        PAVILION.rect([MID - HALF, WIDE - edge, MID + HALF, FRONT]),
+        y,
+        1.1,
+        Mat::Concrete,
+        Mat::Concrete,
+    );
+    for i in 0..3 {
+        let start = FRONT + i as f32 * TREAD;
+        m.floor(
+            PAVILION.rect([MID - HALF, start, MID + HALF, start + TREAD]),
+            y - (i + 1) as f32 * RISE,
+            0.8,
+            Mat::Concrete,
+            Mat::Concrete,
+        );
+    }
+
+    let back = 0.8;
+    let face = WIDE - back;
+    let end = LONG - back;
+    let left = MID - HALF;
+    let right = MID + HALF;
+    for (u, v, x, z) in [
+        (back, back, end, back),
+        (back, back, back, face),
+        (end, back, end, face),
+        (back, face, left, face),
+        (right, face, end, face),
+    ] {
+        let (a, b) = (PAVILION.at(u, v), PAVILION.at(x, z));
+        m.edge(a, b, 0.12, y - 1.1, y + 1.0);
+        for h in [0.18, 0.96] {
+            m.show(Mat::Pine, Model::band(a, b, 0.1), y + h - 0.04, y + h + 0.04);
+        }
+        let count = (a.distance(b) / 0.19).ceil() as usize;
+        for i in 1..count {
+            let p = a.lerp(b, i as f32 / count as f32);
+            m.show(
+                Mat::Pine,
+                Model::band(p - PAVILION.u * 0.022, p + PAVILION.u * 0.022, 0.044),
+                y + 0.22,
+                y + 0.92,
+            );
+        }
+    }
+    for u in [left, right] {
+        let bottom = FRONT + 3.0 * TREAD;
+        m.edge(PAVILION.at(u, face), PAVILION.at(u, bottom), 0.12, y - 1.1, y + 1.0);
+        for (v, drop) in [(face, 0.0), (FRONT, 0.0), (bottom, 3.0 * RISE)] {
+            m.show(
+                Mat::Pine,
+                PAVILION.rect([u - 0.06, v - 0.06, u + 0.06, v + 0.06]),
+                y - 0.8,
+                y + 1.0 - drop,
+            );
+        }
+        m.show(
+            Mat::Pine,
+            PAVILION.rect([u - 0.05, face, u + 0.05, FRONT]),
+            y + 0.92,
+            y + 1.0,
+        );
+    }
+    m
+});
+
+/// Four tables, with an aisle in line with the steps and one across it.
+pub(super) fn pavilion_tables() -> impl Iterator<Item = (Vec2, Vec2)> {
+    [3.2, LONG - 3.2]
+        .into_iter()
+        .flat_map(|u| [2.4, WIDE - 2.4].map(|v| (PAVILION.at(u, v), PAVILION.u)))
+}
+
+fn outside_tables() -> [(Vec2, Vec2); 3] {
+    [vec2(-1083.2, 1365.6), vec2(-1072.0, 1367.6), vec2(-1063.8, 1366.4)].map(|p| (p, Vec2::X))
 }
 
 /// The white frame round a doorway that is `half` as wide on each side of `u`.
@@ -236,14 +334,32 @@ pub fn draw(s: &mut Scene) {
         sheet3(s, M(Mat::Shingle), &sheet(0.0), at(half, half, 90.0));
         sheet3(s, C(0x7a6148), &sheet(0.06), at(half, half, -90.0));
     }
-    for (p, along) in tables() {
+
+    PLATFORM.draw(s);
+    let deck = deck_height();
+    for u in [MID - HALF, MID + HALF] {
+        let a = at(u, FRONT, deck + 0.96);
+        let b = at(u, FRONT + 3.0 * TREAD, deck + 0.96 - 3.0 * RISE);
+        let way = (b - a).normalize();
+        s.mat(Mat::Pine).tilted_block(
+            (a + b) / 2.0,
+            way,
+            along.cross(way),
+            Vec3::new(a.distance(b), 0.08, 0.1),
+        );
+    }
+    let inside = pavilion_tables().map(|(p, along)| (p, along, deck));
+    let outside = outside_tables().map(|(p, along)| (p, along, map::ground(p)));
+    for (p, along, y) in inside.chain(outside) {
+        let on = |p: Vec2, h| Vec3::new(p.x, y + h, p.y);
         let (level, side) = (Vec3::new(along.x, 0.0, along.y), along.perp());
-        s.mat(Mat::Pine).block(up(p, 0.74), level, Vec3::new(1.85, 0.06, 0.75));
+
+        s.mat(Mat::Pine).block(on(p, 0.74), level, Vec3::new(1.85, 0.06, 0.75));
         for end in [-0.62, 0.62] {
             s.mat(Mat::Pine)
-                .block(up(p + side * end, 0.44), level, Vec3::new(1.85, 0.05, 0.27));
+                .block(on(p + side * end, 0.44), level, Vec3::new(1.85, 0.05, 0.27));
             s.mat(Mat::Metal)
-                .block(up(p + along * end, 0.36), level, Vec3::new(0.07, 0.74, 1.35));
+                .block(on(p + along * end, 0.36), level, Vec3::new(0.07, 0.74, 1.35));
         }
     }
     // The curved wall of stone at the edge of the patio.
@@ -259,5 +375,14 @@ pub fn draw(s: &mut Scene) {
             Vec3::new(along.x, 0.0, along.y),
             Vec3::new(0.56, 0.07, 0.5),
         );
+    }
+}
+
+#[test]
+fn pavilion_has_a_raised_deck_and_four_tables() {
+    assert_eq!(pavilion_tables().count(), 4);
+    assert!(!PLATFORM.parts.is_empty());
+    for (p, _) in pavilion_tables() {
+        assert!(deck_height() > map::ground(p));
     }
 }

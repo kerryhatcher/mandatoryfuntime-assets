@@ -153,7 +153,7 @@ pub fn build(m: &mut Model) {
         Mat::PaintGrey,
     );
     for s in [-1.0, 1.0] {
-        let far = end(s);
+        let far = end_wall(s);
         m.floor(
             plan(&[
                 [s * 7.86, -16.6],
@@ -187,14 +187,9 @@ pub fn build(m: &mut Model) {
             wall(m, edge(a, EDGE), edge(b, EDGE), [31.4, LEVEL + 0.02]);
             m.edge(edge(a, EDGE), edge(b, EDGE), 0.12, LEVEL, LEVEL + 1.1);
         }
-        wall(m, edge(far - 0.15, 17.45), edge(far - 0.15, EDGE), [30.0, LEVEL + 0.02]);
-        m.edge(
-            edge(far - 0.15, 17.45),
-            edge(far - 0.15, EDGE),
-            0.12,
-            LEVEL,
-            LEVEL + 1.1,
-        );
+
+        wall(m, edge(far, 17.45), edge(far, EDGE), [30.0, LEVEL + 0.02]);
+        m.edge(edge(far, 17.45), edge(far, EDGE), 0.12, LEVEL, LEVEL + 1.1);
         // Brick piers under both edges of the roof.
         for t in PIERS {
             for (w, top) in [(21.4, 38.0), (EDGE, 37.38)] {
@@ -296,9 +291,9 @@ const TABLES: [f32; 4] = [-3.4, 1.2, 5.8, 10.3];
 /// The pieces of the street wall round the open deck. The western one has a way down.
 fn decks(s: f32) -> Vec<[f32; 2]> {
     if s > 0.0 {
-        vec![[22.35, end(s) - 0.15]]
+        vec![[22.35, end_wall(s)]]
     } else {
-        vec![[22.35, 23.45], [25.0, end(s) - 0.15]]
+        vec![[22.35, 23.45], [25.0, end_wall(s)]]
     }
 }
 
@@ -346,7 +341,8 @@ pub fn draw(s: &mut Scene) {
         for [a, b] in decks(side) {
             stand::rail(s, arm(side, a, EDGE), arm(side, b, EDGE), [LEVEL + 0.1; 2]);
         }
-        let far = end(side) - 0.15;
+
+        let far = end_wall(side);
         stand::rail(s, arm(side, far, 17.45), arm(side, far, EDGE), [LEVEL + 0.1; 2]);
         let [a, b] = corner(side);
         iron(s, a, b, [LEVEL, LEVEL + 1.85]);

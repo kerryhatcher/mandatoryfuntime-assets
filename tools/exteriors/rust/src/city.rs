@@ -490,8 +490,24 @@ fn overlap(a: [f32; 4], b: [f32; 4]) -> bool {
     a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 }
 
+/// The grid can repeat corners. Three entries can still be a line, which would be kept
+/// on both sides of every cut sharing that edge. Keep even very small real triangles.
+fn has_area(piece: &[Vec2]) -> bool {
+    if piece.len() < 3 {
+        return false;
+    }
+    let a = piece[0];
+    let Some(&b) = piece.iter().find(|&&p| p != a) else {
+        return false;
+    };
+    piece.iter().any(|&p| (b - a).perp_dot(p - a) != 0.0)
+}
+
 /// What is left of a convex piece without the part that is in a convex hole, as convex pieces that wind the same way.
 fn cut_out(piece: &[Vec2], hole: &[[f32; 2]]) -> Vec<Vec<Vec2>> {
+    if !has_area(piece) {
+        return Vec::new();
+    }
     let middle = hole.iter().map(|&p| Vec2::from(p)).sum::<Vec2>() / hole.len() as f32;
     let (mut rest, mut left) = (piece.to_vec(), Vec::new());
     for (i, &a) in hole.iter().enumerate() {
@@ -512,15 +528,45 @@ fn cut_out(piece: &[Vec2], hole: &[[f32; 2]]) -> Vec<Vec<Vec2>> {
             half
         };
         let (outer, inner) = (half(-1.0), half(1.0));
-        if outer.len() > 2 {
+        // No intersection with the hole. Do not split the piece along extensions of its edges.
+        if !has_area(&inner) {
+            return vec![piece.to_vec()];
+        }
+        if has_area(&outer) {
             left.push(outer);
         }
         rest = inner;
-        if rest.len() < 3 {
-            break;
-        }
     }
     left
+}
+
+type GroundCut<'a> = ([f32; 4], &'a [[f32; 2]]);
+
+fn piece_bounds(piece: &[Vec2]) -> [f32; 4] {
+    let (low, high) = piece
+        .iter()
+        .fold((piece[0], piece[0]), |(a, b), &p| (a.min(p), b.max(p)));
+    [low.x, low.y, high.x, high.y]
+}
+
+/// Most metre-wide pieces reach no openings. Only allocate for an overlapping cut,
+/// then check each smaller piece against the remaining openings.
+fn around_cellars(piece: &[Vec2], holes: &[GroundCut<'_>], draw: &mut impl FnMut(&[Vec2])) {
+    if !has_area(piece) {
+        return;
+    }
+    if !holes.is_empty() {
+        let area = piece_bounds(piece);
+        for (i, &(bounds, hole)) in holes.iter().enumerate() {
+            if overlap(area, bounds) {
+                for part in cut_out(piece, hole) {
+                    around_cellars(&part, &holes[i + 1..], draw);
+                }
+                return;
+            }
+        }
+    }
+    draw(piece);
 }
 
 /// Whether `p` is within `margin` of a box.
@@ -601,10 +647,14 @@ impl Scene {
         let fine = self.fine;
         let batch = self.mat(mat);
         let mut known = HashMap::default();
+        let area = bounds(outline);
         let cellars: Vec<_> = world::cellars()
             .iter()
-            .filter(|(cellar, _)| finest(fine, cellar[0]) && overlap(bounds(cellar), bounds(outline)))
+            .map(|cellar| (bounds(&cellar.0), cellar))
+            .filter(|(rect, cellar)| overlap(*rect, area) && finest(fine, cellar.0[0]))
+            .map(|(rect, cellar)| (rect, cellar.0.as_slice()))
             .collect();
+        let mut nearby = Vec::new();
         for corners in triangulate(outline) {
             // Clockwise on the plan is upwards.
             let mut lay_flat = |piece: &[Vec2]| {
@@ -613,23 +663,25 @@ impl Scene {
                         Vec3::new(p.x, map::ground_as(p, fine), p.y) + lift,
                         map::ground_normal(p),
                     )
-                })
-            };
-            let mut lay = |piece: &[Vec2]| {
-                let mut pieces = vec![piece.to_vec()];
-                for (cellar, _) in &cellars {
-                    pieces = pieces.iter().flat_map(|piece| cut_out(piece, cellar)).collect();
-                }
-                pieces.iter().for_each(|piece| lay_flat(piece));
+                });
             };
             cut_to_grid(corners.map(|i| outline[i].into()), map::CELL, |piece| {
                 let middle = piece.iter().sum::<Vec2>() / piece.len() as f32;
                 if fine && map::is_fine((middle / map::CELL).floor().as_ivec2()) {
+                    // A paved area at Poplar spans dozens of cuts. Narrow the list once
+                    // per 5 m piece before splitting it along the 1 m grid.
+                    if !cellars.is_empty() {
+                        let area = piece_bounds(piece);
+                        nearby.clear();
+                        nearby.extend(cellars.iter().copied().filter(|(rect, _)| overlap(*rect, area)));
+                    }
                     for i in 2..piece.len() {
-                        cut_to_grid([piece[0], piece[i - 1], piece[i]], map::FINE, &mut lay);
+                        cut_to_grid([piece[0], piece[i - 1], piece[i]], map::FINE, |part| {
+                            around_cellars(part, &nearby, &mut lay_flat)
+                        });
                     }
                 } else {
-                    lay(piece);
+                    around_cellars(piece, &cellars, &mut lay_flat);
                 }
             });
         }
@@ -1344,7 +1396,17 @@ impl Scene {
             }
         }
         if !front.sign.is_empty() {
-            let pixel = 0.05;
+            // Keep the board and its margins clear of the projecting door hood.
+            let mut pixel = 0.05_f32;
+            for &(from, to, opening) in front.street {
+                if opening == Opening::HoodedDoor {
+                    let edge = (from - 0.5).max(0.5 - to) * length - 0.4;
+                    let available = 2.0 * (edge - 0.1) - 0.3;
+                    if available > 0.0 {
+                        pixel = pixel.min(available / (front.sign.len() * 6) as f32);
+                    }
+                }
+            }
             let board = middle + out * 0.16 + up(2.95);
             self.mat(Mat::Charcoal).block(
                 board,
@@ -1656,4 +1718,21 @@ pub(crate) fn letter(c: char) -> [u8; 7] {
         '\'' => [4, 4, 8, 0, 0, 0, 0],
         _ => [0; 7],
     }
+}
+
+#[test]
+fn repeated_grid_edges_do_not_multiply_cellar_fragments() {
+    let hole = [[0., 0.], [1., 0.], [1., 1.], [0., 1.]];
+    let cuts = [(bounds(&hole), hole.as_slice()); 64];
+    let mut pieces = vec![];
+    for piece in [
+        [Vec2::ZERO, Vec2::ZERO, Vec2::Y],
+        [Vec2::ZERO, Vec2::X, Vec2::X * 2.],
+        [Vec2::ZERO, Vec2::X * 2., Vec2::Y * 2.],
+    ] {
+        around_cellars(&piece, &cuts, &mut |p| pieces.push(p.to_vec()));
+    }
+    assert_eq!(pieces.len(), 2);
+    assert!(pieces.iter().all(|p| has_area(p)));
+    assert!(has_area(&[Vec2::ZERO, Vec2::X, Vec2::Y * 1e-8]));
 }

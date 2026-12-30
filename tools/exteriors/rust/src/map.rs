@@ -445,6 +445,7 @@ fn correct_roads(map: &mut Map, fixes: &str) {
     let bits = |p: [f32; 2]| [p[0].to_bits(), p[1].to_bits()];
     let (mut widths, mut moves, mut unparked, mut gone, mut through) =
         (HashMap::new(), HashMap::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut no_sidewalk = Vec::new();
     for words in fixes.lines().map(|line| line.split_whitespace().collect::<Vec<_>>()) {
         let number = |i: usize| {
             words[i]
@@ -452,6 +453,7 @@ fn correct_roads(map: &mut Map, fixes: &str) {
                 .unwrap_or_else(|_| panic!("bad road fix: {words:?}"))
         };
         match words.first() {
+            Some(&"no-sidewalk") => no_sidewalk.push((bits([number(1), number(2)]), bits([number(3), number(4)]))),
             Some(&"width") => {
                 widths.insert((bits([number(2), number(3)]), bits([number(4), number(5)])), number(1));
             }
@@ -481,7 +483,9 @@ fn correct_roads(map: &mut Map, fixes: &str) {
         for mut road in std::mem::take(&mut tile.roads) {
             let (mut old, width) = (road.points.clone(), road.width);
             if let (Some(&first), Some(&last)) = (old.first(), old.last()) {
-                road.width = widths.get(&(bits(first), bits(last))).copied().unwrap_or(width);
+                let ends = (bits(first), bits(last));
+                road.sidewalks &= !no_sidewalk.contains(&ends);
+                road.width = widths.get(&ends).copied().unwrap_or(width);
             }
             for p in &mut road.points {
                 *p = moves.get(&bits(*p)).copied().unwrap_or(*p);

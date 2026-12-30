@@ -41,15 +41,10 @@ const CHIPS: [(Vec2, f32, f32); 3] = [
     (vec2(-1045.0, 1496.6), 7.0, 7.0),
     (vec2(-1028.6, 1490.0), 6.6, 7.6),
 ];
+
 const SWINGS: [(Vec2, Vec2); 2] = [
-    (vec2(-1048.8, 1495.2), vec2(-1041.2, 1498.0)),
-    (vec2(-1029.8, 1486.4), vec2(-1028.0, 1493.6)),
-];
-/// The decks of the climbing frame, and the colours of their roofs. The frog sits on the second.
-const DECKS: [(Vec2, u32); 3] = [
-    (vec2(-1048.8, 1476.0), 0x3f7d3c),
-    (vec2(-1045.4, 1478.6), 0x4c9a45),
-    (vec2(-1042.4, 1481.6), 0x3f7d3c),
+    (vec2(-1046.8, 1493.3), vec2(-1043.5, 1499.2)),
+    (vec2(-1031.6, 1485.4), vec2(-1032.2, 1492.4)),
 ];
 const GOALS: [(Vec2, f32); 2] = [(vec2(-1147.5, 1526.0), 1.0), (vec2(-1092.9, 1523.0), -1.0)];
 const BOULDERS: [(Vec2, f32); 8] = [
@@ -127,16 +122,29 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
             .collect();
         s.lay(tile, Mat::Dirt, &worn, 1);
     }
-    s.lay(tile, Mat::Concrete, &PAD, 1);
+
+    // The short walk from the island to the foot of the pavilion steps.
+    s.lay_path(
+        tile,
+        Mat::Concrete,
+        &[
+            vec2(-1060.0, 1473.0),
+            vec2(-1060.6, 1478.0),
+            buildings::PAVILION.at(6.48, 8.9),
+        ],
+        2.2,
+        1,
+    );
+    s.lay_path(
+        tile,
+        Mat::Concrete,
+        &[vec2(-1060.6, 1478.0), vec2(-1057.0, 1475.0), vec2(-1056.0, 1471.4)],
+        1.8,
+        1,
+    );
 }
 
 /// The slab under the pavilion.
-const PAD: [[f32; 2]; 4] = [
-    [-1076.6, 1482.5],
-    [-1069.4, 1492.5],
-    [-1063.2, 1488.1],
-    [-1070.6, 1478.0],
-];
 
 pub fn draw(s: &mut Scene) {
     // The bridge's rubble walls, higher in the middle.
@@ -236,67 +244,7 @@ pub fn draw(s: &mut Scene) {
                 .block(up(p, 0.47), along, Vec3::new(0.5, 0.04, 0.18));
         }
     }
-    for (n, (p, roof)) in DECKS.into_iter().enumerate() {
-        let y = map::ground(p);
-        for (dx, dz) in [(-0.9, -0.9), (0.9, -0.9), (0.9, 0.9), (-0.9, 0.9)] {
-            cube(
-                s,
-                C(0x5a4a38),
-                [p.x + dx - 0.06, p.x + dx + 0.06],
-                [y - 0.2, y + 3.0],
-                [p.y + dz - 0.06, p.y + dz + 0.06],
-            );
-        }
-        cube(
-            s,
-            C(0x5a4a38),
-            [p.x - 0.95, p.x + 0.95],
-            [y + 1.3, y + 1.4],
-            [p.y - 0.95, p.y + 0.95],
-        );
-        if n == 1 {
-            // A frog as the roof: a body, eyes and a pale belly.
-            let at = Vec3::new(p.x, y + 3.35, p.y);
-            ink(s, C(roof), |b| {
-                b.tuft(at, Vec3::new(1.45, 0.62, 1.25));
-                for side in [-0.5, 0.5] {
-                    b.tuft(at + Vec3::new(side, 0.55, -0.55), Vec3::splat(0.3));
-                    b.tuft(at + Vec3::new(side * 2.3, -0.35, 0.3), Vec3::new(0.45, 0.28, 0.6));
-                }
-            });
-            ink(s, C(0x1d1d1d), |b| {
-                [-0.5, 0.5]
-                    .iter()
-                    .for_each(|side| b.tuft(at + Vec3::new(*side, 0.6, -0.78), Vec3::splat(0.12)))
-            });
-        } else {
-            ink(s, C(roof), |b| b.cone(Vec3::new(p.x, y + 2.95, p.y), 1.5, 0.9));
-        }
-    }
-    for (a, b) in [
-        (vec2(-1049.8, 1475.6), vec2(-1052.4, 1474.8)),
-        (vec2(-1041.4, 1482.2), vec2(-1039.6, 1484.2)),
-    ] {
-        let (from, to) = (up(a, 1.35), up(b, 0.2));
-        let along = (to - from).normalize();
-        let side = along.cross(Vec3::Y).normalize();
-        ink(s, C(0xcbb98f), |batch| {
-            batch.tilted_block(
-                (from + to) / 2.0,
-                along,
-                side.cross(along),
-                Vec3::new(from.distance(to), 0.06, 0.6),
-            );
-            for edge in [-0.3, 0.3] {
-                batch.tilted_block(
-                    (from + to) / 2.0 + side * edge + Vec3::Y * 0.1,
-                    along,
-                    side.cross(along),
-                    Vec3::new(from.distance(to), 0.22, 0.05),
-                );
-            }
-        });
-    }
+    playground::draw(s);
     // Goals of white pipe.
     for (p, back) in GOALS {
         for z in [-3.6, 3.6] {

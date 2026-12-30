@@ -19957,3 +19957,10 @@ move -804.0 736.5 -804.0 735.8
 width 3.9 -416.7 638.7 -446.4 677.1
 move -416.7 638.7 -416.7 640.1
 move -446.6 639.0 -446.6 640.1
+# Craft Street north of 1st Avenue, county aerial 2025 at 393 and 370 Craft (52 pixels at 10 cm).
+# No sidewalk on the bank. Jefferson Long Park draws the walk on its own side of 1st Avenue.
+width 5.2 -1750.0 393.6 -1710.3 500.0
+no-sidewalk -1750.0 393.6 -1710.3 500.0
+no-sidewalk -1710.3 500.0 -1750.0 512.6
+# The park also draws the west walk on Craft to its end at the garden (2025 aerial at 460 Craft).
+no-sidewalk -1710.3 500.0 -1646.3 671.5

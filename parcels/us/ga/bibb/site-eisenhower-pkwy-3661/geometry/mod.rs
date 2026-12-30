@@ -121,6 +121,10 @@ fn tops() -> Vec<(Vec<[f32; 2]>, f32)> {
 
 fn contents(s: &mut Scene) {
     MODEL.draw(s);
+
+    for apron in plan::aprons() {
+        apron.close_cut(s.mat(Mat::Concrete));
+    }
 }
 
 /// The walks outside the public doors are part of the model, since they slope.

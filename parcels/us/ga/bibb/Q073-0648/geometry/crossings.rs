@@ -28,6 +28,8 @@ const WAY_IN: [Vec2; 5] = [
     vec2(-824.16, 379.36),
     vec2(-823.95, 380.23),
 ];
+const ENTRY_WIDTH: f32 = 1.8;
+const LAWN_WIDTH: f32 = 1.8;
 const SLAB: f32 = 23.68;
 const DECK: f32 = 23.95;
 /// The slab at the end of the pool: where its steps begin and end on both sides.
@@ -121,8 +123,8 @@ pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
         )
     };
     vec![
-        cut(WAY_IN[0], WAY_IN[1], 1.9),
-        cut(TO_LAWN[0], TO_LAWN[1], 1.9),
+        cut(WAY_IN[0], WAY_IN[1], ENTRY_WIDTH),
+        cut(TO_LAWN[0], TO_LAWN[1], LAWN_WIDTH),
     ]
 }
 
@@ -145,19 +147,19 @@ pub fn build(m: &mut Model) {
         m,
         foot,
         head,
-        1.8,
+        ENTRY_WIDTH,
         [map::ground(foot), SLAB],
         Mat::RealPaving,
     );
     m.floor(
-        Model::band(head, step, 1.8),
+        Model::band(head, step, ENTRY_WIDTH),
         SLAB,
         0.4,
         Mat::RealConcrete,
         Mat::RealConcrete,
     );
     m.floor(
-        Model::band(step, end, 1.8),
+        Model::band(step, end, ENTRY_WIDTH),
         DECK,
         0.6,
         Mat::RealConcrete,
@@ -167,7 +169,7 @@ pub fn build(m: &mut Model) {
         m,
         court,
         end,
-        1.8,
+        ENTRY_WIDTH,
         [map::ground(court), DECK],
         Mat::RealConcrete,
     );
@@ -199,7 +201,7 @@ pub fn build(m: &mut Model) {
         m,
         TO_LAWN[0],
         TO_LAWN[1],
-        1.8,
+        LAWN_WIDTH,
         [map::ground(TO_LAWN[0]), map::ground(TO_LAWN[1]) + 0.05],
         Mat::RealPaving,
     );
@@ -229,7 +231,7 @@ pub fn draw(s: &mut Scene) {
             low + (SLAB - low) * (i + 1) as f32 / count as f32,
             along,
             along.perp(),
-            1.8,
+            ENTRY_WIDTH,
         );
     }
     s.group("court-grates");
@@ -244,5 +246,12 @@ pub fn draw(s: &mut Scene) {
                 Vec3::new(0.03, 0.02, 0.45),
             );
         }
+    }
+}
+
+#[test]
+fn ground_cuts_match_stair_widths() {
+    for ((cut, _), [foot, head]) in cellars().into_iter().zip([[WAY_IN[0], WAY_IN[1]], TO_LAWN]) {
+        assert_eq!(cut, wound(Model::band(foot, head, 1.8)));
     }
 }

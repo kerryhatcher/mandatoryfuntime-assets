@@ -30,6 +30,8 @@ pub mod firehouse;
 pub mod furniture;
 #[path = "../../../../../shared/landscape/lot.rs"]
 pub mod lot;
+#[path = "../../../../../shared/furniture/outdoor_seats.rs"]
+pub mod outdoor_seats;
 #[path = "../../../../../shared/landscape/outdoors.rs"]
 pub mod outdoors;
 pub mod outlines;
@@ -38,8 +40,6 @@ pub mod parcel;
 pub mod park;
 #[path = "../../../../../shared/landscape/poplar_parks.rs"]
 pub mod poplar_parks;
-#[path = "../../../../../shared/furniture/outdoor_seats.rs"]
-pub mod outdoor_seats;
 // Measured lengths such as 3.14 m and 6.28 m are no circles.
 #[allow(clippy::approx_constant)]
 pub mod parcels;
@@ -69,6 +69,7 @@ use parcel::{Detail, StreetFront};
 /// Apply the site grading rules in survey order. Road and rail beds precede local corrections.
 pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = pavements::level(p, natural);
+    let natural = parcels::college_st_556::level(p, natural);
     let natural = parcels::five_star_stadium::level(p, natural);
     let natural = parcels::terminal_station::level(p, natural);
     let natural = parcels::orthogeorgia_park::level(p, natural);

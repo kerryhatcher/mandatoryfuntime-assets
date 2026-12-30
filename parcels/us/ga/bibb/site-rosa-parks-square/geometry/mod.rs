@@ -244,6 +244,24 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
     }
     // Grid points just outside an edge take its level too, so that the slope to the next one is behind the wall.
     const MARGIN: f32 = 0.7;
+
+    // The stairs cross the grid diagonally. Include every corner of
+    // every metre square that can reach either side of a tread. Do this
+    // before the lawn and beds give a shared corner their higher level.
+    let from = p - NE_TOP;
+    let (s, aside) = (from.dot(NE_DOWN), from.perp_dot(NE_DOWN).abs());
+    let margin = map::FINE * std::f32::consts::SQRT_2;
+    if s > -margin && s < NE_RUN + 2.5 && aside < NE_HALF + margin {
+        // Across the first riser use one plane, so the lower walk meets
+        // the full width of the flight in a straight line.
+        let height = if s >= NE_RUN - margin {
+            NE_FOOT + 0.10 * (NE_RUN - s)
+        } else {
+            ne_height(s) - 0.18 * (s / 0.8).clamp(0.0, 1.0)
+        };
+        let beyond = ((s - NE_RUN - margin) / (2.5 - margin)).clamp(0.0, 1.0);
+        return height + (natural - height) * beyond;
+    }
     if contains(FLOOR, p) {
         return LAWN;
     }
@@ -264,13 +282,7 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
     if contains(SOUTH, p) {
         return terrace_height(p, natural);
     }
-    let from = p - NE_TOP;
-    let (s, aside) = (from.dot(NE_DOWN), from.perp_dot(NE_DOWN).abs());
-    if s > 0.0 && s < NE_RUN + 2.5 && aside < NE_HALF + 0.3 {
-        // Just under the treads, so the grid's straight slopes do not show through them.
-        let height = ne_height(s) - 0.12 * (s / 0.8).min(1.0) * ((NE_RUN + 0.8 - s) / 0.8).clamp(0.0, 1.0);
-        return height + (natural - height) * ((s - NE_RUN) / 2.5).clamp(0.0, 1.0);
-    }
+
     if near(p, FLOOR, MARGIN) {
         return LAWN;
     }
@@ -314,5 +326,13 @@ impl Scene {
         self.square_planting();
         self.square_memorials();
         self.go_to([0.0, 0.0]);
+    }
+}
+
+#[test]
+fn northeast_stair_foot_meets_the_walk_across_its_width() {
+    for a in [-NE_HALF, 0., NE_HALF] {
+        let p = NE_TOP + NE_DOWN * NE_RUN + NE_DOWN.perp() * a;
+        assert!((level(p, LAWN) - NE_FOOT).abs() < 0.002);
     }
 }

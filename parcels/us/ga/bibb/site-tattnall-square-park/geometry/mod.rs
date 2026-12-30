@@ -10,6 +10,7 @@ mod features;
 mod inside;
 pub mod plaza;
 
+mod playground;
 mod trees;
 mod walks;
 

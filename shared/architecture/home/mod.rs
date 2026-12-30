@@ -99,8 +99,19 @@ pub enum Plank {
     Flat(f32, f32, Ink),
     Arch(f32, f32, Ink, Ink),
 }
+impl Plate {
+    /// Leave a margin inside the board, even for long shop names.
+    fn pixel(&self) -> f32 {
+        let (width, height) = match self.board {
+            Plank::None => return self.dot,
+            Plank::Flat(half, high, _) => (1.9 * half, 0.9 * high),
+            Plank::Arch(half, high, _, _) => (1.5 * half, 0.5 * high),
+        };
+        let count = self.text.chars().count().max(1);
+        self.dot.min(width / (count * 6 - 1) as f32).min(height / 7.0)
+    }
+}
 
-/// A triangle of plaster between dark timbers in a gable: its middle, half its width at the foot, its foot and its point.
 #[derive(Clone, Copy)]
 pub struct Timber {
     pub on: On,
@@ -143,6 +154,8 @@ pub struct Part {
     pub roof: Crown,
     pub wall: Option<Ink>,
     pub brackets: bool,
+
+    wall_end: Option<f32>,
 }
 
 /// The shape of a roof, and its highest point.
@@ -386,6 +399,7 @@ impl Part {
             roof,
             wall: None,
             brackets: false,
+            wall_end: None,
         }
     }
     pub const fn on(mut self, from: f32) -> Part {
@@ -395,6 +409,15 @@ impl Part {
     pub const fn ink(mut self, wall: Ink) -> Part {
         self.wall = Some(wall);
         self
+    }
+    /// Stop a projecting gable at the facade. Its roof continues across the main roof.
+    pub const fn walls_to(mut self, v: f32) -> Part {
+        self.wall_end = Some(v);
+        self
+    }
+    fn wall_plan(&self) -> [f32; 4] {
+        let [a, b, c, d] = self.plan;
+        [a, b, c, self.wall_end.unwrap_or(d)]
     }
     pub const fn brackets(mut self) -> Part {
         self.brackets = true;
@@ -518,11 +541,12 @@ impl Home {
                     self.is_hollow(q) && q.eaves > from + 0.01 && (0..4).any(|k| (p.plan[k] - q.plan[k]).abs() < 0.005)
                 })
             });
-            let [a, b, c, d] = p.plan;
+
+            let [a, b, c, d] = p.wall_plan();
             if proud {
                 [a - 0.012, b - 0.012, c + 0.012, d + 0.012]
             } else {
-                p.plan
+                p.wall_plan()
             }
         };
         let masses = self
@@ -576,21 +600,28 @@ impl Home {
         let site = self.site();
         for sign in self.signs {
             let (f, flip) = self.face(sign.on);
-            let p = f.p(
-                sign.at[0] * flip,
-                0.0,
-                match sign.board {
-                    Plank::None => 0.06,
-                    _ => 0.16,
-                },
-            );
+
+            // Painted letters must sit in front of the finish on this wall.
+            let [u, y] = sign.at;
+            let depth = match sign.board {
+                Plank::None => self
+                    .skins
+                    .iter()
+                    .filter_map(|&Skin(on, [a, b], [low, high], out, _)| {
+                        (envelope::same(on, sign.on) && (a..=b).contains(&u) && (low..=high).contains(&y))
+                            .then(|| clear(out) + 0.01)
+                    })
+                    .fold(0.06, f32::max),
+                _ => 0.16,
+            };
+            let p = f.p(u * flip, 0.0, depth);
             m.sign(
                 sign.text,
                 sign.mat,
                 vec2(p.x, p.z),
                 self.floor + sign.at[1],
                 vec2(f.out.x, f.out.z),
-                sign.dot,
+                sign.pixel(),
             );
         }
         for porch in self.standing() {
@@ -812,22 +843,25 @@ impl Home {
         for sheet in self.slopes(plan, eaves, over, roof) {
             site.slope(s, [self.coat.roof, trim], &sheet);
         }
-        // A little out of the plane of a wall that it ends at.
+        // A narrow fascia can hang down 17 cm. Carrying that whole drop back to
+        // the wall as a soffit took away headroom on rising ground at 1047 Magnolia.
+        // The roof sheet is 5 cm thick and the wall trim ends 6 cm below the eave.
+        // Lap the trim by 4 mm, keeping the measured roof and the soffit closed.
+        let gable = matches!(roof, Crown::Deep(_) | Crown::Wide(_) | Crown::Bow(_));
+        let soffit = matches!(roof, Crown::Shed(..)) || gable && over > 0.04;
+        let bottom = low - if soffit { 0.064 } else { 0.17 };
         let edge = |s: &mut Scene, r: [f32; 4]| {
             site.cuboid(
                 s,
                 trim,
                 [r[0] - 0.005, r[2] + 0.005],
-                [low - 0.17, low - 0.004],
+                [bottom, low - 0.004],
                 [r[1] - 0.005, r[3] + 0.005],
             )
         };
-        let (front, back, left, right) = (
-            [a, b, c, b + 0.04],
-            [a, d - 0.04, c, d],
-            [a, b + 0.04, a + 0.04, d - 0.04],
-            [c - 0.04, b + 0.04, c, d - 0.04],
-        );
+        let depth = if gable { over.max(0.04) } else { 0.04 };
+        let (front, back) = ([a, b, c, b + depth], [a, d - depth, c, d]);
+        let (left, right) = ([a, b + 0.04, a + depth, d - 0.04], [c - depth, b + 0.04, c, d - 0.04]);
         match roof {
             Crown::Bare => {}
             Crown::Bow(high) => {
@@ -906,6 +940,34 @@ impl Home {
                     }
                 }
             }
+
+            Crown::Shed(side, high) => {
+                // One level board below the roof, then the high wall and the two
+                // sloping cheeks. Take their heights at the wall, not at the overhang.
+                edge(s, [a, b, c, d]);
+                let top = |u, v| {
+                    let t = match side {
+                        On::Front(_) => (d - v) / (d - b),
+                        On::Back(_) => (v - b) / (d - b),
+                        On::Left(_) => (c - u) / (c - a),
+                        On::Right(_) => (u - a) / (c - a),
+                    };
+                    site.p3(u, low + t * (high - eaves), v)
+                };
+                let corners = [top(u0, v0), top(u1, v0), top(u1, v1), top(u0, v1)];
+                let centre = site.p3((u0 + u1) / 2.0, low, (v0 + v1) / 2.0);
+                for i in 0..4 {
+                    let (p, q) = (corners[i], corners[(i + 1) % 4]);
+                    let foot = |p: Vec3| p.with_y(low - 0.004);
+                    let middle = (p + q) / 2.0;
+                    sheet3(
+                        s,
+                        wall,
+                        &[foot(p), foot(q), q, p],
+                        middle + (middle - centre).with_y(0.0),
+                    );
+                }
+            }
             _ => {
                 [front, back, left, right].into_iter().for_each(|r| edge(s, r));
                 if over > 0.06 {
@@ -973,7 +1035,8 @@ impl Home {
             p.roof,
             wall,
         );
-        let [u0, v0, u1, v1] = p.plan;
+
+        let [u0, v0, u1, v1] = p.wall_plan();
         let low = match p.from {
             Some(from) => self.floor + from,
             None => self.floor - 0.2,
@@ -1427,6 +1490,15 @@ impl Home {
             }
         }
     }
+    /// Its eaves end at a house with rooms and do not hang into them.
+    fn porch_roof_plan(&self, porch: &Porch) -> [f32; 4] {
+        let flat = matches!(porch.roof, Crown::Flat(up) if up == 0.0) || matches!(porch.roof, Crown::Shed(..));
+        if flat {
+            self.up_to_walls(porch.deck, porch.over, f32::MIN, 5)
+        } else {
+            porch.deck
+        }
+    }
 
     fn draw_porch(&self, s: &mut Scene, porch: &Porch) {
         let (site, paint, trim) = (self.site(), self.paint(), self.coat.trim);
@@ -1546,12 +1618,8 @@ impl Home {
             false,
         );
         // Its eaves end at a house with rooms, and do not hang into them.
-        let flat = matches!(porch.roof, Crown::Flat(up) if up == 0.0) || matches!(porch.roof, Crown::Shed(..));
-        let deck = if flat {
-            self.up_to_walls(porch.deck, porch.over, f32::MIN, 5)
-        } else {
-            porch.deck
-        };
+
+        let deck = self.porch_roof_plan(porch);
         self.draw_roof(s, deck, porch.y[1] + porch.beam, porch.over, porch.roof, self.coat.wall);
         porch
             .crest
@@ -1912,4 +1980,24 @@ macro_rules! home_detail {
             ground: |s, tile| HOME.ground(s, tile),
         };
     };
+}
+
+#[test]
+fn projecting_gable_keeps_its_roof_but_stops_walls_at_the_facade() {
+    let part = Part::new([0., 1., 3., 8.], 4., 0.5, Crown::Deep(6.)).walls_to(4.);
+    assert_eq!(part.wall_plan(), [0., 1., 3., 4.]);
+    assert_eq!(part.plan[3], 8.);
+}
+#[test]
+fn long_labels_fit_the_board() {
+    let sign = Plate {
+        on: On::Front(0.),
+        at: [0., 0.],
+        text: "THE LONGEST LITTLE SHOP",
+        dot: 0.1,
+        mat: Mat::LitSign,
+        board: Plank::Flat(1., 0.2, M(Mat::Concrete)),
+    };
+    assert!(sign.pixel() * (sign.text.len() * 6 - 1) as f32 <= 1.901);
+    assert!(sign.pixel() * 7. <= 0.18);
 }

@@ -15,6 +15,7 @@
 # guy X Z X Z high=                     from a pole to a corner of the wires that signals hang from
 # span X Z X Z high= face=ANGLE [lit=red|green heads=M,M...] [signs=M,M...]  a wire over a road with signals or signs on it,
 #                                       between two poles or corners that a guy holds; M is metres from its first end
+# wall-light X Z tall= face=ANGLE county_id=   height above the road below a bridge, outward direction and county OBJECTID
 # light X Z tall= arm=ANGLE reach=      a street light on a tall steel post, its arm toward ANGLE and so many metres long
 # cover X Z form=round|box|vault|grate size=WIDE[,LONG] [turn=ANGLE] [make=concrete] [collar=M] [over=LAYER]
 #                                       flat in the road or the pavement: a manhole, a handhole or valve box, two doors over a
@@ -1778,3 +1779,24 @@ cover 36.1 180.1 form=round size=0.6 known=guess date=2023-06 from=second-st-424
 cover 36.3 182.6 form=box size=0.45,0.55 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-8b1c43faa3
 cover 31.7 187.1 form=round size=0.45 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-f888b52431
 cover 28.7 183.8 form=round size=0.65 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-a814b0c590
+
+# Poplar Street under the railroad. Both faces of the central divider. 2306 is missing.
+wall-light 654.9 327.5 tall=4.572 face=270 county_id=2307 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-a110298610
+wall-light 649.3 327.5 tall=4.572 face=270 county_id=2308 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-c22c94daec
+wall-light 641.2 327.5 tall=4.572 face=270 county_id=2309 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-f5ab21ee01
+wall-light 633.0 327.5 tall=4.572 face=270 county_id=2310 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-e50f43f3bb
+wall-light 622.9 327.5 tall=4.572 face=270 county_id=2311 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-530aa3b658
+wall-light 613.0 327.5 tall=4.572 face=270 county_id=2312 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-f3a20d475e
+wall-light 602.5 327.5 tall=4.572 face=270 county_id=2313 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-d152635965
+wall-light 595.3 327.5 tall=4.572 face=270 county_id=2314 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-202e29ece3
+wall-light 588.3 327.5 tall=4.572 face=270 county_id=2315 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-34d47265ec
+wall-light 661.9 328.5 tall=4.572 face=90 county_id=2316 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-d0c7866355
+wall-light 655.1 328.5 tall=4.572 face=90 county_id=2317 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-54adc8a730
+wall-light 649.5 328.5 tall=4.572 face=90 county_id=2318 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-0990a327b4
+wall-light 641.2 328.5 tall=4.572 face=90 county_id=2319 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-63fdd80818
+wall-light 632.9 328.5 tall=4.572 face=90 county_id=2320 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-2a3ea3cf42
+wall-light 622.9 328.5 tall=4.572 face=90 county_id=2321 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-bd3b97222b
+wall-light 613.0 328.5 tall=4.572 face=90 county_id=2322 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-a64cb8bb0c
+wall-light 602.6 328.5 tall=4.572 face=90 county_id=2323 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-76bf235ef9
+wall-light 595.4 328.5 tall=4.572 face=90 county_id=2324 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-493af32d39
+wall-light 588.4 328.5 tall=4.572 face=90 county_id=2325 known=seen date=2023-06 from=underpass-lights basis=county-gis,usgs-lidar,web-photo id=mb-3f89246e45

@@ -129,14 +129,15 @@ pub static HOME: Home = Home {
     ],
     yard: Yard {
         paved: &[
-            (
-                Mat::Concrete,
-                &[[12.83, -20.01], [1.27, -16.77], [6.28, 1.14], [17.84, -2.09]],
-            ),
-            (
-                Mat::Water,
-                &[[9.51, -17.0], [5.08, -15.76], [9.23, -0.93], [13.66, -2.17]],
-            ),
+            (Mat::Concrete, &rect(5.8, -17.9, 12.7, -17.1)),
+            (Mat::Concrete, &rect(5.8, -1.1, 12.7, -0.2)),
+            (Mat::Concrete, &rect(5.8, -17.1, 6.6, -1.1)),
+            (Mat::Concrete, &rect(11.4, -17.1, 12.7, -1.1)),
+            (Mat::Stone, &rect(6.6, -17.1, 11.4, -16.9)),
+            (Mat::Stone, &rect(6.6, -1.3, 11.4, -1.1)),
+            (Mat::Stone, &rect(6.6, -16.9, 6.8, -1.3)),
+            (Mat::Stone, &rect(11.2, -16.9, 11.4, -1.3)),
+            (Mat::Water, &rect(6.8, -16.9, 11.2, -1.3)),
         ],
         shrubs: &[
             ([17.6, 0.0], 0.5, 1.6, Mat::DarkLeaf),
@@ -163,3 +164,44 @@ pub static HOME: Home = Home {
     },
     ..Home::EMPTY
 };
+
+const fn rect(a: f32, b: f32, c: f32, d: f32) -> [[f32; 2]; 4] {
+    [[a, b], [c, b], [c, d], [a, d]]
+}
+
+/// The 2019–20 returns on either long side cluster at 139.9 m above sea level.
+/// Set just the grid under the pool and its rim. A metre square projects at
+/// most 1.24 m on either local axis. Yard surfaces are 3 cm above the grid.
+pub fn level(p: Vec2, natural: f32) -> f32 {
+    if !(-834.0..=-819.0).contains(&p.x) || !(507.0..=529.0).contains(&p.y) {
+        return natural;
+    }
+    let frame = HOME.site().0;
+    let delta = p - frame.origin;
+    if (5.55..=12.45).contains(&delta.dot(frame.u)) && (-18.15..=-0.05).contains(&delta.dot(frame.v)) {
+        36.87
+    } else {
+        natural
+    }
+}
+
+#[test]
+fn library_pool_has_one_level_and_no_paving_under_water() {
+    let site = HOME.site();
+    for i in 0..=21 {
+        for j in 0..=77 {
+            let u = 6.9 + i as f32 * 0.2;
+            let v = -16.8 + j as f32 * 0.2;
+            let p = site.at(u, v);
+            let mut layers = HOME
+                .yard
+                .paved
+                .iter()
+                .filter(|(_, plan)| crate::batch::contains(plan, Vec2::new(u, v)));
+            assert!(matches!(layers.next(), Some((Mat::Water, _))) && layers.next().is_none());
+            assert!((crate::map::ground(p) + 0.03 - 36.9).abs() < 0.005, "{p:?}");
+        }
+    }
+    // The library parking lot is lower than the coping.
+    assert!(crate::map::ground(Vec2::new(-821.0, 512.0)) < 36.0);
+}
