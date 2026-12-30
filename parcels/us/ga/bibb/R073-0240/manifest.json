@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0240",
+  "name": "J Reids Tavern \u2014 317 Cotton Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -25.0,
+    27.0
+  ],
+  "address": "317 Cotton Ave",
+  "module": "j_reids_tavern",
+  "parcel_ids": [
+    "R073-0240"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
