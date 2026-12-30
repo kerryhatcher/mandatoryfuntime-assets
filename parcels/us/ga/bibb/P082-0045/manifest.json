@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P082-0045",
+  "name": "1593 Coleman Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1344.0,
+    1553.0
+  ],
+  "address": "1593 Coleman Ave",
+  "module": "coleman_ave_1593",
+  "parcel_ids": [
+    "P082-0045"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
