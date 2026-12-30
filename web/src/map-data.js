@@ -80,7 +80,8 @@ export function mapParcels({ local = false } = {}) {
       buildings,
       boundary:
         (hasStreet || satellite) &&
-        (boundaries[id]?.match !== "extent-overlap" ||
+        ((!satellite?.coverage_verified &&
+          boundaries[id]?.match !== "extent-overlap") ||
           satellite?.covered_county_ids?.length)
           ? boundaries[id]
           : undefined,

@@ -178,14 +178,19 @@ def covered_county_ids(site, features):
     if not source.is_file():
         return []
     data = json.loads(source.read_text())
-    if data.get("match") != "extent-overlap" or not features:
+    if not features:
         return []
+    boundaries = data["features"] if data["type"] == "FeatureCollection" else [
+        {"geometry": data, "properties": {"parcel_no": site["id"].split("/")[-1]}}
+    ]
     coverage = sh.union_all([sh.geometry.shape(f["geometry"]) for f in features])
     to_m = Transformer.from_crs(4326, 3857, always_xy=True)
     coverage = sh.transform(coverage, to_m.transform, interleaved=False)
     covered = []
-    for feature in data["features"]:
+    for feature in boundaries:
         polygon = sh.transform(sh.geometry.shape(feature["geometry"]), to_m.transform, interleaved=False)
+        if not sh.is_valid(polygon):
+            polygon = sh.make_valid(polygon)
         if coverage.intersection(polygon).area > 1:
             covered.append(str(feature["properties"]["parcel_no"]).replace("-", ""))
     return sorted(set(covered))
@@ -197,6 +202,7 @@ def map_preview(site, path, xyz, colors, local=False):
     image["street"] = street
     image["street_features"] = len(features)
     image["covered_county_ids"] = covered_county_ids(site, features)
+    image["coverage_verified"] = True
     return image
 
 
@@ -312,6 +318,11 @@ def release_map_previews(first=None):
         if old.get("fingerprint") == fingerprint and all(
             (root / "public" / old[key].lstrip("/")).is_file() for key in ("image", "street")
         ):
+            if not old.get("coverage_verified"):
+                street = json.loads((root / "public" / old["street"].lstrip("/")).read_text())
+                old["covered_county_ids"] = covered_county_ids(site, street["features"])
+                old["coverage_verified"] = True
+                save_index()
             continue
         xyz, colors, _ = scene_geometry(path)
         image = map_preview(site, path, xyz, colors)

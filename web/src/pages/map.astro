@@ -288,7 +288,8 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
             feature.properties?.parcel_no ?? p.id,
           ).replaceAll("-", "");
           if (
-            p.boundary?.match === "extent-overlap" &&
+            (p.imagery?.coverage_verified ||
+              p.boundary?.match === "extent-overlap") &&
             !p.imagery?.covered_county_ids?.includes(parcelNo)
           )
             continue;
