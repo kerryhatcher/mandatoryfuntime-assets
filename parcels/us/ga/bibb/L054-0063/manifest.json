@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/L054-0063",
+  "name": "Porter House \u2014 231 Tucker Road, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -8710.0,
+    1517.0
+  ],
+  "address": "231 Tucker Road",
+  "module": "porter_house",
+  "parcel_ids": [
+    "L054-0063"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
