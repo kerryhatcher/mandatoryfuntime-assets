@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0156",
+  "name": "228 Spring Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -473.0,
+    -159.0
+  ],
+  "address": "228 Spring Street",
+  "module": "spring_st_228",
+  "parcel_ids": [
+    "Q074-0156"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
