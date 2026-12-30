@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0459",
+    "name": "552 D T Walton Sr Way, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -253.0,
+      447.0
+    ],
+    "address": "552 D T Walton Sr Way",
+    "module": "dt_walton_way_552",
+    "parcel_ids": [
+      "Q074-0459",
+      "Q074-0462",
+      "Q074-0464",
+      "Q074-0465"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63394287258878,
+    32.835237777940634,
+    -83.63257570120908,
+    32.83642149173163
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.13433837890625,
+        8.0,
+        0.21014404296875
+      ]
+    }
+  ]
+}
