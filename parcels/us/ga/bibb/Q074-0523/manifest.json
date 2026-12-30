@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0523",
+  "name": "974 High St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -645.0,
+    549.0
+  ],
+  "address": "974 High St",
+  "module": "high_st_974",
+  "parcel_ids": [
+    "Q074-0523"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
