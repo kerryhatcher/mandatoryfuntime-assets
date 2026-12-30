@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0239",
+    "name": "Awning Shop \u2014 325 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -28.0,
+      37.0
+    ],
+    "address": "325 Cotton Ave",
+    "module": "awning_shop",
+    "parcel_ids": [
+      "R073-0239"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62891540790544,
+    32.83754604897604,
+    -83.62858784827296,
+    32.83777953345019
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.1355724334716797,
+        -2.359999656677246,
+        -0.08376312255859375
+      ]
+    }
+  ]
+}
