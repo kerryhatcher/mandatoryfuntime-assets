@@ -44,14 +44,14 @@ Search by name, alias, address or ID. Link to a model with `/map/?parcel=us/ga/b
 
 GitHub Actions builds and tests the CDN and website on main and pull requests. A supported release tag also publishes the GitHub release and the tested website archive. Configure **one** production path.
 
-- Direct deployment uses a repository variable `CLOUDFLARE_ACCOUNT_ID` and an Actions secret `CLOUDFLARE_API_TOKEN` with Workers deployment and R2 edit permissions. Only the tagged publish job uses this secret. It runs the same deployment code as `just deploy`.
+- Direct deployment uses a repository variable `CLOUDFLARE_ACCOUNT_ID` and an Actions secret `CLOUDFLARE_API_TOKEN` with Workers deployment and R2 edit permissions. The tagged publish job runs the same deployment code as `just deploy`. This is the active production path. After rotating the credential, run `gh workflow run check-cloudflare.yml --ref main` to check Worker and bucket access without publishing. This read-only check also uses the secret.
 - With no token secret, Actions advances [deploy-assets](https://github.com/kerryhatcher/mandatoryfuntime-assets/tree/deploy-assets) using GitHub’s built-in job token. Connect the branch to Workers Builds as described below. Cloudflare holds the deployment credential.
 
 Both paths check the live catalog and map against the release. A disconnected deployment branch fails that check.
 
 The deployment branch contains just the deployment scripts, locked npm dependencies and a generated `web/production.json`. The marker pins the tag and the SHA-256 hashes of the release checksum list and site archive. Its absence on the initial branch leaves the live preview untouched. The branch is independent of main. Restrict write access to trusted release maintainers and the publishing workflow.
 
-### One-time connection
+### Optional Workers Builds connection
 
 Connect the existing `mandatoryfun-assets` Worker to `kerryhatcher/mandatoryfuntime-assets` under Settings → Builds in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). Grant the GitHub integration access to this repository only. Use these settings.
 
