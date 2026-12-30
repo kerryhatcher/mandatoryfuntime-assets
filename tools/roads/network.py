@@ -129,10 +129,12 @@ def write_section(source, dest, meta, raw):
     key = meta["module"]
     info, groups = meshes.read(raw / key)
     models = info["shared_models"]
-    if info["module"] != key or set(groups) != {key, *models}:
+    # A building cut can consume every surface triangle while leaving a
+    # street light visible. Require a nonempty scene and every named object.
+    if info["module"] != key or not groups or set(groups) - {key} != set(models):
         raise ValueError(f"Missing geometry for {key}")
     index, geometry = meshes.assemble(meta, groups, models)
-    meshes.write_pack(source, dest, index, geometry, "street-index.json")
+    meshes.write_pack(source, dest, index, geometry, "street-index.json", reuse=True)
 
 
 def section_files(pack):

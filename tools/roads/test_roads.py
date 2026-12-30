@@ -176,3 +176,69 @@ class SharedAssetTests(unittest.TestCase):
             scene.write_text('{"members":[{"asset":"../other"}]}')
             with self.assertRaisesRegex(ValueError, "Invalid street assets"):
                 network.section_files(pack)
+
+    def test_same_street_mesh_shares_a_file_but_keeps_placements_and_paint(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import trimesh
+
+        meshes = {}
+        nodes = [{"id": "scene"}]
+        for i, shade in enumerate((20, 20, 40)):
+            name = f"road-1-lamp-{i}"
+            shape = trimesh.creation.box()
+            shape.visual.vertex_colors = [shade, 10, 10, 255]
+            meshes[name] = shape
+            nodes.append(
+                dict(
+                    id=name,
+                    asset=name + ".glb",
+                    model="lighting/posts/simple",
+                    xyz_m=[0, 0, 10 * i],
+                )
+            )
+        index = dict(nodes=nodes, parcel=dict(id="test", origin_game_xz=[0, 0]))
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            export.meshes.write_pack(
+                dest, dest, index, meshes, "street-index.json", reuse=True
+            )
+            a, b, c = json.loads((dest / "scene.json").read_bytes())["members"]
+            self.assertEqual(a["asset"], b["asset"])
+            self.assertNotEqual(a["asset"], c["asset"])
+            self.assertNotEqual(a["node"], b["node"])
+            self.assertEqual(b["matrix"][2][3], 10)
+            self.assertEqual(len(list(dest.glob("*.glb"))), 2)
+            self.assertEqual(nodes[2]["asset"], a["asset"] + ".glb")
+
+    def test_clipped_section_keeps_visible_object_without_a_surface(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import network
+        import numpy as np
+
+        key = "road-osm-1596048304"
+        lamp = key + "-county-light-01"
+        meta = {
+            "module": key,
+            "origin_game_xz": [300, 268],
+            "id": "us/ga/bibb/roads/osm-1596048304",
+        }
+        info = {"module": key, "shared_models": {lamp: "lighting/posts/historic"}}
+        triangle = (
+            np.eye(3),
+            np.eye(3),
+            np.full((3, 4), 255, dtype="u1"),
+            np.array([[0, 1, 2]]),
+        )
+        with TemporaryDirectory() as tmp, patch.object(network.meshes, "read") as read:
+            pack = Path(tmp)
+            read.return_value = (info, {lamp: [triangle]})
+            network.write_section(pack, pack, meta, pack)
+            members = json.loads((pack / "scene.json").read_bytes())["members"]
+            self.assertEqual([m["node"] for m in members], [lamp])
+            for invalid in ({}, {key: [triangle]}, {"unexpected": [triangle]}):
+                read.return_value = (info, invalid)
+                with self.assertRaisesRegex(ValueError, "Missing geometry"):
+                    network.write_section(pack, pack, meta, pack)
