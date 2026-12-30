@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0237",
+  "name": "Willingham Hill Oneal Cottage \u2014 535 College St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -920.0,
+    522.0
+  ],
+  "address": "535 College St",
+  "module": "willingham_hill_oneal_cottage",
+  "parcel_ids": [
+    "Q073-0237"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
