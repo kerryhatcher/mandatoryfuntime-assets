@@ -465,13 +465,14 @@ mod tests {
         for (query, id, county) in [
             ("q0730257", "Q073-0248", true),
             ("Wesleyan slide", "Q073-0648", true),
-            ("1001 college", "Q073-0485", false),
+            ("1001 college", "Q073-0485", true),
+            ("Third Street Fountain", "site-third-street-fountain", false),
         ] {
             map.query = query.into();
             map.filter();
             let place = &map.places[map.selected.expect("unique match")];
             assert_eq!(place.short(), id);
-            assert_eq!(!place.rings.is_empty(), county);
+            assert_eq!(!place.rings.is_empty(), county, "{id}");
         }
         map.query = "unknown address not on the map".into();
         map.filter();
