@@ -7,7 +7,8 @@ import { mapParcels } from "./src/map-data.js";
 test("county boundaries load at the 100 m scale and leave the map when zoomed out", async () => {
   const parcels = mapParcels();
   const boundaries = parcels.filter((p) => p.boundary);
-  assert.ok(boundaries.length > 900);
+  assert.ok(boundaries.length > 0);
+  assert.ok(boundaries.every((p) => p.hasStreet || p.imagery));
   for (const parcel of boundaries) {
     const file = JSON.parse(readFileSync("dist" + parcel.boundary.url, "utf8"));
     assert.equal(file.type, "FeatureCollection");
@@ -45,9 +46,28 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     assert.equal(requests.length, 0);
     assert.equal(await paths.count(), 0);
 
-    for (let i = 0; i < 8 && (await scale.textContent()) !== "100 m"; i++) {
+    const station = parcels.find((p) => p.id === "us/ga/bibb/Q073-0613");
+    const target =
+      station?.hasStreet && station?.imagery
+        ? station
+        : boundaries.find(
+            (p) => p.hasStreet && p.imagery && p.boundary.match === "parcel-id",
+          );
+    assert.ok(target);
+    await page.goto("https://assets.mandatoryfun.org/map/?parcel=" + target.id);
+    await page.locator(".leaflet-cartography-pane path").first().waitFor();
+    await paths.first().waitFor();
+    assert.ok(requests.length > 0 && requests.length <= boundaries.length);
+    await page.getByLabel("County parcel boundaries").uncheck();
+    assert.equal(await paths.count(), 0);
+    await page.getByLabel("County parcel boundaries").check();
+    await paths.first().waitFor();
+    await page.getByLabel("Satellite (rendered)").check();
+    await page.locator(".leaflet-satellite-pane img").first().waitFor();
+    await paths.first().waitFor();
+    for (let i = 0; i < 12 && (await scale.textContent()) !== "100 m"; i++) {
       const previous = await scale.textContent();
-      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom out" }).click();
       await page.waitForFunction(
         (value) =>
           document.querySelector(".leaflet-control-scale-line").textContent !==
@@ -57,7 +77,6 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     }
     assert.equal(await scale.textContent(), "100 m");
     await paths.first().waitFor();
-    assert.ok(requests.length > 0 && requests.length < boundaries.length);
     await page.getByRole("button", { name: "Zoom out" }).click();
     await paths.first().waitFor({ state: "detached" });
     assert.equal(await paths.count(), 0);

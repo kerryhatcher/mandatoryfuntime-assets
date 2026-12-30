@@ -29,7 +29,9 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       <button id="reset">Reset map</button>
     </div>
     <div class="map-key">
-      <span class="boundary">County GIS boundary ({boundaries})</span>
+      <span class="boundary">
+        County GIS boundaries ({boundaries} modeled parcels)
+      </span>
       <span role="status"></span>
     </div>
     <div id="map" data-layers={JSON.stringify(parcels)}></div>
@@ -63,32 +65,85 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
   map.getPane("cartography")!.style.zIndex = "340";
   map.getPane("cartography")!.style.pointerEvents = "none";
   const mapStyle = {
+    ground: { color: "#d0d2c7", fillColor: "#e8ebdf", weight: 0.5 },
     path: { color: "#c6c1b4", fillColor: "#fffdf8", weight: 0.7 },
     water: { color: "#88b6d0", fillColor: "#a5d2e7", weight: 0.7 },
     vegetation: { color: "#b0c9a0", fillColor: "#c0d8ae", weight: 0.5 },
     building: { color: "#b7ada0", fillColor: "#d8d0c6", weight: 1 },
   };
-  const vector = (data, style) =>
-    L.geoJSON(data, {
-      pane: "cartography",
-      interactive: false,
-      style: { ...style, fillOpacity: 1 },
-    }).addTo(streetMode);
-  for (const site of parcels) {
-    if (site.streets) {
-      for (const kind of ["path", "water", "vegetation", "building"]) {
-        vector(
-          {
-            type: "FeatureCollection",
-            features: site.streets.features.filter(
-              (f) => f.properties.kind === kind,
-            ),
-          },
-          mapStyle[kind],
-        );
+
+  const streetCache = new Map<string, Promise<L.LayerGroup>>();
+  const streetLayers = new Map<string, L.LayerGroup>();
+  let streetSession = 0;
+  function streetData(site: Parcel) {
+    if (!streetCache.has(site.id)) {
+      const request = (async () => {
+        const group = L.layerGroup();
+        const vector = (data, style) =>
+          L.geoJSON(data, {
+            pane: "cartography",
+            interactive: false,
+            style: { ...style, fillOpacity: 1 },
+          }).addTo(group);
+        if (site.streets) {
+          const response = await fetch(site.streets);
+          if (!response.ok) throw Error(response.statusText);
+          const data = await response.json();
+          for (const kind of [
+            "ground",
+            "path",
+            "water",
+            "vegetation",
+            "building",
+          ]) {
+            vector(
+              {
+                type: "FeatureCollection",
+                features: data.features.filter(
+                  (f) => f.properties.kind === kind,
+                ),
+              },
+              mapStyle[kind],
+            );
+          }
+        }
+        if (site.buildings) vector(site.buildings, mapStyle.building);
+        return group;
+      })().catch((error) => {
+        streetCache.delete(site.id);
+        throw error;
+      });
+      streetCache.set(site.id, request);
+    }
+    return streetCache.get(site.id)!;
+  }
+  async function updateStreet() {
+    const ticket = ++streetSession;
+    if (!map.hasLayer(streetMode)) return;
+    const view = map.getBounds();
+    const visible = parcels.filter(
+      (p) =>
+        p.hasStreet &&
+        view.intersects(parcelBounds(p.bounds)) &&
+        map.getZoom() >= 14,
+    );
+    const ids = new Set(visible.map((p) => p.id));
+    for (const [id, item] of streetLayers) {
+      if (!ids.has(id)) {
+        streetMode.removeLayer(item);
+        streetLayers.delete(id);
       }
     }
-    if (site.buildings) vector(site.buildings, mapStyle.building);
+    const missing = visible.filter((p) => !streetLayers.has(p.id));
+    const results = await Promise.allSettled(missing.map(streetData));
+    if (ticket !== streetSession || !map.hasLayer(streetMode)) return;
+    results.forEach((result, i) => {
+      if (result.status === "fulfilled") {
+        const id = missing[i].id;
+        streetLayers.set(id, result.value);
+        streetMode.addLayer(result.value);
+      }
+    });
   }
   const satellite = L.layerGroup();
   map.createPane("satellite");
@@ -124,22 +179,24 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     history.replaceState(null, "", url);
     visibleRenders();
   }
+  const boundaryGroup = L.layerGroup();
+  if (params.get("boundaries") !== "off") boundaryGroup.addTo(map);
   L.control
     .layers(
       {
         "Street map": streetMode,
         "Satellite (rendered)": satellite,
       },
-      {},
+      { "County parcel boundaries": boundaryGroup },
       { collapsed: false },
     )
     .addTo(map);
   (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
   map.on("baselayerchange", updateMode);
+  map.on("baselayerchange moveend", () => void updateStreet());
   map.on("moveend", visibleRenders);
   satellite.on("remove", () => satellite.clearLayers());
   const group = L.layerGroup().addTo(map);
-  const boundaryGroup = L.layerGroup().addTo(map);
   map.createPane("parcel-boundaries");
   map.getPane("parcel-boundaries")!.style.zIndex = "390";
   let boundaryCandidates: Parcel[] = [];
@@ -190,11 +247,26 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       return;
     }
     group.addTo(map);
+    if (!map.hasLayer(boundaryGroup)) {
+      boundaryGroup.clearLayers();
+      boundaryKey = "";
+      if (
+        openSingle &&
+        boundaryCandidates.length === 1 &&
+        !params.has("embed")
+      ) {
+        const p = boundaryCandidates[0];
+        map.openPopup(popup(p), parcelBounds(p.bounds).getCenter());
+      }
+      return;
+    }
     const viewport = map.getBounds();
     const candidates = boundaryCandidates
       .filter(
         (p) =>
-          p.boundary && viewport.intersects(parcelBounds(p.boundary.bounds)),
+          p.boundary &&
+          (renderedMode() ? p.imagery : p.hasStreet) &&
+          viewport.intersects(parcelBounds(p.boundary.bounds)),
       )
       .sort(
         (a, b) =>
@@ -215,6 +287,11 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           const parcelNo = String(
             feature.properties?.parcel_no ?? p.id,
           ).replaceAll("-", "");
+          if (
+            p.boundary?.match === "extent-overlap" &&
+            !p.imagery?.covered_county_ids?.includes(parcelNo)
+          )
+            continue;
           const identifier = parcelNo + ":" + JSON.stringify(feature.geometry);
           if (drawn.has(identifier)) continue;
           drawn.add(identifier);
@@ -247,6 +324,14 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
   }
   map.on("moveend", () => void showGeometry());
   map.on("baselayerchange", () => {
+    boundaryKey = "";
+    void showGeometry();
+  });
+  map.on("overlayadd overlayremove", (event) => {
+    if (event.layer !== boundaryGroup) return;
+    if (map.hasLayer(boundaryGroup)) params.delete("boundaries");
+    else params.set("boundaries", "off");
+    history.replaceState(null, "", url);
     boundaryKey = "";
     void showGeometry();
   });
@@ -356,6 +441,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     for (const p of visible) bounds.extend(parcelBounds(p.bounds));
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
     updateMode();
+    void updateStreet();
     if (key === "parcel") {
       status.textContent =
         visible.length + (visible.length === 1 ? " parcel" : " parcels");

@@ -10,11 +10,13 @@ export function mapParcels({ local = false } = {}) {
   const imagery = JSON.parse(
     readFileSync("public/satellite/index.json", "utf8"),
   );
-  if (local && existsSync("public/satellite/local-index.json"))
-    Object.assign(
-      imagery,
-      JSON.parse(readFileSync("public/satellite/local-index.json", "utf8")),
+  if (local && existsSync("public/satellite/local-index.json")) {
+    const localImagery = JSON.parse(
+      readFileSync("public/satellite/local-index.json", "utf8"),
     );
+    for (const [id, value] of Object.entries(localImagery))
+      if (!imagery[id]) imagery[id] = value;
+  }
   const layers = new Map();
   for (const asset of items) {
     if (asset.format !== "geojson") continue;
@@ -48,6 +50,23 @@ export function mapParcels({ local = false } = {}) {
       file && JSON.parse(readFileSync("release/" + file, "utf8"));
     const footprints = readLayer(overlays.footprints);
     const modeledBuildings = readLayer(overlays["modeled-buildings"]);
+    const image = imagery[id];
+    const satellite =
+      image && existsSync("public" + image.image) ? image : undefined;
+    const streets =
+      satellite?.street && existsSync("public" + satellite.street)
+        ? satellite.street
+        : undefined;
+    const buildings = footprints?.features.length
+      ? footprints
+      : modeledBuildings;
+    const hasStreet = Boolean(
+      buildings?.features.length ||
+      (streets &&
+        (satellite.street_features ??
+          JSON.parse(readFileSync("public" + streets, "utf8")).features
+            .length)),
+    );
     return {
       id,
       title,
@@ -55,12 +74,16 @@ export function mapParcels({ local = false } = {}) {
       aliases,
       bounds,
       overlays,
-      imagery: imagery[id],
-      streets: imagery[id]?.street
-        ? JSON.parse(readFileSync("public" + imagery[id].street, "utf8"))
-        : undefined,
-      buildings: footprints?.features.length ? footprints : modeledBuildings,
-      boundary: boundaries[id],
+      imagery: satellite,
+      streets,
+      hasStreet,
+      buildings,
+      boundary:
+        (hasStreet || satellite) &&
+        (boundaries[id]?.match !== "extent-overlap" ||
+          satellite?.covered_county_ids?.length)
+          ? boundaries[id]
+          : undefined,
       href: scene ?? href,
       preview: !!scene,
     };

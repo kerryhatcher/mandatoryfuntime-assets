@@ -110,7 +110,8 @@ def render(xyz, colors, width, height):
 
 def projection(site, local=False):
     """Return a function mapping scene X/Z coordinates to WGS84."""
-    if local:
+    placement_path = release / (site["file_prefix"] + "placement.json")
+    if local or not placement_path.exists():
         ox, oz = site["origin_game_xz"]
         east = 111320 * math.cos(math.radians(32.8372))
         def project(x, z):
@@ -120,7 +121,7 @@ def projection(site, local=False):
                 32.83779450 + (-a * 0.58053824 + b * 0.81423298) / 110900,
             )
         return project
-    placement = json.loads((release / (site["file_prefix"] + "placement.json")).read_text())
+    placement = json.loads(placement_path.read_text())
     a, b, c, d, e, f = placement["scene_xz_to_epsg2240"]
     to_wgs = Transformer.from_crs(2240, 4326, always_xy=True)
     return lambda x, z: to_wgs.transform(a*x+b*z+c, d*x+e*z+f)
@@ -132,8 +133,10 @@ def street_geometry(site, path, local=False):
     project = projection(site, local)
     features = []
     for matrix, mesh, name in geometry(path, np.eye(4), local=local):
-        if local and name == "exterior":
+        if name == "exterior":
             kind = "building"
+        elif name == "grounds":
+            kind = "ground"
         elif any(word in name for word in ("paths", "pavement", "stairs", "drive", "parking", "crossing")):
             kind = "path"
         elif any(word in name for word in ("pool", "stream", "fountain", "waterfall")):
@@ -162,7 +165,35 @@ def street_geometry(site, path, local=False):
         })
     filename = prefix + "street.geojson"
     (satellite_dir / filename).write_text(json.dumps({"type": "FeatureCollection", "features": features}))
-    return "/satellite/" + filename
+    return "/satellite/" + filename, features
+
+
+def covered_county_ids(site, features):
+    """Identify spatially associated county polygons touched by actual model surfaces."""
+    source = root.parent / "parcels" / site["id"] / "parcel.geojson"
+    if not source.is_file():
+        return []
+    data = json.loads(source.read_text())
+    if data.get("match") != "extent-overlap" or not features:
+        return []
+    coverage = sh.union_all([sh.geometry.shape(f["geometry"]) for f in features])
+    to_m = Transformer.from_crs(4326, 3857, always_xy=True)
+    coverage = sh.transform(coverage, to_m.transform, interleaved=False)
+    covered = []
+    for feature in data["features"]:
+        polygon = sh.transform(sh.geometry.shape(feature["geometry"]), to_m.transform, interleaved=False)
+        if coverage.intersection(polygon).area > 1:
+            covered.append(str(feature["properties"]["parcel_no"]).replace("-", ""))
+    return sorted(set(covered))
+
+
+def map_preview(site, path, xyz, colors, local=False):
+    image = satellite(site, xyz, colors, local=local)
+    street, features = street_geometry(site, path, local=local)
+    image["street"] = street
+    image["street_features"] = len(features)
+    image["covered_county_ids"] = covered_county_ids(site, features)
+    return image
 
 
 def satellite(site, xyz, colors, local=False):
@@ -202,13 +233,12 @@ def release_previews():
     for path in (
         sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
         + sorted(release.glob("*scene.json"))
-        + [release / "intersection.json"]
+        + ([release / "intersection.json"] if (release / "intersection.json").exists() else [])
     ):
         xyz, colors, bounds = scene_geometry(path)
         if path.name in scene_sites:
             site = scene_sites[path.name]
-            satellites[site["id"]] = satellite(site, xyz, colors)
-            satellites[site["id"]]["street"] = street_geometry(site, path)
+            satellites[site["id"]] = map_preview(site, path, xyz, colors)
         sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
         xyz = xyz @ camera
         xyz -= (xyz.max(0) + xyz.min(0)) / 2
@@ -235,22 +265,68 @@ def local_previews(directory):
             continue
         site = {**manifest, "file_prefix": "local-" + scene.parent.name + "-"}
         xyz, colors, _ = scene_geometry(scene, local=True)
-        local_index[ident] = satellite(site, xyz, colors, local=True)
+        local_index[ident] = map_preview(site, scene, xyz, colors, local=True)
         expected = json.loads((scene.parent / "parcel-index.json").read_text())["bounds"]
         (south, west), (north, east) = local_index[ident]["bounds"]
         if not (expected[0] < east and west < expected[2]
                 and expected[1] < north and south < expected[3]):
             raise ValueError(f"Local render does not intersect parcel extent: {ident}")
-        local_index[ident]["street"] = street_geometry(site, scene, local=True)
         print("Rendered", ident, flush=True)
     (satellite_dir / "local-index.json").write_text(json.dumps(local_index))
+
+
+def release_map_previews(first=None):
+    """Generate all map assets from the staged release, without rebuilding thumbnails."""
+    import hashlib
+
+    index_path = satellite_dir / "index.json"
+    index = json.loads(index_path.read_text()) if index_path.exists() else {}
+    scene_sites = [site for site in sites.values() if "scene" in site["assets"]]
+    scene_sites.sort(key=lambda site: (site["id"] != first, site["id"]))
+    index = {ident: entry for ident, entry in index.items() if ident in sites}
+
+    def save_index():
+        temporary = index_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(index))
+        temporary.replace(index_path)
+
+    for site in scene_sites:
+        ident = site["id"]
+        asset = site["assets"]["scene"]
+        path = release / asset["url"].split("/")[-1]
+        # Include dependency hashes: a scene manifest may stay the same when a mesh changes.
+        dependencies = [
+            sites[d["parcel"]]["assets"][d["asset"]]["sha256"]
+            for d in asset.get("dependencies", [])
+        ]
+        source = root.parent / "parcels" / ident / "parcel.geojson"
+        boundary_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else ""
+        fingerprint = hashlib.sha256(json.dumps(
+            ["map-v2", asset["sha256"], dependencies, boundary_hash]
+        ).encode()).hexdigest()
+        old = index.get(ident, {})
+        if old.get("fingerprint") == fingerprint and all(
+            (root / "public" / old[key].lstrip("/")).is_file() for key in ("image", "street")
+        ):
+            continue
+        xyz, colors, _ = scene_geometry(path)
+        image = map_preview(site, path, xyz, colors)
+        image["fingerprint"] = fingerprint
+        index[ident] = image
+        save_index()
+        print("Rendered", ident, flush=True)
+    save_index()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local-dir", type=Path, help="render additional already-exported parcel scenes for dev")
+    parser.add_argument("--map-only", action="store_true", help="render map imagery for the complete staged release")
+    parser.add_argument("--first", help="render this parcel ID first in map-only mode")
     args = parser.parse_args()
     if args.local_dir:
         local_previews(args.local_dir)
+    elif args.map_only:
+        release_map_previews(args.first)
     else:
         release_previews()

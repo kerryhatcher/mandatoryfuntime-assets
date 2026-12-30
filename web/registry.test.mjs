@@ -146,7 +146,6 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.waitForFunction(() => [...document.querySelectorAll(".leaflet-satellite-pane img")].every(image => image.complete && image.naturalWidth > 0));
     await page.getByLabel("Street map").check();
     assert.equal(await page.locator(".leaflet-satellite-pane img").count(), 0);
-    await page.locator(".leaflet-cartography-pane path").first().waitFor();
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
     assert.equal(await status.textContent(), "1 parcel");
