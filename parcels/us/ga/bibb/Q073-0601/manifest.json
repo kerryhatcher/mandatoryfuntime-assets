@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0601",
+  "name": "372 College St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -953.0,
+    167.0
+  ],
+  "address": "372 College St",
+  "module": "college_st_372",
+  "parcel_ids": [
+    "Q073-0601"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
