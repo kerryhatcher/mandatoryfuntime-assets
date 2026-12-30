@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-village-green-park",
+    "name": "Village Green Park \u2014 Village Green Park, 2785 Village Green Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2831.0,
+      9536.0
+    ],
+    "address": "Village Green Park, 2785 Village Green Drive",
+    "module": "village_green_park",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.71307086411983,
+    32.78167115459083,
+    -83.71115744935818,
+    32.78351787458482
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        9.63330078125,
+        -2.6224496364593506,
+        67.009765625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.14990234375,
+        -1.830527901649475,
+        -5.75
+      ]
+    }
+  ]
+}
