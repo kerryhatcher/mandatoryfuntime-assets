@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q081-0051",
+    "name": "862-864 Spring St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -465.0,
+      917.0
+    ],
+    "address": "862-864 Spring St",
+    "module": "spring_st_862_864",
+    "parcel_ids": [
+      "Q081-0051"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63831902379552,
+    32.8332579809607,
+    -83.63771583491416,
+    32.833723683842365
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        16.103118896484375,
+        26.977602005004883,
+        -2.922119140625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.07391357421875,
+        26.361478805541992,
+        -0.23577880859375
+      ]
+    }
+  ]
+}
