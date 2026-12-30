@@ -535,6 +535,7 @@ recipes! {
     college_st_607 => "../../../../../parcels/us/ga/bibb/Q073-0331/geometry/mod.rs",
     college_st_626 => "../../../../../parcels/us/ga/bibb/Q073-0295/geometry/mod.rs",
     college_st_633 => "../../../../../parcels/us/ga/bibb/Q073-0329/geometry/mod.rs",
+    college_st_638 => "../../../../../parcels/us/ga/bibb/Q073-0296/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
