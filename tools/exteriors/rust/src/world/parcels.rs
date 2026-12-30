@@ -802,5 +802,6 @@ recipes! {
     orange_st_218 => "../../../../../parcels/us/ga/bibb/Q072-0192/geometry/mod.rs",
     spring_st_178 => "../../../../../parcels/us/ga/bibb/Q074-0100/geometry/mod.rs",
     spring_st_183 => "../../../../../parcels/us/ga/bibb/Q074-0086/geometry/mod.rs",
+    spring_st_194 => "../../../../../parcels/us/ga/bibb/Q074-0101/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
