@@ -11,6 +11,7 @@ macro_rules! recipes {
 recipes! {
     christ_episcopal_church => "../../../../../parcels/us/ga/bibb/site-christ-episcopal-church/geometry/mod.rs",
     macon_railway_substation => "../../../../../parcels/us/ga/bibb/site-macon-railway-substation/geometry/mod.rs",
+    sidney_lanier_cottage => "../../../../../parcels/us/ga/bibb/Q074-0516/geometry/mod.rs",
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
