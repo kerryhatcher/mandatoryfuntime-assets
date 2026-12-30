@@ -7,6 +7,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import moderngl as gl
 import numpy as np
@@ -46,7 +47,47 @@ release = root / "release"
 sites = json.loads((release / "catalog.json").read_text())["parcels"]
 
 
-def geometry(path, transform, name=None, local=False):
+# Road and junction packages use the same game coordinate system as parcels.
+# Read the staged download archives so both map modes reflect the release.
+def map_sources():
+    sources = {
+        ident: (site, release / site["assets"]["scene"]["url"].split("/")[-1], False,
+                scene_fingerprint(site))
+        for ident, site in sites.items() if "scene" in site["assets"]
+    }
+    entries = {}
+    for index in sorted(release.glob("roads-*.json")):
+        catalog = json.loads(index.read_text())
+        if catalog.get("schema") != "mft-streets/1":
+            continue
+        for entry in catalog["assets"]:
+            if entry["id"] in entries and entries[entry["id"]] != entry:
+                raise ValueError(f"Conflicting street packages: {entry['id']}")
+            entries[entry["id"]] = entry
+    cache = root.parent / "target/map-street-packs"
+    for entry in entries.values():
+        ident = entry["id"]
+        archive = release / entry["file"]
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"Invalid street archive: {archive}")
+        key = ident.split("/")[-1]
+        directory = cache / archive.stem / entry["sha256"]
+        scene = directory / "scene.json"
+        names = ("manifest.json", "scene.json", archive.stem + ".glb")
+        if not all((directory / name).is_file() for name in names):
+            directory.mkdir(parents=True, exist_ok=True)
+            with ZipFile(archive) as pack:
+                for name in names:
+                    (directory / name).write_bytes(pack.read(f"{key}/{name}"))
+        site = json.loads((directory / "manifest.json").read_text())
+        if site["id"] != ident or site["kind"] not in ("road", "intersection"):
+            raise ValueError(f"Invalid street manifest: {ident}")
+        site.update(file_prefix=archive.stem + "-", download=entry["file"])
+        sources[ident] = (site, scene, True, entry["sha256"])
+    return sources
+
+
+def geometry(path, transform, name=None, local=False, skip_names=()):
     if path.suffix == ".glb":
         model = trimesh.load_scene(path, process=False)
         for node in model.graph.nodes_geometry:
@@ -55,12 +96,14 @@ def geometry(path, transform, name=None, local=False):
         return
     group = json.loads(path.read_text())
     for member in group["members"]:
+        if member["node"] in skip_names:
+            continue
         if local:
             member_path = path.parent / (member["asset"] + ".glb")
         else:
             asset = sites[member["parcel"]]["assets"][member["asset"]]
             member_path = release / asset["url"].split("/")[-1]
-        yield from geometry(member_path, transform @ member["matrix"], member["node"], local)
+        yield from geometry(member_path, transform @ member["matrix"], member["node"], local, skip_names)
 
 
 def scene_geometry(path, local=False):
@@ -127,24 +170,30 @@ def projection(site, local=False):
     return lambda x, z: to_wgs.transform(a*x+b*z+c, d*x+e*z+f)
 
 
-def street_geometry(site, path, local=False):
+def street_geometry(site, path, local=False, existing=()):
     """Extract mapped surfaces from the exported scene, preserving actual outlines."""
     prefix = site["file_prefix"]
     project = projection(site, local)
-    features = []
-    for matrix, mesh, name in geometry(path, np.eye(4), local=local):
-        if name == "exterior":
+    features = list(existing)
+    skip_names = {feature["properties"]["asset_id"] for feature in existing}
+    if existing:
+        # Keep already projected parcel surfaces when upgrading a cached map.
+        skip_names.update(("exterior", "grounds"))
+    for matrix, mesh, name in geometry(path, np.eye(4), local=local, skip_names=skip_names):
+        if site.get("kind") in ("road", "intersection"):
+            kind = "road"
+        elif name == "exterior":
             kind = "building"
-        elif name == "grounds":
+        elif name in ("grounds", "terrain"):
             kind = "ground"
-        elif any(word in name for word in ("paths", "pavement", "stairs", "drive", "parking", "crossing")):
+        elif any(word in name for word in ("paths", "pavement", "stairs", "steps", "drive", "parking", "crossing")):
             kind = "path"
         elif any(word in name for word in ("pool", "stream", "fountain", "waterfall")):
             kind = "water"
-        elif any(word in name for word in ("tree", "palm", "sapling", "shrub", "hedge", "planting-bed")):
+        elif any(word in name for word in ("tree", "palm", "sapling", "shrub", "hedge", "planting-bed", "lilies")):
             kind = "vegetation"
         else:
-            continue
+            kind = "object"
         vertices = trimesh.transform_points(mesh.vertices, matrix)
         triangles = vertices[mesh.faces][:, :, [0, 2]]
         polygons = sh.polygons(triangles)
@@ -213,6 +262,9 @@ def map_preview(site, path, xyz, colors, local=False):
     image["covered_county_ids"] = covered_county_ids(site, features)
     image["coverage_verified"] = True
     image["geo_transform"] = geo_transform(site, local)
+    image["vector_version"] = 2
+    if site.get("kind") in ("road", "intersection"):
+        image.update(kind=site["kind"], title=site["name"], download=site["download"])
     return image
 
 
@@ -273,6 +325,7 @@ def release_previews():
         render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
     (out / "sizes.json").write_text(json.dumps(sizes))
     (satellite_dir / "index.json").write_text(json.dumps(satellites))
+    release_map_previews()
 
 
 def local_previews(directory):
@@ -317,24 +370,31 @@ def release_map_previews(first=None):
     """Generate all map assets from the staged release, without rebuilding thumbnails."""
     index_path = satellite_dir / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {}
-    scene_sites = [site for site in sites.values() if "scene" in site["assets"]]
-    scene_sites.sort(key=lambda site: (site["id"] != first, site["id"]))
-    index = {ident: entry for ident, entry in index.items() if ident in sites}
+    sources = map_sources()
+    index = {ident: entry for ident, entry in index.items() if ident in sources}
 
     def save_index():
         temporary = index_path.with_suffix(".tmp")
         temporary.write_text(json.dumps(index))
         temporary.replace(index_path)
 
-    for site in scene_sites:
-        ident = site["id"]
-        asset = site["assets"]["scene"]
-        path = release / asset["url"].split("/")[-1]
-        fingerprint = scene_fingerprint(site)
+    for ident in sorted(sources, key=lambda ident: (ident != first, not sources[ident][2], ident)):
+        site, path, local, fingerprint = sources[ident]
         old = index.get(ident, {})
         if old.get("fingerprint") == fingerprint and all(
             (root / "public" / old[key].lstrip("/")).is_file() for key in ("image", "street")
         ):
+            if old.get("vector_version") != 2:
+                existing = json.loads((root / "public" / old["street"].lstrip("/")).read_text())["features"]
+                old["street"], features = street_geometry(site, path, local=local, existing=existing)
+                old["street_features"] = len(features)
+                if len(features) != len(existing) or not old.get("coverage_verified"):
+                    old["covered_county_ids"] = covered_county_ids(site, features)
+                old["vector_version"] = 2
+                old["coverage_verified"] = True
+                if local:
+                    old.update(kind=site["kind"], title=site["name"], download=site["download"])
+                save_index()
             if not old.get("coverage_verified"):
                 street = json.loads((root / "public" / old["street"].lstrip("/")).read_text())
                 old["covered_county_ids"] = covered_county_ids(site, street["features"])
@@ -344,8 +404,8 @@ def release_map_previews(first=None):
                 old["geo_transform"] = geo_transform(site)
                 save_index()
             continue
-        xyz, colors, _ = scene_geometry(path)
-        image = map_preview(site, path, xyz, colors)
+        xyz, colors, _ = scene_geometry(path, local=local)
+        image = map_preview(site, path, xyz, colors, local=local)
         image["fingerprint"] = fingerprint
         index[ident] = image
         save_index()

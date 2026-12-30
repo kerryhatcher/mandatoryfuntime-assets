@@ -24,7 +24,7 @@ def sha(path):
 
 
 def valid_map_key(name):
-    if re.fullmatch(r"map/(?:boundaries|streets)/(?:[A-Za-z0-9_-]+/){3}[A-Za-z0-9_-]+\.geojson|satellite/tilejson\.json", name):
+    if re.fullmatch(r"map/(?:boundaries|streets)/(?:[A-Za-z0-9_-]+/){3}(?:(?:roads|intersections)/)?[A-Za-z0-9_-]+\.geojson|satellite/tilejson\.json", name):
         return True
     match = re.fullmatch(r"satellite/([0-9]{1,2})/([0-9]+)/([0-9]+)\.png", name)
     if not match:

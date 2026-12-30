@@ -73,7 +73,8 @@ def encode_parent(root, z, x, y, children):
 
 
 class Renderer:
-    def __init__(self):
+    def __init__(self, sources):
+        self.sources = sources
         self.ctx = thumbs.ctx
         self.ctx.enable(gl.DEPTH_TEST)
         self.program = self.ctx.program(
@@ -108,10 +109,9 @@ void main(){pixel=vec4(pow(max(color,vec3(0.)),vec3(.4545)),1.);}
             entry = self.cache.pop(ident)
             self.cache[ident] = entry
             return entry[0]
-        site = thumbs.sites[ident]
-        scene = thumbs.release / site["assets"]["scene"]["url"].split("/")[-1]
-        xyz, colors, _ = thumbs.scene_geometry(scene)
-        lon, lat = thumbs.projection(site)(xyz[:, 0], xyz[:, 2])
+        site, scene, local, _ = self.sources[ident]
+        xyz, colors, _ = thumbs.scene_geometry(scene, local=local)
+        lon, lat = thumbs.projection(site, local=local)(xyz[:, 0], xyz[:, 2])
         east, north = self.project.transform(lon, lat)
         vertices = np.column_stack((east - self.anchor[0], north - self.anchor[1], xyz[:, 1], colors)).astype("f4")
         buffer = self.ctx.buffer(vertices)
@@ -165,8 +165,8 @@ def atomic_json(path, value):
 def build(root=ROOT):
     root.mkdir(parents=True, exist_ok=True)
     imagery = json.loads((thumbs.satellite_dir / "index.json").read_text())
-    expected = {ident for ident, site in thumbs.sites.items() if "scene" in site["assets"]}
-    if set(imagery) != expected:
+    sources = thumbs.map_sources()
+    if set(imagery) != set(sources):
         raise ValueError("Render the complete staged scene catalog first")
     block_sites = defaultdict(list)
     areas = {}
@@ -185,7 +185,7 @@ def build(root=ROOT):
     old = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     blocks = {}
     pending = deque()
-    renderer = Renderer()
+    renderer = Renderer(sources)
     print(f"Rendering {len(block_sites)} blocks at native zoom {NATIVE_ZOOM}", flush=True)
 
     def harvest():
