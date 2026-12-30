@@ -19,6 +19,7 @@ recipes! {
     mercer_tennis_center => "../../../../../parcels/us/ga/bibb/site-mercer-tennis-center/geometry/mod.rs",
     mercer_university_center => "../../../../../parcels/us/ga/bibb/site-mercer-university-center/geometry/mod.rs",
     mercer_practice_fields => "../../../../../parcels/us/ga/bibb/site-mercer-practice-fields/geometry/mod.rs",
+    amerson_playground => "../../../../../parcels/us/ga/bibb/site-amerson-playground/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",

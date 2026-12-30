@@ -53,6 +53,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
     let natural = parcels::mercer_tennis_center::level(p, natural);
     let natural = parcels::mercer_university_center::level(p, natural);
     let natural = parcels::mercer_practice_fields::level(p, natural);
+    let natural = parcels::amerson_playground::level(p, natural);
     let natural = trackbeds::level(p, natural);
     let natural = roadbeds::level(p, natural);
     let natural = parcels::ellamae_league_house::level(p, natural);
