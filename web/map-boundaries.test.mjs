@@ -115,15 +115,16 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
       await page.locator(".leaflet-model-outlines-pane path").count(),
       0,
     );
+    await page.locator(".leaflet-popup-close-button").click();
+    const mapBox = await page.locator("#map").boundingBox();
+    assert.ok(mapBox);
+    await page.mouse.move(
+      mapBox.x + mapBox.width / 2,
+      mapBox.y + mapBox.height / 2,
+    );
     for (let i = 0; i < 8; i++) {
-      if (
-        (await page
-          .getByRole("button", { name: "Zoom in" })
-          .getAttribute("aria-disabled")) === "true"
-      )
-        break;
-      await page.getByRole("button", { name: "Zoom in" }).click();
-      await page.waitForTimeout(250);
+      await page.mouse.wheel(0, -100);
+      await page.waitForTimeout(300);
     }
     await page
       .locator('.leaflet-satellite-pane img[src*="/23/"]')
