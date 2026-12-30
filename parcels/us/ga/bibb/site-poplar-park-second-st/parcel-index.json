@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-poplar-park-second-st",
+    "name": "Poplar Park Second St \u2014 Poplar Street median, 2nd to 3rd Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      102.0,
+      326.0
+    ],
+    "address": "Poplar Street median, 2nd to 3rd Street",
+    "module": "poplar_park_second_st",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6300704401649,
+    32.83441895438147,
+    -83.62875698653357,
+    32.835297827112434
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.26491546630859375,
+        -3.1585001945495605,
+        0.0999755859375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        61.04998779296875,
+        -3.1100001335144043,
+        5.79998779296875
+      ]
+    }
+  ]
+}
