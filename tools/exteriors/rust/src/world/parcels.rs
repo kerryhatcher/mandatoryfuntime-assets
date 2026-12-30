@@ -919,5 +919,6 @@ recipes! {
     oglethorpe_st_715 => "../../../../../parcels/us/ga/bibb/Q082-0221/geometry/mod.rs",
     pio_nono_ave_525 => "../../../../../parcels/us/ga/bibb/O074-0023/geometry/mod.rs",
     ridge_ave_3769 => "../../../../../parcels/us/ga/bibb/N062-0077/geometry/mod.rs",
+    cherry_st_300 => "../../../../../parcels/us/ga/bibb/R073-0426/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
