@@ -1,0 +1,18 @@
+{
+  "id": "us/ga/bibb/RS10-0008",
+  "name": "Cherokee Brick Mine \u2014 Tuft Springs Road, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    3388.0,
+    4100.0
+  ],
+  "address": "Tuft Springs Road",
+  "module": "cherokee_brick_mine",
+  "parcel_ids": [
+    "RS10-0008",
+    "RS10-0007"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
