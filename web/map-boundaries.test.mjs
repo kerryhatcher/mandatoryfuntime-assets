@@ -23,9 +23,7 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     assert.ok(file.features.length);
   }
 
-  const prefix = readdirSync("release").find((name) =>
-    /^satellite-[a-f0-9]{20}$/.test(name),
-  );
+  const prefix = readdirSync("release").find((name) => name === "satellite");
   assert.ok(prefix);
   const tilejson = JSON.parse(
     readFileSync("release/" + prefix + "/tilejson.json", "utf8"),
@@ -54,7 +52,7 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
         assert.ok(url.href.startsWith(catalog.base), url.href);
         if (boundaryUrls.has(url.href)) requests.push(url.href);
         if (
-          url.pathname.includes("/satellite-") &&
+          url.pathname.includes("/satellite/") &&
           url.pathname.endsWith(".png")
         )
           tileRequests.push(url.href);
@@ -100,11 +98,11 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await paths.first().waitFor();
     await page.getByLabel("Satellite (rendered)").check();
     const tiles = page.locator(
-      '.leaflet-satellite-pane img[src*="/satellite-"]',
+      '.leaflet-satellite-pane img[src*="/satellite/"]',
     );
     await tiles.first().waitFor();
     await paths.first().waitFor();
-    const firstLevel = tileRequests[0].match(/satellite-[^/]+\/(\d+)\//)[1];
+    const firstLevel = tileRequests[0].match(/satellite\/(\d+)\//)[1];
     await page.getByLabel("Model outlines").check();
     await page
       .locator(".leaflet-model-outlines-pane svg path")

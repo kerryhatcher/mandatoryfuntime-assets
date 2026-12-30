@@ -47,15 +47,11 @@ preview *args:
 # Build all downloads and the matching site for local use or publication.
 build tag=`python3 -c 'import json;print("v"+json.load(open("parcels/us/ga/bibb/Q073-0648/manifest.json"))["version"])'`:
     just release "{{tag}}"
-    just registry-snapshot "{{tag}}"
+    just registry "{{tag}}"
 
 # Render the staged CDN and site for a new release tag.
 registry tag:
     python3 web/manage.py registry --tag "{{tag}}"
-
-# Preserve the base release when publishing a new snapshot.
-registry-snapshot tag:
-    python3 web/manage.py registry --snapshot --tag "{{tag}}"
 
 # Serve both origins on loopback without Cloudflare credentials.
 serve site_port="4391" cdn_port="4392":

@@ -11,7 +11,7 @@ from cdn_map_bundle import expand, publish_index, valid_map_key
 
 class MapBundleTest(unittest.TestCase):
     def test_standard_xyz_paths_and_rebase(self):
-        prefix = "satellite-" + "f" * 20
+        prefix = "satellite"
         tile = prefix + "/23/123456/654321.png"
         descriptor = prefix + "/tilejson.json"
         data = {

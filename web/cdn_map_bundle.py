@@ -24,9 +24,9 @@ def sha(path):
 
 
 def valid_map_key(name):
-    if re.fullmatch(r"map-vector-[a-f0-9]{20}\.geojson|satellite-[a-f0-9]{20}/tilejson\.json", name):
+    if re.fullmatch(r"map/(?:boundaries|streets)/(?:[A-Za-z0-9_-]+/){3}[A-Za-z0-9_-]+\.geojson|satellite/tilejson\.json", name):
         return True
-    match = re.fullmatch(r"satellite-[a-f0-9]{20}/([0-9]{1,2})/([0-9]+)/([0-9]+)\.png", name)
+    match = re.fullmatch(r"satellite/([0-9]{1,2})/([0-9]+)/([0-9]+)\.png", name)
     if not match:
         return False
     z, x, y = map(int, match.groups())
@@ -46,7 +46,7 @@ def publish_index(index, base, prefix):
     pyramid_id = published.get("pyramid_id") or published["version"]
     published.pop("version", None)
     published["pyramid_id"] = pyramid_id
-    published["version"] = "1.0.0"
+    published["version"] = re.search(r"v(\d+\.\d+\.\d+(?:-preview\.\d+)?)/$", base).group(1)
     published["tiles"] = [base + prefix + "/{z}/{x}/{y}.png"]
     return json.dumps(published, separators=(",", ":"), sort_keys=True).encode()
 
@@ -71,7 +71,7 @@ def set_checksums(path, updates, remove):
 
 def stage(vectors):
     index = json.loads((TILES / "tilejson.json").read_text())
-    prefix = "satellite-" + index["version"]
+    prefix = "satellite"
     catalog = json.loads((CDN / "catalog.json").read_text())
     base = catalog["base"]
     names = {}

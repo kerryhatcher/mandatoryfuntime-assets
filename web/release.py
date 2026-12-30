@@ -56,22 +56,22 @@ def valid_cdn_name(name):
     return valid_name(name) or valid_map_key(name)
 
 
-def stage(tag, snapshot=False):
+def stage(tag, rebuild_map=False):
     if not valid_tag(tag):
         raise ValueError("Invalid release tag")
     files = {}
     for line in (DIST / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split("  ")
+        if rebuild_map and (
+            name in (MAP_BUNDLE, "map.json", "map.js", "map.css")
+            or re.fullmatch(r"map-[a-f0-9]{20}\.(json|js|css)", name)
+        ):
+            continue
         if not valid_name(name) or digest(DIST / name) != checksum:
             raise ValueError(f"Invalid release file {name}")
         files[name] = checksum
     catalog = json.loads((DIST / "catalog.json").read_text())
     base = f"{DOMAIN}/{tag}/"
-    if snapshot:
-        # Map files are generated after staging and have their own content hashes.
-        lines = (DIST / "SHA256SUMS").read_bytes().splitlines(keepends=True)
-        source = b"".join(line for line in lines if b"  map-" not in line)
-        base += "parcels-" + sha256(source).hexdigest()[:16] + "/"
     catalog.update(release=tag, base=base)
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -82,8 +82,6 @@ def stage(tag, snapshot=False):
             (OUT / name).hardlink_to(DIST / name)
     files.pop("intersection.json", None)
     for site in catalog["parcels"].values():
-        if not tag.split("-preview")[0].endswith("v" + site["version"]):
-            raise ValueError("Tag and parcel version differ")
         site["assets"].pop("intersection", None)
     if files.pop(bundle, None):
         with ZipFile(DIST / bundle) as archive:
@@ -101,7 +99,12 @@ def stage(tag, snapshot=False):
                 catalog["parcels"][key] = site
     if files.pop(MAP_BUNDLE, None):
         files.update(expand_map(DIST / MAP_BUNDLE, OUT, base))
+    registry_version = tuple(map(int, re.search(r"v(\d+)\.(\d+)\.(\d+)", tag).groups()))
     for site in catalog["parcels"].values():
+        if not re.fullmatch(r"\d+\.\d+\.\d+", site["version"]):
+            raise ValueError("Invalid parcel package version")
+        if tuple(map(int, site["version"].split("."))) > registry_version:
+            raise ValueError("Registry version predates a parcel package")
         for asset in site["assets"].values():
             name = asset["url"].split("/")[-1]
             if (
@@ -121,13 +124,21 @@ def stage(tag, snapshot=False):
 def publish():
     catalog = json.loads((OUT / "catalog.json").read_text())
     tag = catalog["base"].removeprefix(DOMAIN + "/").rstrip("/")
-    if not re.fullmatch(
-        re.escape(catalog["release"]) + r"(/parcels-[a-f0-9]{16})?", tag
-    ):
+    if not valid_tag(tag) or tag != catalog["release"] or catalog["base"] != f"{DOMAIN}/{tag}/":
         raise ValueError("Invalid release path")
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/r2/buckets/mandatoryfun-assets/objects/{tag}/"
     headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}
+
+    # A finished release version is immutable. Check the catalog before any
+    # uploads so an already-published version cannot receive a mixed release.
+    try:
+        with http.urlopen(http.Request(url + "catalog.json", headers=headers), timeout=120) as response:
+            if response.read() != (OUT / "catalog.json").read_bytes():
+                raise ValueError(f"Version {tag} is already published; choose a new release version")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
 
     # List once per page so a retry does not redownload the entire release.
     listing = url.split("/objects/")[0] + "/objects?"
@@ -223,8 +234,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("tag")
     parser.add_argument("--upload", action="store_true")
-    parser.add_argument("--snapshot", action="store_true")
     args = parser.parse_args()
-    stage(args.tag, args.snapshot)
+    stage(args.tag)
     if args.upload:
         publish()

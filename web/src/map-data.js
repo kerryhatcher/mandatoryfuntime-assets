@@ -1,18 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { articles } from "../wiki.mjs";
 import { items, sceneLinks, catalog } from "./data.js";
 
 // A release supplies optional GIS layers. The checkout defines map coverage.
-const vectorName = (url) =>
-  "map-vector-" +
-  createHash("sha256")
-    .update(readFileSync("public" + url))
-    .digest("hex")
-    .slice(0, 20) +
-  ".geojson";
-const vectorUrl = (url, local) =>
-  local ? url : catalog.base + vectorName(url);
+const vectorName = (id, kind) => "map/" + kind + "/" + id + ".geojson";
+const vectorUrl = (url, local, id, kind) =>
+  local ? url : catalog.base + vectorName(id, kind);
 
 export function mapParcels({ local = false, localUrls = local } = {}) {
   const boundaries = JSON.parse(
@@ -92,7 +85,7 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
       bounds,
       overlays,
       imagery: satellite,
-      streets: streets && vectorUrl(streets, localUrls),
+      streets: streets && vectorUrl(streets, localUrls, id, "streets"),
       hasStreet,
       buildings,
       boundary:
@@ -102,7 +95,7 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
           satellite?.covered_county_ids?.length)
           ? boundaries[id] && {
               ...boundaries[id],
-              url: vectorUrl(boundaries[id].url, localUrls),
+              url: vectorUrl(boundaries[id].url, localUrls, id, "boundaries"),
             }
           : undefined,
       href: scene ?? href,
@@ -111,20 +104,18 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
   });
 }
 
-export const mapFilename = (parcels) =>
-  "map-" +
-  createHash("sha256")
-    .update(JSON.stringify(parcels))
-    .digest("hex")
-    .slice(0, 20) +
-  ".json";
+export const mapFilename = "map.json";
 
 export function mapVectorFiles() {
   const files = new Map();
   for (const parcel of mapParcels({ localUrls: true })) {
-    for (const url of [parcel.streets, parcel.boundary?.url]) {
-      if (url) files.set(vectorName(url), "public" + url);
-    }
+    if (parcel.streets)
+      files.set(vectorName(parcel.id, "streets"), "public" + parcel.streets);
+    if (parcel.boundary?.url)
+      files.set(
+        vectorName(parcel.id, "boundaries"),
+        "public" + parcel.boundary.url,
+      );
   }
   return files;
 }

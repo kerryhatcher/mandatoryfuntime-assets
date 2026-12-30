@@ -11,9 +11,7 @@ const native = existsSync(nativePath)
   : undefined;
 if (!import.meta.env.DEV && !native)
   throw new Error("Run web/xyz_tiles.py to build standard satellite PNG tiles");
-const tileBase = native
-  ? catalog.base + "satellite-" + native.version + "/"
-  : "";
+const tileBase = native ? catalog.base + "satellite/" : "";
 let localTiles;
 if (import.meta.env.DEV) {
   if (native) {
@@ -68,7 +66,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     </div>
     <div
       id="map"
-      data-index={catalog.base + mapFilename(parcels)}
+      data-index={catalog.base + mapFilename}
       data-local={import.meta.env.DEV ? JSON.stringify(parcels) : undefined}
       data-tilejson={tileBase + "tilejson.json"}
       data-tiles-local={localTiles ? JSON.stringify(localTiles) : undefined}
