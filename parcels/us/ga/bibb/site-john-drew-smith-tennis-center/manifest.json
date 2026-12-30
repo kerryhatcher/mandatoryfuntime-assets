@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-john-drew-smith-tennis-center",
+  "name": "John Drew Smith Tennis Center \u2014 John Drew Smith Tennis Center, 3280 North Ingle Place, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -7157.0,
+    -1755.0
+  ],
+  "address": "John Drew Smith Tennis Center, 3280 North Ingle Place",
+  "module": "john_drew_smith_tennis_center",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
