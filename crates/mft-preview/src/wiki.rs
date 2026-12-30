@@ -4,12 +4,12 @@ use serde::Deserialize;
 use std::{fs, path::Path};
 
 #[derive(Deserialize)]
-struct Article {
+pub(crate) struct Article {
     schema: u32,
     parcel: String,
-    title: String,
-    address: String,
-    aliases: Vec<String>,
+    pub title: String,
+    pub address: String,
+    pub aliases: Vec<String>,
     tags: Vec<String>,
     sources: Vec<Source>,
     images: Vec<Image>,
@@ -26,8 +26,7 @@ struct Image {
     creator: String,
 }
 
-pub fn read(path: &Path, parcel: &str) -> Result<String> {
-    let text = fs::read_to_string(path)?.replace("\r\n", "\n");
+pub(crate) fn parse<'a>(text: &'a str, parcel: &str) -> Result<(Article, &'a str)> {
     let (yaml, body) = text
         .strip_prefix("---\n")
         .and_then(|s| s.split_once("\n---\n"))
@@ -37,6 +36,12 @@ pub fn read(path: &Path, parcel: &str) -> Result<String> {
         article.schema == 1 && article.parcel == parcel && !body.trim().is_empty(),
         "invalid wiki for {parcel}"
     );
+    Ok((article, body))
+}
+
+pub fn read(path: &Path, parcel: &str) -> Result<String> {
+    let text = fs::read_to_string(path)?.replace("\r\n", "\n");
+    let (article, body) = parse(&text, parcel)?;
     let mut fields = vec![article.title, article.address];
     fields.extend(article.aliases);
     fields.extend(article.tags);

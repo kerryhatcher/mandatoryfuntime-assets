@@ -89,6 +89,14 @@ impl Checkout {
         self.include_exterior(id);
     }
 
+    fn include_parcel(&mut self, id: &str) {
+        if matches!(id, "Q073-0648" | "Q073-0248" | "Q073-0606") {
+            self.park = self.root.join("tools/export.py").is_file();
+        } else {
+            self.include_exterior(id);
+        }
+    }
+
     fn include_exterior(&mut self, id: &str) {
         let pack = self.root.join("parcels/us/ga/bibb").join(id);
         if !id.starts_with('-')
@@ -179,7 +187,7 @@ impl Checkout {
     }
 }
 
-/// On first preview, build a missing exterior or street corridor only in the source checkout.
+/// On first preview, build a missing parcel or street corridor only in the source checkout.
 /// Resolve aliases against local manifests before passing the directory name to uv.
 pub fn build_missing(parcel: &str) -> Result<bool> {
     let Some(mut checkout) = Checkout::local() else {
@@ -200,8 +208,8 @@ pub fn build_missing(parcel: &str) -> Result<bool> {
         && let Some((pack, _)) = crate::find_site(&packs, parcel)?
         && let Some(id) = pack.file_name().and_then(|name| name.to_str())
     {
-        checkout.include_exterior(id);
-        if !checkout.exteriors.is_empty() {
+        checkout.include_parcel(id);
+        if checkout.park || !checkout.exteriors.is_empty() {
             checkout.export()?;
             return Ok(true);
         }
@@ -349,6 +357,28 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "requires just export"]
+    fn map_selection_loads_exported_scenes_and_replaces_watcher() -> Result<()> {
+        use clap::Parser;
+        let mut args = Args::parse_from(["preview"]);
+        args.dir = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/game"));
+        let mut active = Active::new(vec![], None);
+        for id in ["us/ga/bibb/Q073-0485", "us/ga/bibb/Q073-0248"] {
+            let update = active.select(&Selection::checkout_scene(id), &args)?;
+            let Update::Ready(items, Some(context)) = update else {
+                anyhow::bail!("expected a framed scene");
+            };
+            assert_eq!(context["parcel"], id);
+            assert_eq!(items.len(), 1);
+            assert!(items[0].count > 0);
+            assert!(active.node.is_none() && active.checkout.is_some());
+            assert_eq!(active.files[0].label, "scene");
+            assert!(active.files[0].layers.is_empty());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn detects_source_additions_and_removals_but_ignores_outputs() -> Result<()> {
         let temp = tempfile::tempdir()?;
         let root = temp.path();
@@ -370,6 +400,21 @@ mod tests {
             assert_ne!(checkout.inputs(), before);
             fs::remove_file(recipe)?;
             assert_eq!(checkout.inputs(), before);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn first_preview_of_any_park_site_uses_the_intersection_exporter() -> Result<()> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for id in ["Q073-0648", "Q073-0248", "Q073-0257", "Q073-0606"] {
+            let (path, _) = crate::find_site(&root.join("parcels/us/ga/bibb"), id)?.unwrap();
+            let mut checkout = Checkout {
+                root: root.clone(),
+                ..Checkout::default()
+            };
+            checkout.include_parcel(path.file_name().unwrap().to_str().unwrap());
+            assert!(checkout.park && checkout.exteriors.is_empty());
         }
         Ok(())
     }

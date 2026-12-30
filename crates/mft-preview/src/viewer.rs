@@ -1,3 +1,4 @@
+mod map;
 mod marks;
 mod photos;
 #[cfg(target_os = "linux")]
@@ -91,7 +92,12 @@ impl World {
             log::warn!("Using glTF fallback materials: {err:#}");
             None
         });
-        let mut bounds = Bounds::EMPTY;
+        // The picker opens before any mesh exists. Keep the idle grid origin finite.
+        let mut bounds = if items.is_empty() {
+            Bounds::new_with_positions(&[vec3(0., 0., 0.)])
+        } else {
+            Bounds::EMPTY
+        };
         let mut models = Vec::new();
         let mut parts: Vec<Vec<Part>> = Vec::new();
         for item in &mut items {
@@ -199,6 +205,7 @@ struct View {
     saving: Option<crate::feedback::Pending>,
     diagnostics: crate::diagnostics::Recorder,
     draft: Option<crate::feedback::Draft>,
+    picker: Option<map::Picker>,
     browser: Option<Panel>,
     load: Option<Selection>,
     logs: Option<crate::session::LogPanel>,
@@ -240,6 +247,7 @@ impl View {
             saving: None,
             diagnostics: crate::diagnostics::Recorder::new(),
             draft: None,
+            picker: None,
             browser: None,
             load: None,
             logs: None,
@@ -257,6 +265,30 @@ impl View {
             photos: photos::Photos::default(),
             delta: Motion::ZERO,
             cursor: None,
+        }
+    }
+
+    fn open_panel(&mut self, key: Key, world: &World) {
+        self.marks.finish();
+        self.press_at = None;
+        self.cancel_route("opened panel");
+        self.delta = Motion::ZERO;
+        self.keys.clear();
+        self.dragging = false;
+        self.scroll = 0.;
+        if key == Key::P {
+            self.pending = self.saving.is_none();
+        } else if key == Key::F4 {
+            self.photos.start(&self.context, world);
+        } else if key == Key::F2 {
+            match map::Picker::new(std::path::Path::new(".")) {
+                Ok(picker) => self.picker = Some(picker),
+                Err(e) => log::warn!("Cannot open parcel map: {e:#}"),
+            }
+        } else if key == Key::F3 {
+            self.browser = Some(Panel::default());
+        } else {
+            self.logs = Some(crate::session::LogPanel::default());
         }
     }
 
@@ -332,6 +364,15 @@ impl View {
         }
     }
 
+    fn accepts_update(&self) -> bool {
+        // Picking a new scene replaces pending surface picks. The map suspends
+        // 3D drawing, so an unfinished stroke cannot drain while it is open.
+        if let Some(picker) = &self.picker {
+            return picker.loading;
+        }
+        !self.pending && !self.photos.open && !self.marks.busy() && self.draft.is_none()
+    }
+
     fn update_world(
         &mut self,
         update: Update,
@@ -354,6 +395,7 @@ impl View {
                 self.press_at = None;
                 *world = next;
                 if let Some(context) = context {
+                    self.picker = None;
                     self.photos = photos::Photos::default();
                     self.visibility.exteriors = true;
                     self.context = context;
@@ -364,6 +406,19 @@ impl View {
             }
             Err(err) => {
                 log::error!("Load failed: {err:#}");
+                if let Some(picker) = &mut self.picker {
+                    picker.loading = false;
+                    picker.error = Some(format!(
+                        "Could not open parcel. See the terminal for details. {}",
+                        err.to_string()
+                            .lines()
+                            .next()
+                            .unwrap_or_default()
+                            .chars()
+                            .take(96)
+                            .collect::<String>()
+                    ));
+                }
                 *status = "Load failed · keeping previous model · L for logs".into();
             }
         }
@@ -430,6 +485,7 @@ impl View {
     }
 
     fn agent_request(&mut self, world: &World, cmd: Command) -> anyhow::Result<serde_json::Value> {
+        anyhow::ensure!(self.picker.is_none(), "Pick a parcel first");
         let offset = match world.items.as_slice() {
             [item] => point(item.shift),
             _ => Point::ZERO,
@@ -610,6 +666,10 @@ impl View {
             .is_some_and(thread::JoinHandle::is_finished)
         {
             self.finish_save(status);
+        }
+        if let Some(picker) = &mut self.picker {
+            picker.draw(frame, gui, self.custom_frame, &mut self.load);
+            return;
         }
         world.textures(self.textures);
         let (eye, target) = if self.pending
@@ -915,7 +975,11 @@ impl View {
             self.resize_offset = Some(Motion::new(right, bottom));
             return true;
         }
-        if !self.hud || y > 108. {
+        if self
+            .picker
+            .as_ref()
+            .map_or(!self.hud || y > 108., |_| y > 58.)
+        {
             return false;
         }
         match right {
@@ -957,7 +1021,7 @@ impl View {
             String::new()
         };
         format!(
-            "1 Textures {}   2 Water {}   {}F3 Search   F4 Photos   Tab Next   I Solo   Home Frame   G Grid   R Reload   H HUD   L Logs",
+            "1 Textures {}   2 Water {}   {}F2 Map   F3 Search   F4 Photos   Tab Next   I Solo   Home Frame   G Grid   R Reload   H HUD   L Logs",
             on(self.textures),
             on(self.visibility.water),
             layers
@@ -1066,6 +1130,52 @@ impl View {
     }
 }
 
+#[allow(clippy::cast_possible_truncation)]
+fn picker_event(
+    view: &mut View,
+    world: &World,
+    window: &Window,
+    key_event: &WindowEvent,
+    control: &mut ControlFlow,
+) {
+    if let Some(picker) = &view.picker {
+        match key_event {
+            WindowEvent::CloseRequested => *control = ControlFlow::Exit,
+            WindowEvent::KeyboardInput { input, .. }
+                if input.state == State::Pressed
+                    && input.virtual_keycode == Some(Key::Escape)
+                    && !picker.loading =>
+            {
+                if world.items.is_empty() {
+                    *control = ControlFlow::Exit;
+                } else {
+                    view.picker = None;
+                }
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                let pos = Motion::new(position.x as f32, position.y as f32);
+                if let Some(offset) = view.resize_offset {
+                    View::resize_to_cursor(window, pos, offset);
+                }
+                view.cursor = Some(pos);
+            }
+            WindowEvent::MouseInput {
+                button: MouseButton::Left,
+                state: State::Pressed,
+                ..
+            } => {
+                view.handle_frame(window, control);
+            }
+            WindowEvent::MouseInput {
+                state: State::Released,
+                ..
+            }
+            | WindowEvent::Focused(false) => view.resize_offset = None,
+            _ => {}
+        }
+    }
+}
+
 #[expect(
     clippy::cast_possible_truncation,
     reason = "winit supplies mouse distances as f64 while the movement controller uses f32"
@@ -1080,6 +1190,10 @@ fn event(
     reload: &mpsc::Sender<watch::Request>,
 ) {
     if view.panel_event(key_event, control) {
+        return;
+    }
+    if view.picker.is_some() {
+        picker_event(view, world, window, key_event, control);
         return;
     }
     match key_event {
@@ -1123,23 +1237,8 @@ fn event(
                             view.resize_offset = None;
                             view.delta = Motion::ZERO;
                         }
-                        Key::P | Key::L | Key::F3 | Key::F4 => {
-                            view.marks.finish();
-                            view.press_at = None;
-                            view.cancel_route("opened panel");
-                            view.delta = Motion::ZERO;
-                            view.keys.clear();
-                            view.dragging = false;
-                            view.scroll = 0.;
-                            if key == Key::P {
-                                view.pending = view.saving.is_none();
-                            } else if key == Key::F4 {
-                                view.photos.start(&view.context, world);
-                            } else if key == Key::F3 {
-                                view.browser = Some(Panel::default());
-                            } else {
-                                view.logs = Some(crate::session::LogPanel::default());
-                            }
+                        Key::P | Key::L | Key::F2 | Key::F3 | Key::F4 => {
+                            view.open_panel(key, world);
                         }
                         Key::Key3 | Key::Numpad3 => {
                             let _ = reload.send(watch::Request::Interiors);
@@ -1233,6 +1332,10 @@ pub fn run(
     context: serde_json::Value,
     commands: mpsc::Receiver<Request>,
 ) -> anyhow::Result<()> {
+    let picker = args
+        .pick_parcel()
+        .then(|| map::Picker::new(std::path::Path::new(".")))
+        .transpose()?;
     let events = EventLoop::new();
     // winit 0.28's Wayland title bar commits the old buffer at the new scale.
     // Use the HUD as the drag handle on Wayland to avoid that protocol error.
@@ -1252,7 +1355,10 @@ pub fn run(
     let mut gui = GUI::new(&gl);
     let mut world = World::new(&gl, items)?;
     let mut view = View::new(!native_frame, context);
-    view.frame(&world, None);
+    view.picker = picker;
+    if view.picker.is_none() {
+        view.frame(&world, None);
+    }
     let (reload, updates) = watch::start(files, args);
     let start = Instant::now();
 
@@ -1272,10 +1378,7 @@ pub fn run(
         match ev {
             Event::MainEventsCleared => window.request_redraw(),
             Event::RedrawRequested(_) => {
-                if !view.pending
-                    && !view.photos.open
-                    && !view.marks.busy()
-                    && view.draft.is_none()
+                if view.accepts_update()
                     && let Ok(update) = updates.try_recv()
                 {
                     view.update_world(update, &gl, &mut world, &mut status);

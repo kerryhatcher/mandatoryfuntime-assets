@@ -22,10 +22,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// Inspect local GLBs, named objects or a whole parcel without launching the game.
+/// Inspect local assets. Run without a target in the checkout to pick a parcel on the map.
 #[expect(clippy::struct_excessive_bools, reason = "independent CLI flags")]
 #[derive(Parser, Debug, Clone)]
-#[command(version, arg_required_else_help = true)]
+#[command(version)]
 struct Args {
     /// Serve saved feedback over loopback HTTP without opening a viewer.
     #[arg(long, exclusive = true)]
@@ -71,6 +71,18 @@ struct Args {
     /// Report model bounds and triangle counts without opening a window.
     #[arg(long)]
     check: bool,
+}
+
+impl Args {
+    fn pick_parcel(&self) -> bool {
+        self.targets.is_empty()
+            && self.list.is_none()
+            && self.parcel.is_none()
+            && self.dir.is_none()
+            && self.node.is_none()
+            && !self.check
+            && !self.interiors
+    }
 }
 
 #[derive(Clone)]
@@ -341,11 +353,20 @@ fn main() -> Result<()> {
         }
         Some(root)
     };
-    let mut files = sources(&args, data.as_deref())?;
+    let picking = args.pick_parcel();
+    let mut files = if picking {
+        vec![]
+    } else {
+        sources(&args, data.as_deref())?
+    };
     if args.interiors {
         interiors::enable(&mut files, &args, args.node.as_deref())?;
     }
-    let items = models::load(&files, args.node.as_deref())?;
+    let items = if picking {
+        vec![]
+    } else {
+        models::load(&files, args.node.as_deref())?
+    };
     for item in &items {
         let s = item.bounds.size();
         println!(
@@ -381,13 +402,36 @@ fn main() -> Result<()> {
         "assets":files.iter().map(|file|serde_json::json!({"id":file.label,"path":file.path})).collect::<Vec<_>>(),
         "version":env!("CARGO_PKG_VERSION"),
     });
-    log::info!("Opening preview for {}", context["assets"]);
+    if picking {
+        log::info!("Opening parcel map");
+    } else {
+        log::info!("Opening preview for {}", context["assets"]);
+    }
     viewer::run(items, files, args, context, commands)
 }
 
 #[cfg(test)]
 mod site_tests {
     use super::*;
+
+    #[test]
+    fn map_only_starts_for_interactive_untargeted_preview() {
+        assert!(Args::parse_from(["preview"]).pick_parcel());
+        assert!(Args::parse_from(["preview", "--mcp-port", "7891"]).pick_parcel());
+        for input in [
+            "--check",
+            "--parcel poplar",
+            "file.glb",
+            "--list paths",
+            "--dir dist",
+            "--node bridge",
+        ] {
+            assert!(
+                !Args::parse_from(std::iter::once("preview").chain(input.split_whitespace()))
+                    .pick_parcel()
+            );
+        }
+    }
 
     #[test]
     fn independent_parcel_without_root_scene() -> Result<()> {

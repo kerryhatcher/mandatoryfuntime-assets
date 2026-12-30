@@ -11,10 +11,23 @@ pub struct Selection {
     pub node: String,
     asset: String,
     directory: Option<PathBuf>,
+    checkout: bool,
     excerpt: Option<String>,
 }
 
 impl Selection {
+    pub fn checkout_scene(id: &str) -> Self {
+        Self {
+            parcel: id.to_owned(),
+            name: String::new(),
+            node: "scene".into(),
+            asset: "scene.json".into(),
+            directory: None,
+            checkout: true,
+            excerpt: None,
+        }
+    }
+
     pub fn resolve(&self, args: &Args) -> Result<(Source, Option<String>)> {
         let label = self
             .asset
@@ -26,7 +39,8 @@ impl Selection {
             "Invalid asset name"
         );
         let filter = (label != self.node).then(|| self.node.clone());
-        if args.catalog.is_some() {
+        // Map selections have no output directory until the first export.
+        if args.catalog.is_some() || self.checkout {
             let mut request = args.clone();
             request.parcel = Some(self.parcel.clone());
             request.targets = vec![label.to_owned()];
@@ -81,6 +95,7 @@ fn results(root: &Path, query: &str) -> Result<Vec<Selection>> {
             node: r.get(2)?,
             asset: r.get(3)?,
             excerpt: r.get(5)?,
+            checkout: false,
             directory: r.get::<_, Option<String>>(4)?.map(PathBuf::from),
         })
     })?;

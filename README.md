@@ -19,6 +19,12 @@ Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Re
 
 Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
 
+## Pick a parcel on the map
+
+Run `just preview` in the assets checkout. The native picker starts in downtown Macon. It reads the same parcel indexes, wiki entries and county outlines as the website, with local OpenStreetMap roads for context. It needs no web server or map downloads.
+
+Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by name, address, alias or parcel ID. Click a marker or list row to select it, then press **Enter** or click **Open preview**. The previewer builds missing scenes on first use. **F2** opens the map again. **Esc** returns to the current scene or exits if no scene is open.
+
 ## Preview a road or local exterior
 
 Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.
@@ -90,6 +96,7 @@ The viewer watches loaded manifests and their selected GLBs. When running the ch
 | 3 | Load or unload optional interiors in the selected building, parcel or intersection. |
 | 4 | Hide or show the exteriors of buildings with optional interiors. |
 | Ctrl+C | Quit from the terminal or the main viewport and finish any submitted save. |
+| F2 | Open the local parcel map in the assets checkout. |
 | F3 | Search and load a parcel or asset. Esc closes search. |
 | F4 | Browse nearby walk photos or adjust the placed photo |
 | Click, Shift-click | Select a whole object, add or remove another object |

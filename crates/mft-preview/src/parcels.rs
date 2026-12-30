@@ -39,7 +39,7 @@ struct Node {
     xyz_m: Option<[f64; 3]>,
 }
 
-fn discover(path: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
+pub(crate) fn discover(path: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
     if path.is_file() {
         files.push(path.to_owned());
         return Ok(());

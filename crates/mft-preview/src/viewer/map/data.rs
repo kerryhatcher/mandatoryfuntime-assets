@@ -1,0 +1,185 @@
+//! The same checkout indexes, wiki fields and county outlines used by web/src/map-data.js.
+use anyhow::{Context, Result, ensure};
+use serde::Deserialize;
+use std::{fs, path::Path};
+use three_d::egui::{Pos2, Rect, pos2};
+
+use crate::{parcels, wiki};
+
+pub(super) struct Place {
+    pub id: String,
+    pub title: String,
+    pub address: String,
+    pub search: String,
+    pub bounds: Rect,
+    pub rings: Vec<Vec<Pos2>>,
+}
+
+impl Place {
+    pub fn short(&self) -> &str {
+        self.id.rsplit('/').next().unwrap_or(&self.id)
+    }
+}
+
+pub(super) fn normalize(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+// Project in f64 before converting to screen precision. Match tools/exteriors/export.py.
+#[allow(clippy::cast_possible_truncation)]
+fn project([lon, lat]: [f64; 2]) -> Pos2 {
+    pos2(
+        ((lon + 83.628_233_70) * 111_320. * 32.8372_f64.to_radians().cos()) as f32,
+        ((32.837_794_50 - lat) * 110_900.) as f32,
+    )
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type")]
+enum Geometry {
+    FeatureCollection {
+        features: Vec<Feature>,
+    },
+    MultiPolygon {
+        coordinates: Vec<Vec<Vec<[f64; 2]>>>,
+    },
+    Polygon {
+        coordinates: Vec<Vec<[f64; 2]>>,
+    },
+}
+
+#[derive(Deserialize)]
+struct Feature {
+    geometry: Geometry,
+}
+
+impl Geometry {
+    fn outlines(self) -> Vec<Vec<Pos2>> {
+        match self {
+            Self::FeatureCollection { features } => features
+                .into_iter()
+                .flat_map(|f| f.geometry.outlines())
+                .collect(),
+            Self::MultiPolygon { coordinates } => coordinates
+                .into_iter()
+                .flatten()
+                .map(|r| r.into_iter().map(project).collect())
+                .collect(),
+            Self::Polygon { coordinates } => coordinates
+                .into_iter()
+                .map(|r| r.into_iter().map(project).collect())
+                .collect(),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Index {
+    parcel: Identity,
+    bounds: [f64; 4],
+}
+
+#[derive(Deserialize)]
+struct Identity {
+    id: String,
+}
+
+pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
+    let mut files = vec![];
+    parcels::discover(root, &mut files)
+        .context("Run just preview in the assets checkout or supply a GLB or --parcel")?;
+    let mut places = Vec::new();
+    for index in files {
+        let Index {
+            parcel: Identity { id },
+            bounds: [w, s, e, n],
+        } = serde_json::from_slice(&fs::read(&index)?)?;
+        let dir = index.parent().context("missing parcel directory")?;
+        ensure!(
+            dir.strip_prefix(root)?.to_string_lossy().replace('\\', "/") == id
+                && -180. <= w
+                && w < e
+                && e <= 180.
+                && -90. <= s
+                && s < n
+                && n <= 90.,
+            "Invalid parcel index at {}",
+            index.display()
+        );
+        let text = fs::read_to_string(dir.join("wiki.md"))?.replace("\r\n", "\n");
+        let (article, _) = wiki::parse(&text, &id)?;
+        let search = [id.as_str(), &article.title, &article.address]
+            .into_iter()
+            .chain(article.aliases.iter().map(String::as_str))
+            .map(normalize)
+            .collect::<Vec<_>>()
+            .join(" ");
+        let geo = dir.join("parcel.geojson");
+        let rings = if geo.is_file() {
+            serde_json::from_slice::<Geometry>(&fs::read(geo)?)?.outlines()
+        } else {
+            vec![]
+        };
+        places.push(Place {
+            id,
+            title: article.title,
+            address: article.address,
+            search,
+            bounds: Rect::from_min_max(project([w, n]), project([e, s])),
+            rings,
+        });
+    }
+    ensure!(
+        !places.is_empty(),
+        "No parcel indexes found in {}",
+        root.display()
+    );
+    places.sort_by_cached_key(|p| (p.rings.is_empty(), p.title.to_lowercase(), p.id.clone()));
+    Ok(places)
+}
+
+pub(super) struct Street {
+    pub bounds: Rect,
+    pub width: f32,
+    pub points: Vec<Pos2>,
+}
+
+// Use the local OSM road centerlines as a backdrop without a tile service.
+pub(super) fn streets(dir: &Path) -> Result<Vec<Street>> {
+    let mut streets = vec![];
+    if !dir.is_dir() {
+        return Ok(streets);
+    }
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "txt") {
+            continue;
+        }
+        for line in fs::read_to_string(path)?
+            .lines()
+            .filter_map(|s| s.strip_prefix("road "))
+        {
+            let mut fields = line.split_whitespace();
+            let width = fields.next().context("missing width")?.parse()?;
+            let mut coords = fields.skip(2);
+            let mut points = vec![];
+            while let (Some(x), Some(z)) = (coords.next(), coords.next()) {
+                let a = x.parse::<f32>()? - 3.1;
+                let b = z.parse::<f32>()? + 3.1;
+                points.push(pos2(
+                    a * 0.814_233 - b * 0.580_538_2,
+                    a * 0.580_538_2 + b * 0.814_233,
+                ));
+            }
+            streets.push(Street {
+                bounds: Rect::from_points(&points),
+                width,
+                points,
+            });
+        }
+    }
+    Ok(streets)
+}
