@@ -35,3 +35,6 @@ __pycache__/
 /web/dist/
 /web/public/
 /web/release/
+
+# Local working notes
+/notes.txt
