@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P081-0027",
+  "name": "Al Miller Schools \u2014 2241 Montpelier Avenue, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -2008.0,
+    2014.0
+  ],
+  "address": "2241 Montpelier Avenue",
+  "module": "al_miller_schools",
+  "parcel_ids": [
+    "P081-0027"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
