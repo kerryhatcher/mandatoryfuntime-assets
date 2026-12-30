@@ -2,13 +2,14 @@ import { readFile, readdir } from "node:fs/promises";
 import { validateBytes } from "gltf-validator";
 
 const network = process.argv.includes("--network");
+const railroads = process.argv.includes("--railroads");
 const roads = process.argv.includes("--roads");
-const root = network ? "../../target/game/roads/" : roads ? "../../target/game/poplar/" : process.argv.includes("--registry") ? "../../web/release/" : "../../dist/";
+const root = railroads ? "../../target/game/railroads/terminal-station/" : network ? "../../target/game/roads/" : roads ? "../../target/game/poplar/" : process.argv.includes("--registry") ? "../../web/release/" : "../../dist/";
 const dist = new URL(root, import.meta.url);
 async function sectionFiles(path) {
   const section = JSON.parse(await readFile(new URL(path + "/scene.json", dist), "utf8"));
   const assets = new Set(section.members.map(m => m.asset));
-  if (!assets.size) throw Error("Empty street section " + path);
+  if (!assets.size) throw Error("Empty network section " + path);
   return [...assets].map(asset => path + "/" + asset + ".glb");
 }
 let files;
@@ -23,7 +24,7 @@ if (network) {
     for (const {parcel} of route.members)
       files.push(...await sectionFiles(dir + "/" + parcel.split("/").at(-1)));
   }
-} else if (roads) {
+} else if (roads || railroads) {
   const route = JSON.parse(await readFile(new URL("scene.json", dist), "utf8"));
   files = [];
   for (const {parcel} of route.members)

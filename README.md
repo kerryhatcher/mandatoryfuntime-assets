@@ -29,6 +29,15 @@ Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by 
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
+## Preview the Terminal Station railroad
+
+Open the [railroad pilot](railroads/README.md) with Terminal Station and the Poplar underpass, or inspect one of its 35 individual sections.
+
+```sh
+just preview --parcel terminal-station-site
+just preview --parcel rail-terminal-7
+```
+
 ## Preview a road or local exterior
 
 Open a [Macon street section or tile](roads/README.md) from this checkout. The first example opens College Street. The second loads the surrounding tile. Run `just roads` to generate all 297 tiles, or use `just roads poplar` for the original corridor.
