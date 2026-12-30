@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0516",
+    "name": "Sidney Lanier Cottage \u2014 935 High Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -595.0,
+      462.0
+    ],
+    "address": "935 High Street",
+    "module": "sidney_lanier_cottage",
+    "parcel_ids": [
+      "Q074-0516"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63668179509872,
+    32.83719752623951,
+    -83.63597723088887,
+    32.83781609985945
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        3.57666015625,
+        31.474332809448242,
+        2.282928466796875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.06561279296875,
+        31.492822647094727,
+        0.4747314453125
+      ]
+    }
+  ]
+}
