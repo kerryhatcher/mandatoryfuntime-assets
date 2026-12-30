@@ -15,7 +15,7 @@ use glam::{IVec2, Vec2};
 
 use super::{
     mlk_blvd_520::{
-        flats::{Flat, Plan},
+
         panels, roof,
     },
     st_joseph_church::shapes::{
@@ -26,7 +26,7 @@ use super::{
 use crate::city::{
     world::{
         house::Site,
-        kit::{Frame, Model},
+        kit::Model,
         parcel::*,
     },
     *,
@@ -95,13 +95,7 @@ static DETAIL: Detail = Detail {
             .map(|r| (SITE.plan(r), FLOORS[0]))
             .collect()
     },
-    doors: || {
-        inside::doors()
-            .into_iter()
-            .chain(FLATS.iter().map(|f| f.door()))
-            .collect()
-    },
-
+    doors: inside::doors,
     tops: || vec![(SITE.plan([-0.4, -0.4, LONG + 0.4, DEEP + 0.4]), 8.35)],
 
     contents: |s| {
@@ -122,7 +116,6 @@ const SOFFIT: f32 = 7.2;
 
 const LONG: f32 = 64.3;
 const DEEP: f32 = 19.35;
-const THICK: f32 = 0.2;
 
 /// How far in the walls between the bays are, on each side.
 const SHY: f32 = 0.75;
@@ -160,78 +153,10 @@ const LAST_BAY: f32 = 60.6;
 
 static SITE: LazyLock<Site> = LazyLock::new(|| Site::new(428.0, 352.9, 90.0));
 
-static FLATS: LazyLock<Vec<Flat>> = LazyLock::new(|| {
-    let (south, east) = (SITE.0.u, SITE.0.v);
-    let mut all = Vec::new();
-    for (i, (&floor, &ceiling)) in FLOORS.iter().zip(&CEILINGS).enumerate() {
-        let mut add = |number: usize, frame: Frame, plan: Plan, wide: f32, near: f32| {
-            let number = 100 * (i + 1) + number;
-            let id = Box::leak(format!("loft_4_{number}").into_boxed_str());
-            let label = Box::leak(format!("Apartment 4-{number}").into_boxed_str());
-            all.push(Flat {
-                frame,
-                plan,
-                wide,
-                near: [near; 2],
-                floor,
-                ceiling,
-                id,
-                label,
-            });
-        };
-        let back = SHY + THICK;
-        for (number, [a, b]) in WEST {
-            if number == 28 {
-                add(
-                    number,
-                    Frame {
-                        origin: SITE.at(a, 0.0),
-                        u: south,
-                        v: east,
-                    },
-                    Plan::B1,
-                    b - a - 0.12,
-                    if i == 3 { back } else { THICK },
-                );
-            } else {
-                add(
-                    number,
-                    Frame {
-                        origin: SITE.at(b, 0.0),
-                        u: -south,
-                        v: east,
-                    },
-                    Plan::A1,
-                    b - a,
-                    back,
-                );
-            }
-        }
-        for (number, [a, b]) in EAST {
-            let a = if number == 41 { 0.12 } else { a };
-            add(
-                number,
-                Frame {
-                    origin: SITE.at(a, DEEP),
-                    u: south,
-                    v: -east,
-                },
-                Plan::A1,
-                b - a,
-                back,
-            );
-        }
-    }
-    all
-});
-
 static MODEL: LazyLock<Model> = LazyLock::new(|| {
     let mut m = Model::default();
     outside::build(&mut m);
 
-    for flat in FLATS.iter() {
-        flat.build(&mut m);
-    }
     yard::build(&mut m);
     m
 });
