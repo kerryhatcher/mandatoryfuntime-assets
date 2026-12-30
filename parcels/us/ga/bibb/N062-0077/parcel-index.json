@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/N062-0077",
+    "name": "3769 Ridge Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -5982.0,
+      837.0
+    ],
+    "address": "3769 Ridge Ave",
+    "module": "ridge_ave_3769",
+    "parcel_ids": [
+      "N062-0077"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6867015429869,
+    32.86200277214775,
+    -83.68439626884548,
+    32.86390091546311
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -21.08935546875,
+        68.31808471679688,
+        -9.00177001953125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.4501953125,
+        67.4238510131836,
+        0.4073486328125
+      ]
+    }
+  ]
+}
