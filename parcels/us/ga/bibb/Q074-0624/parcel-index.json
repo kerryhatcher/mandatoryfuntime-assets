@@ -35,7 +35,7 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -1.731689453125,
+        -2.1817626953125,
         25.112003326416016,
         2.0301513671875
       ]
@@ -52,6 +52,66 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        -9.10003662109375,
+        26.985998153686523,
+        1.9000244140625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        -9.10003662109375,
+        26.90300178527832,
+        3.20001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        7.04998779296875,
+        26.972999572753906,
+        -16.70001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -9.050048828125,
+        27.908010482788086,
+        -16.20001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        -8.45001220703125,
+        27.76449966430664,
+        -13.79998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +123,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "vegetation/plants/clipped": "Clipped shrub"
+  },
   "terrain_coverage": "parcel"
 }

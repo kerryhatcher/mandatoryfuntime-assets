@@ -50,6 +50,66 @@
       ]
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        14.399993896484375,
+        -0.31700003147125244,
+        2.29998779296875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        2.79998779296875,
+        0.2800000309944153,
+        11.20001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        4.29998779296875,
+        0.23800057172775269,
+        13.5999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        6.600006103515625,
+        0.2199997901916504,
+        12.5999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        8.399993896484375,
+        0.15899956226348877,
+        13.9000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +121,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "vegetation/plants/clipped": "Clipped shrub"
+  },
   "terrain_coverage": "model-extent"
 }

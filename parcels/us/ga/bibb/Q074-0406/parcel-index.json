@@ -37,7 +37,7 @@
       "xyz_m": [
         -2.5224990844726562,
         0.5999999046325684,
-        -0.17498779296875
+        -0.912506103515625
       ]
     },
     {
@@ -172,6 +172,90 @@
       "model": "transport/cars/passenger"
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        -8.200000762939453,
+        2.081003189086914,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -6.0,
+        1.9765028953552246,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        -3.9000015258789062,
+        1.8660030364990234,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        -1.7000007629394531,
+        1.8960025310516357,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        0.5,
+        1.8855018615722656,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        2.700000762939453,
+        1.8910019397735596,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        4.799999237060547,
+        1.9310016632080078,
+        14.850006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -184,7 +268,8 @@
     }
   ],
   "shared_models": {
-    "transport/cars/passenger": "Parked passenger car"
+    "transport/cars/passenger": "Parked passenger car",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

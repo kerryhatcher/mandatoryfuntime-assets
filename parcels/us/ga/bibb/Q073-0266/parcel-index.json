@@ -37,7 +37,7 @@
       "xyz_m": [
         -2.8145751953125,
         32.68000030517578,
-        0.29736328125
+        -0.45458984375
       ]
     },
     {
@@ -52,6 +52,42 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        -3.7537841796875,
+        43.38999938964844,
+        7.45733642578125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        -2.56842041015625,
+        43.38999938964844,
+        7.06072998046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        4.7027587890625,
+        33.314701080322266,
+        19.1798095703125
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +99,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/lantern": "Fluted lantern post",
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

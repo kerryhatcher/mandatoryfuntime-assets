@@ -35,7 +35,7 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        0.930999755859375,
+        1.4150009155273438,
         -1.5230002403259277,
         0.035003662109375
       ]
@@ -52,6 +52,78 @@
       ]
     },
     {
+      "id": "young-tree-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "young-tree-01.glb",
+      "xyz_m": [
+        -4.3280029296875,
+        -0.17600017786026,
+        -1.626007080078125
+      ],
+      "model": "vegetation/trees/young"
+    },
+    {
+      "id": "young-tree-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "young-tree-02.glb",
+      "xyz_m": [
+        -4.403999328613281,
+        0.0024999380111694336,
+        11.126983642578125
+      ],
+      "model": "vegetation/trees/young"
+    },
+    {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        -4.3600006103515625,
+        -0.044600099325180054,
+        -2.2400054931640625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -4.3600006103515625,
+        -0.04100024700164795,
+        -1.9600067138671875
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        -4.3600006103515625,
+        -0.026400059461593628,
+        -1.1399993896484375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        -4.3600006103515625,
+        -0.020400166511535645,
+        -0.7700042724609375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +135,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "vegetation/plants/clipped": "Clipped shrub",
+    "vegetation/trees/young": "Young leafy tree"
+  },
   "terrain_coverage": "parcel"
 }

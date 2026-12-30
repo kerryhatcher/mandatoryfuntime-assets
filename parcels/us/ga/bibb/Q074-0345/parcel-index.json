@@ -35,9 +35,9 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -2.087493896484375,
+        -2.51251220703125,
         21.39999771118164,
-        -0.862518310546875
+        -4.78350830078125
       ]
     },
     {
@@ -52,6 +52,114 @@
       ]
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        3.20001220703125,
+        23.07400131225586,
+        16.0999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        2.0,
+        23.0625,
+        16.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        0.70001220703125,
+        23.05249786376953,
+        16.0999755859375
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        -0.5999755859375,
+        23.143497467041016,
+        16.199981689453125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        5.20001220703125,
+        21.989498138427734,
+        -10.9000244140625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "vending-machine-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "vending-machine-01.glb",
+      "xyz_m": [
+        3.20703125,
+        22.770498275756836,
+        1.75
+      ],
+      "model": "utilities/machines/vending"
+    },
+    {
+      "id": "vending-machine-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "vending-machine-02.glb",
+      "xyz_m": [
+        3.20703125,
+        22.761398315429688,
+        0.839996337890625
+      ],
+      "model": "utilities/machines/vending"
+    },
+    {
+      "id": "wheelie-bin-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-01.glb",
+      "xyz_m": [
+        -2.399993896484375,
+        23.394001007080078,
+        17.19000244140625
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
+      "id": "wheelie-bin-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "wheelie-bin-02.glb",
+      "xyz_m": [
+        -3.29998779296875,
+        23.413000106811523,
+        17.28997802734375
+      ],
+      "model": "utilities/bins/wheeled"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +171,10 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/bins/wheeled": "Wheeled refuse bin",
+    "utilities/machines/vending": "Illuminated vending machine",
+    "vegetation/plants/clipped": "Clipped shrub"
+  },
   "terrain_coverage": "parcel"
 }

@@ -52,6 +52,1014 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        3.24273681640625,
+        46.519996643066406,
+        27.3272705078125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        1.85101318359375,
+        46.519996643066406,
+        27.7342529296875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        0.45928955078125,
+        46.519996643066406,
+        28.1412353515625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        -0.93243408203125,
+        46.519996643066406,
+        28.5482177734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        -2.32415771484375,
+        46.519996643066406,
+        28.95513916015625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        -3.71588134765625,
+        46.519996643066406,
+        29.36212158203125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-07.glb",
+      "xyz_m": [
+        2.82177734375,
+        46.519996643066406,
+        25.8875732421875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-08.glb",
+      "xyz_m": [
+        1.4300537109375,
+        46.519996643066406,
+        26.2945556640625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-09.glb",
+      "xyz_m": [
+        0.038330078125,
+        46.519996643066406,
+        26.7015380859375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-10.glb",
+      "xyz_m": [
+        -1.3533935546875,
+        46.519996643066406,
+        27.1085205078125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-11.glb",
+      "xyz_m": [
+        -2.7451171875,
+        46.519996643066406,
+        27.51544189453125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-12.glb",
+      "xyz_m": [
+        -4.1368408203125,
+        46.519996643066406,
+        27.92242431640625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-13",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-13.glb",
+      "xyz_m": [
+        2.4007568359375,
+        46.519996643066406,
+        24.4478759765625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-14",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-14.glb",
+      "xyz_m": [
+        1.009033203125,
+        46.519996643066406,
+        24.8548583984375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-15",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-15.glb",
+      "xyz_m": [
+        -0.3826904296875,
+        46.519996643066406,
+        25.2618408203125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-16",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-16.glb",
+      "xyz_m": [
+        -1.7744140625,
+        46.519996643066406,
+        25.6688232421875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-17",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-17.glb",
+      "xyz_m": [
+        -3.1661376953125,
+        46.519996643066406,
+        26.07574462890625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-18",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-18.glb",
+      "xyz_m": [
+        -4.557861328125,
+        46.519996643066406,
+        26.48272705078125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-19",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-19.glb",
+      "xyz_m": [
+        1.979736328125,
+        46.519996643066406,
+        23.0081787109375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-20",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-20.glb",
+      "xyz_m": [
+        0.5880126953125,
+        46.519996643066406,
+        23.4151611328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-21",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-21.glb",
+      "xyz_m": [
+        -0.8037109375,
+        46.519996643066406,
+        23.8221435546875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-22",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-22.glb",
+      "xyz_m": [
+        -2.1954345703125,
+        46.519996643066406,
+        24.2291259765625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-23",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-23.glb",
+      "xyz_m": [
+        -3.587158203125,
+        46.519996643066406,
+        24.63604736328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-24",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-24.glb",
+      "xyz_m": [
+        -4.9788818359375,
+        46.519996643066406,
+        25.04302978515625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-25",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-25.glb",
+      "xyz_m": [
+        -10.6221923828125,
+        46.519996643066406,
+        -20.08709716796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-26",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-26.glb",
+      "xyz_m": [
+        -12.013916015625,
+        46.519996643066406,
+        -19.68011474609375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-27",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-27.glb",
+      "xyz_m": [
+        -13.4056396484375,
+        46.519996643066406,
+        -19.27313232421875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-28",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-28.glb",
+      "xyz_m": [
+        -14.79736328125,
+        46.519996643066406,
+        -18.86614990234375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-29",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-29.glb",
+      "xyz_m": [
+        -16.1890869140625,
+        46.519996643066406,
+        -18.459228515625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-30",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-30.glb",
+      "xyz_m": [
+        -17.580810546875,
+        46.519996643066406,
+        -18.05224609375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-31",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-31.glb",
+      "xyz_m": [
+        -11.04315185546875,
+        46.519996643066406,
+        -21.52679443359375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-32",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-32.glb",
+      "xyz_m": [
+        -12.43487548828125,
+        46.519996643066406,
+        -21.11981201171875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-33",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-33.glb",
+      "xyz_m": [
+        -13.82659912109375,
+        46.519996643066406,
+        -20.71282958984375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-34",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-34.glb",
+      "xyz_m": [
+        -15.21832275390625,
+        46.519996643066406,
+        -20.30584716796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-35",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-35.glb",
+      "xyz_m": [
+        -16.61004638671875,
+        46.519996643066406,
+        -19.89892578125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-36",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-36.glb",
+      "xyz_m": [
+        -18.00177001953125,
+        46.519996643066406,
+        -19.491943359375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-37",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-37.glb",
+      "xyz_m": [
+        -11.46417236328125,
+        46.519996643066406,
+        -22.96649169921875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-38",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-38.glb",
+      "xyz_m": [
+        -12.85589599609375,
+        46.519996643066406,
+        -22.55950927734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-39",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-39.glb",
+      "xyz_m": [
+        -14.24761962890625,
+        46.519996643066406,
+        -22.15252685546875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-40",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-40.glb",
+      "xyz_m": [
+        -15.63934326171875,
+        46.519996643066406,
+        -21.74554443359375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-41",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-41.glb",
+      "xyz_m": [
+        -17.03106689453125,
+        46.519996643066406,
+        -21.338623046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-42",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-42.glb",
+      "xyz_m": [
+        -18.42279052734375,
+        46.519996643066406,
+        -20.931640625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-43",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-43.glb",
+      "xyz_m": [
+        -11.88519287109375,
+        46.519996643066406,
+        -24.40618896484375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-44",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-44.glb",
+      "xyz_m": [
+        -13.27691650390625,
+        46.519996643066406,
+        -23.99920654296875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-45",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-45.glb",
+      "xyz_m": [
+        -14.66864013671875,
+        46.519996643066406,
+        -23.59222412109375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-46",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-46.glb",
+      "xyz_m": [
+        -16.06036376953125,
+        46.519996643066406,
+        -23.18524169921875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-47",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-47.glb",
+      "xyz_m": [
+        -17.45208740234375,
+        46.519996643066406,
+        -22.7783203125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-48",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-48.glb",
+      "xyz_m": [
+        -18.84381103515625,
+        46.519996643066406,
+        -22.371337890625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-49",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-49.glb",
+      "xyz_m": [
+        3.69390869140625,
+        46.519996643066406,
+        20.3189697265625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-50",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-50.glb",
+      "xyz_m": [
+        2.5421142578125,
+        46.519996643066406,
+        20.65576171875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-51",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-51.glb",
+      "xyz_m": [
+        1.390380859375,
+        46.519996643066406,
+        20.9925537109375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-52",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-52.glb",
+      "xyz_m": [
+        0.23858642578125,
+        46.519996643066406,
+        21.329345703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-53",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-53.glb",
+      "xyz_m": [
+        -0.9132080078125,
+        46.519996643066406,
+        21.66619873046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-54",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-54.glb",
+      "xyz_m": [
+        -2.06494140625,
+        46.519996643066406,
+        22.00299072265625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-55",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-55.glb",
+      "xyz_m": [
+        0.5504150390625,
+        46.519996643066406,
+        9.56915283203125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-56",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-56.glb",
+      "xyz_m": [
+        -0.60137939453125,
+        46.519996643066406,
+        9.90594482421875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-57",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-57.glb",
+      "xyz_m": [
+        -1.75311279296875,
+        46.519996643066406,
+        10.24273681640625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-58",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-58.glb",
+      "xyz_m": [
+        -2.9049072265625,
+        46.519996643066406,
+        10.57952880859375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-59",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-59.glb",
+      "xyz_m": [
+        -4.056640625,
+        46.519996643066406,
+        10.9163818359375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-60",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-60.glb",
+      "xyz_m": [
+        -5.20843505859375,
+        46.519996643066406,
+        11.253173828125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-61",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-61.glb",
+      "xyz_m": [
+        -0.34771728515625,
+        46.519996643066406,
+        6.497802734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-62",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-62.glb",
+      "xyz_m": [
+        -1.49951171875,
+        46.519996643066406,
+        6.8345947265625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-63",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-63.glb",
+      "xyz_m": [
+        -2.6512451171875,
+        46.519996643066406,
+        7.17138671875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-64",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-64.glb",
+      "xyz_m": [
+        -3.80303955078125,
+        46.519996643066406,
+        7.5081787109375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-65",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-65.glb",
+      "xyz_m": [
+        -4.954833984375,
+        46.519996643066406,
+        7.84503173828125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-66",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-66.glb",
+      "xyz_m": [
+        -6.1065673828125,
+        46.519996643066406,
+        8.18182373046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-67",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-67.glb",
+      "xyz_m": [
+        -3.54730224609375,
+        46.519996643066406,
+        -4.4439697265625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-68",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-68.glb",
+      "xyz_m": [
+        -4.6990966796875,
+        46.519996643066406,
+        -4.107177734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-69",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-69.glb",
+      "xyz_m": [
+        -5.850830078125,
+        46.519996643066406,
+        -3.7703857421875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-70",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-70.glb",
+      "xyz_m": [
+        -7.00262451171875,
+        46.519996643066406,
+        -3.43359375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-71",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-71.glb",
+      "xyz_m": [
+        -8.1544189453125,
+        46.519996643066406,
+        -3.09674072265625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-72",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-72.glb",
+      "xyz_m": [
+        -9.30615234375,
+        46.519996643066406,
+        -2.75994873046875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-73",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-73.glb",
+      "xyz_m": [
+        -4.4454345703125,
+        46.519996643066406,
+        -7.515380859375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-74",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-74.glb",
+      "xyz_m": [
+        -5.59722900390625,
+        46.519996643066406,
+        -7.1785888671875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-75",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-75.glb",
+      "xyz_m": [
+        -6.74896240234375,
+        46.519996643066406,
+        -6.841796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-76",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-76.glb",
+      "xyz_m": [
+        -7.9007568359375,
+        46.519996643066406,
+        -6.5050048828125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-77",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-77.glb",
+      "xyz_m": [
+        -9.052490234375,
+        46.519996643066406,
+        -6.16815185546875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-78",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-78.glb",
+      "xyz_m": [
+        -10.20428466796875,
+        46.519996643066406,
+        -5.83135986328125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-79",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-79.glb",
+      "xyz_m": [
+        -7.58892822265625,
+        46.519996643066406,
+        -18.26519775390625
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-80",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-80.glb",
+      "xyz_m": [
+        -8.74072265625,
+        46.519996643066406,
+        -17.92840576171875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-81",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-81.glb",
+      "xyz_m": [
+        -9.8924560546875,
+        46.519996643066406,
+        -17.59161376953125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-82",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-82.glb",
+      "xyz_m": [
+        -11.04425048828125,
+        46.519996643066406,
+        -17.25482177734375
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-83",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-83.glb",
+      "xyz_m": [
+        -12.196044921875,
+        46.519996643066406,
+        -16.91796875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-84",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-84.glb",
+      "xyz_m": [
+        -13.3477783203125,
+        46.519996643066406,
+        -16.5811767578125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +1071,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

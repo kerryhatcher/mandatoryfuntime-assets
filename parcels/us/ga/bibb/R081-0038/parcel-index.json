@@ -36,7 +36,7 @@
       "asset": "exterior.glb",
       "xyz_m": [
         -8.655029296875,
-        -6.939000606536865,
+        -6.892000198364258,
         -7.723419189453125
       ]
     },
@@ -1864,6 +1864,126 @@
       "model": "transport/fleet/bus"
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        -18.399993896484375,
+        -6.872000694274902,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-02.glb",
+      "xyz_m": [
+        -17.100006103515625,
+        -6.849499702453613,
+        18.45001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-03.glb",
+      "xyz_m": [
+        -15.79998779296875,
+        -6.849999904632568,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-04.glb",
+      "xyz_m": [
+        -14.5,
+        -6.851499557495117,
+        18.45001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-05.glb",
+      "xyz_m": [
+        -11.899993896484375,
+        -6.9019999504089355,
+        18.45001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-06.glb",
+      "xyz_m": [
+        -10.5999755859375,
+        -6.886002063751221,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-07.glb",
+      "xyz_m": [
+        -9.29998779296875,
+        -6.912501335144043,
+        18.45001220703125
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-08.glb",
+      "xyz_m": [
+        -8.0,
+        -6.939000606536865,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-09.glb",
+      "xyz_m": [
+        -1.20001220703125,
+        -6.882500171661377,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "shrub-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-10.glb",
+      "xyz_m": [
+        -0.100006103515625,
+        -6.9004998207092285,
+        19.100006103515625
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -1878,7 +1998,8 @@
   "shared_models": {
     "transport/cars/passenger": "Parked passenger car",
     "transport/fleet/box-truck": "Short box truck",
-    "transport/fleet/bus": "City bus"
+    "transport/fleet/bus": "City bus",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

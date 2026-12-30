@@ -33,7 +33,7 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        0.1875,
+        3.8624954223632812,
         1.0609999895095825,
         0.0999755859375
       ]
@@ -50,6 +50,294 @@
       ]
     },
     {
+      "id": "bollard-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-01.glb",
+      "xyz_m": [
+        -4.799999237060547,
+        3.5205001831054688,
+        -10.25
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-02.glb",
+      "xyz_m": [
+        0.3999977111816406,
+        3.2660000324249268,
+        -10.25
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-03.glb",
+      "xyz_m": [
+        -4.799999237060547,
+        3.619999885559082,
+        -8.399993896484375
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-04.glb",
+      "xyz_m": [
+        0.3999977111816406,
+        3.392000436782837,
+        -8.399993896484375
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-05.glb",
+      "xyz_m": [
+        -4.799999237060547,
+        3.8940000534057617,
+        8.600006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-06.glb",
+      "xyz_m": [
+        0.3999977111816406,
+        3.694000244140625,
+        8.600006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-07.glb",
+      "xyz_m": [
+        -4.799999237060547,
+        3.809000015258789,
+        10.5
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-08.glb",
+      "xyz_m": [
+        0.3999977111816406,
+        3.569000244140625,
+        10.5
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-09.glb",
+      "xyz_m": [
+        -3.1000022888183594,
+        3.3940000534057617,
+        -12.100006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-10.glb",
+      "xyz_m": [
+        -1.2999992370605469,
+        3.299999952316284,
+        -12.100006103515625
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-11.glb",
+      "xyz_m": [
+        -3.1000022888183594,
+        3.703000068664551,
+        12.29998779296875
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "bollard-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bollard-12.glb",
+      "xyz_m": [
+        -1.2999992370605469,
+        3.621999740600586,
+        12.29998779296875
+      ],
+      "model": "furniture/bollards/ringed"
+    },
+    {
+      "id": "lantern-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-01.glb",
+      "xyz_m": [
+        -9.900001525878906,
+        3.878000020980835,
+        -3.0
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-02.glb",
+      "xyz_m": [
+        -9.900001525878906,
+        4.032999515533447,
+        3.399993896484375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-03.glb",
+      "xyz_m": [
+        5.400001525878906,
+        3.2319998741149902,
+        -2.600006103515625
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "lantern-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lantern-04.glb",
+      "xyz_m": [
+        5.400001525878906,
+        3.376999855041504,
+        2.899993896484375
+      ],
+      "model": "lighting/posts/lantern"
+    },
+    {
+      "id": "twin-mast-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-01.glb",
+      "xyz_m": [
+        -65.5999984741211,
+        6.417999267578125,
+        -7.0
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-02.glb",
+      "xyz_m": [
+        -65.4000015258789,
+        6.351999282836914,
+        8.600006103515625
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-03.glb",
+      "xyz_m": [
+        -16.800003051757812,
+        4.170000076293945,
+        -7.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-04.glb",
+      "xyz_m": [
+        -16.599998474121094,
+        4.3899993896484375,
+        8.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-05.glb",
+      "xyz_m": [
+        15.0,
+        2.782001495361328,
+        -7.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-06.glb",
+      "xyz_m": [
+        14.799999237060547,
+        3.0480003356933594,
+        8.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-07.glb",
+      "xyz_m": [
+        49.0,
+        1.406001091003418,
+        -7.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
+      "id": "twin-mast-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "twin-mast-08.glb",
+      "xyz_m": [
+        48.79999923706055,
+        1.712000846862793,
+        8.399993896484375
+      ],
+      "model": "lighting/masts/twin"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +349,10 @@
       ]
     }
   ],
+  "shared_models": {
+    "furniture/bollards/ringed": "Black bollard with three rings",
+    "lighting/masts/twin": "Twin-arm black light mast",
+    "lighting/posts/lantern": "Fluted lantern post"
+  },
   "terrain_coverage": "model-extent"
 }

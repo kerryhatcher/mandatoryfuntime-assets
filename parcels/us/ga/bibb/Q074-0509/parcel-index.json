@@ -52,6 +52,42 @@
       ]
     },
     {
+      "id": "shrub-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "shrub-01.glb",
+      "xyz_m": [
+        32.4000244140625,
+        31.06599998474121,
+        -5.0
+      ],
+      "model": "vegetation/plants/clipped"
+    },
+    {
+      "id": "acorn-post-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "acorn-post-01.glb",
+      "xyz_m": [
+        -9.79998779296875,
+        30.89820098876953,
+        -11.70001220703125
+      ],
+      "model": "lighting/posts/tall-acorn"
+    },
+    {
+      "id": "acorn-post-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "acorn-post-02.glb",
+      "xyz_m": [
+        25.20001220703125,
+        30.305448532104492,
+        -20.0
+      ],
+      "model": "lighting/posts/tall-acorn"
+    },
+    {
       "id": "bench-01",
       "kind": "object",
       "parent": "scene",
@@ -88,7 +124,9 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "lighting/posts/tall-acorn": "Tall acorn globe lamp post",
+    "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"
 }

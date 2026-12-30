@@ -50,6 +50,18 @@
       ]
     },
     {
+      "id": "cobble-bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cobble-bench-01.glb",
+      "xyz_m": [
+        -10.328857421875,
+        24.111255645751953,
+        27.38134765625
+      ],
+      "model": "furniture/benches/cobble"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +73,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "furniture/benches/cobble": "Slab bench with cobblestone supports"
+  },
   "terrain_coverage": "model-extent"
 }
