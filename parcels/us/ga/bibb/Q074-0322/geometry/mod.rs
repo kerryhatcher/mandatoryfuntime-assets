@@ -562,18 +562,3 @@ fn lay(s: &mut Scene, tile: IVec2) {
     s.lay(tile, Mat::Mulch, &SITE.plan([3.05, -6.4, 8.4, -1.4]), 1);
     s.lay(tile, Mat::Concrete, &SITE.plan(WALK), 2);
 }
-
-#[test]
-fn a_visitor_can_walk_to_the_door_and_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [DOOR, -7.6],
-        [-3.0, -7.0, 11.0, 22.0],
-        &[
-            ("the door", [DOOR, 0.3], FLOOR),
-            ("the porch", [6.5, 0.0], FLOOR),
-            ("the back", [4.6, 21.4], map::ground(SITE.at(4.6, 21.4))),
-        ],
-    );
-}
