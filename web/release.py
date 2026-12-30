@@ -124,7 +124,7 @@ def publish():
 
     # List once per page so a retry does not redownload the entire release.
     listing = url.split("/objects/")[0] + "/objects?"
-    query = dict(prefix=tag + "/", limit=1000)
+    query = dict(prefix=tag + "/", per_page=1000)
     existing = {}
     while True:
         req = http.Request(listing + urlencode(query), headers=headers)
