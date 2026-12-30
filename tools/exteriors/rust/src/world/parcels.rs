@@ -141,6 +141,7 @@ recipes! {
     frank_johnson_park => "../../../../../parcels/us/ga/bibb/site-frank-johnson-park/geometry/mod.rs",
     freedom_park => "../../../../../parcels/us/ga/bibb/site-freedom-park/geometry/mod.rs",
     freedom_park_fields => "../../../../../parcels/us/ga/bibb/site-freedom-park-fields/geometry/mod.rs",
+    henry_burns_park => "../../../../../parcels/us/ga/bibb/site-henry-burns-park/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
