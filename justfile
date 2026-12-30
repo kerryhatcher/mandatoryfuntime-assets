@@ -1,5 +1,5 @@
 ci:
-    python3 -m unittest discover -s web
+    uv run --project tools --locked python -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/roads
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings

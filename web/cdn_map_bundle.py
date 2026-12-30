@@ -3,9 +3,11 @@
 import argparse
 from hashlib import sha256
 import json
+import os
+import shutil
 from pathlib import Path
 import re
-from zipfile import ZipFile, ZIP_STORED
+from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT.parent / "dist"
@@ -79,9 +81,16 @@ def stage(vectors):
             checksum = sha256(data).hexdigest()
             if not target.exists() or sha(target) != checksum:
                 staged = target.with_suffix(".tmp")
-                staged.write_bytes(data)
+                if source is not None:
+                    staged.unlink(missing_ok=True)
+                    try:
+                        os.link(source, staged)
+                    except OSError:
+                        shutil.copyfile(source, staged)
+                else:
+                    staged.write_bytes(data)
                 staged.replace(target)
-            archive.writestr(key, data)
+            archive.writestr(ZipInfo(key, date_time=(1980, 1, 1, 0, 0, 0)), data)
             names[key] = checksum
 
         count = 0
@@ -116,6 +125,20 @@ def expand(transport, destination, base):
         names = archive.namelist()
         if len(names) != len(set(names)) or any(not valid_map_key(name) for name in names):
             raise ValueError("Invalid map archive")
+        indexes = [name for name in names if name.endswith("/tilejson.json")]
+        if len(indexes) != 1:
+            raise ValueError("Expected one XYZ TileJSON descriptor")
+        descriptor = json.loads(archive.read(indexes[0]))
+        prefix = indexes[0].split("/")[0]
+        expected = {prefix + "/" + name for name in tile_files(descriptor)}
+        if (
+            descriptor.get("scheme") != "xyz"
+            or descriptor.get("tileSize") != 256
+            or descriptor.get("format") != "png"
+            or len(expected) != descriptor.get("tile_count")
+            or expected != {name for name in names if name.endswith(".png")}
+        ):
+            raise ValueError("Incomplete or invalid XYZ PNG archive")
         for name in names:
             data = archive.read(name)
             if name.endswith("/tilejson.json"):

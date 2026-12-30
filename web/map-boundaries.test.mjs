@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "playwright-core";
 import { mapParcels } from "./src/map-data.js";
+import { catalog } from "./src/data.js";
+import { readdirSync } from "node:fs";
 
 test("county boundaries load at the 100 m scale and leave the map when zoomed out", async () => {
   const parcels = mapParcels();
@@ -10,11 +12,31 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
   assert.ok(boundaries.length > 0);
   assert.ok(boundaries.every((p) => p.hasStreet || p.imagery));
   for (const parcel of boundaries) {
-    const file = JSON.parse(readFileSync("dist" + parcel.boundary.url, "utf8"));
+    assert.ok(parcel.boundary.url.startsWith(catalog.base));
+    const file = JSON.parse(
+      readFileSync(
+        "release/" + parcel.boundary.url.slice(catalog.base.length),
+        "utf8",
+      ),
+    );
     assert.equal(file.type, "FeatureCollection");
     assert.ok(file.features.length);
   }
 
+  const prefix = readdirSync("release").find((name) =>
+    /^satellite-[a-f0-9]{20}$/.test(name),
+  );
+  assert.ok(prefix);
+  const tilejson = JSON.parse(
+    readFileSync("release/" + prefix + "/tilejson.json", "utf8"),
+  );
+  assert.equal(tilejson.scheme, "xyz");
+  assert.equal(tilejson.tileSize, 256);
+  assert.equal(tilejson.maxzoom, 23);
+  assert.deepEqual(tilejson.tiles, [
+    catalog.base + prefix + "/{z}/{x}/{y}.png",
+  ]);
+  const boundaryUrls = new Set(boundaries.map((p) => p.boundary.url));
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
   });
@@ -23,13 +45,27 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
       viewport: { width: 1280, height: 900 },
     });
     const requests = [];
+    const tileRequests = [];
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
+      if (url.hostname === "cdn.mandatoryfun.org") {
+        assert.ok(url.href.startsWith(catalog.base), url.href);
+        if (boundaryUrls.has(url.href)) requests.push(url.href);
+        if (
+          url.pathname.includes("/satellite-") &&
+          url.pathname.endsWith(".png")
+        )
+          tileRequests.push(url.href);
+        return route.fulfill({
+          path: "release/" + url.href.slice(catalog.base.length),
+          headers: {
+            "Access-Control-Allow-Origin": "https://assets.mandatoryfun.org",
+          },
+        });
+      }
       assert.equal(url.hostname, "assets.mandatoryfun.org");
-      if (url.pathname.startsWith("/parcel-boundaries/"))
-        requests.push(url.pathname);
       return route.fulfill({
         path:
           "dist" +
@@ -63,8 +99,49 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await page.getByLabel("County parcel boundaries").check();
     await paths.first().waitFor();
     await page.getByLabel("Satellite (rendered)").check();
-    await page.locator(".leaflet-satellite-pane img").first().waitFor();
+    const tiles = page.locator(
+      '.leaflet-satellite-pane img[src*="/satellite-"]',
+    );
+    await tiles.first().waitFor();
     await paths.first().waitFor();
+    const firstLevel = tileRequests[0].match(/satellite-[^/]+\/(\d+)\//)[1];
+    await page.getByLabel("Model outlines").check();
+    await page
+      .locator(".leaflet-model-outlines-pane svg path")
+      .first()
+      .waitFor();
+    await page.getByLabel("Model outlines").uncheck();
+    assert.equal(
+      await page.locator(".leaflet-model-outlines-pane path").count(),
+      0,
+    );
+    for (let i = 0; i < 8; i++) {
+      if (
+        (await page
+          .getByRole("button", { name: "Zoom in" })
+          .getAttribute("aria-disabled")) === "true"
+      )
+        break;
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.waitForTimeout(250);
+    }
+    await page
+      .locator('.leaflet-satellite-pane img[src*="/23/"]')
+      .first()
+      .waitFor();
+    await page.waitForFunction(() =>
+      Array.from(
+        document.querySelectorAll('.leaflet-satellite-pane img[src*="/23/"]'),
+      ).some((tile) => tile.complete && tile.naturalWidth === 256),
+    );
+    assert.notEqual(firstLevel, "23");
+    assert.equal(
+      await page.locator(".leaflet-satellite-detail-pane canvas").count(),
+      0,
+    );
+    await page.getByRole("button", { name: "Zoom out" }).click();
+    await page.waitForTimeout(350);
+
     for (let i = 0; i < 12 && (await scale.textContent()) !== "100 m"; i++) {
       const previous = await scale.textContent();
       await page.getByRole("button", { name: "Zoom out" }).click();

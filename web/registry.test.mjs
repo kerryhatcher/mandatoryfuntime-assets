@@ -76,8 +76,8 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       await page.route("**/*", (route) => {
         const u = new URL(route.request().url());
         if (u.hostname === "cdn.mandatoryfun.org") {
-          const file = u.pathname.split("/").pop();
-          assert.equal(u.href, catalog.base + file);
+          assert.ok(u.href.startsWith(catalog.base), u.href);
+          const file = u.href.slice(catalog.base.length);
           requests.push(file);
           return route.fulfill({
             path: "release/" + file,
@@ -191,7 +191,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       assert.ok(existsSync("dist" + p.href + "index.html"), p.id);
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
-    assert.equal(await status.textContent(), "1 parcel");
+    await page.getByText("1 parcel", { exact: true }).waitFor();
     const popup = page.locator(".parcel-popup a");
     await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q074-0489-scene/");

@@ -2,7 +2,7 @@
 
 from collections import OrderedDict, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from pathlib import Path
 import argparse
 import json
@@ -165,7 +165,8 @@ def atomic_json(path, value):
 def build(root=ROOT):
     root.mkdir(parents=True, exist_ok=True)
     imagery = json.loads((thumbs.satellite_dir / "index.json").read_text())
-    if set(imagery) != set(thumbs.sites):
+    expected = {ident for ident, site in thumbs.sites.items() if "scene" in site["assets"]}
+    if set(imagery) != expected:
         raise ValueError("Render the complete staged scene catalog first")
     block_sites = defaultdict(list)
     areas = {}
@@ -217,14 +218,46 @@ def build(root=ROOT):
         for entry in blocks.values():
             for z, tiles in entry["levels"].items():
                 levels[z].update(tiles)
+        parent_cache = root / "parent-cache.json"
+        previous_parents = json.loads(parent_cache.read_text()) if parent_cache.exists() else {}
+        parent_signatures = {}
+        child_signatures = {key: entry["fingerprint"] for key, entry in blocks.items()
+                            if key in levels[str(BLOCK_ZOOM)]}
         for z in range(BLOCK_ZOOM - 1, MIN_ZOOM - 1, -1):
             parents = defaultdict(list)
             for key in levels[str(z + 1)]:
                 x, y = map(int, key.split("/"))
-                parents[x // 2, y // 2].append((x % 2, y % 2))
-            futures = [pool.submit(encode_parent, root, z, x, y, children)
-                       for (x, y), children in parents.items()]
-            levels[str(z)].update(key for f in futures if (key := f.result()) is not None)
+                parents[x // 2, y // 2].append((x % 2, y % 2, child_signatures[key]))
+            next_signatures = {}
+            futures = []
+            for (x, y), children in parents.items():
+                key = f"{x}/{y}"
+                signature = digest([VERSION, z, key, sorted(children)])
+                if previous_parents.get(str(z), {}).get(key) == signature and tile_path(root, z, x, y).is_file():
+                    levels[str(z)].add(key)
+                    next_signatures[key] = signature
+                else:
+                    futures.append((signature, pool.submit(encode_parent, root, z, x, y,
+                                                            [(dx, dy) for dx, dy, _ in children])))
+            for signature, future in futures:
+                key = future.result()
+                if key is not None:
+                    levels[str(z)].add(key)
+                    next_signatures[key] = signature
+            parent_signatures[str(z)] = next_signatures
+            child_signatures = next_signatures
+        atomic_json(parent_cache, parent_signatures)
+
+    # Remove previously published local tiles that no longer have coverage.
+    index_path = root / "tilejson.json"
+    if index_path.exists():
+        previous = json.loads(index_path.read_text())
+        for z, by_x in previous["coverage"].items():
+            for x, intervals in by_x.items():
+                for lo, hi in intervals:
+                    for y in range(lo, hi + 1):
+                        if f"{x}/{y}" not in levels.get(z, set()):
+                            tile_path(root, int(z), int(x), y).unlink(missing_ok=True)
 
     # Standard TileJSON with a compact sparse coverage extension for the map.
     extent = [min(p["bounds"][0][1] for p in imagery.values()),
@@ -245,7 +278,15 @@ def build(root=ROOT):
         "coverage": {z: ranges(keys) for z, keys in levels.items()},
         "tile_count": sum(map(len, levels.values())),
     }
-    index["version"] = sha256(json.dumps([VERSION, sorted((k, v["fingerprint"]) for k, v in blocks.items())]).encode()).hexdigest()[:20]
+    # The CDN path must identify actual bytes even when another GPU or driver
+    # produces slightly different anti-aliasing at otherwise identical inputs.
+    content = sha256(VERSION.encode())
+    for z, keys in sorted(levels.items(), key=lambda item: int(item[0])):
+        for key in sorted(keys):
+            content.update(f"{z}/{key}\0".encode())
+            with tile_path(root, int(z), *map(int, key.split("/"))).open("rb") as tile:
+                content.update(file_digest(tile, "sha256").digest())
+    index["version"] = content.hexdigest()[:20]
     atomic_json(root / "tilejson.json", index)
     for z, keys in levels.items():
         print(f"Zoom {z}: {len(keys)} PNG tiles", flush=True)
