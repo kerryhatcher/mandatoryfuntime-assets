@@ -105,16 +105,43 @@ fn local_dir(args: &Args) -> Result<(PathBuf, String)> {
         );
         return Ok((parcel.into(), String::new()));
     }
-    let dir = args.dir.clone().unwrap_or_else(|| {
-        if Path::new("target/game/scene.json").exists() {
-            "target/game".into()
-        } else {
-            "dist".into()
-        }
-    });
+    let game = Path::new("target/game");
+    let dist = Path::new("dist");
     let Some(parcel) = &args.parcel else {
-        return Ok((dir, String::new()));
+        let default = if game.join("scene.json").is_file() {
+            game
+        } else {
+            dist
+        };
+        return Ok((
+            args.dir.clone().unwrap_or_else(|| default.into()),
+            String::new(),
+        ));
     };
+    if let Some(dir) = &args.dir {
+        return find_site(dir, parcel)?
+            .with_context(|| format!("parcel {parcel} not found in {}", dir.display()));
+    }
+    default_site(game, dist, parcel)
+}
+
+fn default_site(game: &Path, dist: &Path, parcel: &str) -> Result<(PathBuf, String)> {
+    // An independently built site does not require the park at the root.
+    for dir in [game, dist] {
+        if dir.is_dir()
+            && let Some(site) = find_site(dir, parcel)?
+        {
+            return Ok(site);
+        }
+    }
+    anyhow::bail!(
+        "parcel {parcel} not found in {} or {}. Run just export to build local parcels",
+        game.display(),
+        dist.display()
+    )
+}
+
+fn find_site(dir: &Path, parcel: &str) -> Result<Option<(PathBuf, String)>> {
     if dir.join("catalog.json").is_file() && !dir.join("manifest.json").is_file() {
         let catalog: serde_json::Value =
             serde_json::from_slice(&fs::read(dir.join("catalog.json"))?)?;
@@ -128,11 +155,11 @@ fn local_dir(args: &Args) -> Result<(PathBuf, String)> {
                         .all(|c| c.is_ascii_alphanumeric() || c == '-'),
                     "invalid file prefix"
                 );
-                return Ok((dir, prefix.to_string()));
+                return Ok(Some((dir.to_owned(), prefix.to_string())));
             }
         }
     } else {
-        let mut dirs = vec![dir.clone()];
+        let mut dirs = vec![dir.to_owned()];
         for entry in fs::read_dir(&dir)? {
             let entry = entry?;
             if entry.file_type()?.is_dir() && entry.path().join("manifest.json").is_file() {
@@ -150,11 +177,11 @@ fn local_dir(args: &Args) -> Result<(PathBuf, String)> {
                 &meta,
                 parcel,
             ) {
-                return Ok((path, String::new()));
+                return Ok(Some((path, String::new())));
             }
         }
     }
-    anyhow::bail!("parcel {parcel} not found in {}", dir.display())
+    Ok(None)
 }
 
 fn targets(args: &Args) -> Result<Vec<(String, PathBuf)>> {
@@ -355,4 +382,27 @@ fn main() -> Result<()> {
     });
     log::info!("Opening preview for {}", context["assets"]);
     viewer::run(items, files, args, context, commands)
+}
+
+#[cfg(test)]
+mod site_tests {
+    use super::*;
+
+    #[test]
+    fn independent_parcel_without_root_scene() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let game = tmp.path().join("game");
+        let dist = tmp.path().join("dist");
+        let church = game.join("Q074-0171");
+        fs::create_dir_all(&church)?;
+        fs::write(
+            church.join("manifest.json"),
+            r#"{"id":"us/ga/bibb/Q074-0171"}"#,
+        )?;
+        assert_eq!(default_site(&game, &dist, "Q074-0171")?.0, church);
+        fs::create_dir(&dist)?;
+        fs::write(dist.join("manifest.json"), r#"{"id":"us/ga/bibb/other"}"#)?;
+        assert_eq!(default_site(&game, &dist, "other")?.0, dist);
+        Ok(())
+    }
 }

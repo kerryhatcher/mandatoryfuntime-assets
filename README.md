@@ -15,6 +15,17 @@ just preview --catalog target/park-catalog.json --parcel us/ga/bibb/Q073-0648 sc
 
 Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
 
+## Preview a local exterior
+
+Build a single [exterior parcel](tools/exteriors/README.md) from its checked-in mesh sources, then open it by ID.
+
+```sh
+just exteriors Q074-0171
+just preview --parcel Q074-0171
+```
+
+Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Local exterior snapshots are separate from the downloadable release catalog.
+
 ## Inspect a model or walk a parcel
 
 Run these commands from the checkout with stable Rust, just and uv. The viewer opens a native OpenGL window. It uses neither Bevy nor a running game.

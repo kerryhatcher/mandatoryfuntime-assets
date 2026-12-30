@@ -19,6 +19,11 @@ release tag:
 
 export:
     uv run --project tools --locked python tools/export.py
+    just exteriors
+
+[positional-arguments]
+exteriors *ids:
+    uv run --project tools --locked python tools/exteriors/export.py "$@"
 
 [positional-arguments]
 preview *args:
