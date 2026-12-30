@@ -120,6 +120,7 @@ recipes! {
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",
     macon_bus_station => "../../../../../parcels/us/ga/bibb/site-macon-bus-station/geometry/mod.rs",
     terminal_station_car_parks => "../../../../../parcels/us/ga/bibb/site-terminal-station-car-parks/geometry/mod.rs",
+    luther_williams_field => "../../../../../parcels/us/ga/bibb/site-luther-williams-field/geometry/mod.rs",
     five_star_stadium => "../../../../../parcels/us/ga/bibb/site-five-star-stadium/geometry/mod.rs",
     orthogeorgia_park => "../../../../../parcels/us/ga/bibb/site-orthogeorgia-park/geometry/mod.rs",
     sikes_field => "../../../../../parcels/us/ga/bibb/site-sikes-field/geometry/mod.rs",
