@@ -431,6 +431,7 @@ recipes! {
     bowden_golf_far_south => "../../../../../parcels/us/ga/bibb/site-bowden-golf-far-south/geometry/mod.rs",
     riverside_cemetery => "../../../../../parcels/us/ga/bibb/site-riverside-cemetery/geometry/mod.rs",
     riverside_cemetery_north => "../../../../../parcels/us/ga/bibb/site-riverside-cemetery-north/geometry/mod.rs",
+    rose_hill_cemetery => "../../../../../parcels/us/ga/bibb/site-rose-hill-cemetery/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
