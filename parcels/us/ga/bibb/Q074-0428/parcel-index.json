@@ -52,6 +52,90 @@
       ]
     },
     {
+      "id": "ac-unit-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-01.glb",
+      "xyz_m": [
+        8.800003051757812,
+        3.4200000762939453,
+        27.29998779296875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-02.glb",
+      "xyz_m": [
+        8.800003051757812,
+        3.4200000762939453,
+        23.29998779296875
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-03.glb",
+      "xyz_m": [
+        14.800003051757812,
+        6.71999979019165,
+        -24.70001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-04.glb",
+      "xyz_m": [
+        22.800003051757812,
+        6.71999979019165,
+        -24.70001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-05.glb",
+      "xyz_m": [
+        28.800003051757812,
+        6.71999979019165,
+        -24.70001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-06.glb",
+      "xyz_m": [
+        14.800003051757812,
+        6.71999979019165,
+        -30.70001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
+      "id": "ac-unit-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "ac-unit-07.glb",
+      "xyz_m": [
+        22.800003051757812,
+        6.71999979019165,
+        -30.70001220703125
+      ],
+      "model": "utilities/hvac/condenser"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +147,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+  },
   "terrain_coverage": "parcel"
 }

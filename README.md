@@ -31,7 +31,23 @@ See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Pl
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
+## Preview the Terminal Station railroad
+
+Open the [railroad pilot](railroads/README.md) with Terminal Station and the Poplar underpass, or inspect one of its 35 individual sections.
+
+```sh
+just preview --parcel terminal-station-site
+just preview --parcel rail-terminal-7
+```
+
 ## Preview a road or local exterior
+
+Open a [Macon street section or tile](roads/README.md) from this checkout. The first example opens College Street. The second loads the surrounding tile. Run `just roads` to generate all 297 tiles, or use `just roads poplar` for the original corridor.
+
+```sh
+just preview --parcel road-636327883
+just preview --parcel streets-x-1-z1
+```
 
 Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.
 
@@ -120,6 +136,8 @@ Models in a list stand side by side at their original scale. A parcel assembles 
 ### Shared models
 
 The [shared library](shared/README.md) organizes reusable geometry and data by domain, family and variant. In **F3**, try `acorn`, `utility boxes` or `vegetation/trees` to load a placement. With the CLI or MCP, use an FTS query such as `model:acorn`. The SQLite table `model_instances` links each shared ID to its parcel and node. Editing a shared recipe triggers a rebuild in the checkout preview.
+
+The College Street Post Office has 35 independently selectable vehicles. Try `just preview --parcel Q073-0606 --node mail-van-01` or search imported parcels for `model:postal AND model:van`. See [street objects](roads/README.md#street-objects) for selecting fixtures and cars inside road sections.
 
 ### Parcel index
 

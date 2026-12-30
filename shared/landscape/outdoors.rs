@@ -67,39 +67,47 @@ pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32
 /// The other rack for bicycles of downtown Macon: a wider black hoop, with a band across it that has a bicycle, a heart and the city's name
 /// cut out. The name reads along `along`, for who has that on the right.
 pub fn bike_rack_named(s: &mut Scene, at: Vec2, along: Vec2) {
-    const DOT: f32 = 0.0135;
-    const HEART: [u8; 7] = [0, 10, 31, 31, 14, 4, 0];
-    /// The two halves of the bicycle.
-    const BICYCLE: [[u8; 7]; 2] = [[0, 6, 2, 15, 20, 18, 12], [0, 12, 8, 30, 5, 9, 6]];
-    bike_hoop(s, at, along, [0.42, 0.24, 0.9]);
-    let along = along.normalize();
-    let level = Vec3::new(along.x, 0.0, along.y);
-    let middle = up(at, 0.62);
-    s.mat(Mat::Metal).block(middle, level, Vec3::new(0.8, 0.15, 0.012));
-    let words = ['M', 'A', 'C', 'O', 'N']
-        .map(crate::city::letter)
-        .into_iter()
-        .chain([HEART])
-        .chain(BICYCLE);
-    // The bicycle's halves stand closer than letters do.
-    let starts = [0.0, 6.0, 12.0, 18.0, 24.0, 31.0, 38.0, 43.0];
-    let light = s.mat(Mat::Concrete);
-    for (sign, start) in words.zip(starts) {
-        for (row, bits) in sign.into_iter().enumerate() {
-            for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
-                let x = (start + column as f32 - 23.5) * DOT;
-                light.block(
-                    middle + level * x + Vec3::Y * (3.0 - row as f32) * DOT,
-                    level,
-                    Vec3::new(DOT, DOT, 0.015),
-                );
+    s.place("bike-rack", "furniture/racks/macon", |s| {
+        const DOT: f32 = 0.0135;
+        const HEART: [u8; 7] = [0, 10, 31, 31, 14, 4, 0];
+        /// The two halves of the bicycle.
+        const BICYCLE: [[u8; 7]; 2] = [[0, 6, 2, 15, 20, 18, 12], [0, 12, 8, 30, 5, 9, 6]];
+        hoop(s, at, along, [0.42, 0.24, 0.9]);
+        let along = along.normalize();
+        let level = Vec3::new(along.x, 0.0, along.y);
+        let middle = up(at, 0.62);
+        s.mat(Mat::Metal).block(middle, level, Vec3::new(0.8, 0.15, 0.012));
+        let words = ['M', 'A', 'C', 'O', 'N']
+            .map(crate::city::letter)
+            .into_iter()
+            .chain([HEART])
+            .chain(BICYCLE);
+        // The bicycle's halves stand closer than letters do.
+        let starts = [0.0, 6.0, 12.0, 18.0, 24.0, 31.0, 38.0, 43.0];
+        let light = s.mat(Mat::Concrete);
+        for (sign, start) in words.zip(starts) {
+            for (row, bits) in sign.into_iter().enumerate() {
+                for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
+                    let x = (start + column as f32 - 23.5) * DOT;
+                    light.block(
+                        middle + level * x + Vec3::Y * (3.0 - row as f32) * DOT,
+                        level,
+                        Vec3::new(DOT, DOT, 0.015),
+                    );
+                }
             }
         }
-    }
+    });
 }
 
 /// The hoop of a rack without anything in it, as those in the middle of a row are: half its width, how far its corners are round, and its height.
-pub fn bike_hoop(s: &mut Scene, at: Vec2, along: Vec2, [half, round, top]: [f32; 3]) {
+pub fn bike_hoop(s: &mut Scene, at: Vec2, along: Vec2, size: [f32; 3]) {
+    s.place("bike-hoop", "furniture/racks/hoop", |s| {
+        hoop(s, at, along, size);
+    });
+}
+
+fn hoop(s: &mut Scene, at: Vec2, along: Vec2, [half, round, top]: [f32; 3]) {
     let along = along.normalize();
     let level = Vec3::new(along.x, 0.0, along.y);
     let base = up(at, 0.0);
@@ -214,13 +222,15 @@ pub fn bench(s: &mut Scene, at: Vec2, out: Vec2, mat: Mat) {
 
 /// An old-fashioned lamp: a fluted black post with a lantern.
 pub fn lantern(s: &mut Scene, at: Vec2) {
-    let batch = s.mat(Mat::Metal);
-    batch.block(up(at, 0.25), Vec3::X, Vec3::new(0.3, 0.6, 0.3));
-    batch.block(up(at, 1.7), Vec3::X, Vec3::new(0.11, 3.0, 0.11));
-    batch.block(up(at, 3.22), Vec3::X, Vec3::new(0.26, 0.08, 0.26));
-    batch.cone(up(at, 3.72), 0.26, 0.28);
-    s.mat(Mat::LampPale)
-        .block(up(at, 3.49), Vec3::X, Vec3::new(0.22, 0.46, 0.22));
+    s.place("lantern", "lighting/posts/lantern", |s| {
+        let batch = s.mat(Mat::Metal);
+        batch.block(up(at, 0.25), Vec3::X, Vec3::new(0.3, 0.6, 0.3));
+        batch.block(up(at, 1.7), Vec3::X, Vec3::new(0.11, 3.0, 0.11));
+        batch.block(up(at, 3.22), Vec3::X, Vec3::new(0.26, 0.08, 0.26));
+        batch.cone(up(at, 3.72), 0.26, 0.28);
+        s.mat(Mat::LampPale)
+            .block(up(at, 3.49), Vec3::X, Vec3::new(0.22, 0.46, 0.22));
+    });
 }
 
 pub fn post_plan(at: Vec2, half: f32) -> Vec<[f32; 2]> {
@@ -239,26 +249,30 @@ pub fn bush(at: Vec2, size: f32) -> Wall {
 
 /// A clipped shrub.
 pub fn shrub(s: &mut Scene, at: Vec2, size: f32, leaf: Mat) {
-    s.mat(leaf).tuft(up(at, size * 0.6), Vec3::new(size, size * 0.85, size));
+    s.place("shrub", "vegetation/plants/clipped", |s| {
+        s.mat(leaf).tuft(up(at, size * 0.6), Vec3::new(size, size * 0.85, size));
+    });
 }
 
 /// A young tree that was planted: a thin trunk under a few tufts.
 pub fn young_tree(s: &mut Scene, at: Vec2, tall: f32, leaf: Mat) {
-    let bare = tall * 0.34;
-    s.mat(Mat::Bark)
-        .block(up(at, bare / 2.0), Vec3::X, Vec3::new(0.11, bare + 0.5, 0.11));
-    for (x, z, y, wide) in [
-        (0.0, 0.0, 0.5, 0.24),
-        (0.1, 0.04, 0.66, 0.21),
-        (-0.09, 0.07, 0.6, 0.2),
-        (0.03, -0.1, 0.72, 0.18),
-        (0.0, 0.0, 0.86, 0.13),
-    ] {
-        s.mat(leaf).tuft(
-            up(at + Vec2::new(x, z) * tall, tall * y),
-            Vec3::new(wide, 0.16, wide) * tall,
-        );
-    }
+    s.place("young-tree", "vegetation/trees/young", |s| {
+        let bare = tall * 0.34;
+        s.mat(Mat::Bark)
+            .block(up(at, bare / 2.0), Vec3::X, Vec3::new(0.11, bare + 0.5, 0.11));
+        for (x, z, y, wide) in [
+            (0.0, 0.0, 0.5, 0.24),
+            (0.1, 0.04, 0.66, 0.21),
+            (-0.09, 0.07, 0.6, 0.2),
+            (0.03, -0.1, 0.72, 0.18),
+            (0.0, 0.0, 0.86, 0.13),
+        ] {
+            s.mat(leaf).tuft(
+                up(at + Vec2::new(x, z) * tall, tall * y),
+                Vec3::new(wide, 0.16, wide) * tall,
+            );
+        }
+    });
 }
 
 /// A sheet of a roof from its corners, facing up.

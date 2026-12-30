@@ -1,0 +1,1780 @@
+# Poles for power and communication, their wires, traffic signals and traffic signs, as seen in photos while buildings
+# were modelled. Written by hand. Places are block coordinates; other lengths are metres above the ground there. Angles
+# are degrees on the map: 0 looks along +x and 90 along +z. `uv run tools/devices.py` copies this file to the GIS database.
+#
+# pole X Z tall= make=wood|steel [arms=ANGLE of its crossarm] [gear=transformer]
+# wire X Z X Z high= [count=]           between two poles, its height at each end
+# mast X Z tall=                        the post of a signal
+# arm X Z X Z high= face=ANGLE lit=red|green heads=M,M... [signs=M,M...]   from a mast to its tip; M is metres from the mast
+# walk X Z high= face=ANGLE lit=stop|go  a signal for people on foot, on a post of its own
+# beacon X Z X Z high= along= face=ANGLE  a yellow flashing light on a wire between two poles, seen from four sides: the
+#                                       wire's height at its ends, metres from the first pole, and a side that shows yellow
+# lanes X Z X Z tall= high= face=ANGLE go=M,M stop=M,M  signals over the lanes that change direction, on an arm from a post
+#                                       to its tip: on the side that faces ANGLE a green arrow over the lanes of go and a
+#                                       red cross over those of stop, and the opposite on the other side
+# guy X Z X Z high=                     from a pole to a corner of the wires that signals hang from
+# span X Z X Z high= face=ANGLE [lit=red|green heads=M,M...] [signs=M,M...]  a wire over a road with signals or signs on it,
+#                                       between two poles or corners that a guy holds; M is metres from its first end
+# light X Z tall= arm=ANGLE reach=      a street light on a tall steel post, its arm toward ANGLE and so many metres long
+# cover X Z form=round|box|vault|grate size=WIDE[,LONG] [turn=ANGLE] [make=concrete] [collar=M] [over=LAYER]
+#                                       flat in the road or the pavement: a manhole, a handhole or valve box, two doors over a
+#                                       room below, a drain by the kerb. WIDE is along turn. collar is a square of concrete round
+#                                       a manhole. over is the layer of the paving that a model has laid there (see Scene::lay)
+# cabinet X Z tall= face=ANGLE          the box that runs the signals of a crossing
+# unlit X Z                             a lamp that tools/streets.py put there at its even distance, where photos show none
+# sign X Z tall= face=ANGLE kind=stop|yield|street|route|parking|narrow|notice [text=WORDS_WITH_UNDERSCORES]
+#
+# Each line ends with known=measured|seen|guess, date= of the photo, and from= a file in docs/research without its .md.
+
+# New Street at Cotton Avenue and Forsyth Street
+pole -337.3 453.4 tall=9.4 make=wood known=measured date=2025 from=first-baptist-church-new-st id=mb-b87a99c9d4
+pole -336.6 484.3 tall=10.9 make=wood known=measured date=2025 from=first-baptist-church-new-st id=mb-c05ded80ae
+pole -338.7 499.0 tall=11.4 make=wood known=measured date=2025 from=first-baptist-church-new-st id=mb-7659c43cc2
+pole -374.6 499.2 tall=9.9 make=wood gear=transformer known=measured date=2025 from=first-baptist-church-new-st id=mb-66dfd39371
+pole -321.3 490.0 tall=11.0 make=wood known=measured date=2025 from=first-baptist-church-new-st id=mb-16dc52d5f6
+pole -325.0 517.8 tall=11.1 make=wood known=measured date=2025 from=first-baptist-church-new-st id=mb-689a6bb82c
+wire -337.3 453.4 -336.6 484.3 high=8.8 count=3 known=seen date=2025 from=first-baptist-church-new-st id=mb-c25a6410aa
+wire -336.6 484.3 -338.7 499.0 high=9.0 count=3 known=seen date=2025 from=first-baptist-church-new-st id=mb-79ca7384ea
+wire -338.7 499.0 -374.6 499.2 high=9.0 count=3 known=seen date=2006 from=first-baptist-church-new-st id=mb-5f1623fbba
+wire -321.3 490.0 -325.0 517.8 high=9.8 count=3 known=seen date=2025 from=first-baptist-church-new-st id=mb-279025f4dd
+mast -323.8 490.0 tall=7.0 known=measured date=2025 from=first-baptist-church-new-st id=mb-c7723714f7
+arm -323.8 490.0 -324.1 503.7 high=6.2 face=0 lit=green heads=7.4,12.3,13.6 signs=10.2 known=measured date=2025 from=first-baptist-church-new-st id=mb-88d3e1f146
+mast -318.0 513.0 tall=7.0 known=measured date=2025 from=first-baptist-church-new-st id=mb-3302fa36aa
+arm -318.0 513.0 -335.2 513.9 high=6.2 face=90 lit=red heads=6.8,9.9,10.6,13.0 signs=15.5 known=measured date=2025 from=first-baptist-church-new-st id=mb-c24e720536
+arm -318.0 513.0 -317.2 502.0 high=6.2 face=180 lit=green heads=4.8,8.0 known=measured date=2025 from=first-baptist-church-new-st id=mb-4d5c5e459b
+sign -325.3 522.0 tall=3.6 face=90 kind=route known=seen date=2025 from=first-baptist-church-new-st id=mb-5d2cb709ae
+
+# New Street at Hutchings Funeral Home, and the lane behind it
+pole -337.5 400.5 tall=11.2 make=wood gear=transformer known=measured date=2025 from=hutchings-funeral-home id=mb-51ce42c9bc
+pole -337.5 423.8 tall=10.0 make=wood known=seen date=2025 from=hutchings-funeral-home id=mb-f97d195af8
+pole -291.4 418.0 tall=10.3 make=wood gear=transformer known=measured date=2025 from=hutchings-funeral-home id=mb-a41f185559
+pole -290.9 384.6 tall=10.0 make=wood known=seen date=2025 from=hutchings-funeral-home id=mb-7ed9b1c31a
+pole -300.1 406.9 tall=6.0 make=wood known=seen date=2025 from=hutchings-funeral-home id=mb-3c4df42391
+wire -337.5 400.5 -337.5 423.8 high=9.2 count=3 known=seen date=2025 from=hutchings-funeral-home id=mb-7dde538abd
+wire -337.5 423.8 -337.3 453.4 high=8.8 count=3 known=seen date=2025 from=hutchings-funeral-home id=mb-228b5588f6
+wire -291.4 418.0 -290.9 384.6 high=9.2 count=2 known=seen date=2025 from=hutchings-funeral-home id=mb-4036845698
+sign -326.6 401.3 tall=2.3 face=180 kind=parking known=seen date=2025 from=hutchings-funeral-home id=mb-3684dcc9bd
+sign -326.6 410.2 tall=2.3 face=180 kind=parking known=seen date=2025 from=hutchings-funeral-home id=mb-d2c74a58fc
+sign -326.6 425.2 tall=2.3 face=180 kind=parking known=seen date=2025 from=new-st-552 id=mb-11ed012cee
+
+# D.T. Walton Way at New Street
+walk -309.2 494.4 high=2.9 face=90 lit=stop known=seen date=2021 from=walton-building id=mb-b67e400dd5
+pole -294.8 451.3 tall=8.3 make=wood known=measured date=2025 from=walton-building id=mb-c4bd65643e
+sign -324.3 473.0 tall=2.3 face=180 kind=parking known=seen date=undated from=walton-building id=mb-b91d0bc9a8
+
+# D.T. Walton Way before the climbing gym and the Capricorn office
+pole -259.2 398.9 tall=9.5 make=wood known=seen date=2023 from=macon-rocks id=mb-f31c3b6e09
+sign -252.0 385.4 tall=2.4 face=303 kind=route known=seen date=2023 from=macon-rocks id=mb-c7a6a2581c
+sign -273.4 418.6 tall=2.4 face=303 kind=route known=seen date=2014 from=capricorn-office id=mb-7cf149e374
+
+# The north side of Poplar Street between numbers 745 and 815
+pole -244.2 320.4 tall=11.6 make=wood known=measured date=2018 from=poplar-st-761 id=mb-62c298c767
+pole -279.6 320.4 tall=11.6 make=wood known=measured date=2018 from=poplar-st-761 id=mb-2afc49788d
+pole -321.2 319.5 tall=11.0 make=wood known=seen date=2025 from=poplar-st-791 id=mb-b8259d9065
+pole -368.4 311.4 tall=11.0 make=wood known=measured date=2018 from=poplar-st-801-821 id=mb-da841cbaf8
+wire -244.2 320.4 -279.6 320.4 high=9.8 count=3 known=seen date=2025 from=poplar-st-761 id=mb-534328b008
+wire -279.6 320.4 -321.2 319.5 high=9.8 count=3 known=seen date=2025 from=poplar-st-791 id=mb-a7cb64becb
+
+# The point between Jefferson Terrace and Georgia Avenue
+pole -1005.2 314.4 tall=9.0 make=wood arms=45 known=measured date=2025 from=jefferson-ter-1238 id=mb-9e51edb4b1
+sign -1018.8 300.4 tall=2.6 face=166 kind=narrow known=seen date=2018 from=jefferson-ter-1238 id=mb-07fa573744
+
+# The east side of Tucker Road by number 231
+pole -8658.3 1459.1 tall=11.0 make=wood known=measured date=2025 from=porter-house id=mb-c68c4b23f3
+pole -8657.8 1486.2 tall=11.2 make=wood known=seen date=2025 from=porter-house id=mb-c929634eb4
+pole -8655.0 1514.5 tall=11.0 make=wood known=measured date=2025 from=porter-house id=mb-fdbbf06f5f
+wire -8658.3 1459.1 -8657.8 1486.2 high=10.0 count=3 known=seen date=2025 from=porter-house id=mb-a19ad58bc4
+wire -8657.8 1486.2 -8655.0 1514.5 high=10.0 count=3 known=seen date=2025 from=porter-house id=mb-92c7452fd3
+
+# The north side of Overlook Drive, across from number 3720
+pole -6016.3 516.7 tall=9.0 make=wood known=seen date=2025 from=levitt-house id=mb-74d937f531
+pole -5961.4 536.3 tall=9.0 make=wood known=measured date=2025 from=levitt-house id=mb-df17cc5845
+pole -5919.9 550.4 tall=9.0 make=wood known=seen date=2025 from=levitt-house id=mb-eec188a1f6
+wire -6016.3 516.7 -5961.4 536.3 high=8.2 count=3 known=seen date=2025 from=levitt-house id=mb-7db91f3fa2
+wire -5961.4 536.3 -5919.9 550.4 high=8.2 count=3 known=seen date=2025 from=levitt-house id=mb-b147c33d2b
+
+# The south side of McKenzie Drive, by number 3498
+pole -4807.4 1994.7 tall=9.9 make=wood gear=transformer known=measured date=2025 from=lustron-house id=mb-e94078c092
+pole -4845.1 2017.9 tall=9.5 make=wood known=seen date=2025 from=lustron-house id=mb-c091a63f50
+wire -4807.4 1994.7 -4845.1 2017.9 high=8.8 count=3 known=seen date=2025 from=lustron-house id=mb-56a076c43f
+
+# Tucker Road by Villa Albicini, number 150
+pole -8666.7 1223.2 tall=14.3 make=wood known=measured date=2025 from=villa-albicini id=mb-eb289c9164
+pole -8664.1 1312.6 tall=14.8 make=wood known=measured date=2025 from=villa-albicini id=mb-86f1a56826
+pole -8685.6 1197.9 tall=11.0 make=wood known=seen date=2025 from=villa-albicini id=mb-59491e3522
+pole -8681.2 1221.5 tall=10.0 make=wood known=seen date=2025 from=villa-albicini id=mb-f4cc781802
+wire -8666.7 1223.2 -8664.1 1312.6 high=13.2 count=3 known=seen date=2025 from=villa-albicini id=mb-c907a36e0b
+wire -8666.7 1223.2 -8681.2 1221.5 high=9.4 count=1 known=seen date=2025 from=villa-albicini id=mb-7c326ebe7a
+
+# Second Street at Edgewood Avenue, by number 1495
+pole 40.5 1882.1 tall=9.2 make=wood arms=5 known=measured date=2025 from=collins-odom-strickland-house id=mb-d8e55866ce
+pole 58.8 1882.0 tall=9.6 make=wood gear=transformer known=measured date=2025 from=collins-odom-strickland-house id=mb-8c72d7abb9
+pole 56.9 1857.1 tall=10.1 make=wood arms=0 known=measured date=2025 from=collins-odom-strickland-house id=mb-1f4e7568bd
+pole 60.0 1897.4 tall=8.0 make=wood known=seen date=2025 from=collins-odom-strickland-house id=mb-42f5822182
+wire 58.8 1882.0 56.9 1857.1 high=9.3 count=2 known=seen date=2025 from=collins-odom-strickland-house id=mb-4742ce4e6e
+beacon 40.5 1882.1 60.0 1897.4 high=6.6 along=7.0 face=90 known=seen date=2025 from=collins-odom-strickland-house id=mb-afc73e5ce2
+
+# Rivoli Drive at Audubon Place, and the lane west of number 4569
+pole -8300.6 826.2 tall=10.0 make=wood gear=transformer known=seen date=2025 from=cowles-cottage id=mb-f06661639f
+pole -8300.4 797.0 tall=10.0 make=wood known=guess date=2025 from=cowles-cottage id=mb-af4047e3f9
+pole -8301.6 899.5 tall=10.0 make=wood known=guess date=2025 from=cowles-cottage id=mb-056667e7ad
+wire -8300.6 826.2 -8300.4 797.0 high=9.2 count=2 known=seen date=2025 from=cowles-cottage id=mb-1928acdd5b
+wire -8300.6 826.2 -8301.6 899.5 high=9.2 count=2 known=seen date=2025 from=cowles-cottage id=mb-efc14f9fb0
+pole -8181.6 924.6 tall=10.0 make=wood arms=10 known=seen date=2025 from=cowles-cottage id=mb-8c534091f2
+sign -8187.6 909.4 tall=2.1 face=270 kind=stop known=guess date=2025 from=cowles-cottage id=mb-df9f3358ff
+
+# Vineville Avenue at number 2619
+pole -3193.0 1162.0 tall=11.6 make=wood arms=54 gear=transformer known=measured date=2025 from=solomon-smith-martin-house id=mb-ff14ed2adc
+pole -3221.3 1181.9 tall=11.0 make=wood arms=54 known=seen date=2025 from=solomon-smith-martin-house id=mb-b36be4892f
+pole -3161.0 1137.9 tall=12.0 make=wood known=measured date=2025 from=solomon-smith-martin-house id=mb-b6a2a938c9
+wire -3193.0 1162.0 -3221.3 1181.9 high=10.6 count=3 known=seen date=2025 from=solomon-smith-martin-house id=mb-10b5213723
+wire -3193.0 1162.0 -3161.0 1137.9 high=10.6 count=3 known=seen date=2025 from=solomon-smith-martin-house id=mb-4b1b3d534d
+lanes -3205.2 1172.6 -3212.7 1162.8 tall=7.4 high=5.8 face=143.8 go=2.9,5.7 stop=8.7,11.7 known=measured date=2025 from=solomon-smith-martin-house id=mb-4cea846631
+
+# Vineville Avenue at Rest Haven Avenue. The lanes change direction here: the signals hang from an arm over the three of them.
+pole -6053.7 1051.7 tall=14.4 make=wood arms=90 gear=transformer known=measured date=2025 from=walter-holt-house id=mb-a2a34396f3
+pole -5999.7 1053.6 tall=13.0 make=wood known=measured date=2025 from=walter-holt-house id=mb-eab2ad6173
+wire -6053.7 1051.7 -5999.7 1053.6 high=12.4 count=3 known=seen date=2025 from=walter-holt-house id=mb-bc66006c66
+lanes -6036.0 1053.3 -6036.0 1041.6 tall=7.4 high=6.1 face=0 go=7.7,10.7 stop=4.3 known=measured date=2025 from=walter-holt-house id=mb-f1a290e619
+sign -6058.6 1054.1 tall=2.4 face=90 kind=stop known=seen date=2025 from=walter-holt-house id=mb-a4cc0bf2b9
+
+# A.L. Miller schools: Montpelier Avenue, the end of the street at the north, and the line to the transformers behind the school
+pole -1971.4 2107.9 tall=11.2 make=wood arms=54 known=measured date=2025 from=al-miller-schools id=mb-3b6caa64e4
+pole -1985.3 2117.7 tall=11.2 make=wood arms=54 known=seen date=2025 from=al-miller-schools id=mb-f568c3fb82
+pole -1949.2 2093.0 tall=11.2 make=wood arms=54 gear=transformer known=seen date=2025 from=al-miller-schools id=mb-34e6262b1f
+wire -1949.2 2093.0 -1971.4 2107.9 high=10.4 count=3 known=seen date=2025 from=al-miller-schools id=mb-507a32707c
+wire -1971.4 2107.9 -1985.3 2117.7 high=10.4 count=3 known=seen date=2025 from=al-miller-schools id=mb-dcac1558ec
+pole -1981.0 1983.1 tall=12.6 make=wood arms=142 gear=transformer known=measured date=2025 from=al-miller-schools id=mb-0e3cbaffcd
+pole -1976.8 1988.7 tall=12.9 make=wood arms=142 gear=transformer known=measured date=2025 from=al-miller-schools id=mb-a7b8009815
+pole -2024.5 1930.3 tall=10.0 make=wood known=seen date=2025 from=al-miller-schools id=mb-972289abb3
+pole -2030.4 1918.9 tall=9.5 make=wood known=seen date=2025 from=al-miller-schools id=mb-b1d15a4281
+pole -2042.5 1894.4 tall=9.5 make=wood known=seen date=2025 from=al-miller-schools id=mb-a5d227298c
+wire -1981.0 1983.1 -1976.8 1988.7 high=11.6 count=3 known=seen date=2025 from=al-miller-schools id=mb-bfd4f6ee4b
+wire -2024.5 1930.3 -1981.0 1983.1 high=9.4 count=3 known=seen date=2025 from=al-miller-schools id=mb-34182037d6
+wire -2030.4 1918.9 -2024.5 1930.3 high=8.8 count=2 known=seen date=2025 from=al-miller-schools id=mb-c6de60becb
+wire -2042.5 1894.4 -2030.4 1918.9 high=8.8 count=2 known=seen date=2025 from=al-miller-schools id=mb-c3b77bbc05
+pole -7037.9 3947.8 tall=9.8 make=wood known=measured date=2025 from=georgia-industrial-home id=mb-331b289374
+pole -7049.8 3973.6 tall=11.7 make=wood known=measured date=2025 from=georgia-industrial-home id=mb-3148e3db53
+pole -6985.7 3937.1 tall=6.5 make=wood known=seen date=2025 from=georgia-industrial-home id=mb-bece98bcbb
+pole -6936.4 3953.5 tall=10.8 make=wood arms=4 known=measured date=2025 from=georgia-industrial-home id=mb-feb7e93d55
+pole -6940.0 4004.8 tall=12.4 make=wood arms=4 known=measured date=2025 from=georgia-industrial-home id=mb-4deb0f34a3
+pole -7018.2 3982.6 tall=13.3 make=wood known=measured date=2025 from=georgia-industrial-home id=mb-f890b7f70e
+pole -7138.7 3880.1 tall=11.5 make=wood known=measured date=2025 from=georgia-industrial-home id=mb-acabbce006
+pole -7067.3 3937.0 tall=7.5 make=wood known=seen date=2025 from=georgia-industrial-home id=mb-e8a8933a83
+pole -7113.5 3904.5 tall=6.4 make=wood known=seen date=2025 from=georgia-industrial-home id=mb-afd1f1a6ba
+pole -7094.6 3926.0 tall=10.5 make=wood gear=transformer known=seen date=2015 from=georgia-industrial-home id=mb-85336ac725
+wire -6936.4 3953.5 -6940.0 4004.8 high=10.6 count=3 known=seen date=2025 from=georgia-industrial-home id=mb-3a0c1a9660
+pole 1591.4 3611.6 tall=10.5 make=wood gear=transformer known=measured date=2025 from=cherokee-brick id=mb-d969d4d6e1
+pole 1697.4 3403.6 tall=9.0 make=wood known=seen date=2025 from=cherokee-brick id=mb-acbd73e491
+pole 1875.8 3711.0 tall=14.1 make=wood known=measured date=2025 from=cherokee-brick id=mb-5f589a1753
+pole 1958.5 -1884.0 tall=10.5 make=wood arms=35 gear=transformer known=seen date=2025 from=railroad-overpass id=mb-3e800465e0
+sign 1960.5 -1876.0 tall=2.4 face=90 kind=stop known=guess date=2021 from=railroad-overpass id=mb-0937ea70be
+
+# The streets round Fort Hawkins
+pole 489.1 -1959.5 tall=11.0 make=wood known=measured date=2025 from=fort-hawkins id=mb-ea4383c3bb
+pole 459.4 -1937.6 tall=11.8 make=wood gear=transformer known=measured date=2025 from=fort-hawkins id=mb-519afacef3
+pole 482.9 -1855.1 tall=14.6 make=wood arms=144 known=measured date=2025 from=fort-hawkins id=mb-02b9a3b27b
+pole 429.9 -1811.6 tall=11.5 make=wood known=measured date=2025 from=fort-hawkins id=mb-1f32f71c23
+pole 594.5 -1949.6 tall=8.3 make=steel known=measured date=2025 from=fort-hawkins id=mb-f285b70bf2
+pole 618.7 -1914.5 tall=8.5 make=steel known=measured date=2025 from=fort-hawkins id=mb-127f79d3a6
+pole 634.9 -1892.0 tall=10.2 make=steel known=measured date=2025 from=fort-hawkins id=mb-370e14ae08
+pole 576.4 -1844.9 tall=8.6 make=steel known=measured date=2025 from=fort-hawkins id=mb-faefe82bbf
+pole 596.2 -1817.8 tall=9.1 make=steel known=measured date=2025 from=fort-hawkins id=mb-78763b4a4e
+pole 674.6 -1870.2 tall=9.4 make=steel known=measured date=2025 from=fort-hawkins id=mb-8d8c8268ca
+pole 520.4 -1981 tall=7.5 make=wood known=seen date=2025 from=fort-hawkins id=mb-fa3809a7fe
+pole 474.4 -1980.9 tall=8.0 make=wood known=seen date=2025 from=fort-hawkins id=mb-fb13f175f7
+pole 637 -1886.9 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-5f5aabb407
+pole 654.3 -1898 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-66c54bb65d
+pole 654 -1860.7 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-c22ba563e1
+pole 519.2 -1806.9 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-585124b6cd
+pole 503.7 -1790.1 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-27b4c842ec
+pole 546.4 -1776.9 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-64bd9ab4c4
+pole 526 -1765.5 tall=9.0 make=steel known=seen date=2025 from=fort-hawkins id=mb-66ddc1d787
+wire 459.4 -1937.6 489.1 -1959.5 high=10.2 count=3 known=seen date=2025 from=fort-hawkins id=mb-c86a10e90a
+wire 489.1 -1959.5 520.4 -1981 high=7.0 count=2 known=seen date=2025 from=fort-hawkins id=mb-f6e3620de4
+wire 482.9 -1855.1 429.9 -1811.6 high=10.6 count=2 known=guess date=2025 from=fort-hawkins id=mb-b63fc5486a
+guy 637 -1886.9 641.5 -1885.6 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-001b720632
+guy 654.3 -1898 653.2 -1894 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-f8985d3c28
+guy 674.6 -1870.2 668.6 -1872.7 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-3fa1e1f015
+guy 654 -1860.7 656.9 -1864.3 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-cfc6ea8774
+span 641.5 -1885.6 653.2 -1894 high=7.4 face=54 lit=red heads=7.5,9.4,11.6 known=measured date=2025 from=fort-hawkins id=mb-ce8c3a37b1
+span 641.5 -1885.6 656.9 -1864.3 high=7.4 face=324 lit=green heads=6.8,9.4 known=measured date=2025 from=fort-hawkins id=mb-fafe8b43ae
+span 656.9 -1864.3 668.6 -1872.7 high=7.4 face=234 lit=red heads=3.2,6.0,8.6 known=measured date=2025 from=fort-hawkins id=mb-d9e374f7d5
+span 653.2 -1894 668.6 -1872.7 high=7.4 face=144 lit=green heads=14.9,19.5 known=measured date=2025 from=fort-hawkins id=mb-fa8aaa7d6c
+guy 503.7 -1790.1 508.9 -1793.4 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-b56e98c819
+guy 519.2 -1806.9 519.6 -1801.4 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-db7cbe7a93
+guy 546.4 -1776.9 539.2 -1775.3 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-ed9d69606d
+guy 526 -1765.5 528.5 -1767.3 high=7.9 known=seen date=2025 from=fort-hawkins id=mb-cf289ed494
+span 508.9 -1793.4 519.6 -1801.4 high=7.4 face=54 lit=red heads=5.7,7.8,10.3 known=measured date=2025 from=fort-hawkins id=mb-7e7edc19c5
+span 508.9 -1793.4 528.5 -1767.3 high=7.4 face=324 lit=green heads=7.8,10.7,15.2 known=measured date=2025 from=fort-hawkins id=mb-8e9e2faa36
+span 528.5 -1767.3 539.2 -1775.3 high=7.4 face=234 lit=red heads=2.8,4.7,6.6 known=measured date=2025 from=fort-hawkins id=mb-b124af1766
+span 519.6 -1801.4 539.2 -1775.3 high=7.4 face=144 lit=green heads=21.1,26.6 known=measured date=2025 from=fort-hawkins id=mb-b9ac75175f
+span 576.4 -1844.9 596.2 -1817.8 high=7.6 face=324 signs=8.5,15.7,20.5,24.0,26.7,29.1 known=guess date=2025 from=fort-hawkins id=mb-02e5a545d3
+walk 638.0 -1887.8 high=2.9 face=54 lit=stop known=seen date=2025 from=fort-hawkins id=mb-92b1b4eab4
+walk 652.6 -1899.4 high=2.9 face=144 lit=stop known=seen date=2025 from=fort-hawkins id=mb-88817fa282
+walk 521.6 -1807.4 high=2.9 face=54 lit=stop known=seen date=2025 from=fort-hawkins id=mb-766b2d154b
+walk 503.4 -1792.6 high=2.9 face=324 lit=stop known=seen date=2025 from=fort-hawkins id=mb-468cf35a4d
+sign 552.5 -2003.0 tall=2.5 face=144 kind=stop known=guess date=2025 from=fort-hawkins id=mb-ff6b3feb50
+sign 434.5 -1933.0 tall=2.5 face=324 kind=stop known=guess date=2025 from=fort-hawkins id=mb-4d9c612593
+sign 481.3 -1970.4 tall=2.5 face=234 kind=stop known=guess date=2025 from=fort-hawkins id=mb-455b0e0cdf
+pole 1476.7 -2134.6 tall=8.2 make=wood gear=transformer known=measured date=2025 from=ocmulgee-mounds id=mb-36cd2e1c44
+pole 1442.5 -2105 tall=7.5 make=wood gear=transformer known=seen date=2025 from=ocmulgee-mounds id=mb-b35371d439
+pole 1466.2 -2050.9 tall=7.5 make=wood known=seen date=2025 from=ocmulgee-mounds id=mb-c3799a6484
+pole 1468.5 -1995.5 tall=7.2 make=wood known=measured date=2025 from=ocmulgee-mounds id=mb-676c5b5b55
+wire 1476.7 -2134.6 1466.2 -2050.9 high=6.6 count=2 known=seen date=2025 from=ocmulgee-mounds id=mb-3ba5a79397
+wire 1466.2 -2050.9 1468.5 -1995.5 high=6.4 count=2 known=seen date=2025 from=ocmulgee-mounds id=mb-087675a0d0
+wire 1476.7 -2134.6 1442.5 -2105 high=6.6 count=1 known=seen date=2025 from=ocmulgee-mounds id=mb-f4c1e2e8c5
+pole 953.3 -1917.6 tall=11.3 make=wood known=measured date=2025 from=ocmulgee-mounds id=mb-e3f662af6d
+pole 961.9 -1906.9 tall=9.0 make=wood known=seen date=2025 from=ocmulgee-mounds id=mb-471e22dc39
+pole 2863.2 -5417.8 tall=8.7 make=wood known=measured date=2025 from=bowden-golf-course id=mb-61d0436652
+pole 2862.4 -5402.6 tall=8.7 make=wood known=seen date=2025 from=bowden-golf-course id=mb-cefc62bef1
+pole 2892.0 -5422.5 tall=8.7 make=wood known=seen date=2025 from=bowden-golf-course id=mb-0c33bf0b3b
+pole 3047.5 -5586.2 tall=10.9 make=wood known=measured date=2025 from=bowden-golf-course id=mb-083e24bd96
+pole 3020.8 -5546.1 tall=6.7 make=wood known=measured date=2025 from=bowden-golf-course id=mb-e232a85162
+
+# Washington Avenue at High Place
+pole -419.2 302.4 tall=10.1 make=wood known=measured date=2025 from=washington-ave-853 id=mb-db3c02569b
+pole -465.1 319.1 tall=11.8 make=wood arms=80 known=measured date=2025 from=washington-ave-853 id=mb-108be78924
+pole -417 265.5 tall=8.0 make=wood known=seen date=2025 from=washington-ave-853 id=mb-2b4b7d9fea
+wire -419.2 302.4 -465.1 319.1 high=9.6 count=2 known=seen date=2025 from=washington-ave-853 id=mb-b1fe5baa9e
+wire -419.2 302.4 -465.1 319.1 high=6.1 count=3 known=measured date=2025 from=washington-ave-853 id=mb-7bfc43fb2b
+wire -419.2 302.4 -417 265.5 high=7.2 count=2 known=seen date=2025 from=washington-ave-853 id=mb-5278ca3e98
+pole -473.1 267.2 tall=7.2 make=wood known=measured date=2025 from=washington-ave-873 id=mb-53c3c8b637
+
+# Washington Avenue at number 971
+pole -627.2 394.5 tall=10.2 make=wood arms=70 known=seen date=2025 from=washington-ave-963-971 id=mb-bded7de113
+pole -592.4 378.9 tall=10.3 make=wood arms=70 gear=transformer known=measured date=2025 from=washington-ave-963-971 id=mb-376bef114a
+pole -631.4 366 tall=9.3 make=wood known=seen date=2025 from=washington-ave-963-971 id=mb-b14128c829
+wire -627.2 394.5 -592.4 378.9 high=9.4 count=3 known=seen date=2025 from=washington-ave-963-971 id=mb-5e8be34f23
+wire -627.2 394.5 -631.4 366 high=8.4 count=1 known=seen date=2025 from=washington-ave-963-971 id=mb-f8c9dd714f
+
+# Washington Avenue from number 1019 to Washington Park
+pole -746.6 419.6 tall=14.6 make=wood known=measured date=2025 from=washington-ave-1059 id=mb-4645a290cc
+pole -684.8 420 tall=11.0 make=wood arms=70 known=measured date=2025 from=washington-ave-1059 id=mb-42218e7861
+pole -792.8 425.4 tall=9.5 make=wood known=seen date=2025 from=washington-ave-1059 id=mb-f066c29a8c
+pole -783.4 425.0 tall=9.5 make=wood known=seen date=2025 from=washington-park basis=county-aerial,own-photo id=mb-583d92f78c
+wire -746.6 419.6 -684.8 420 high=8.4 count=2 known=seen date=2025 from=washington-ave-1059 id=mb-4423a8d715
+wire -746.6 419.6 -792.8 425.4 high=8.4 count=2 known=seen date=2025 from=washington-ave-1059 id=mb-07976bc1a5
+
+# Forsyth Street at High Street
+pole -397.5 573.6 tall=10.7 make=wood gear=transformer known=measured date=2025 from=forsyth-st-835 id=mb-8fde39ea34
+pole -371.1 552.6 tall=9.8 make=wood known=measured date=2025 from=forsyth-st-835 id=mb-6bd0577410
+pole -408.7 581.6 tall=10.7 make=wood known=seen date=2025 from=forsyth-st-835 id=mb-6ba65f5034
+wire -397.5 573.6 -371.1 552.6 high=8.6 count=1 known=seen date=2023 from=forsyth-st-835 id=mb-88ea0e8aed
+wire -397.5 573.6 -371.1 552.6 high=6.4 count=2 known=seen date=2023 from=forsyth-st-835 id=mb-476c01fe91
+wire -397.5 573.6 -408.7 581.6 high=8.4 count=2 known=seen date=2023 from=forsyth-st-835 id=mb-09ee5a7ce6
+
+# Poplar Street from Fifth Street to MLK Jr. Boulevard: poles and lights
+pole 428.4 321.2 tall=11.7 make=wood known=measured date=2018 from=poplar-street id=mb-2c8df228d5
+pole 459.8 321.2 tall=11.8 make=wood arms=90 known=measured date=2018 from=poplar-street id=mb-45b1d49fe0
+pole 470.4 320.9 tall=11.0 make=wood arms=90 known=measured date=2018 from=poplar-street id=mb-e117dd7705
+pole 502.3 321.2 tall=11.5 make=wood gear=transformer known=measured date=2018 from=poplar-street id=mb-b3090c6d05
+pole 561.0 343.1 tall=9.6 make=wood known=measured date=2018 from=poplar-street id=mb-8446302da0
+pole 559.3 352.1 tall=11.2 make=wood arms=0 gear=transformer known=measured date=2018 from=poplar-street id=mb-a2e1460a96
+wire 428.4 321.2 459.8 321.2 high=9.8 count=3 known=seen date=2025 from=poplar-street id=mb-89633ae382
+wire 459.8 321.2 470.4 320.9 high=9.8 count=3 known=seen date=2025 from=poplar-street id=mb-d276a8751d
+wire 470.4 320.9 502.3 321.2 high=9.8 count=3 known=seen date=2025 from=poplar-street id=mb-f4540ced1e
+wire 502.3 321.2 561.0 343.1 high=8.8 count=1 known=seen date=2025 from=poplar-street id=mb-9477ec6f01
+wire 561.0 343.1 559.3 352.1 high=8.8 count=3 known=seen date=2025 from=poplar-street id=mb-d773153dba
+light 404.5 334.4 tall=10.8 arm=270 reach=2.2 known=measured date=2025 from=poplar-street id=mb-578822dba5
+light 453.1 334.4 tall=10.8 arm=270 reach=2.2 known=measured date=2025 from=poplar-street id=mb-ed2f2455ce
+light 493.9 334.4 tall=10.8 arm=270 reach=2.2 known=measured date=2025 from=poplar-street id=mb-73620916fd
+light 535.6 334.2 tall=10.8 arm=270 reach=2.2 known=measured date=2025 from=poplar-street id=mb-96b5583179
+unlit 409.8 334.8 known=seen date=2025 from=poplar-street
+unlit 435.8 334.8 known=seen date=2025 from=poplar-street
+unlit 461.8 334.8 known=seen date=2025 from=poplar-street
+unlit 487.8 334.7 known=seen date=2025 from=poplar-street
+unlit 513.8 334.7 known=seen date=2025 from=poplar-street
+unlit 539.8 334.7 known=seen date=2025 from=poplar-street
+
+# Poplar Street at Fifth Street: signals on wires between four steel posts
+pole 544.6 315.2 tall=8.3 make=steel known=measured date=2018 from=poplar-street id=mb-7484100c7c
+pole 563.1 318.8 tall=8.3 make=steel known=measured date=2018 from=poplar-street id=mb-93a1840404
+pole 562.5 338.3 tall=8.3 make=steel known=measured date=2018 from=poplar-street id=mb-ecf919e5cb
+pole 539.9 337.0 tall=8.3 make=steel known=measured date=2018 from=poplar-street id=mb-da6e297de4
+span 544.6 315.2 539.9 337.0 high=7.4 face=0 lit=green heads=10.1,13.1 known=measured date=2025 from=poplar-street id=mb-12ebb00f9b
+span 563.1 318.8 562.5 338.3 high=7.4 face=180 lit=green heads=12.2,14.7 known=measured date=2025 from=poplar-street id=mb-b997d9ac1a
+span 544.6 315.2 563.1 318.8 high=7.4 face=90 lit=red heads=9.4,12.5 known=measured date=2025 from=poplar-street id=mb-45d75aa771
+span 539.9 337.0 562.5 338.3 high=7.4 face=270 lit=red heads=8.6,11.3 known=measured date=2025 from=poplar-street id=mb-1f45d7f449
+
+# Poplar Street at MLK Jr. Boulevard, Third, Second, First and New Street: signals on arms
+mast 391.6 314.7 tall=7.0 known=measured date=2025 from=poplar-street id=mb-6c0c80635f
+arm 391.6 314.7 377.5 315.2 high=6.2 face=90 lit=red heads=10.2,13.7 known=measured date=2025 from=poplar-street id=mb-6b3ba30491
+mast 358.3 329.5 tall=7.0 known=measured date=2025 from=poplar-street id=mb-f2e9caf526
+arm 358.3 329.5 368.6 329.4 high=6.2 face=270 lit=red heads=6.2,9.9 known=measured date=2025 from=poplar-street id=mb-d804021642
+arm 358.3 329.5 358.9 324.3 high=6.2 face=0 lit=green heads=4.7 known=measured date=2025 from=poplar-street id=mb-ea72fc3c6d
+mast 174.0 315.7 tall=7.0 known=measured date=2025 from=poplar-street id=mb-0be180e7ec
+arm 174.0 315.7 174.4 306.3 high=6.2 face=0 lit=green heads=5.2,8.3 known=measured date=2025 from=poplar-street id=mb-e8e1090f37
+arm 174.0 315.7 186.6 316.1 high=6.2 face=270 lit=red heads=9.4,12.3 known=measured date=2025 from=poplar-street id=mb-5612dc82c4
+mast 200.1 302.1 tall=7.0 known=measured date=2025 from=poplar-street id=mb-455e30b610
+arm 200.1 302.1 200.3 311.7 high=6.2 face=0 lit=green heads=6.1,9.2 known=measured date=2025 from=poplar-street id=mb-53bc23a707
+arm 200.1 302.1 211.1 302.4 high=6.2 face=90 lit=red heads=7.7,10.7 known=measured date=2025 from=poplar-street id=mb-ff1ecbfc9b
+mast 219.9 334.1 tall=7.0 known=measured date=2025 from=poplar-street id=mb-f8fe370f7f
+arm 219.9 334.1 219.9 345.6 high=6.2 face=180 lit=green heads=7.9,11.1 known=measured date=2025 from=poplar-street id=mb-1595a2529a
+arm 219.9 334.1 208.0 333.9 high=6.2 face=90 lit=red heads=9.1 known=measured date=2025 from=poplar-street id=mb-84e416198d
+mast 191.6 350.1 tall=7.0 known=measured date=2025 from=poplar-street id=mb-216e33c77b
+arm 191.6 350.1 191.6 341.4 high=6.2 face=180 lit=green heads=5.2,8.3 known=measured date=2025 from=poplar-street id=mb-0167204574
+mast 9.1 315.4 tall=7.0 known=measured date=2025 from=poplar-street id=mb-fd4bd7591c
+arm 9.1 315.4 9.1 306.0 high=6.2 face=0 lit=green heads=4.8,7.9 known=measured date=2025 from=poplar-street id=mb-79d87ffd5a
+arm 9.1 315.4 19.9 315.8 high=6.2 face=270 lit=red heads=7.6,10.6 known=measured date=2025 from=poplar-street id=mb-b86e034d4a
+mast 31.6 298.5 tall=7.0 known=measured date=2025 from=poplar-street id=mb-26059852b9
+arm 31.6 298.5 21.3 298.7 high=6.2 face=90 lit=red heads=6.7,9.8 known=measured date=2025 from=poplar-street id=mb-53ec7c5368
+mast 31.3 336.6 tall=7.0 known=measured date=2025 from=poplar-street id=mb-e4fe7b7a94
+arm 31.3 336.6 31.1 345.6 high=6.2 face=180 lit=green heads=5.4,8.5 known=measured date=2025 from=poplar-street id=mb-5bed662852
+arm 31.3 336.6 19.3 336.5 high=6.2 face=90 lit=red heads=7.1,11.8 known=measured date=2025 from=poplar-street id=mb-dd5de107a3
+mast -162.7 315.7 tall=7.0 known=measured date=2025 from=poplar-street id=mb-8eb8a4adb5
+arm -162.7 315.7 -163.1 326.1 high=6.2 face=0 lit=green heads=6.6,9.7 known=measured date=2025 from=poplar-street id=mb-149deef2c8
+mast -138.7 307.6 tall=7.0 known=measured date=2025 from=poplar-street id=mb-c80d8b46b4
+arm -138.7 307.6 -148.2 307.0 high=6.2 face=90 lit=red heads=5.5,9.0 known=measured date=2025 from=poplar-street id=mb-89d915c51d
+mast -138.0 344.7 tall=7.0 known=measured date=2025 from=poplar-street id=mb-939442e83d
+arm -138.0 344.7 -138.4 333.0 high=6.2 face=180 lit=green heads=7.7,11.4 known=measured date=2025 from=poplar-street id=mb-6fc8a3f74e
+mast -160.7 344.5 tall=7.0 known=measured date=2025 from=poplar-street id=mb-15124bd513
+arm -160.7 344.5 -151.2 344.1 high=6.2 face=270 lit=red heads=5.6,9.4 known=measured date=2025 from=poplar-street id=mb-5e7c67acd3
+mast -340.2 316.0 tall=7.0 known=measured date=2025 from=poplar-street id=mb-9331460a39
+arm -340.2 316.0 -341.2 325.0 high=6.2 face=0 lit=green heads=4.9,8.5 known=measured date=2025 from=poplar-street id=mb-b3437c5bca
+mast -324.0 337.0 tall=7.0 known=measured date=2025 from=poplar-street id=mb-b8dda644d5
+arm -324.0 337.0 -324.5 327.0 high=6.2 face=180 lit=green heads=6.0,9.6 known=measured date=2025 from=poplar-street id=mb-00b5df399c
+mast -324.2 316.2 tall=7.0 known=measured date=2025 from=poplar-street id=mb-225e07ec79
+arm -324.2 316.2 -336.9 317.3 high=6.2 face=90 lit=red heads=4.4,10.4 known=measured date=2025 from=poplar-street id=mb-39a7978264
+mast -338.2 338.0 tall=7.0 known=measured date=2025 from=poplar-street id=mb-9a2bdf76a2
+arm -338.2 338.0 -326.5 336.9 high=6.2 face=270 lit=red heads=4.7,11.2 known=measured date=2025 from=poplar-street id=mb-b143102636
+cabinet -338.5 314.0 tall=1.6 face=90 known=seen date=2025 from=poplar-street id=mb-4083c4f164
+
+# Poplar Street between First Street and New Street: poles and lights
+pole -226.1 319.3 tall=7.2 make=wood known=measured date=2018 from=poplar-street id=mb-386cee94d1
+pole -213.6 272.4 tall=11.7 make=wood known=measured date=2018 from=poplar-street id=mb-4d99567f25
+pole -280.2 347.6 tall=7.5 make=wood known=measured date=2018 from=poplar-street id=mb-bb2f7a44c6
+pole -337.3 312.4 tall=11.9 make=wood gear=transformer known=measured date=2018 from=poplar-street id=mb-c7a32396fe
+wire -226.1 319.3 -213.6 272.4 high=6.8 count=1 known=seen date=2025 from=poplar-street id=mb-f711026de7
+wire -279.6 320.4 -280.2 347.6 high=7.2 count=1 known=seen date=2025 from=poplar-street id=mb-ace1ac64bd
+wire -226.1 319.3 -244.2 320.4 high=6.8 count=1 known=seen date=2025 from=poplar-street id=mb-579f2df2fc
+wire -321.2 319.5 -337.3 312.4 high=9.8 count=3 known=seen date=2025 from=poplar-street id=mb-237ea7edcf
+wire -337.3 312.4 -368.4 311.4 high=9.8 count=3 known=seen date=2025 from=poplar-street id=mb-59d3cf0fbe
+light -192.6 340.4 tall=8.7 arm=270 reach=3.0 known=measured date=2025 from=poplar-street id=mb-c2f58b4675
+light -169.5 340.4 tall=8.7 arm=270 reach=3.0 known=measured date=2025 from=poplar-street id=mb-7da6eed960
+light -207.8 346.5 tall=8.7 arm=225 reach=3.0 known=measured date=2025 from=poplar-street id=mb-dbfaf8aa68
+unlit -176.3 340.6 known=seen date=2025 from=poplar-street
+
+# Poplar Street: manholes, boxes and drains, from Fifth Street to New Street
+cover 463.3 324.3 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-ae82e62a94
+cover 373.0 314.0 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-c0b37d9079
+cover 368.1 316.1 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-9db01f70fa
+cover 384.0 310.9 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-88dcbe90a7
+cover 289.1 314.3 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-f3d7099014
+cover 289.1 340.7 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-472f6f7f35
+cover 211.0 312.5 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-7652dce0c7
+cover 107.9 306.7 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-607feb8c83
+cover 20.1 312.0 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-aba12f9503
+cover 11.0 318.1 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-df7c2c562f
+cover 11.0 324.4 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-8a4945e30d
+cover 11.6 302.5 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-ee7e214d53
+cover 20.1 342.5 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-f43ab4eeba
+cover -44.6 311.9 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-feeb86142a
+cover -115.1 311.9 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-0eaa67ed86
+cover -116.4 308.0 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-bba5019212
+cover -69.0 342.6 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-11cdee842b
+cover -69.4 334.5 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-b82980d5b4
+cover -32.6 350.7 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-f6867bcf48
+cover -133.6 340.7 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-ab2d6600ee
+cover -162.4 349.8 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-ea2ac24479
+cover -258.0 335.5 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-c70ed76e68
+cover 175.4 302.4 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-e21ada1953
+cover 175.4 350.0 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-dd4272d764
+cover 170.6 324.4 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-8f6f2428ab
+cover 171.1 332.4 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-a125a4d379
+cover 218.2 324.6 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-4963837213
+cover 97.9 324.4 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-949415ee79
+cover 34.9 324.7 form=round size=0.7 known=measured date=2025 from=poplar-street id=mb-395f303f7c
+cover 465.1 330.1 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-922cc2fd9d
+cover 533.2 329.0 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-f167433589
+cover 372.9 329.7 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-338f81468d
+cover 183.9 300.6 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-6fb8e67115
+cover 183.9 308.2 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-2087f80457
+cover 214.6 308.1 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-4a814c2a08
+cover 180.6 342.7 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-0c1ee7040e
+cover 110.9 308.0 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-30b96fcd3d
+cover 26.5 306.9 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-166f88a1cc
+cover 13.9 323.1 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-bd965158c0
+cover -35.7 345.5 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-6792aa62cd
+cover -102.1 344.4 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-20c96869ce
+cover -148.4 328.8 form=round size=0.9 known=measured date=2025 from=poplar-street id=mb-aeb802db99
+cover 548.1 323.8 form=round size=0.9 collar=1.6 known=measured date=2025 from=poplar-street id=mb-eb403101d2
+cover 180.6 312.2 form=round size=0.9 collar=1.6 known=measured date=2025 from=poplar-street id=mb-fee0f0f4a4
+cover 211.0 342.3 form=round size=0.9 collar=1.6 known=measured date=2025 from=poplar-street id=mb-3bae1fa3d6
+cover -203.9 327.0 form=round size=0.9 collar=1.6 known=measured date=2025 from=poplar-street id=mb-4d10b42a12
+cover 526.5 325.6 form=round size=0.4 known=measured date=2025 from=poplar-street id=mb-a493804b16
+cover 556.2 321.5 form=round size=0.4 known=measured date=2025 from=poplar-street id=mb-7e30732a9f
+cover 566.8 316.8 form=round size=0.4 known=measured date=2025 from=poplar-street id=mb-5c469dea41
+cover 464.4 335.3 form=round size=0.4 known=measured date=2025 from=poplar-street id=mb-609b83b827
+cover 198.3 305.2 form=round size=0.4 known=measured date=2025 from=poplar-street id=mb-9dedb536d6
+cover 439.8 334.2 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-cb531f9d61
+cover 433.5 334.2 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-ca9ba68464
+cover 484.0 335.1 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-e73aeed1c7
+cover 474.0 334.6 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-3968ae9f3c
+cover 388.7 312.3 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-d78a092475
+cover 107.5 301.1 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-65fe352a07
+cover 109.5 301.2 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-b45790619a
+cover -246.9 316.8 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-05c4896e8a
+cover -125.5 350.8 form=box size=0.6 known=measured date=2025 from=poplar-street id=mb-b995f5435f
+cover 484.2 334.3 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-ea931da379
+cover 173.8 301.4 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-c81d978b6a
+cover 175.0 317.2 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-b2cbce3a27
+cover 110.9 332.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-79cc58f79d
+cover 88.7 318.8 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-ab566c92ca
+cover 94.2 350.5 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-34b8b9d359
+cover 80.1 302.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-92e13bad41
+cover 71.9 302.5 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-a8d0f85808
+cover 44.4 318.5 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-922fc46e81
+cover 44.4 332.5 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-9bf7112a03
+cover 48.1 302.7 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-11a77bafe4
+cover -38.3 302.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-330800272b
+cover -25.0 302.2 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-cc4016544f
+cover -52.2 349.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-83a88d4ae7
+cover -36.8 349.8 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-70682e9fe6
+cover -89.5 302.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-546ec2758b
+cover -122.8 332.4 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-93f4a2e50c
+cover -123.2 318.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-d5c2b0a7e7
+cover 230.6 332.6 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-f211a177f2
+cover 230.4 318.7 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-e339e587fe
+cover 271.8 318.8 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-8e377ee723
+cover 296.5 318.8 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-d0532f7f05
+cover 272.0 332.8 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-17cdffa7e4
+cover 296.5 332.7 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-8c6bf06545
+cover -150.5 341.2 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-c4e4cf5bb6
+cover -149.2 341.2 form=box size=1.0,0.6 known=measured date=2025 from=poplar-street id=mb-8705994925
+cover -80.4 302.3 form=box size=1.2 known=measured date=2025 from=poplar-street id=mb-f280f94526
+cover -332.6 326.6 form=box size=1.2 known=measured date=2025 from=poplar-street id=mb-ca29928b90
+cover 368.1 339.3 form=box size=1.2 known=measured date=2025 from=poplar-street id=mb-ff5ff4ce8e
+cover 95.2 325.6 form=box size=1.6,0.7 known=measured date=2025 from=poplar-street id=mb-ed4aec36d2
+cover 63.6 350.9 form=box size=1.6,0.7 known=measured date=2025 from=poplar-street id=mb-fbada05a1e
+cover 264.2 323.4 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-f013291e28
+cover 272.5 323.1 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-0741bca10c
+cover 309.0 325.7 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-93e9f70b7f
+cover 264.6 329.6 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-32b3ea62ff
+cover 272.4 329.6 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-2dcd175362
+cover 311.0 329.7 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-30bc4e516b
+cover 329.5 329.0 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-df9eeff023
+cover 241.0 329.6 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-058c2f20b5
+cover 123.9 330.2 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-7811cbbf92
+cover -35.1 320.5 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-272a10d0fe
+cover -17.1 320.5 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-46d3b4ca5a
+cover -3.9 320.9 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-db25b0101f
+cover -34.6 331.7 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-3e03091e2e
+cover -17.2 331.7 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-a1d9b1a5b4
+cover 0.2 331.7 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-6b7933706a
+cover -108.6 321.1 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-c61d8a9b1c
+cover -91.2 321.1 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-0a0df465a5
+cover -74.2 326.3 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-8a5ed5ed46
+cover -108.2 331.1 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-e7cf640b4e
+cover -90.1 331.4 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-61b43559d1
+cover -98.0 331.6 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-afb7cfe227
+cover -78.2 331.9 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-022444b944
+cover -239.6 311.5 form=box size=0.7,0.5 make=concrete known=measured date=2025 from=poplar-street id=mb-79d229f09e
+cover -108.2 350.9 form=vault size=3.1,2.1 known=measured date=2025 from=poplar-street id=mb-8100372dc0
+cover -104.6 350.9 form=vault size=3.1,2.1 known=measured date=2025 from=poplar-street id=mb-56296a01b7
+cover 534.5 321.2 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-9190c529ad
+cover 501.0 334.1 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-65e8bac528
+cover 336.0 347.3 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-fc4301f500
+cover -1.6 349.5 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-c7656c99bc
+cover -63.7 349.5 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-f7ff049b53
+cover -164.7 319.9 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-7d58f925d1
+cover -164.5 340.1 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-7f00bb2a02
+cover -223.8 319.9 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-b652a36cb4
+cover -252.9 333.9 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-0de2524c7c
+cover 0.9 314.5 form=grate size=1.2,0.5 known=measured date=2025 from=poplar-street id=mb-fc369076aa
+cover -343.0 317.3 form=grate size=2.2,0.8 turn=6 known=measured date=2025 from=poplar-street id=mb-9433d92ffc
+cover -212.0 352.2 form=grate size=1.2,0.5 turn=125 known=measured date=2025 from=poplar-street id=mb-ff171159ce
+cover 12.0 325.9 form=grate size=1.0,0.6 turn=90 known=measured date=2025 from=poplar-street id=mb-480bd3aeb0
+cover 176.0 333.4 form=grate size=1.0,0.6 turn=90 known=measured date=2025 from=poplar-street id=mb-d022c4f706
+
+# Washington Avenue from New Street to College Street, by the lidar of 2018 and the aerial photo of 2025
+# The crossing with College Street: posts at its corners, and the signals on wires between them
+pole -889.0 440.2 tall=8.5 make=steel known=measured date=2025 from=washington-avenue id=mb-2d5f6d8d0a
+pole -893.0 460.3 tall=8.2 make=steel known=measured date=2025 from=washington-avenue id=mb-476244227a
+pole -912.9 470.2 tall=8.5 make=steel known=seen date=2025 from=washington-avenue id=mb-5776967f65
+pole -917.7 450.0 tall=12.1 make=wood known=measured date=2025 from=washington-avenue id=mb-dfa70d3854
+span -889.0 440.2 -893.0 460.3 high=6.6 face=180 lit=green heads=15.5,18.5 signs=14.2 known=measured date=2025 from=washington-avenue id=mb-42f947ffee
+span -889.0 440.2 -917.7 450.0 high=6.6 face=90 lit=red heads=12.4,15.1 known=measured date=2025 from=washington-avenue id=mb-6147095f29
+span -917.7 450.0 -912.9 470.2 high=6.6 face=0 lit=green heads=5.5,7.8 known=seen date=2025 from=washington-avenue id=mb-c7a618d790
+span -893.0 460.3 -912.9 470.2 high=6.6 face=270 lit=red heads=12.6,15.5 signs=14.0 known=measured date=2025 from=washington-avenue id=mb-c4045e741c
+cabinet -889.3 438.4 tall=1.6 face=90 known=seen date=2025 from=washington-avenue id=mb-2d99cb3da9
+# Poles along the avenue, from east to west, with those of the houses' notes between them
+pole -489.4 329.6 tall=8.4 make=wood known=seen date=2025 from=washington-avenue id=mb-b669ef794e
+pole -509.5 339.4 tall=10.5 make=wood arms=65 gear=transformer known=measured date=2025 from=washington-avenue id=mb-4faa524cf0
+pole -537.8 352.9 tall=10.3 make=wood arms=65 known=measured date=2025 from=washington-avenue id=mb-8133f7a1b1
+pole -566.1 366.1 tall=10.5 make=wood arms=65 known=measured date=2025 from=washington-avenue id=mb-e314d27241
+pole -666.3 414.2 tall=8 make=wood known=seen date=2023 within=2 from=washington-ave-1012 basis=web-photo id=mb-4406af85e9
+pole -654.4 408.5 tall=8.9 make=wood gear=transformer known=measured date=2025 from=washington-avenue id=mb-8c2ccb05fa
+pole -830.1 431.9 tall=11.1 make=wood arms=80 known=seen date=2025 from=washington-avenue id=mb-c79f8b5b85
+pole -869.6 440.5 tall=10.5 make=wood arms=80 known=seen date=2025 from=washington-avenue id=mb-3927af5719
+wire -465.1 319.1 -509.5 339.4 high=9.6 count=3 known=seen date=2025 from=washington-avenue id=mb-2cb99238f4
+wire -465.1 319.1 -509.5 339.4 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-ba1dfd8b10
+wire -509.5 339.4 -537.8 352.9 high=9.6 count=3 known=seen date=2025 from=washington-avenue id=mb-6b54d28624
+wire -509.5 339.4 -537.8 352.9 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-0a51d48075
+wire -537.8 352.9 -566.1 366.1 high=9.6 count=3 known=seen date=2025 from=washington-avenue id=mb-78bfa51e00
+wire -537.8 352.9 -566.1 366.1 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-af937c836a
+wire -566.1 366.1 -592.4 378.9 high=9.6 count=3 known=seen date=2025 from=washington-avenue id=mb-b4bc80e789
+wire -566.1 366.1 -592.4 378.9 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-6aa8d6efb7
+wire -627.2 394.5 -654.4 408.5 high=8.2 count=2 known=seen date=2025 from=washington-avenue id=mb-2749960649
+wire -654.4 408.5 -684.8 420 high=8.2 count=2 known=seen date=2025 from=washington-avenue id=mb-e64da00c6a
+wire -792.8 425.4 -830.1 431.9 high=8.9 count=3 known=seen date=2025 from=washington-avenue id=mb-3aea34dbca
+wire -792.8 425.4 -830.1 431.9 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-87d1a44c7b
+wire -830.1 431.9 -869.6 440.5 high=8.9 count=3 known=seen date=2025 from=washington-avenue id=mb-a04cb774da
+wire -830.1 431.9 -869.6 440.5 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-4795ee1b85
+# The street to the north at x -509, and the lane behind number 1181
+pole -512.2 313.5 tall=10.2 make=wood known=measured date=2025 from=washington-avenue id=mb-1de1ceee3e
+pole -512.2 292.2 tall=8.9 make=wood gear=transformer known=seen date=2025 from=washington-avenue id=mb-2e00b697ef
+pole -512.2 259.2 tall=10.4 make=wood arms=0 known=measured date=2025 from=washington-avenue id=mb-013ee8ed6e
+pole -502.4 267.1 tall=8.9 make=wood known=seen date=2025 from=washington-avenue id=mb-642a4ccbd8
+pole -495.8 376.5 tall=9.6 make=wood arms=0 gear=transformer known=measured date=2025 from=washington-avenue id=mb-d5606f600d
+wire -509.5 339.4 -495.8 376.5 high=8.6 count=2 known=seen date=2025 from=washington-avenue id=mb-eef4645f1c
+wire -509.5 339.4 -512.2 313.5 high=8.4 count=2 known=seen date=2025 from=washington-avenue id=mb-860d3f9b48
+wire -512.2 313.5 -512.2 292.2 high=8.4 count=2 known=seen date=2025 from=washington-avenue id=mb-9f266c44a9
+wire -512.2 292.2 -512.2 259.2 high=8.4 count=2 known=seen date=2025 from=washington-avenue id=mb-6c8bf0888a
+# Covers and drains
+cover -506.2 280.4 form=round size=.7 collar=1.1 known=measured date=2025 from=washington-avenue id=mb-caedf67538
+cover -508.5 329.7 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-fe09b08239
+cover -506.9 331.6 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-b719f83281
+cover -510.5 330.4 form=box size=.35,.35 turn=65 known=measured date=2025 from=washington-avenue id=mb-076da62fb6
+cover -516.4 330.1 form=grate size=1.1,.5 turn=155 known=measured date=2025 from=washington-avenue id=mb-d301bfc2be
+cover -499.4 333.6 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-ca494a89d5
+cover -513.4 344.1 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-5f92066d34
+cover -512.9 294.2 form=grate size=1.6,.5 known=measured date=2025 from=washington-avenue id=mb-b6608ccd04
+cover -525.9 302.7 form=grate size=.6,.6 known=measured date=2025 from=washington-avenue id=mb-6bb363213d
+cover -537.6 304.8 form=grate size=.6,.6 known=measured date=2025 from=washington-avenue id=mb-e231d214b5
+cover -480.8 316.2 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-e80ba43c65
+cover -414.2 307.3 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-7781006bb9
+cover -400.7 326.5 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-a50b8c2cee
+cover -399.5 336.3 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-2425450ab7
+cover -396.5 336.5 form=grate size=.7,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-f8b54680c1
+cover -398.7 305.8 form=round size=.5 known=measured date=2025 from=washington-avenue id=mb-43d8c8b0f1
+cover -458.8 305.3 form=box size=.6,.4 turn=165 known=measured date=2025 from=washington-avenue id=mb-072d325689
+cover -456.7 305.0 form=box size=.6,.4 turn=165 known=measured date=2025 from=washington-avenue id=mb-26f0d7e49b
+cover -469.2 319.3 form=box size=1.0,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-e2d35f8265
+cover -568.8 355.3 form=box size=.4,.4 turn=65 known=seen date=2025 from=washington-ave-939 basis=county-aerial,web-photo id=mb-cfc7e692d8
+cover -662.1 399.9 form=box size=.4,.4 turn=70 known=seen date=2025 from=washington-ave-1003 basis=county-aerial,web-photo id=mb-a4ff8f1ecd
+sign -660.0 399.2 tall=2.3 face=70 kind=parking known=seen date=2023 from=washington-ave-1003 basis=web-photo id=mb-2f7d1a051e
+cover -546.9 344.4 form=box size=.5,.5 turn=70 known=seen date=2025 from=washington-ave-913 basis=county-aerial,web-photo id=mb-7221e5f103
+cover -598.9 373.0 form=grate size=.7,.7 turn=65 known=measured date=2025 from=washington-avenue basis=county-aerial,web-photo id=mb-34864226c3
+cover -601.2 386.0 form=round size=.7 collar=.2 known=measured date=2025 from=washington-avenue basis=county-aerial,web-photo id=mb-a9d5cacfa3
+cover -623.5 381.4 form=box size=.5,.4 turn=155 known=measured date=2025 from=washington-avenue id=mb-a7f4f2f915
+cover -678.8 410.6 form=box size=.8,.8 turn=75 known=measured date=2025 from=washington-avenue id=mb-d1e5c33b35
+cover -683.4 407.9 form=grate size=1.1,.6 turn=165 known=measured date=2025 from=washington-avenue id=mb-93c810aeaf
+cover -711.0 414.0 form=box size=.8,.6 turn=170 known=measured date=2025 from=washington-avenue id=mb-6f086c727a
+cover -716.4 418.6 form=box size=.7,.5 turn=170 known=measured date=2025 from=washington-avenue id=mb-97565dfcac
+cover -740.0 423.8 form=round size=.6 known=measured date=2025 from=washington-avenue id=mb-facbba4666
+cover -784.8 432.3 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-548ff5d623
+cover -783.1 433.6 form=box size=1.4,1.4 known=measured date=2025 from=washington-avenue id=mb-ee962a1c06
+cover -833.4 449.6 form=grate size=1.0,1.4 turn=5 known=measured date=2025 from=washington-avenue id=mb-a3ae974e61
+cover -894.6 461.3 form=box size=.9,1.1 turn=20 known=measured date=2025 from=washington-avenue id=mb-c7f56888ae
+cover -909.8 471.0 form=box size=.7,.9 turn=15 known=measured date=2025 from=washington-avenue id=mb-cc19547e8d
+cover -923.8 441.8 form=grate size=.8,.7 turn=20 known=measured date=2025 from=washington-avenue id=mb-11648eea3d
+
+# Forsyth Street from number 835 to College Street, by the lidar of 2018 and the aerial photo of 2025
+# Poles, from east to west
+pole -366.8 569.4 tall=10.0 make=wood arms=0 known=guess date=2025 from=forsyth-street id=mb-3d6a5ccba3
+wire -371.1 552.6 -366.8 569.4 high=8.6 count=3 known=seen date=2025 from=forsyth-street id=mb-d3a3a3ef81
+pole -426.4 595.4 tall=10.1 make=wood arms=55 known=measured date=2025 from=forsyth-street id=mb-821e5d0b1c
+pole -406.0 602.0 tall=10.1 make=wood gear=transformer known=seen date=2025 from=forsyth-street id=mb-be9d8f93f5
+pole -451.8 614.2 tall=11.0 make=wood arms=55 gear=transformer known=seen date=2025 from=forsyth-street id=mb-41789be598
+wire -408.7 581.6 -426.4 595.4 high=9.0 count=3 known=seen date=2025 from=forsyth-street id=mb-43846df1a3
+wire -426.4 595.4 -451.8 614.2 high=9.0 count=3 known=seen date=2025 from=forsyth-street id=mb-73fd8d1588
+wire -408.7 581.6 -426.4 595.4 high=6.4 count=2 known=seen date=2025 from=forsyth-street id=mb-f5e3d60e53
+wire -426.4 595.4 -451.8 614.2 high=6.4 count=2 known=seen date=2025 from=forsyth-street id=mb-fd29325df1
+pole -453.2 594.4 tall=7.6 make=wood known=seen date=2025 from=forsyth-street id=mb-5a79afd6a4
+pole -481.2 636.6 tall=10.5 make=wood known=seen date=2025 from=forsyth-street id=mb-082114bf0b
+pole -512.5 628.5 tall=10.2 make=wood arms=0 known=measured date=2025 from=forsyth-street id=mb-97e202be55
+pole -512.2 654.4 tall=11.8 make=wood arms=0 known=measured date=2025 from=forsyth-street id=mb-82a637b874
+pole -513.5 596.8 tall=8.5 make=wood known=seen date=2025 from=forsyth-street id=mb-50a871d7cb
+pole -553.8 589.6 tall=8.5 make=wood known=seen date=2025 from=forsyth-street id=mb-17fa647226
+wire -513.5 596.8 -512.5 628.5 high=8.0 count=2 known=seen date=2025 from=forsyth-street id=mb-7ea7084b9a
+wire -512.5 628.5 -512.2 654.4 high=8.0 count=2 known=seen date=2025 from=forsyth-street id=mb-ad3a51d5ec
+wire -513.5 596.8 -553.8 589.6 high=7.8 count=1 known=seen date=2025 from=forsyth-street id=mb-819799d788
+light -500.0 613.2 tall=7.5 arm=0 reach=1.7 known=measured date=2025 from=forsyth-street id=mb-0ef65913fd
+pole -503.5 598.5 tall=7.4 make=wood known=seen date=2025 from=forsyth-street id=mb-e2aa44ede1
+pole -489.6 666.6 tall=11.0 make=wood arms=45 known=seen date=2025 from=forsyth-street id=mb-ec890faf06
+pole -510.3 693.8 tall=13.3 make=wood known=measured date=2025 from=forsyth-street id=mb-4f6fa7c735
+pole -575.3 686.2 tall=13.0 make=wood known=measured date=2025 from=forsyth-street id=mb-43c65664e5
+pole -609.7 728.4 tall=10.8 make=wood arms=60 known=measured date=2025 from=forsyth-street id=mb-86f1a0620d
+wire -489.6 666.6 -510.3 693.8 high=9.2 count=2 known=seen date=2025 from=forsyth-street id=mb-c32aebc5ac
+wire -510.3 693.8 -575.3 686.2 high=9.2 count=2 known=seen date=2025 from=forsyth-street id=mb-08707cd1da
+wire -575.3 686.2 -609.7 728.4 high=9.2 count=2 known=seen date=2025 from=forsyth-street id=mb-a77a5bcb56
+pole -690.5 724.3 tall=10.0 make=wood known=seen date=2025 from=forsyth-street id=mb-d3ff6b7259
+pole -690.2 763.9 tall=10.5 make=wood known=seen date=2025 from=forsyth-street id=mb-e9e679801b
+pole -733.6 757.8 tall=11.1 make=wood gear=transformer known=measured date=2025 from=forsyth-street id=mb-7ca51a166e
+pole -728.8 777.1 tall=11.3 make=wood known=seen date=2025 from=forsyth-street id=mb-0dfcaf639a
+pole -756.7 786.9 tall=13.0 make=wood arms=75 known=measured date=2025 from=forsyth-street id=mb-3c9c5e2e3a
+pole -771.1 791.8 tall=13.3 make=wood arms=75 known=measured date=2025 from=forsyth-street id=mb-44ba0f5455
+wire -733.6 757.8 -728.8 777.1 high=9.4 count=3 known=seen date=2025 from=forsyth-street id=mb-6a24f41856
+wire -728.8 777.1 -756.7 786.9 high=9.4 count=3 known=seen date=2025 from=forsyth-street id=mb-e6dcd46f62
+wire -756.7 786.9 -771.1 791.8 high=9.4 count=3 known=seen date=2025 from=forsyth-street id=mb-f41178636a
+pole -816.2 806.3 tall=11.0 make=wood known=seen date=2025 from=forsyth-street id=mb-aa893ad3fa
+pole -870.2 801.7 tall=10.0 make=wood gear=transformer known=seen date=2025 from=forsyth-street id=mb-c9d2d04acb
+wire -771.1 791.8 -816.2 806.3 high=9.0 count=2 known=seen date=2025 from=forsyth-street id=mb-c45f94009c
+wire -816.2 806.3 -870.2 801.7 high=9.0 count=2 known=seen date=2025 from=forsyth-street id=mb-9539b0119a
+pole -824.9 836.3 tall=10.0 make=wood known=seen date=2025 from=forsyth-street id=mb-ac58a72859
+pole -845.4 851.8 tall=8.8 make=wood known=measured date=2025 from=forsyth-street id=mb-24a3bfe2c1
+pole -838.7 875.0 tall=9.8 make=wood known=measured date=2025 from=forsyth-street id=mb-74eaf9509b
+wire -816.2 806.3 -824.9 836.3 high=8.0 count=2 known=seen date=2025 from=forsyth-street id=mb-8869789742
+wire -824.9 836.3 -845.4 851.8 high=8.0 count=2 known=seen date=2025 from=forsyth-street id=mb-3e486aee75
+wire -845.4 851.8 -838.7 875.0 high=8.0 count=2 known=seen date=2025 from=forsyth-street id=mb-6c363034b3
+# Signals on arms: at the end of Poplar Street, at x -690, and at College Street
+mast -492.6 665.9 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-792b996346
+arm -492.6 665.9 -508.7 677.4 high=6.4 face=55 lit=red heads=11.3,14.8,18.3 known=measured date=2025 from=forsyth-street id=mb-adbfbf5feb
+arm -492.6 665.9 -499.5 657.9 high=6.4 face=139 lit=green heads=5.4,8.3 known=measured date=2025 from=forsyth-street id=mb-cb6aefa4e7
+mast -519.4 661.8 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-bb00456df5
+arm -519.4 661.8 -513.0 670.0 high=6.4 face=322 lit=green heads=5.0,7.9 known=measured date=2025 from=forsyth-street id=mb-9a01cb7a74
+mast -697.7 744.4 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-ebc896aecb
+arm -697.7 744.4 -686.7 740.3 high=6.4 face=70 lit=red heads=8.9,11.2 known=measured date=2025 from=forsyth-street id=mb-46721953a3
+arm -697.7 744.4 -695.8 753.1 high=6.4 face=348 lit=green heads=4.6,7.9 known=measured date=2025 from=forsyth-street id=mb-44b1b267e0
+mast -675.7 757.2 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-c44c29ae3d
+arm -675.7 757.2 -674.6 740.9 high=6.4 face=184 lit=green heads=8.2,9.9,11.5 known=measured date=2025 from=forsyth-street id=mb-d710459b42
+arm -675.7 757.2 -689.6 759.7 high=6.4 face=260 lit=red heads=9.0,12.0 known=measured date=2025 from=forsyth-street id=mb-131b8de1b2
+mast -812.0 804.5 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-49084bf661
+arm -812.0 804.5 -809.6 790.9 high=6.4 face=190 lit=green heads=4.2,5.5,7.1,9.3,11.9 known=measured date=2025 from=forsyth-street id=mb-9d9b270c3e
+arm -812.0 804.5 -829.6 811.7 high=6.4 face=248 lit=red heads=15.9,18.7 known=measured date=2025 from=forsyth-street id=mb-6afb90479d
+mast -833.9 790.3 tall=7.2 known=measured date=2025 from=forsyth-street id=mb-3ca2308a65
+arm -833.9 790.3 -831.9 800.7 high=6.4 face=349 lit=green heads=5.4,8.3 known=measured date=2025 from=forsyth-street id=mb-b6fb3fb850
+cabinet -524.7 665.2 tall=1.6 face=145 known=seen date=2025 from=forsyth-street id=mb-68143755fa
+cabinet -675.4 731.8 tall=1.6 face=70 known=seen date=2025 from=forsyth-street id=mb-17f4a41068
+# Covers and drains
+cover -397.2 587.4 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-68a2f1ea8b
+cover -353.6 556.3 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-be178825b2
+cover -355.8 553.4 form=box size=1.0,.8 turn=55 known=measured date=2025 from=forsyth-street id=mb-11f4b96ab4
+cover -351.7 535.2 form=grate size=.8,.8 turn=35 known=measured date=2025 from=forsyth-street id=mb-ea8699b946
+cover -380.9 556.9 form=round size=.6 known=measured date=2025 from=forsyth-street id=mb-34501aa5fb
+cover -393.9 569.7 form=grate size=1.2,.6 turn=145 known=measured date=2025 from=forsyth-street id=mb-9503245487
+cover -378.1 556.4 form=box size=.6,.4 turn=145 known=measured date=2025 from=forsyth-street id=mb-085feae836
+cover -384.1 561.7 form=box size=.6,.4 turn=145 known=measured date=2025 from=forsyth-street id=mb-8731d75feb
+cover -400.0 574.4 form=box size=.9,.6 turn=145 known=measured date=2025 from=forsyth-street id=mb-6607ba98e0
+cover -401.4 575.5 form=box size=.9,.6 turn=145 known=measured date=2025 from=forsyth-street id=mb-a8f46fe674
+cover -375.6 556.2 form=box size=.6,.5 turn=145 known=measured date=2025 from=forsyth-street id=mb-180ab8ce31
+cover -506.5 592.2 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-47b470f356
+cover -463.2 633.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-b29faf7da6
+cover -451.5 629.0 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-f3c05d3f78
+cover -417.6 600.9 form=round size=.7 collar=1.4 known=measured date=2025 from=forsyth-street id=mb-56f66201c0
+cover -419.1 606.1 form=round size=.6 known=measured date=2025 from=forsyth-street id=mb-8402dad696
+cover -424.4 610.1 form=grate size=2.4,.7 turn=145 known=measured date=2025 from=forsyth-street id=mb-ea33488f2c
+cover -428.2 593.4 form=grate size=1.6,.8 turn=145 known=measured date=2025 from=forsyth-street id=mb-1919c02242
+cover -437.5 591.8 form=round size=.6 known=measured date=2025 from=forsyth-street id=mb-fbddd63692
+cover -473.9 592.2 form=round size=.6 known=measured date=2025 from=forsyth-street id=mb-e064fc25d4
+cover -413.9 631.9 form=grate size=.6,.7 known=measured date=2025 from=forsyth-street id=mb-b0eb6b1c3b
+cover -438.4 621.5 form=box size=1.0,1.6 turn=145 known=measured date=2025 from=forsyth-street id=mb-eee58a0c9b
+cover -515.9 674.8 form=round size=.7 collar=1.3 known=measured date=2025 from=forsyth-street id=mb-a791fd2592
+cover -512.5 676.9 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-cdbebeec4a
+cover -515.0 680.7 form=round size=.8 collar=1.3 known=measured date=2025 from=forsyth-street id=mb-afdf30636d
+cover -503.4 676.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-65d632b279
+cover -495.6 680.1 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-169da842c7
+cover -496.5 677.5 form=box size=.6,.9 known=measured date=2025 from=forsyth-street id=mb-310cf773f9
+cover -500.0 688.7 form=grate size=1.0,.6 known=measured date=2025 from=forsyth-street id=mb-6fa6bf9661
+cover -500.0 700.8 form=grate size=.8,1.1 known=measured date=2025 from=forsyth-street id=mb-1dec6c277f
+cover -512.1 658.4 form=grate size=.6,1.1 turn=20 known=measured date=2025 from=forsyth-street id=mb-53e5fa3d4a
+cover -520.0 665.0 form=box size=1.2,.6 turn=150 known=measured date=2025 from=forsyth-street id=mb-26d0a7d9f0
+cover -510.1 697.2 form=grate size=.6,1.1 known=measured date=2025 from=forsyth-street id=mb-1f27d6c36e
+cover -501.8 642.5 form=grate size=.6,1.2 turn=160 known=measured date=2025 from=forsyth-street id=mb-d8406d9b1b
+cover -485.5 640.9 form=grate size=.9,.6 turn=145 known=measured date=2025 from=forsyth-street id=mb-93ff216d6d
+cover -596.0 713.6 form=round size=.8 collar=1.3 known=measured date=2025 from=forsyth-street id=mb-3bf9111370
+cover -592.2 713.8 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-15918be10d
+cover -595.2 715.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-863dfbf626
+cover -601.4 723.5 form=box size=.5,.9 known=measured date=2025 from=forsyth-street id=mb-57a16725aa
+cover -607.9 730.8 form=grate size=.8,1.2 known=measured date=2025 from=forsyth-street id=mb-aed55cc5c1
+cover -572.1 690.3 form=grate size=1.2,.6 turn=155 known=measured date=2025 from=forsyth-street id=mb-71fce3332d
+cover -698.3 731.7 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-8bc2ba08fd
+cover -692.1 750.6 form=round size=.7 collar=1.3 known=measured date=2025 from=forsyth-street id=mb-e16a591c90
+cover -681.3 752.9 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-7e20c26697
+cover -685.7 753.9 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-8b3c79e47c
+cover -679.6 754.8 form=round size=.9 known=measured date=2025 from=forsyth-street id=mb-215de443df
+cover -699.8 748.3 form=box size=1.1,.6 turn=160 known=measured date=2025 from=forsyth-street id=mb-bc18a918ab
+cover -679.2 733.6 form=grate size=.6,1.2 known=measured date=2025 from=forsyth-street id=mb-a3b61836cc
+cover -687.3 762.0 form=grate size=.7,.7 known=measured date=2025 from=forsyth-street id=mb-7da3b247b2
+cover -757.7 771.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-f78dc9320e
+cover -745.6 784.0 form=grate size=6.6,.4 turn=163 known=measured date=2025 from=forsyth-street id=mb-5c80a6bc12
+cover -741.8 782.7 form=round size=.6 known=measured date=2025 from=forsyth-street id=mb-8cbe0496d7
+cover -731.8 775.6 form=box size=.7,.5 turn=163 known=measured date=2025 from=forsyth-street id=mb-404d744b90
+cover -745.6 794.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-0de41554e1
+cover -739.9 804.8 form=round size=.7 known=measured date=2025 from=forsyth-street id=mb-6168f9565a
+cover -741.1 826.4 form=grate size=6.6,.4 turn=65 known=measured date=2025 from=forsyth-street id=mb-7f09e876fc
+cover -736.4 757.8 form=box size=1.4,.8 known=measured date=2025 from=forsyth-street id=mb-9c4d9b9e81
+cover -781.9 800.5 form=round size=.9 known=measured date=2025 from=forsyth-street id=mb-2db3400365
+cover -779.1 802.0 form=round size=.9 known=measured date=2025 from=forsyth-street id=mb-90e5bae876
+cover -781.1 805.5 form=round size=.9 known=measured date=2025 from=forsyth-street id=mb-6057d93d1c
+cover -780.0 805.1 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-b6e663ba41
+cover -780.3 808.0 form=round size=.9 known=measured date=2025 from=forsyth-street id=mb-c83efe5b1b
+cover -828.7 804.5 form=round size=.8 known=measured date=2025 from=forsyth-street id=mb-cbe9706b2b
+cover -834.6 813.8 form=grate size=.6,1.1 turn=10 known=measured date=2025 from=forsyth-street id=mb-90ad976e67
+cover -842.8 839.7 form=box size=.8,1.8 turn=15 known=measured date=2025 from=forsyth-street id=mb-616b869d01
+cover -846.9 860.2 form=box size=.7,2.2 turn=15 known=measured date=2025 from=forsyth-street id=mb-7646827ece
+
+# The lane south of Poplar Street, and the lamps of Third Street and Martin Luther King Jr. Boulevard beside it
+pole -101.4 417.7 tall=14.0 make=wood arms=0 gear=transformer known=measured date=2025 from=poplar-street-lane id=mb-2afa286271
+pole -63.4 418.1 tall=14.1 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-bf2de9c87c
+pole -36.0 418.9 tall=12.0 make=wood arms=0 gear=transformer known=seen date=2025 from=poplar-street-lane id=mb-5e021d8009
+pole 11.8 418.6 tall=15.8 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-8f3f62164f
+pole 44.6 417.8 tall=12.4 make=wood arms=0 gear=transformer known=measured date=2025 from=poplar-street-lane id=mb-8f0840437b
+pole 69.8 417.8 tall=13.1 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-f1c32be736
+pole 72.2 417.9 tall=13.2 make=wood arms=0 gear=transformer known=measured date=2025 from=poplar-street-lane id=mb-ac4a499046
+pole 107.2 418.3 tall=9.3 make=wood arms=0 known=seen date=2025 from=poplar-street-lane id=mb-92f350e38f
+pole 131.3 417.8 tall=14.1 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-bba9cf8677
+pole 138.6 417.6 tall=14.1 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-bf5fd8c495
+pole 167.6 417.9 tall=15.7 make=wood arms=0 gear=transformer known=measured date=2025 from=poplar-street-lane id=mb-ca4602ae55
+pole 172.2 417.5 tall=15.9 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-ea55ad6c11
+pole 225.9 418.8 tall=12.0 make=wood arms=0 known=seen date=2025 from=poplar-street-lane id=mb-cd4118573a
+pole 259.6 418.7 tall=12.0 make=wood arms=0 known=seen date=2025 from=poplar-street-lane id=mb-89da3ad72c
+pole 277.9 418.6 tall=12.0 make=wood arms=0 known=seen date=2025 from=poplar-street-lane id=mb-de40a5ca03
+pole 322.4 418.5 tall=14.4 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-e4ac232a0d
+pole 270.3 424.6 tall=13.0 make=wood gear=transformer known=seen date=2025 from=poplar-street-lane id=mb-a3e7aa980d
+pole 272.7 427.2 tall=9.0 make=wood known=seen date=2025 from=poplar-street-lane id=mb-42508b7c06
+wire -101.4 417.7 -63.4 418.1 high=13.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-29b34e4014
+wire -101.4 417.7 -63.4 418.1 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-38129f0cab
+wire -63.4 418.1 -36.0 418.9 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-bfa51169b1
+wire -63.4 418.1 -36.0 418.9 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-0f7afc39c1
+wire -36.0 418.9 11.8 418.6 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-82bd08de4d
+wire -36.0 418.9 11.8 418.6 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-ebe929ce4e
+wire 11.8 418.6 44.6 417.8 high=11.5 count=3 known=seen date=2025 from=poplar-street-lane id=mb-bf47a7a4b2
+wire 11.8 418.6 44.6 417.8 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-cee560795b
+wire 44.6 417.8 69.8 417.8 high=11.5 count=3 known=seen date=2025 from=poplar-street-lane id=mb-681ae71da9
+wire 44.6 417.8 69.8 417.8 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-96c170baf5
+wire 69.8 417.8 72.2 417.9 high=12.2 count=3 known=seen date=2025 from=poplar-street-lane id=mb-ade2eb0dfd
+wire 69.8 417.8 72.2 417.9 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-85e8802800
+wire 72.2 417.9 107.2 418.3 high=8.4 count=3 known=seen date=2025 from=poplar-street-lane id=mb-cea5753eb6
+wire 72.2 417.9 107.2 418.3 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-491ccb8d37
+wire 107.2 418.3 131.3 417.8 high=8.4 count=3 known=seen date=2025 from=poplar-street-lane id=mb-6309a011d2
+wire 107.2 418.3 131.3 417.8 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-af4463cff2
+wire 131.3 417.8 138.6 417.6 high=13.2 count=3 known=seen date=2025 from=poplar-street-lane id=mb-502d9c9d1b
+wire 131.3 417.8 138.6 417.6 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-7725cd584f
+wire 138.6 417.6 167.6 417.9 high=13.2 count=3 known=seen date=2025 from=poplar-street-lane id=mb-d18e11167d
+wire 138.6 417.6 167.6 417.9 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-066e9ab15d
+wire 167.6 417.9 172.2 417.5 high=14.8 count=3 known=seen date=2025 from=poplar-street-lane id=mb-2ad5d87b47
+wire 167.6 417.9 172.2 417.5 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-da771f8335
+wire 172.2 417.5 225.9 418.8 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-8ce812b76b
+wire 172.2 417.5 225.9 418.8 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-637c697139
+wire 225.9 418.8 259.6 418.7 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-93c282d00f
+wire 225.9 418.8 259.6 418.7 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-04275ac941
+wire 259.6 418.7 277.9 418.6 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-38a88cefc1
+wire 259.6 418.7 277.9 418.6 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-5de40b0cc7
+wire 277.9 418.6 322.4 418.5 high=11.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-71afb67520
+wire 277.9 418.6 322.4 418.5 high=6.6 count=2 known=seen date=2025 from=poplar-street-lane id=mb-125b9b1e03
+wire 259.6 418.7 270.3 424.6 high=10.5 count=2 known=seen date=2025 from=poplar-street-lane id=mb-a035888709
+wire 270.3 424.6 272.7 427.2 high=7.5 count=1 known=seen date=2025 from=poplar-street-lane id=mb-7ff505c385
+light 175.6 413.3 tall=8.7 arm=90 reach=2.7 known=measured date=2025 from=poplar-street-lane id=mb-5bcdf69340
+light 217.8 414.3 tall=8.7 arm=270 reach=2.7 known=measured date=2025 from=poplar-street-lane id=mb-66f17cfeec
+light 217.8 434.1 tall=8.7 arm=270 reach=2.7 known=measured date=2025 from=poplar-street-lane id=mb-decd13fca6
+unlit 357.8 381.0 known=seen date=2025 from=poplar-street-lane
+unlit 358.5 406.8 known=seen date=2025 from=poplar-street-lane
+unlit 373.9 362.8 known=seen date=2025 from=poplar-street-lane
+unlit 383.7 415.1 known=seen date=2025 from=poplar-street-lane
+unlit 385.6 389.4 known=seen date=2025 from=poplar-street-lane
+light 372.2 372.8 tall=9.2 arm=90 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-25d64e7b8e
+light 372.2 372.8 tall=9.2 arm=270 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-d9427859f9
+light 372.2 413.8 tall=9.2 arm=90 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-19705f0a29
+light 372.2 413.8 tall=9.2 arm=270 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-698327a5b0
+light 372.2 437.4 tall=9.2 arm=90 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-b5f724f95a
+light 372.2 437.4 tall=9.2 arm=270 reach=2.4 known=measured date=2025 from=poplar-street-lane id=mb-16464bf9d5
+cover -60.9 420.1 form=box size=.5,.5 known=seen date=2025 from=poplar-street-lane id=mb-94d16c00b2
+cover 27.3 420.6 form=round size=.5 known=seen date=2025 from=poplar-street-lane id=mb-806fe451d4
+cover 28.9 419.6 form=round size=.5 known=seen date=2025 from=poplar-street-lane id=mb-c5df65709f
+cover 103.5 421.8 form=round size=.7 known=seen date=2025 from=poplar-street-lane id=mb-9efb3d1e2f
+cover 104.7 418.9 form=box size=.5,.8 known=seen date=2025 from=poplar-street-lane id=mb-aeea6b051c
+cover 188.0 420.3 form=round size=.7 known=seen date=2025 from=poplar-street-lane id=mb-a0612acda3
+cover 195.6 420.2 form=box size=1.0,1.0 known=seen date=2025 from=poplar-street-lane id=mb-792fecedca
+cover 289.4 419.1 form=grate size=.5,.5 known=seen date=2025 from=poplar-street-lane id=mb-e2328ac4ec
+cover 288.5 420.0 form=grate size=.5,.5 known=seen date=2025 from=poplar-street-lane id=mb-b04981e136
+cover 290.4 420.1 form=grate size=.5,.5 known=seen date=2025 from=poplar-street-lane id=mb-b285432ed8
+cover 289.5 421.0 form=grate size=.5,.5 known=seen date=2025 from=poplar-street-lane id=mb-732005addd
+cover 316.3 420.1 form=round size=.7 known=seen date=2025 from=poplar-street-lane id=mb-40e8eb9970
+pole -63.4 369.6 tall=10.9 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-7ec1f56394
+pole -63.4 383.6 tall=11.6 make=wood arms=0 gear=transformer known=measured date=2025 from=poplar-street-lane id=mb-1db19eb007
+pole -99.4 382.3 tall=10.0 make=wood arms=0 known=measured date=2025 from=poplar-street-lane id=mb-ed0210b5fd
+wire -63.4 369.6 -63.4 383.6 high=10.0 count=3 known=seen date=2025 from=poplar-street-lane id=mb-b1ec9d5ad5
+wire -63.4 383.6 -63.4 418.1 high=10.6 count=3 known=seen date=2025 from=poplar-street-lane id=mb-24898e27ef
+wire -99.4 382.3 -63.4 383.6 high=9.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-004e8c6414
+wire -99.4 382.3 -101.4 417.7 high=9.1 count=3 known=seen date=2025 from=poplar-street-lane id=mb-bcc9fb224d
+
+# Poles that the first sweep of the route had missed: New Street, the lanes and College Street, and the northern side of the
+# crossing of Forsyth and College Streets, by the lidar of 2018 and the aerial photo of 2025
+pole -336.9 349.0 tall=11.8 make=wood arms=0 known=measured date=2025 from=route-poles id=mb-fecc1b0b4a
+pole -336.7 277.3 tall=11.0 make=wood arms=0 known=measured date=2025 from=route-poles id=mb-4987eb8210
+pole -309.8 509.5 tall=10.0 make=wood known=measured date=2025 from=route-poles id=mb-4dba9cf31a
+pole -246.9 409.8 tall=11.7 make=wood gear=transformer known=measured date=2025 from=route-poles id=mb-4c0938a43e
+pole -805.3 553.5 tall=13.0 make=wood gear=transformer known=measured date=2025 from=route-poles id=mb-121cb3294b
+pole -878.3 516.0 tall=11.6 make=wood known=measured date=2025 from=route-poles id=mb-1733c08b3e
+pole -890.8 541.5 tall=9.6 make=wood arms=0 gear=transformer known=measured date=2025 from=route-poles id=mb-7b7674b5f9
+pole -895.1 525.0 tall=7.8 make=wood known=measured date=2025 from=route-poles id=mb-30809c9752
+pole -806.0 783.9 tall=9.1 make=steel known=measured date=2025 from=route-poles id=mb-2728258783
+wire -336.9 349.0 -337.3 312.4 high=10.4 count=3 known=seen date=2025 from=route-poles id=mb-d889e1d228
+wire -337.3 312.4 -336.7 277.3 high=10.4 count=3 known=seen date=2025 from=route-poles id=mb-12b7234add
+wire -336.9 349.0 -337.5 400.5 high=10.2 count=3 known=seen date=2025 from=route-poles id=mb-b7319847e7
+wire -309.8 509.5 -325.0 517.8 high=8.6 count=2 known=seen date=2025 from=route-poles id=mb-7930306760
+wire -309.8 509.5 -321.3 490.0 high=9.0 count=1 known=seen date=2025 from=route-poles id=mb-2d74f86361
+wire -890.8 541.5 -895.1 525.0 high=7.0 count=2 known=seen date=2025 from=route-poles id=mb-4c9b30ee64
+mast -809.1 781.7 tall=7.2 known=seen date=2025 from=route-poles id=mb-b68d8307d5
+arm -809.1 781.7 -819.5 785.1 high=6.5 face=72 lit=red heads=4.9 known=measured date=2025 from=route-poles id=mb-c1d38029d0
+
+# Madison Street at Riverside Drive, by the gate of Riverside Cemetery
+pole -1313.9 -420.8 tall=10.2 make=wood known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-9bb80745e4
+pole -1294.6 -371.0 tall=14.8 make=wood known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-7f3e4322b4
+pole -1316.2 -377.7 tall=7.0 make=wood known=seen date=2025 from=riverside-cemetery basis=county-aerial id=mb-8b0e294e95
+wire -1294.6 -371.0 -1313.9 -420.8 high=9.2 count=3 known=seen date=2025 from=riverside-cemetery basis=county-aerial id=mb-3db94127cd
+wire -1316.2 -377.7 -1313.9 -420.8 high=6.6 count=1 known=seen date=2025 from=riverside-cemetery basis=county-aerial id=mb-12f7ff7362
+sign -1316.4 -372.3 tall=2.6 face=257 kind=stop known=seen date=2023 from=riverside-cemetery basis=web-photo id=mb-a636edabc6
+
+# The north part of Riverside Cemetery: the line along its west side, and the one along Riverside Drive as the road works of 2025 left it.
+pole -2275.5 -868.0 tall=11.3 make=wood arms=18 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-802701647f
+pole -2288.4 -826.9 tall=8.8 make=wood arms=18 gear=transformer known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-003b6fff06
+pole -2258.5 -915.7 tall=11.6 make=wood arms=18 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-ee78811337
+pole -2309.0 -760.3 tall=8.9 make=wood arms=18 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-f2ddb25b2d
+wire -2258.5 -915.7 -2275.5 -868.0 high=11.0 count=3 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-a2c840139d
+wire -2275.5 -868.0 -2288.4 -826.9 high=9.0 count=3 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-b380dbc231
+wire -2288.4 -826.9 -2309.0 -760.3 high=8.5 count=3 known=measured date=2020 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-2b4226bff8
+pole -2092.4 -633.8 tall=13.0 make=wood arms=107 known=measured date=2025 from=riverside-cemetery basis=county-aerial,usgs-lidar id=mb-1df89aae5f
+pole -2148.0 -651.3 tall=12.0 make=wood arms=107 known=seen date=2025 from=riverside-cemetery basis=county-aerial id=mb-ac223e667b
+wire -2148.0 -651.3 -2092.4 -633.8 high=11.6 count=3 known=seen date=2025 from=riverside-cemetery basis=county-aerial id=mb-b610f93f21
+
+# High Street beside Daisy Park
+pole -687.9 593.4 tall=6.7 make=wood known=measured date=2025 from=high-st-open-lots basis=county-aerial,usgs-lidar id=mb-84a72d7103
+pole -687.8 639.2 tall=5.5 make=wood known=seen date=2025 from=high-st-open-lots basis=county-aerial id=mb-230c2d024b
+
+# High Street in front of 974
+pole -641.8 522.2 tall=11.3 make=wood known=measured date=2023 from=high-st-open-lots basis=county-aerial,usgs-lidar,web-photo id=mb-6cfb6055fa
+pole -612.8 509.8 tall=11 make=wood known=seen date=2025 from=high-st-956 basis=county-aerial id=mb-691010815b
+# High Street and Spring Street at 870 High.
+pole -491.2 550.1 tall=7.2 make=wood known=measured date=2025 from=high-st-870 basis=county-aerial,usgs-lidar,web-photo id=mb-3df732b918
+sign -506.8 511.4 tall=2.2 face=90 kind=stop known=seen date=2025 from=high-st-870 basis=county-aerial id=mb-367c0e701d
+
+# High Street at 1017
+cover -671.2 525.0 form=box size=.4,.3 turn=-25 known=seen date=2025 from=high-st-1017 basis=county-aerial,web-photo id=mb-030371467f
+
+# High Street at Orange Street
+pole -672.9 537.6 tall=9.2 make=wood gear=transformer known=measured date=2020 from=high-st-996 basis=usgs-lidar,county-aerial,web-photo id=mb-fd60b7464d
+sign -679.6 543.4 tall=2.6 face=90 kind=stop known=seen date=2025 from=high-st-996 basis=county-aerial,web-photo id=mb-266d8288f2
+
+# High Street at 1061 and 1037
+pole -715.0 544.7 tall=10.0 make=wood gear=transformer known=measured date=2025 from=high-st-1061 basis=county-aerial,usgs-lidar,web-photo id=mb-acb7ba0d4c
+cover -718.5 546.4 form=box size=.6,.4 turn=-20 known=seen date=2025 from=high-st-1061 basis=county-aerial,web-photo id=mb-e7dbe7101c
+cover -717.6 546.0 form=box size=.6,.4 turn=-20 known=seen date=2025 from=high-st-1061 basis=county-aerial,web-photo id=mb-dd43e522b7
+cover -707.5 541.4 form=box size=.5,.4 turn=-20 known=seen date=2023 from=high-st-1037 basis=web-photo id=mb-9ca6de4f92
+sign -665.3 519.6 tall=2.3 face=66 kind=notice text=NO_THRU_TRAFFIC known=seen date=2023 from=high-st-987 basis=web-photo id=mb-bd3f70bf6c
+sign -742.5 551.5 tall=2.6 face=345 kind=stop known=seen date=2024 from=high-st-1085 basis=web-photo,county-aerial id=mb-494e528cf7
+
+# Reserved parking by the bunker's far end, 700 Poplar Street
+sign -235.2 414.8 tall=1.9 face=34 kind=parking text=RESERVED_FOR_FIRE_CHIEF known=seen date=2023 from=emergency-operations-center basis=web-photo id=mb-b146a90583
+sign -242.0 410.5 tall=2.2 face=34 kind=parking text=RESERVED_SHERIFF_OF_BIBB_COUNTY known=seen date=2023 from=emergency-operations-center basis=web-photo id=mb-287a89038a
+
+# Orange Street, Dures Lane and the lane behind 597 Orange Street
+pole -797.2 581.8 tall=13.5 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-419c1c919b
+pole -789.8 607.3 tall=12.8 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-486a00d089
+pole -783.5 630.6 tall=12.1 make=wood arms=-3 known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-1bb9e55f19
+pole -802.7 635.2 tall=9.5 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-da386d0e32
+pole -753.1 622.7 tall=11.4 make=wood known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-6d92d89a3d
+pole -724.6 614.6 tall=9.5 make=wood known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-6231834fc8
+pole -718.0 634.0 tall=8.6 make=wood known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-b65af7cf05
+pole -711.2 656.8 tall=9.6 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-2a4c9e36e4
+pole -768.2 512.6 tall=8.5 make=wood arms=-17 gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-1ea99883a8
+pole -763.8 524.7 tall=9.7 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar,web-photo id=mb-15fe35d2ed
+wire -805.3 553.5 -797.2 581.8 high=11.2 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-44bc82338f
+wire -797.2 581.8 -789.8 607.3 high=11.2 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-1d860ac183
+wire -789.8 607.3 -783.5 630.6 high=11.2 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-9d58b9d531
+wire -802.7 635.2 -783.5 630.6 high=9.3 count=2 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-54940df8a2
+wire -783.5 630.6 -753.1 622.7 high=9.4 count=2 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-bd50a09ac4
+wire -753.1 622.7 -724.6 614.6 high=9.2 count=2 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-ace3221725
+wire -724.6 614.6 -718.0 634.0 high=8.4 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-730603a467
+wire -718.0 634.0 -711.2 656.8 high=8.4 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-6cdfebe900
+cover -724.7 641.4 form=box size=.7,.55 turn=-15 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-34d75f18d1
+pole -780.2 467.9 tall=12.8 make=wood gear=transformer known=measured date=2025 from=orange-street-500-600 basis=county-aerial,usgs-lidar id=mb-58ea293921
+wire -780.2 467.9 -768.2 512.6 high=8.2 count=3 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-d3cf011bba
+cover -599.3 592.6 form=grate size=1.85,.65 turn=0 known=seen date=2025 from=orange-street-500-600 basis=county-aerial id=mb-0557a8e39a
+
+# Orange Street Lane before 606
+cover -678.7 598.9 form=box size=1.25,.65 turn=0 known=seen date=2025 from=orange-street-500-600 basis=county-aerial,web-photo id=mb-7187fb5a5b
+cover -677.5 600.0 form=box size=.4,.35 turn=0 known=seen date=2025 from=orange-street-500-600 basis=county-aerial,web-photo id=mb-4062e74c86
+
+# College Street from Washington Avenue to the south, and Washington Avenue west of College Street
+pole -905.0 487.7 tall=9 make=wood known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-2f58716c2e
+pole -888.0 550.8 tall=9 make=wood known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-2993b44cb2
+pole -881.8 573.5 tall=10.1 make=wood arms=0 known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-88982054c2
+pole -873.8 603.7 tall=10.6 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-b67675c8ef
+pole -838.3 646.4 tall=11.1 make=wood gear=transformer known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-0f848fc657
+pole -852.5 681.4 tall=10.0 make=wood gear=transformer known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-600aeafc97
+pole -845.0 709.4 tall=9.8 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-b69c368293
+pole -837.0 739.2 tall=11.8 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-505a2292a7
+pole -950.7 463.0 tall=12.2 make=wood arms=75 known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-a45a6041c7
+pole -941.7 460.5 tall=12.2 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-302de2a2d6
+pole -996.8 475.9 tall=11.8 make=wood arms=75 known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-3a166a20e0
+pole -935.8 457.1 tall=10.5 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-c5b8ea785a
+pole -939.9 475.8 tall=11.8 make=wood known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-ca34e37a20
+pole -974.0 485.5 tall=8 make=wood known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-5eb4f5698b
+pole -997.0 491.9 tall=11.9 make=wood gear=transformer known=measured date=2025 from=college-street-500-700 basis=county-aerial,usgs-lidar id=mb-e566add483
+wire -905.0 487.7 -895.1 525.0 high=7.0 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-848aa2e975
+wire -890.8 541.5 -888.0 550.8 high=8.2 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-440935670e
+wire -888.0 550.8 -881.8 573.5 high=8.2 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-99cb93a176
+wire -881.8 573.5 -873.8 603.7 high=8.2 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-5f65de61d9
+wire -852.5 681.4 -845.0 709.4 high=8.8 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-cb4503e127
+wire -845.0 709.4 -837.0 739.2 high=9.2 count=2 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-92c1c4fcab
+wire -996.8 475.9 -950.7 463.0 high=11.4 count=3 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-f2401c38ee
+wire -950.7 463.0 -941.7 460.5 high=11.4 count=3 known=seen date=2025 from=college-street-500-700 basis=county-aerial id=mb-133740d843
+
+# Arlington Place from Washington Avenue to Forsyth Street, with the poles at both corners
+pole -1075.6 514.4 tall=12.0 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-74c0ef8c0a
+pole -1101.9 522.0 tall=12 make=wood known=seen date=2025 from=arlington-place basis=county-aerial id=mb-60978f8008
+pole -1072.1 520.7 tall=10 make=wood known=seen date=2025 from=arlington-place basis=county-aerial id=mb-6c9afeb80b
+pole -1064.5 550.0 tall=10.0 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-4407ed2730
+pole -1053.0 554.1 tall=7.8 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-244bab7ef6
+pole -1059.0 570.5 tall=10.0 make=wood arms=0 known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-18e149463b
+pole -1046.5 579.2 tall=11.4 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-7544f347f5
+pole -1041.5 599.3 tall=9.4 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-a29f4dfe12
+pole -1048.0 612.4 tall=10.3 make=wood gear=transformer known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-f0260e790a
+pole -1032.9 630.8 tall=6.9 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-ddb206180e
+pole -1036.8 656.0 tall=8.6 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-dde160c637
+pole -1022.6 671.2 tall=9.0 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-80eb861f94
+pole -1029.5 683.7 tall=10.3 make=wood gear=transformer known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-92db8a7ed6
+pole -1015.6 697.8 tall=11.1 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-9808e1179d
+pole -1007.6 728.0 tall=10.1 make=wood known=measured date=2025 from=arlington-place basis=county-aerial id=mb-242545201d
+pole -989.9 795.0 tall=10.5 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-2b0efff532
+pole -979.7 825.1 tall=13.6 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-1624d90a5e
+pole -1021.3 827.5 tall=12.4 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-59f85be51d
+pole -1054.2 828.3 tall=11.4 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-92c224e08f
+pole -976.5 841.2 tall=9.4 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-830b69c212
+wire -1101.9 522.0 -1075.6 514.4 high=10.8 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-679ec667f7
+wire -1072.1 520.7 -1064.5 550.0 high=8.8 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-cb435d4b03
+wire -1064.5 550.0 -1059.0 570.5 high=8.8 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-beae2f9324
+wire -1059.0 570.5 -1048.0 612.4 high=8.8 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-ab4d2fb1f6
+wire -1048.0 612.4 -1036.8 656.0 high=8.3 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-a34602af03
+wire -1036.8 656.0 -1029.5 683.7 high=8.3 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-8d885ea19e
+wire -1054.2 828.3 -1021.3 827.5 high=11.2 count=3 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-fe0ea469c9
+wire -1021.3 827.5 -979.7 825.1 high=11.2 count=3 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-634a0cbadf
+cover -1073.8 513.9 form=box size=.75,.5 turn=30 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-c85b706960
+pole -1011.1 755.1 tall=9.2 make=wood gear=transformer known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar,web-photo id=mb-12efddec46
+pole -1002.5 787.5 tall=10.2 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-8bb41d8111
+pole -1072.8 663.4 tall=8.8 make=wood known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-b9dd8b3161
+pole -1084.3 577.2 tall=9.7 make=wood gear=transformer known=measured date=2025 from=arlington-place basis=county-aerial,usgs-lidar id=mb-457b6d08f3
+pole -1110.4 585.0 tall=9 make=wood gear=transformer known=seen date=2025 from=arlington-place basis=county-aerial id=mb-27c2f7969c
+pole -1062.1 519.3 tall=9.7 make=wood known=seen date=2025 from=arlington-place basis=county-aerial within=0.3 id=mb-3ce5d56739
+pole -1021.0 716.2 tall=8 make=wood known=seen date=2025 from=arlington-place basis=county-aerial id=mb-88edaf2124
+pole -1004.3 620.7 tall=6.5 make=wood known=seen date=2025 from=arlington-place basis=county-aerial id=mb-f67f461ed5
+# The low cable along the east side: its height is from its shadow in the road
+wire -1062.1 519.3 -1053.0 554.1 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-e653e56ea4
+wire -1053.0 554.1 -1046.5 579.2 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-2df897c74d
+wire -1046.5 579.2 -1041.5 599.3 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-085334eeb7
+wire -1041.5 599.3 -1032.9 630.8 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-cde6ffddd3
+wire -1032.9 630.8 -1022.6 671.2 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-305b75e794
+wire -1022.6 671.2 -1015.6 697.8 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-bf9dbf7584
+wire -1015.6 697.8 -1007.6 728.0 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-4a6d21f004
+wire -1007.6 728.0 -989.9 795.0 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-b593ff36c3
+wire -989.9 795.0 -979.7 825.1 high=5.4 count=1 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-43876c2dfc
+wire -1029.5 683.7 -1021.0 716.2 high=7.4 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-6449583bea
+wire -1021.0 716.2 -1011.1 755.1 high=7.4 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-d0982d46b4
+wire -1011.1 755.1 -1002.5 787.5 high=8.6 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-161f31f409
+wire -1059.0 570.5 -1084.3 577.2 high=8.8 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-645be22561
+wire -1084.3 577.2 -1110.4 585.0 high=8.6 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-c66b756e22
+wire -1036.8 656.0 -1072.8 663.4 high=8.0 count=2 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-23a94d13f1
+# Lids and drains of Arlington Place
+cover -1067.2 510.1 form=round size=0.7 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-b4005f646e
+cover -1044.6 597.8 form=round size=0.8 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-e0a0c340bb
+cover -1033.1 650.5 form=round size=0.8 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-af14e576b9
+cover -981.5 836.9 form=round size=0.8 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-abcc42c3eb
+cover -982.3 841.6 form=round size=0.8 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-009770844d
+cover -1000.0 803.9 form=round size=0.4 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-3fad690220
+cover -1061.6 560.7 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-dbcd17fc4a
+cover -1023.4 667.5 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-d435733878
+cover -1021.9 672.8 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-432261899c
+cover -1027.9 690.9 form=box size=.5,.35 turn=104 known=measured date=2025 from=arlington-place basis=county-aerial,own-photo id=mb-f1763832c8
+cover -1017.7 696.7 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-95c5c7beb0
+cover -1015.8 705.5 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-b3c52e8021
+cover -1014.1 707.9 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-c8f4096e25
+cover -1010.5 716.7 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-dc44083fc6
+cover -1009.9 719.3 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-b49e6a1dbc
+cover -1017.1 726.1 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-f4b12cb391
+cover -1013.2 728.1 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-eea43ea19c
+cover -1004.1 782.9 form=round size=0.25 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-4b0d8b4cac
+cover -1013.9 744.6 form=box size=.5,.4 turn=75 known=seen date=2025 from=arlington-place basis=county-aerial id=mb-9217d5812e
+cover -987.1 831.7 form=box size=.6,.6 turn=0 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-06491b9609
+cover -990.8 841.8 form=box size=1.2,.8 turn=0 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-261d8da628
+cover -994.1 826.8 form=grate size=1.2,.6 turn=0 known=measured date=2025 from=arlington-place basis=county-aerial id=mb-dc8f6e8488
+cover -1009.3 761.0 form=box size=.8,.4 turn=75 known=seen date=2017 from=arlington-place basis=county-gis,web-photo id=mb-35e28df966
+# Signs of Arlington Place
+sign -1062.7 510.4 tall=2.4 face=90 kind=stop known=seen date=2025 from=arlington-place basis=county-aerial id=mb-3625309302
+sign -1039.4 654.8 tall=2.4 face=180 kind=stop known=seen date=2017 from=arlington-place basis=county-gis,county-aerial id=mb-558d3d194e
+sign -1013.3 647.3 tall=2.3 face=180 kind=notice text=SPEED_LIMIT_25 known=seen date=2017 from=arlington-place basis=county-gis,county-aerial id=mb-a7c73fb970
+
+# College Street from 155 to 328. See notes/college-street-155-328.md in the research cache.
+pole -1161.5 -249.5 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-598e30d191
+pole -1159.6 -220.3 tall=7.4 make=wood gear=transformer known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-e10c82097c
+pole -1109.6 -254.4 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-328de862c2
+pole -1105.7 -236.2 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-c25d8c70b7
+pole -1095.8 -243.6 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-09d3be35ad
+pole -1097.0 -205.0 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-76f46357d6
+pole -1088.3 -218.0 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-8c40a02da6
+pole -1074.2 -175.6 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-be5826b9ac
+pole -1079.3 -144.8 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-fc29b93078
+pole -1070.5 -153.0 tall=7.3 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-1a8e7fa884
+pole -1064.0 -127.0 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-91a9c24663
+pole -1072.7 -119.5 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-b12cfb510e
+pole -1067.0 -97.5 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-74f3530977
+pole -1144.5 -105.5 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-c04ed84641
+pole -1106.3 -114.4 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-d2f047e654
+pole -979.9 -95.8 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-7a90aff518
+pole -1046.7 -71.4 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-89274ebbf2
+pole -1015.0 -86.0 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-9980063aab
+pole -1051.7 -33.1 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-e97039b5e1
+pole -1037.7 -38.2 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-aeb106c00f
+pole -1027.3 4.6 tall=7.1 make=wood gear=transformer known=seen date=2025 from=college-street-155-328 basis=county-aerial,web-photo id=mb-4d21aaaf18
+pole -1107.7 26.1 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-8133829bdb
+pole -1015.8 38.4 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-6830060212
+pole -1088.2 53.8 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-9dadb10911
+pole -1180.0 77.4 tall=10.5 make=wood known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-11f0bd2496
+pole -1173.0 102.6 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-88243c036b
+pole -1115.8 94.2 tall=10.5 make=wood known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-6c862dab43
+wire -1095.8 -243.6 -1088.3 -218.0 high=8.8 count=3 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-0faaacb5d9
+cover -1098.0 -265.7 form=box size=0.6,0.9 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-d654785a97
+cover -1099.8 -227.2 form=round size=0.8 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-1c56a660b7
+cover -1089.5 -199.0 form=round size=0.7 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-d607d217b6
+cover -1067.2 -126.4 form=round size=0.25 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-77ae1b90f4
+wire -1144.5 -105.5 -1106.3 -114.4 high=8.8 count=3 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-82fb191921
+cover -1142.7 -109.5 form=round size=0.6 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-ee95f61f0a
+cover -1059.7 -80.4 form=round size=0.8 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-9c59c7a2a0
+cover -1051.5 -78.3 form=round size=0.25 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-2a7586a2ea
+wire -1046.7 -71.4 -1037.7 -38.2 high=8.8 count=3 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-bb395f6579
+wire -1037.7 -38.2 -1027.3 4.6 high=8.8 count=3 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-e613609c61
+cover -1028.2 7.8 form=round size=0.8 known=measured date=2025 from=college-street-155-328 basis=county-aerial id=mb-d769cbf48f
+wire -1180.0 77.4 -1173.0 102.6 high=8.8 count=3 known=seen date=2025 from=college-street-155-328 basis=county-aerial id=mb-162e6b3d4f
+
+# Arlington Place. See notes/arlington-place-lots.md in the research cache.
+pole -1000.6 634.6 tall=10.5 make=wood known=seen date=2025 from=arlington-place-lots basis=county-aerial,drawing id=mb-3666743b54
+
+# Lawton Avenue. See notes/lawton-avenue.md in the research cache.
+pole -1324.6 1416.4 tall=8.4 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-d488a4c30d
+pole -1359.1 1465.9 tall=10.5 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-47ad51d332
+pole -1357.8 1416.8 tall=10.1 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-488b2f8893
+pole -1386.6 1417.7 tall=8.7 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-92be415cd3
+pole -1416.8 1418.0 tall=10.5 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-08c1e5834c
+pole -1446.9 1418.2 tall=8.4 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-450de3826f
+pole -1479.6 1435.4 tall=10.2 make=wood known=seen date=2025 from=lawton-avenue basis=county-aerial id=mb-b0bcdb28ef
+pole -1479.4 1465.2 tall=10.5 make=wood known=seen date=2025 from=lawton-avenue basis=county-aerial id=mb-d2e6e9501d
+pole -1476.5 1418.4 tall=10.5 make=wood known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-20899f99a7
+cover -1365.5 1425.2 form=grate size=0.6 known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-0ed0d81929
+cover -1383.7 1423.4 form=round size=0.7 known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-bb08eed972
+cover -1483.5 1425.3 form=round size=0.7 known=measured date=2025 from=lawton-avenue basis=county-aerial id=mb-9091ffa837
+cover -1480.3 1428.6 form=round size=0.9 known=seen date=2025 from=lawton-avenue basis=web-photo,county-aerial id=mb-b351a07a44
+
+# Oglethorpe Street, with the west end of Rembert Avenue. See notes/oglethorpe-street.md in the research cache.
+pole -1427.5 1254.0 tall=10.6 make=wood known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-e6c8b14f4e
+pole -957.0 1250.8 tall=12.4 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-191e4c2156
+pole -1090.6 1238.8 tall=11.6 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-5ba969361d
+pole -1084.1 1253.6 tall=10.5 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-44a222059b
+pole -1054.3 1254.2 tall=10.5 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-8d33331899
+pole -1047.1 1252.9 tall=11.5 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-be2dbae3b6
+pole -1169.5 1254.0 tall=11.4 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-4221b54835
+pole -1204.6 1254.1 tall=11.4 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-34b64ed63b
+pole -1237.8 1254.4 tall=11.3 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-09566aabd7
+pole -1268.8 1254.2 tall=12.3 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-4e47a43041
+pole -1309.8 1254.0 tall=11.5 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-4252f9f1dc
+pole -1356.2 1254.0 tall=10.5 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-22872b2f0e
+pole -1395.8 1319.9 tall=6.1 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-e157336a5d
+pole -1439.5 1320.7 tall=6.0 make=wood known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-01c4f1770e
+wire -1084.1 1253.6 -1054.3 1254.2 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-8ed3b8bacc
+wire -1204.6 1254.1 -1169.5 1254.0 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-2db9fff7af
+wire -1237.8 1254.4 -1204.6 1254.1 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-a89b298d99
+cover -1253.4 1254.5 form=grate size=0.9 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-bca035046c
+wire -1268.8 1254.2 -1237.8 1254.4 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-ef38025a9c
+cover -1281.3 1256.3 form=round size=0.7 known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-627b5d5996
+wire -1309.8 1254.0 -1268.8 1254.2 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-975c4ca374
+wire -1356.2 1254.0 -1309.8 1254.0 high=8.8 count=3 known=seen date=2025 from=oglethorpe-street basis=county-aerial id=mb-795315cdb4
+cover -1365.7 1261.8 form=round size=0.7 known=measured date=2025 from=oglethorpe-street basis=county-aerial id=mb-4316ee7f49
+
+# Spring Street. See notes/spring-street.md in the research cache.
+pole -512.3 27.0 tall=10.1 make=wood known=measured date=2025 from=spring-street basis=county-aerial id=mb-6c4fca5acc
+pole -502.2 28.2 tall=10.5 make=wood known=measured date=2025 from=spring-street basis=county-aerial id=mb-d60e7afac7
+pole -512.3 44.7 tall=7.7 make=wood known=measured date=2025 from=spring-street basis=county-aerial id=mb-0bc646bcf9
+pole -461.8 68.3 tall=10.2 make=wood gear=transformer known=seen date=2025 from=spring-street basis=county-aerial id=mb-76f73845c4
+pole -513.0 104.8 tall=10.5 make=wood known=seen date=2025 from=spring-street basis=county-aerial id=mb-fdb65dbe42
+pole -502.2 237.4 tall=10.5 make=wood known=seen date=2025 from=spring-street basis=county-aerial id=mb-ff92dd5ee6
+cover -496.3 145.0 form=round size=0.7 known=seen date=2025 from=spring-street basis=county-aerial id=mb-1b1230b6cc
+cover -487.7 141.3 form=box size=0.6 known=seen date=2023 from=spring-street basis=web-photo id=mb-59b08b83d8
+pole -460.3 68.4 tall=10.5 make=wood known=seen date=2025 from=spring-street basis=county-aerial id=mb-ce2d0cdf92
+
+# Appleton, Johnson and Rembert Avenues. See notes/appleton-johnson-rembert.md in the research cache.
+pole -804.5 1063.7 tall=10.5 make=wood known=seen date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-e2586beb9a
+pole -805.7 1048.0 tall=8.6 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-2f97b8c31b
+pole -786.2 1058.3 tall=10.5 make=wood known=seen date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-201d4852a5
+pole -833.7 1047.2 tall=10.5 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-8f0a54eb1c
+pole -849.0 1041.3 tall=8.6 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-b399f26617
+pole -862.7 1031.8 tall=10.5 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-e9ef2affd7
+pole -865.0 1017.7 tall=10.5 make=wood known=seen date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-749c6bbd1b
+pole -1479.0 1502.7 tall=10.5 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-83896ae291
+pole -1478.5 1540.4 tall=9.9 make=wood known=measured date=2025 from=appleton-johnson-rembert basis=county-aerial id=mb-6db7d3a4e0
+pole -567.2 1133.4 tall=10.5 make=wood known=seen date=2022 from=appleton-johnson-rembert basis=web-photo id=mb-acfe043609
+cover -857.4 1035.6 form=box size=0.6 known=seen date=2023 from=appleton-johnson-rembert basis=web-photo id=mb-97b9ccf2cb
+cover -1481.8 1483.8 form=round size=0.7 known=seen date=2023-06 from=appleton-johnson-rembert basis=web-photo id=mb-9c081b8c30
+cover -1478.9 1485.3 form=grate size=0.9 known=seen date=2023-06 from=appleton-johnson-rembert basis=web-photo id=mb-b6b70458dc
+cover -1479.9 1477.3 form=box size=0.6 known=seen date=2023-06 from=appleton-johnson-rembert basis=web-photo id=mb-758fd130a5
+cover -1415.9 1329.8 form=box size=0.6 known=seen date=2023-06 from=appleton-johnson-rembert basis=web-photo id=mb-25de14c049
+cover -1431.1 1330.7 form=round size=0.7 known=seen date=2023-06 from=appleton-johnson-rembert basis=web-photo id=mb-77545dd5fb
+
+# Tatnall Street. See notes/tatnall-street.md in the research cache.
+pole -1124.5 967.0 tall=10.5 make=wood known=seen date=2025 from=tatnall-street basis=web-photo id=mb-14fc834f73
+pole -1126.7 1006.8 tall=11.8 make=wood gear=transformer known=measured date=2025 from=tatnall-street basis=county-aerial,web-photo id=mb-958d055f81
+pole -1119.4 1005.4 tall=13.4 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-13f6b8eaec
+pole -1113.4 1034.6 tall=10.5 make=wood gear=transformer known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-6b996d6918
+pole -1115.0 1073.0 tall=10.5 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-21774f3b32
+pole -1093.0 1071.6 tall=10.5 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-efcdadcc4a
+pole -1102.6 1094.8 tall=10.5 make=wood known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-993438bd00
+pole -1093.0 1133.0 tall=10.5 make=wood known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-ae6b5f3887
+pole -1091.5 1167.2 tall=10.3 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-ff24c5510c
+pole -1091.5 1189.4 tall=10.7 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-4105471123
+pole -1092.0 1206.8 tall=10.5 make=wood known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-745ec19871
+pole -1091.0 1213.4 tall=11.7 make=wood gear=transformer known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-d68bdb6f0a
+pole -1077.0 1067.6 tall=10.5 make=wood known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-b3185b4a0d
+cover -1123.5 977.0 form=grate size=0.9 known=seen date=2025 from=tatnall-street basis=web-photo id=mb-f6e7af0d7c
+cover -1112.1 1085.5 form=round size=0.7 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-ce4d16e9bd
+cover -1097.3 1077.8 form=round size=0.7 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-2f1325715b
+cover -1100.9 1075.7 form=round size=0.7 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-7b9251c020
+cover -1097.3 1100.5 form=round size=0.25 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-12a77243ef
+cover -1103.4 1092.7 form=box size=0.6 known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-964338b965
+wire -1091.5 1167.2 -1091.5 1189.4 high=8.8 count=3 known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-1d72a66f52
+cover -1091.1 1164.3 form=round size=0.7 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-27eb1f0b31
+wire -1091.5 1189.4 -1092.0 1206.8 high=8.8 count=3 known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-381c010186
+wire -1092.0 1206.8 -1091.0 1213.4 high=8.8 count=3 known=seen date=2025 from=tatnall-street basis=county-aerial id=mb-ad2557fb0e
+cover -1096.6 1222.5 form=round size=0.7 known=measured date=2025 from=tatnall-street basis=county-aerial id=mb-0b740bc3a4
+
+# Adams Street. See notes/adams-street.md in the research cache.
+pole -1268.4 1293.1 tall=11.1 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-daa6458fa2
+pole -1267.9 1327.8 tall=11.3 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-86f3ccd3d9
+pole -1267.8 1352.1 tall=11.3 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-6cd8dbcef5
+pole -1267.9 1402.9 tall=11.7 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-6429b91729
+pole -1276.2 1415.1 tall=10.5 make=wood known=seen date=2025 from=adams-street basis=county-aerial,web-photo id=mb-3fc1097853
+pole -1267.8 1464.9 tall=10.5 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-0178a1bafc
+pole -1267.8 1499.3 tall=10.1 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-b3099186ba
+pole -1267.7 1539.3 tall=10.5 make=wood known=measured date=2025 from=adams-street basis=county-aerial id=mb-21ef5e04dd
+wire -1268.4 1293.1 -1267.9 1327.8 high=8.8 count=3 known=seen date=2025 from=adams-street basis=county-aerial id=mb-4562123731
+wire -1267.9 1327.8 -1267.8 1352.1 high=8.8 count=3 known=seen date=2025 from=adams-street basis=county-aerial id=mb-dda3099720
+cover -1265.1 1416.8 form=round size=0.7 known=measured date=2025 from=adams-street basis=county-aerial id=mb-1904c330a1
+cover -1263.2 1420.1 form=round size=0.25 known=measured date=2025 from=adams-street basis=county-aerial id=mb-e78327610a
+cover -1263.2 1423.0 form=round size=0.25 known=measured date=2025 from=adams-street basis=county-aerial id=mb-0220034843
+cover -1269.6 1410.4 form=grate size=0.9 known=seen date=2021 from=adams-street basis=web-photo id=mb-19352f7421
+wire -1267.8 1464.9 -1267.8 1499.3 high=8.8 count=3 known=seen date=2025 from=adams-street basis=county-aerial id=mb-5823dc1592
+wire -1267.8 1499.3 -1267.7 1539.3 high=8.8 count=3 known=seen date=2025 from=adams-street basis=county-aerial id=mb-d2b975125b
+
+# Hardeman Avenue. See notes/hardeman-avenue.md in the research cache.
+pole -960.9 481.7 tall=7.1 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial,usgs-lidar id=mb-bf1507e115
+pole -1027.2 500.4 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-3f1d27aa96
+pole -1042.3 488.6 tall=11.8 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial,usgs-lidar id=mb-938e143960
+pole -1135.2 420.7 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-e5c02b3b39
+pole -1167.0 429.5 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-eb3b6e9a70
+pole -1148.2 535.3 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-4568e16e3c
+pole -1190.9 546.9 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-44a3b316de
+pole -1297.2 577.3 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-5b989703b9
+pole -1277.5 571.7 tall=12.9 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-c2ef725b58
+pole -1305.3 564.1 tall=9.3 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-5eb73b7690
+pole -1333.5 567.7 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-4f067b89c8
+pole -1367.7 592.4 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-07bc1f45cf
+pole -1381.2 593.3 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-13bbe7beef
+pole -1394.3 606.3 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-57eed39913
+pole -1400.6 621.4 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-d7bcf9b411
+pole -1373.6 607.2 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-1749c571fd
+pole -1417.4 612.7 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-b2758b4670
+pole -1431.8 580.2 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-f0d417455f
+pole -1430.7 689.6 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-c68c91cbdf
+pole -1243.2 503.5 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-4b69ccd15f
+pole -1243.8 562.0 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-40356a82f2
+pole -1244.9 548.4 tall=10.5 make=wood known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-adaff1193a
+pole -1432.0 639.7 tall=10.5 make=wood known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-9081aafd31
+pole -1422.7 632.7 tall=10.5 make=wood known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-97ee4d61c9
+pole -1393.9 630.6 tall=10.5 make=wood known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-86f9976c09
+pole -1371.4 636.5 tall=10.5 make=wood known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-50581fc9ea
+cover -952.3 471.1 form=round size=0.7 known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-0712215b79
+cover -1366.2 639.6 form=round size=0.7 known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-85a8dea086
+cover -1366.1 653.6 form=grate size=1.6 known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-f086ab768f
+cover -1427.4 601.2 form=round size=0.6 known=measured date=2025 from=hardeman-avenue basis=county-aerial id=mb-ae8bd30993
+cover -1470.0 680.2 form=box size=0.5 known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-2d32d3b7b5
+cover -1437.0 682.3 form=round size=0.7 known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-5aa3609adb
+cover -1366.1 665.4 form=grate size=0.9 known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-b1f0daca14
+cover -1413.4 626.1 form=round size=0.8 known=seen date=2025 from=hardeman-avenue basis=county-aerial id=mb-6f8afc2795
+
+# Magnolia Street. See notes/magnolia-street.md in the research cache.
+pole -512.2 199.2 tall=10.5 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-d25e5106f5
+pole -534.1 201.2 tall=8.7 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-6a54c0fb22
+pole -553.9 213.2 tall=10.5 make=wood known=seen date=2025 from=magnolia-street basis=county-aerial id=mb-72e3278b42
+pole -568.8 222.4 tall=10.5 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-e92dd95e27
+pole -596.1 238.9 tall=8.5 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-956a43cc57
+pole -626.1 257.1 tall=10.5 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-a1721bccef
+pole -650.7 272.3 tall=8.8 make=wood known=measured date=2025 from=magnolia-street basis=county-aerial id=mb-0fc2310aa0
+cover -680.5 286.4 form=round size=0.7 known=seen date=2025 from=magnolia-street basis=county-aerial id=mb-7f9c4f856e
+cover -506.0 216.0 form=round size=0.7 known=seen date=2025 from=magnolia-street basis=county-aerial id=mb-443c0c038e
+
+# Orange Street. See notes/orange-street.md in the research cache.
+pole -923.3 -108.0 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-240bd3d856
+pole -885.6 -109.2 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-020cf988a6
+pole -901.5 -118.6 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-ed198944ef
+pole -922.3 -69.2 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-3afcbabd23
+pole -902.2 1.9 tall=9.3 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-6fd0ab751f
+pole -892.1 38.1 tall=8.3 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-0a568e01b9
+pole -883.3 68.8 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-fdd8fdbf6e
+pole -895.4 25.2 tall=10.5 make=wood known=seen date=2023 from=orange-street basis=web-photo id=mb-72f079ffed
+pole -836.4 254.1 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial,web-photo id=mb-88f5e4e23e
+pole -828.8 252.2 tall=6.2 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-e9ce993e4c
+pole -820.6 280.3 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-bb51721d53
+pole -811.2 313.1 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-0ef1b3ca92
+cover -932.2 -103.5 form=grate size=0.9 known=seen date=2025 from=orange-street basis=county-aerial id=mb-7229e6fee6
+cover -822.5 288.1 form=round size=0.6 known=measured date=2025 from=orange-street basis=county-aerial id=mb-6893ac02ab
+cover -808.6 353.5 form=round size=0.7 known=measured date=2025 from=orange-street basis=county-aerial id=mb-a9ceaf2b2e
+cover -814.0 349.9 form=grate size=0.8 known=measured date=2025 from=orange-street basis=county-aerial id=mb-5014b32c52
+cover -680.0 634.4 form=box size=0.6 known=seen date=2023-06 from=orange-street basis=web-photo id=mb-e2e9151b98
+pole -819.5 313.0 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-65186fa910
+pole -932.3 -104.3 tall=10.5 make=wood known=measured date=2025 from=orange-street basis=county-aerial id=mb-e333235236
+
+# Bond Street, with 938 High Street. See notes/bond-street.md in the research cache.
+pole -792.6 -113.7 tall=10.5 make=wood known=measured date=2025 from=bond-street basis=county-aerial id=mb-4e640657b0
+pole -943.9 -106.9 tall=7.7 make=wood known=measured date=2025 from=bond-street basis=county-aerial id=mb-8c4daa3da7
+cover -920.6 -118.2 form=box size=1.2,2.0 known=seen date=2025 from=bond-street basis=county-aerial id=mb-5cff433957
+cover -938.9 -114.1 form=round size=0.7 known=measured date=2025 from=bond-street basis=county-aerial id=mb-ef2244be4a
+
+# Park Place and Orange Terrace. See notes/park-place.md in the research cache.
+pole -610.6 1037.6 within=2 tall=10.5 make=wood known=seen date=2022-04 from=park-place basis=web-photo id=mb-e3d7645786
+pole -598.5 1036.5 tall=10.5 make=wood known=seen date=2025 from=park-place basis=county-aerial id=mb-62553434fd
+cover -452.3 983.7 form=box size=0.6 known=seen date=2021-11 from=park-place basis=web-photo id=mb-01f81296e1
+cover -596.1 992.6 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-6085b85720
+cover -612.8 1026.2 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-db11d9e7fb
+cover -602.5 1039.3 form=round size=0.7 known=seen date=2025 from=park-place basis=county-aerial id=mb-6c708d76eb
+cover -608.3 1045.4 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-7d1c604ef1
+cover -608.3 1043.9 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-5254b73f90
+cover -602.2 1071.2 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-da6a631b9b
+cover -593.1 1110.6 form=box size=0.6 known=seen date=2022-04 from=park-place basis=web-photo id=mb-135ee4fb32
+
+# Coleman Avenue. See notes/coleman-avenue.md in the research cache.
+pole -1405.6 1575.3 tall=10.5 make=wood known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-ad9bccf428
+pole -1404.8 1583.8 tall=10.5 make=wood known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-d0ad2c3ad6
+pole -1438.5 1584.3 tall=10.5 make=wood known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-2f7cb16fc3
+pole -1477.5 1568.2 tall=10.5 make=wood known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-50452b7a17
+cover -1462.1 1581.1 form=round size=0.7 known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-e2bb45c9eb
+cover -1480.0 1577.8 form=round size=0.8 known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-a02fc19ee2
+cover -1472.5 1733.4 form=round size=0.7 known=measured date=2025 from=coleman-avenue basis=county-aerial id=mb-32e693a36e
+
+# Linden Avenue, with the ends of Rembert and Montpelier Avenue. See notes/linden-avenue.md in the research cache.
+pole -1373.8 1254.3 tall=10.5 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-bef89fb6fc
+pole -1359.1 1328.7 tall=10.5 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-13572d53bd
+pole -1370.0 1319.3 tall=10.5 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-216587bcaa
+pole -1359.5 1372.8 tall=7.9 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-d623f26e7b
+pole -1371.2 1374.6 tall=10.5 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-0fcc8894f7
+pole -1358.4 1501.0 tall=7.8 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-d1b930dbe8
+pole -1358.4 1280.2 tall=10.5 make=wood known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-20f1b77302
+pole -1398.7 1638.2 tall=10.6 make=wood gear=transformer known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-674846d52b
+wire -1359.1 1328.7 -1370.0 1319.3 high=8.8 count=3 known=seen date=2025 from=linden-avenue basis=county-aerial id=mb-d77781c996
+cover -1357.8 1526.0 form=box size=0.4 known=seen date=2026 from=linden-avenue basis=web-photo id=mb-c88d5fb5ed
+cover -1384.5 1323.9 form=round size=0.6 known=measured date=2025 from=linden-avenue basis=county-aerial id=mb-7fc3031ee3
+wire -1395.8 1319.9 -1370.0 1319.3 high=8.8 count=3 known=seen date=2025 from=linden-avenue basis=county-aerial,web-photo id=mb-c4ec7e5f20
+
+# Walnut Street. See notes/walnut-street.md in the research cache.
+pole -558.1 -207.5 tall=10.0 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-a067cfc929
+pole -597.1 -207.7 tall=11.1 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-f14582c534
+pole -628.1 -207.7 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-7608cfd231
+pole -659.0 -207.9 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-76b70afc4e
+pole -692.4 -207.9 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-f421d466d7
+pole -692.7 -248.5 tall=10.8 make=wood gear=transformer known=measured date=2025 from=walnut-street basis=county-aerial id=mb-d6e4227b01
+pole -719.6 -250.4 tall=13.2 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-86d4558ee7
+pole -731.5 -217.1 tall=7.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-5a1a3672d7
+pole -765.8 -260.9 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-e70e937d41
+pole -772.5 -217.3 tall=9.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-f4e5f364f6
+pole -802.0 -217.1 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-a5baac6715
+pole -830.2 -217.3 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-d7209d7c6c
+pole -858.5 -217.2 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-55af23506d
+pole -890.8 -217.3 tall=11.3 make=wood gear=transformer known=measured date=2025 from=walnut-street basis=county-aerial id=mb-9b02014642
+pole -922.0 -217.5 tall=9.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-74e4a8fa66
+pole -959.2 -217.4 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-54fd96eb0e
+pole -964.2 -219.5 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-7c717b06ad
+pole -495.5 -269.5 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-e4c8f668a4
+pole -501.0 -261.3 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-d5bc43617d
+pole -501.0 -244.3 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-7075d3066c
+pole -503.5 -171.8 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-649bc5771d
+pole -504.0 -153.2 tall=10.5 make=wood known=seen date=2025 from=walnut-street basis=county-aerial id=mb-8f6298302b
+pole -971.1 -203.0 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-c804b26332
+pole -954.0 -183.1 tall=10.5 make=wood known=measured date=2025 from=walnut-street basis=county-aerial id=mb-2f8d80778a
+cover -450.2 -214.1 form=round size=0.8 known=measured date=2025 from=walnut-street basis=county-aerial id=mb-6c2092576a
+cover -437.3 -217.1 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-f73a172011
+cover -564.5 -215.8 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-0b68a32a1c
+wire -597.1 -207.7 -558.1 -207.5 high=8.8 count=3 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-9465251a4e
+cover -579.2 -206.9 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-cc407b8cb5
+cover -770.0 -215.5 form=round size=0.8 known=measured date=2025 from=walnut-street basis=county-aerial id=mb-03f5156648
+cover -853.5 -215.4 form=round size=0.8 known=measured date=2025 from=walnut-street basis=county-aerial id=mb-832639eb31
+cover -906.0 -218.0 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-6c6f2dd766
+cover -968.2 -225.2 form=round size=0.9 known=measured date=2025 from=walnut-street basis=county-aerial id=mb-c0589a44c0
+cover -976.7 -222.6 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-efac3e55b7
+cover -960.3 -209.0 form=round size=0.7 known=measured date=2025 from=walnut-street basis=county-aerial id=mb-0d1b5ed6b6
+cover -956.0 -203.7 form=box size=0.6 known=seen date=2025 from=walnut-street basis=county-aerial id=mb-4cec81c8d9
+sign -959.0 -200.4 tall=2.6 face=127 kind=stop known=seen date=2022 within=3 from=walnut-street basis=web-photo id=mb-b04e0558f9
+
+# College Street from 844 to 1156. See notes/college-street-844-1156.md in the research cache.
+pole -925.0 1054.4 tall=9.9 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-fbe9002cf3
+pole -941.2 1089.0 tall=10.5 make=wood gear=transformer known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-807a7b7943
+pole -943.6 1094.0 tall=10.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-5e1adc4623
+pole -1009.8 1058.3 tall=10.5 make=wood known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-751df05783
+pole -966.2 1117.8 tall=10.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-36db986580
+pole -984.6 1139.0 tall=8.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-69a1fb0148
+pole -1007.6 1130.3 tall=10.5 make=wood known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-4e35c87095
+pole -993.7 1163.0 tall=10.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-8cad5e0e73
+pole -1044.5 1163.3 tall=10.5 make=wood known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-931fdd8cf8
+pole -1008.0 1165.8 tall=13.4 make=wood known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-d916d71e30
+pole -994.6 1200.9 tall=9.7 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-e7446c9e9e
+pole -994.6 1205.5 tall=10.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-5c759cf4e5
+pole -1064.1 1250.9 tall=10.5 make=wood known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-d13fef7aa7
+pole -852.3 905.1 tall=10.5 make=wood gear=transformer known=measured date=2025 from=college-street-844-1156 basis=county-aerial,web-photo id=mb-d63e18cacb
+cover -927.0 1056.6 form=grate size=1.2 known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-1bd66e851b
+cover -949.8 1071.5 form=round size=0.8 known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-53abc65fda
+cover -949.7 1074.5 form=box size=0.6 known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-f262e50977
+wire -941.2 1089.0 -943.6 1094.0 high=8.8 count=3 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-9c0dd8a9ef
+wire -966.2 1117.8 -984.6 1139.0 high=8.8 count=3 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-4705738818
+cover -1001.1 1130.5 form=round size=0.6 known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-91b21ccc8a
+cover -1008.0 1123.5 form=box size=0.6 known=seen date=2023 from=college-street-844-1156 basis=web-photo,county-aerial id=mb-0f0f79fe9e
+wire -984.6 1139.0 -993.7 1163.0 high=8.8 count=3 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-d2b5efc920
+cover -919.8 1197.8 form=grate size=0.9 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-64e5186be0
+cover -935.9 1223.6 form=grate size=0.6 known=measured date=2025 from=college-street-844-1156 basis=county-aerial id=mb-7948ccf649
+wire -1064.1 1250.9 -1054.3 1254.2 high=8.8 count=3 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-f4880dab8d
+wire -1054.3 1254.2 -1047.1 1252.9 high=8.8 count=3 known=seen date=2025 from=college-street-844-1156 basis=county-aerial id=mb-0a0fb12166
+
+# Georgia Avenue. See notes/georgia-avenue.md in the research cache.
+pole -563.5 -4.9 tall=10.5 make=wood known=seen date=2025 from=georgia-avenue basis=county-aerial id=mb-3771af439c
+pole -707.6 71.9 tall=10.5 make=wood known=seen date=2025 from=georgia-avenue basis=county-aerial id=mb-14c896595e
+pole -776.7 118.2 tall=11.8 make=wood known=seen date=2025 from=georgia-avenue basis=county-aerial id=mb-1f3ac2ba37
+pole -971.4 246.9 tall=10.5 make=unknown known=seen date=2025 from=georgia-avenue basis=county-aerial id=mb-a0b3951d10
+pole -967.9 269.5 tall=10.5 make=steel known=seen date=2025 from=georgia-avenue basis=county-aerial,web-photo id=mb-d27fca8eeb
+cover -767.5 128.0 form=round size=0.7 known=seen date=2025 from=georgia-avenue basis=county-aerial id=mb-b9c05c1d81
+
+# Cherry Street from 765 to 973. See notes/cherry-street-765-973.md in the research cache.
+pole -260.2 139.4 tall=10.5 make=wood known=seen date=2023 from=cherry-street-765-973 basis=web-photo,county-aerial id=mb-099693145f
+pole -622.6 156.9 tall=10.5 make=wood known=seen date=2023 from=cherry-street-765-973 basis=web-photo,county-aerial id=mb-9631fd8ee7
+pole -621.0 142.0 tall=10.5 make=wood known=seen date=2023 from=cherry-street-765-973 basis=web-photo,county-aerial id=mb-79ebfbed2d
+cover -276.4 157.7 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-bae7918925
+cover -306.0 157.3 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-28132e188a
+cover -319.9 156.4 form=round size=0.7 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-e006426926
+cover -357.6 150.1 form=box size=0.4 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-6a1e8820bc
+cover -357.1 153.1 form=round size=0.25 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-99c852386b
+cover -342.0 149.4 form=round size=0.25 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-b732bcf3c7
+cover -341.2 151.2 form=round size=0.25 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-8cd6ef9fe9
+cover -343.2 151.8 form=round size=0.7 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-d4dbc88420
+cover -340.0 154.9 form=box size=0.6 known=seen date=2025 from=cherry-street-765-973 basis=drawing id=mb-2e87bc988c
+cover -350.1 142.8 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-1c5b9ebec3
+cover -353.7 140.3 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-748c7496d9
+cover -404.7 155.3 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-bcef97f2ac
+cover -404.7 153.8 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-f64946c76b
+cover -429.0 147.5 form=round size=0.7 known=seen date=2025 from=cherry-street-765-973 basis=county-aerial id=mb-fc1c28ebbc
+cover -421.0 143.0 form=grate size=0.9 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-934b352b95
+cover -422.2 142.0 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-eb31313f89
+cover -425.5 149.0 form=round size=0.7 known=seen date=2025 from=cherry-street-765-973 basis=county-aerial id=mb-a40340536d
+cover -460.2 141.5 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-ae80e3051d
+cover -462.6 142.0 form=box size=0.6 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-f96d62620d
+cover -466.0 155.5 form=round size=0.7 known=seen date=2025 from=cherry-street-765-973 basis=county-aerial id=mb-bbe04e0374
+cover -602.3 154.7 form=round size=0.7 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-76bca649e0
+cover -606.3 153.9 form=round size=0.7 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-7298712abf
+cover -629.6 144.7 form=round size=0.7 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-97a0df7282
+mast -327.3 161.2 tall=7.0 known=seen date=2023 within=2 from=cherry-street-765-973 basis=web-photo id=mb-6b4ac4591e
+arm -327.3 161.2 -327.3 149.0 high=6.2 face=180 lit=red heads=8.5,11.5 signs=10.0 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-28f8e77c68
+mast -344.3 142.5 tall=7.0 known=seen date=2023 within=2 from=cherry-street-765-973 basis=web-photo id=mb-bcd8137e28
+arm -344.3 142.5 -344.3 155.0 high=6.2 face=0 lit=red heads=8.5,11.8 signs=10.2 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-2e43f29943
+mast -325.5 135.3 tall=7.0 known=measured date=2025 within=1 from=cherry-street-765-973 basis=county-aerial,web-photo id=mb-ab0b13bab4
+arm -325.5 135.3 -332.6 134.8 high=6.2 face=90 lit=green heads=3.1,6.3 signs=4.7 known=measured date=2025 from=cherry-street-765-973 basis=county-aerial,web-photo id=mb-717534f2ba
+mast -345.0 161.5 tall=7.0 known=seen date=2023 within=3 from=cherry-street-765-973 basis=web-photo id=mb-f89cb36c9f
+arm -345.0 161.5 -332.5 161.5 high=6.2 face=270 lit=green heads=8.0,11.8 signs=10.0 known=seen date=2023 from=cherry-street-765-973 basis=web-photo id=mb-aa06408579
+cabinet -322.2 159.1 tall=1.7 face=270 known=seen date=2025 within=1 from=cherry-street-765-973 basis=county-aerial,web-photo id=mb-a2fbedac3a
+sign -606.2 154.0 tall=2.6 face=126 kind=yield known=seen date=2025 within=1 from=cherry-street-765-973 basis=county-aerial,web-photo id=mb-7068bee67d
+pole -615.1 152.5 tall=10.5 make=wood known=measured date=2025 from=cherry-street-765-973 basis=county-aerial id=mb-b8f8d8fa18
+
+# Vineville, Buford Place and Cherokee Heights. See notes/vineville-and-cherokee-heights.md in the research cache.
+pole -2971.4 866.2 tall=10.5 make=wood known=seen date=2025 from=vineville-and-cherokee-heights basis=county-aerial id=mb-9644d7ce5c
+pole -3276.2 522.0 tall=8.7 make=wood known=measured date=2025 from=vineville-and-cherokee-heights basis=county-aerial id=mb-012682ecd4
+pole -2877.5 2013.0 tall=10.5 make=wood known=seen date=2025 from=vineville-and-cherokee-heights basis=county-aerial id=mb-d8ce52184d
+cover -2931.0 903.6 form=round size=0.7 known=measured date=2025 from=vineville-and-cherokee-heights basis=county-aerial id=mb-8ae267f1bd
+sign -2929.5 915.2 tall=2.3 face=230 kind=stop known=seen within=1.5 date=2026 from=vineville-and-cherokee-heights basis=web-photo,county-aerial id=mb-4b312b7d28
+
+# Buildings away from the centre. See notes/outlying-buildings.md in the research cache.
+pole -1147.1 178.3 tall=10.5 make=wood known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-044aba4337
+pole -1152.1 183.0 tall=10.5 make=wood known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-84b97d429b
+pole -2889.8 1536.4 tall=10.5 make=wood known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-cfa1a6fa86
+pole -2860.0 1539.0 tall=10.5 make=wood known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-9a82dc9b37
+pole -2855.3 1510.2 tall=10.5 make=steel known=seen date=2026-08 from=outlying-buildings basis=web-photo id=mb-fd12d0e89c
+pole -6031.4 909.1 tall=10.5 make=wood known=seen date=2026 from=outlying-buildings basis=web-photo id=mb-f8cfb5c98e
+cover -610.2 -1522.3 form=box size=0.6 known=seen date=2022 from=outlying-buildings basis=web-photo id=mb-e52efd999e
+cover -1202.3 187.3 form=round size=0.8 known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-da783ff277
+cover 296.8 1416.0 form=round size=0.8 known=seen date=2025 from=outlying-buildings basis=county-aerial id=mb-cd3e488e2e
+
+# Cherry Street from 300 to 746. See notes/cherry-street-300-746.md in the research cache.
+cover 542.9 157.3 form=round size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-501cac9c2d
+cover 452.7 156.5 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-faeeada424
+cover 536.0 162.6 form=box size=0.6 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-71f02b8037
+cover 532.4 182.7 form=box size=0.9 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-eb855fa0dc
+cover 438.5 158.4 form=box size=0.5 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-273bcd32f5
+cover 372.9 141.9 form=round size=0.8 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-9904d02d23
+cover 361.2 135.9 form=box size=0.4 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-7eee4277b9
+cover 364.4 157.6 form=round size=0.8 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-ebf3d6b70b
+cover 359.8 165.2 form=box size=0.8 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-e9d62e39d2
+cover 310.6 160.5 form=round size=0.7 known=seen date=2021 from=cherry-street-300-746 basis=web-photo id=mb-53c2ea2fd4
+cover 358.7 170.7 form=round size=0.7 known=seen date=2026 from=cherry-street-300-746 basis=web-photo id=mb-49fcb9d24f
+cover 303.9 137.4 form=round size=0.7 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-32420ce8f6
+cover 306.6 137.4 form=round size=0.7 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-5131d9de4a
+cover 288.9 146.6 form=round size=0.7 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-bab6468d73
+cover 261.0 136.5 form=box size=0.5 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-60db977c6f
+cover 288.1 150.9 form=round size=0.7 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-8c58699cd1
+cover 295.6 152.2 form=round size=0.7 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-98485312ef
+cover 214.6 143.1 form=round size=0.8 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-ba1fecb72a
+cover 212.5 146.5 form=round size=0.6 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-a3e46b0feb
+cover -22.6 161.6 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-437932cfb3
+cover -13.6 161.2 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-f8b37caa65
+cover -9.4 161.6 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-d87c7064e0
+cover -2.3 163.3 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-316ea3b4ac
+cover -42.0 160.8 form=round size=0.8 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-f7375cc603
+cover -51.5 142.5 form=round size=0.8 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-694c3ae7a9
+cover -122.5 147.0 form=round size=0.9 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-8b31271999
+cover -114.4 146.7 form=round size=0.9 known=measured date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-9eb8ec6b0d
+cover -115.0 134.5 form=box size=0.6 known=seen date=2025 from=cherry-street-300-746 basis=county-aerial id=mb-4b4a9de20f
+cover -240.5 157.4 form=box size=0.4 known=seen date=2023 from=cherry-street-300-746 basis=web-photo id=mb-3c4964eaa0
+
+# First Street. See notes/first-street.md in the research cache.
+pole -161.0 15.8 tall=10.5 make=wood known=measured date=2025 from=first-street basis=county-aerial id=mb-ff5a2c7649
+pole -163.5 -7.8 tall=10.5 make=wood known=measured date=2025 from=first-street basis=county-aerial id=mb-058dba6352
+pole -168.2 240.5 tall=10.5 make=wood known=seen date=2025 from=first-street basis=county-aerial id=mb-dd20f7beeb
+pole -213.0 38.9 tall=10.5 make=wood known=measured date=2025 from=first-street basis=county-aerial id=mb-96a9f64061
+pole -215.3 60.0 tall=10.5 make=wood known=measured date=2025 from=first-street basis=county-aerial id=mb-fa876cb941
+pole -163.3 58.5 tall=10.5 make=wood known=measured date=2025 from=first-street basis=county-aerial id=mb-0a843ab83d
+cover -191.0 63.5 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-ce542dec2e
+cover -189.0 63.3 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-14b1637a5b
+wire -215.3 60.0 -163.3 58.5 high=8.8 count=3 known=seen date=2025 from=first-street basis=county-aerial id=mb-fbb308808a
+cover -223.8 -11.6 form=box size=0.6 known=measured date=2025 from=first-street basis=county-aerial id=mb-3c96c2689a
+cover -220.9 -11.9 form=box size=0.6 known=measured date=2025 from=first-street basis=county-aerial id=mb-a9aaafbe91
+cover -61.8 45.3 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-4bdaf596e9
+cover -87.6 62.6 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-fcb820d3cf
+cover -63.3 62.6 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-9f6da08b36
+cover -140.8 63.8 form=round size=0.7 known=measured date=2025 from=first-street basis=county-aerial id=mb-5e90f45f1d
+
+# Cotton Avenue. See notes/cotton-avenue.md in the research cache.
+pole -135.8 236.4 tall=10.5 make=wood known=seen date=2025 from=cotton-avenue basis=county-aerial id=mb-7a4a91d122
+cover -100.5 162.0 form=round size=0.6 known=measured date=2025 from=cotton-avenue basis=county-aerial id=mb-30acb43504
+cover -103.7 166.7 form=round size=0.6 known=measured date=2025 from=cotton-avenue basis=county-aerial id=mb-b0a95ef8ac
+cover -115.1 152.7 form=round size=0.7 known=measured date=2025 from=cotton-avenue basis=county-aerial id=mb-25c6906938
+cover -112.8 183.7 form=round size=0.6 known=measured date=2025 from=cotton-avenue basis=county-aerial id=mb-1d5b09bcc9
+cover -115.4 157.8 form=grate size=1.2 known=measured date=2025 from=cotton-avenue basis=county-aerial,web-photo id=mb-fe3fa7729c
+cover -147.9 166.5 form=grate size=1.2 known=measured date=2025 from=cotton-avenue basis=county-aerial,web-photo id=mb-c660da353f
+cover -132.0 238.4 form=round size=0.6 known=seen date=2025 from=cotton-avenue basis=county-aerial id=mb-c0da0394b3
+cover -23.8 143.0 form=round size=0.8 known=measured date=2025 from=cotton-avenue basis=county-aerial id=mb-3cf41468c2
+
+# Single buildings downtown. See notes/downtown-buildings.md in the research cache.
+cover -169.7 266.3 form=round size=0.7 known=measured date=2025 from=downtown-buildings basis=county-aerial id=mb-ea488b43d0
+pole -63.4 739.7 tall=10.5 make=wood within=1.5 known=seen date=2025 from=downtown-buildings basis=county-aerial id=mb-a4decf8e31
+pole -59.1 739.6 tall=10.5 make=wood known=measured date=2025 from=downtown-buildings basis=county-aerial id=mb-21659ad305
+pole 613.8 -215.2 tall=10.0 make=wood known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-fe520d265e
+pole 664.8 -215.2 tall=10.0 make=wood known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-9a1ec36ca4
+pole 703.0 -215.7 tall=15.4 make=wood known=measured date=2025 within=1.5 from=walnut-street-parking basis=county-aerial,usgs-lidar id=mb-4321d972dc
+pole 740.7 -215.3 tall=10.0 make=wood known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-0241dd0741
+pole 775.0 -216.0 tall=15.4 make=wood known=measured date=2025 within=1.5 from=walnut-street-parking basis=county-aerial,usgs-lidar id=mb-314825df59
+pole 811.4 -214.5 tall=14.6 make=wood known=measured date=2025 within=1.5 from=walnut-street-parking basis=county-aerial,usgs-lidar id=mb-1941adee23
+pole 853.4 -215.8 tall=14.3 make=wood known=measured date=2025 within=1.5 from=walnut-street-parking basis=county-aerial,usgs-lidar id=mb-40ebaed0b3
+pole 745.0 -196.2 tall=10.0 make=wood known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-1a3175ccd5
+wire 613.8 -215.2 664.8 -215.2 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-a89628580b
+wire 664.8 -215.2 703.0 -215.7 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-678a52bd32
+wire 703.0 -215.7 740.7 -215.3 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-f37e1d3959
+wire 740.7 -215.3 775.0 -216.0 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-b51898ae79
+wire 775.0 -216.0 811.4 -214.5 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-0c7cdc9e98
+wire 811.4 -214.5 853.4 -215.8 high=9.2 count=3 known=seen date=2025 within=1.5 from=walnut-street-parking basis=county-aerial id=mb-8510c2785f
+cover 747.6 -205.2 form=round size=0.7 known=measured date=2025 within=0.5 from=walnut-street-parking basis=county-aerial id=mb-3fea5988ac
+cover 861.6 -205.3 form=round size=0.7 known=measured date=2025 within=0.5 from=walnut-street-parking basis=county-aerial id=mb-bf495156c2
+cover 734.5 -202.6 form=round size=0.7 known=measured date=2025 within=0.5 from=walnut-street-parking basis=county-aerial id=mb-eb9bd4a8a8
+pole 575.2 -1088.5 tall=12.7 make=wood known=measured date=2025 within=1.5 from=bibb-mill-site basis=county-aerial,usgs-lidar id=mb-4cca2518a9
+pole 612.3 -1088.7 tall=11.8 make=wood known=measured date=2025 within=1.5 from=bibb-mill-site basis=county-aerial,usgs-lidar id=mb-14cad4b5aa
+pole 657.7 -1088.7 tall=11.8 make=wood known=measured date=2025 within=1.5 from=bibb-mill-site basis=county-aerial,usgs-lidar id=mb-76f409cf50
+pole 698.6 -1089.7 tall=10.0 make=wood known=seen date=2025 within=1.5 from=bibb-mill-site basis=county-aerial id=mb-df83b4456d
+pole 728.0 -1089.0 tall=11.9 make=wood known=measured date=2025 within=1.5 from=bibb-mill-site basis=county-aerial,usgs-lidar id=mb-b678234a42
+pole 762.0 -1095.0 tall=10.6 make=wood known=measured date=2025 within=1.5 from=bibb-mill-site basis=county-aerial,usgs-lidar id=mb-a5dc34f8c4
+pole 781.5 -865.0 tall=10.0 make=wood known=seen date=2025 within=1.5 from=bibb-mill-site basis=county-aerial id=mb-fe7bab367d
+cover 538.9 -1086.5 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-493709f077
+cover 562.0 -1086.9 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-ee0ec86a8e
+cover 695.3 -1086.0 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-035501d694
+cover 732.1 -1086.0 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-9334b0f52c
+cover 564.6 -855.7 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-0242ceb64d
+cover 685.8 -856.8 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-070a0d7b45
+cover 747.5 -857.5 form=round size=0.7 known=measured date=2025 within=0.5 from=bibb-mill-site basis=county-aerial id=mb-fa1ba49064
+cover 678.5 -852.5 form=grate size=0.9,0.6 known=seen date=2025 within=0.8 from=bibb-mill-site basis=county-aerial id=mb-a36460cd77
+cover 726.8 -861.8 form=grate size=0.9,0.6 known=seen date=2025 within=0.8 from=bibb-mill-site basis=county-aerial id=mb-cc963fed2f
+cover 758.0 -852.7 form=grate size=0.9,0.6 known=seen date=2025 within=0.8 from=bibb-mill-site basis=county-aerial id=mb-408e0dac86
+
+# Washington Avenue at 1083
+cover -762.5 423.3 form=round size=.6 known=seen date=2025 from=washington-ave-901-1044-1083 basis=county-aerial id=mb-413c37510e
+
+# Spring Street at 901 Washington Avenue
+sign -515.0 329.0 tall=2.4 face=270 kind=stop known=seen date=2026 from=washington-ave-901-1044-1083 basis=web-photo id=mb-44a977bc41
+
+# Washington Avenue and Orange Street at 1044 to 1090 Washington Avenue
+unlit -719.4 428.5 known=seen date=2025 from=washington-ave-901-1044-1083 basis=county-aerial
+cover -773.0 440.7 form=box size=1.4,1.3 turn=11 make=concrete known=measured date=2025 from=washington-ave-901-1044-1083 basis=county-aerial id=mb-cc88de558a
+cover -772.3 439.4 form=box size=.7,.7 turn=11 make=concrete known=seen date=2025 from=washington-ave-901-1044-1083 basis=county-aerial id=mb-ffffdb3dfe
+cover -769.0 430.0 form=round size=.7 known=measured date=2025 from=washington-ave-901-1044-1083 basis=county-aerial id=mb-c897c418b2
+cover -747.0 432.6 form=vault size=1.2,.8 turn=169 known=seen date=2025 from=washington-ave-901-1044-1083 basis=county-aerial id=mb-f203261d18
+sign -710.4 424.8 tall=2.3 face=0 kind=notice text=NO_THRU_TRAFFIC known=seen date=2023 from=washington-ave-901-1044-1083 basis=web-photo id=mb-c9de04a654
+
+# Poles beside the fire stations (#372).
+pole 395.1 -1374.6 tall=11.3 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-119c9c9fe7
+pole 348.1 -1377.0 tall=10.2 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-060a677dfd
+pole -131.0 2711.2 tall=9.3 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-5b6a7bacd5
+pole -68.6 2706.2 tall=10.3 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-df2137bbb3
+pole 730.6 5738.9 tall=9.8 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-29b2bdff1b
+pole 753.3 5775.6 tall=11.0 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-b3920b538e
+pole 786.1 5753.2 tall=11.3 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-172e0df402
+pole -4055.1 5161.0 tall=12.1 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-9080aa8096
+pole -4055.6 5158.4 tall=13.6 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-cb3e9a96e0
+pole -4135.2 5173.8 tall=11.4 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-6e9a0941c0
+pole -4073.1 5118.7 tall=11.7 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-35cbb0181c
+pole -4121.1 5122.3 tall=11.6 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-b8044c333b
+pole -2818.4 8866.7 tall=13.1 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-bae5dac1fc
+pole -2852.3 8824.5 tall=12.8 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-ee00223afa
+pole 6762.2 -2210.2 tall=9.0 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-9fcd6a86e7
+pole 6729.1 -2263.2 tall=17.4 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-78cac617b3
+pole 6272.3 -4306.4 tall=10.8 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-7ccfd32eb9
+pole 6179.7 -4373.5 tall=9.9 make=wood known=measured date=2025 within=1.5 from=fire-stations basis=county-aerial,usgs-lidar id=mb-61a1e484eb
+# Arlington Place on foot, 28 December 2026 (the owner's photos, research cache mf-walk-1-2026-12-28)
+cover -1064.3 511.2 form=grate size=.9,.5 turn=75 known=measured date=2026 from=arlington-place basis=county-aerial,own-photo id=mb-8dfa124fdc
+cover -1064.7 520.3 form=round size=0.25 within=5 known=seen date=2026 from=arlington-place basis=own-photo id=mb-fd504730f3
+cover -1051.1 601.0 form=box size=.5,.35 turn=104 within=3 known=seen date=2026 from=arlington-place basis=own-photo id=mb-21a0dedb98
+cover -1058.3 532.5 form=box size=.5,.2 turn=104 within=3 known=seen date=2026 from=arlington-place basis=own-photo id=mb-7c0a21317b
+cover -1042.6 590.2 form=box size=.55,.4 turn=104 within=4 known=seen date=2026 from=arlington-place basis=own-photo id=mb-539f7b8de8
+cover -1042.7 590.9 form=box size=.55,.3 turn=104 within=4 known=seen date=2026 from=arlington-place basis=own-photo id=mb-1a17921df9
+pole -1067.0 494.0 tall=10 make=steel within=4 known=seen date=2026 from=arlington-place basis=own-photo,county-aerial id=mb-27a0f81b9e
+sign -1047.4 576.0 tall=2.4 face=100 kind=parking text=NO_PARKING_THIS_SIDE_OF_STREET within=3 known=seen date=2026 from=arlington-place basis=own-photo id=mb-93578de0e6
+sign -1060.3 509.8 tall=2.4 face=165 kind=notice text=PED_XING within=3 known=seen date=2026 from=arlington-place basis=own-photo id=mb-5d52c53cd5
+sign -1062.7 510.4 tall=2.8 face=165 kind=street text=Arlington within=2 known=seen date=2026 from=arlington-place basis=own-photo id=mb-2454d2a847
+# MF Walk 1, downtown, 28 December 2026 (the owner's photos)
+cover -654.0 403.0 form=box size=.4,.3 within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-1678327abf
+cover -638.0 394.6 form=box size=.4,.3 within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-5558dcf2d9
+sign -498.4 332.2 tall=3 face=0 kind=notice text=DOWNTOWN_DIRECTIONS within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-b4da6f1df2
+sign -471.2 318.8 tall=2.4 face=0 kind=notice text=ROAD_FORK within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-adf0cede74
+
+# Washington Avenue at Washington Park, from the owner's walk of 28 December 2026
+pole -794.6 395.4 tall=9.5 make=wood known=seen date=2026 from=washington-park basis=own-photo id=mb-32b357feae
+cover -787.5 423.5 form=round size=.65 known=seen date=2026 from=washington-park basis=own-photo id=mb-44ad921065
+cover -782.2 424.7 form=box size=1.1,.7 turn=-4 known=seen date=2026 from=washington-park basis=own-photo id=mb-e15f882ad4
+cover -789.2 426.4 form=box size=.3,.3 over=6 known=seen date=2026 from=washington-park basis=own-photo id=mb-5450dbe7a3
+# Round City Hall, from the owner's walk of 28 December 2026 (IMG_0232, 0354 to 0356 and 0359): places by the phone's position
+cover -198.92 420.74 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing,own-photo id=mb-aa09c48ea6
+cover -142.7 344.5 form=box size=0.9,0.5 known=seen date=2026-12-28 within=3.5 from=city-hall basis=own-photo id=mb-85a0e73383
+cover -138.1 343.6 form=box size=0.9,0.5 known=seen date=2026-12-28 within=3.5 from=city-hall basis=own-photo id=mb-ee350b0fb2
+cabinet -138.9 346.0 tall=1.6 face=270 known=seen date=2026-12-28 within=3 from=city-hall basis=own-photo id=mb-3f46c14abf
+cover -123.3 339.4 form=round size=0.7 known=seen date=2026-12-28 within=5 from=city-hall basis=own-photo id=mb-499b353b67
+# Downtown after dark on MF Walk 1, the owner's photos; places are where the camera stood.
+cover 154.4 134.2 form=round size=0.3 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-c5ca60493f
+cover 135.7 136.2 form=grate size=0.6,0.6 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-f0585c3be5
+cover 2.7 285.5 form=box size=0.6,0.6 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-a7e43a5a28
+cover 5.5 283.1 form=box size=0.3,0.45 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-2bc65d1ad3
+cover 217.5 161.5 form=box size=1.4,1.4 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-ae18626dd1
+cover 249.5 159.4 form=grate size=1.0,1.0 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-3873eab67a
+cover 277.9 158.9 form=round size=0.6 within=11 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-154a0e9410
+cover -773.0 438.9 form=vault size=.9,.7 turn=11 known=measured date=2025 from=washington-avenue basis=county-aerial,own-photo id=mb-f202ef79fd
+cover -762.0 434.3 form=box size=.9,.6 turn=169 within=3 known=seen date=2026 from=washington-avenue basis=own-photo id=mb-e1d127c01e
+cover -949.0 461.4 form=round size=.7 within=4 known=seen date=2026 from=washington-avenue basis=own-photo id=mb-0312c5d6e3
+
+# Houston Avenue from Eisenhower Parkway north to about Z 2000, traced on the county's aerial photo of 2025
+# Heights are typical ones, not measured: poles 11, wires 9, signal posts 7, cabinets 1.3, and the way the cabinet faces.
+# Poles and signal posts stand where their shadow meets them in the photo, as their tops lean away. A guess: where a fence, shrubs or other shadows hide that.
+pole 370.25 2037.95 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-0310d6fc56
+pole 363.2 2073.1 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-05e5816fd9
+pole 388.0 2033.8 tall=11 make=wood known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-7b33da5f4c
+pole 387.9 2000.0 tall=11 make=wood known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-3a48c7d405
+pole 362.6 2003.3 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-546f1689a0
+pole 371.05 2095.05 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-494b21a280
+pole 355.25 2109.1 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-0a7453ba5a
+pole 349.05 2141.9 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-8b2ce28ad2
+pole 340.45 2176.5 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-c3b193ba43
+pole 330.1 2143.85 tall=11 make=wood known=guess within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-40187d39aa
+pole 331.6 2217.2 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e41b81abb3
+pole 324.9 2251.55 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-2e33d725bf
+pole 300.45 2257.7 tall=11 make=wood known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-2d1e79656c
+pole 342.9 2255.7 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-3237214871
+pole 300.65 2273.5 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-5b52ff6a4a
+pole 316.6 2283.4 tall=11 make=wood gear=transformer known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-53aac82abc
+pole 310.35 2308.8 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e2d8f3ab2e
+pole 299.75 2351.25 tall=11 make=wood gear=transformer known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-cea17dc174
+pole 292.7 2381.55 tall=11 make=wood gear=transformer known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-1d9c875523
+pole 283.1 2419.2 tall=11 make=wood known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-6495815ceb
+pole 273.6 2456.15 tall=11 make=wood gear=transformer known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-a28fa1109f
+pole 261.5 2503.05 tall=11 make=wood known=guess within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-175aaf61b0
+pole 249.65 2554.05 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-3a0dcb28e2
+pole 256.1 2565.65 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-f25f278227
+pole 243.55 2580.6 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e39b6d33d8
+pole 237.05 2620.2 tall=11 make=wood known=guess within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-7cd46a625f
+pole 230.4 2656.65 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-4da6297dcc
+pole 239.05 2660.15 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-20ffc235a4
+pole 221.2 2714.9 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-40cbf70be0
+pole 221.7 2777.95 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-286aade6f5
+pole 220.3 2793.9 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-b6d8089917
+pole 189.65 2784.95 tall=11 make=wood gear=transformer known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-6d1eebff25
+pole 207.0 2829.1 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-d3fa83ffab
+pole 208.1 2849.85 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-36a56e6236
+pole 234.75 2849.85 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-a71d1da23f
+pole 215.75 2885.0 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-3f8777e28b
+pole 229.75 2937.15 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e6408902d7
+pole 243.2 2984.7 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-090779f684
+pole 261.5 2962.9 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-149a6b8c94
+pole 258.0 3034.6 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-9f880a2fcc
+mast 260.1 3049.45 tall=7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-941853ca0b
+mast 285.1 3029.5 tall=7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e8cbecad1d
+mast 272.0 3081.8 tall=7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-be7cf38908
+mast 298.2 3062.7 tall=7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-d5cc7faca8
+pole 306.7 3096.7 tall=11 make=wood known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-84beef9207
+cabinet 260.65 3047.0 tall=1.3 face=0 known=seen within=1 date=2025 from=houston-avenue basis=county-aerial id=mb-756036e6ad
+cover 381.8 2015.7 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-ddf510f833
+cover 369.1 2041.4 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-2221062187
+cover 356.2 2041.9 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-7bdeafa88d
+cover 367.5 2067.3 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-776d2d99a4
+cover 345.0 2095.6 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-de39aaafc9
+cover 356.6 2097.9 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-9973bd70b6
+cover 345.5 2153.5 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e87d8bf954
+cover 333.5 2150.6 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-cb12db5790
+cover 324.15 2188.0 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-b0bf04f20c
+cover 336.0 2191.85 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-ec11cdfcf9
+cover 324.35 2193.5 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-b2e63676a6
+cover 312.9 2236.85 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-4d92d74959
+cover 325.5 2239.0 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-06dca6f7c4
+cover 321.75 2255.75 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-10f0ffcd36
+cover 301.3 2284.5 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-571bb25fde
+cover 299.5 2344.65 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-82c709bbbd
+cover 284.75 2352.5 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e0d094b192
+cover 261.85 2496.0 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-c28f42c2e5
+cover 253.75 2528.4 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-5e329fd8a7
+cover 247.65 2556.75 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-7dd020b6fc
+cover 251.6 2566.1 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e54c4a8ead
+cover 198.25 2777.1 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-6d67de6f8e
+cover 218.75 2882.85 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-e2b0b3dd60
+cover 229.5 2880.25 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-16e6311c15
+cover 239.85 2956.1 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-a1cfc23bd5
+cover 214.0 2936.6 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-d142332b72
+cover 260.75 2979.35 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-ae7cb5d127
+cover 250.15 3001.6 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-2bcd6afbd8
+cover 259.9 3029.9 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-fc020d277b
+cover 276.6 3023.85 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-d384737279
+cover 273.1 3078.25 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-5ad87f57ae
+cover 281.4 3084.5 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-674fe9ed18
+cover 295.85 3071.35 form=round size=0.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-517bf5dbd5
+cover 341.75 2139.75 form=box size=1.7,0.9 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-2475deffd4
+cover 338.9 2145.8 form=box size=0.8,0.8 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-952d5d664f
+cover 313.25 2263.15 form=box size=1.6,1.6 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-16251dc0f6
+cover 286.25 2376.9 form=box size=1.3,1.3 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-092d4c84fd
+cover 243.0 2553.75 form=box size=1.4,1.2 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-527d80d0a5
+cover 239.0 2572.25 form=box size=1.6,1.4 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-8d7aa42e5a
+cover 228.25 2622.5 form=box size=1.5,1.5 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-93efda89d5
+cover 220.75 2657.5 form=box size=1.2,1.2 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-82a2e70a63
+cover 221.0 2857.9 form=box size=0.9,1.0 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-56035e4ce4
+cover 229.25 2929.35 form=box size=0.9,0.9 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-7d4ce5560b
+cover 254.9 2983.1 form=box size=1.7,1.7 known=measured within=0.5 date=2025 from=houston-avenue basis=county-aerial id=mb-3012fb41f5
+wire 388.0 2033.8 370.25 2037.95 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-34c84ee676
+wire 340.45 2176.5 331.6 2217.2 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-ccccc13582
+wire 331.6 2217.2 324.9 2251.55 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-abf8f62982
+wire 324.9 2251.55 316.6 2283.4 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-748614f28f
+wire 316.6 2283.4 310.35 2308.8 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-95962a22ee
+wire 310.35 2308.8 299.75 2351.25 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-0945757cbd
+wire 299.75 2351.25 292.7 2381.55 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-1e0e856abc
+wire 292.7 2381.55 283.1 2419.2 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-cd2ed25770
+wire 283.1 2419.2 273.6 2456.15 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-be55697430
+wire 273.6 2456.15 261.5 2503.05 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-aa065f1e2c
+wire 261.5 2503.05 249.65 2554.05 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-cc7779bacd
+wire 249.65 2554.05 243.55 2580.6 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-7b180686e8
+wire 243.55 2580.6 237.05 2620.2 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-c689bd5c66
+wire 237.05 2620.2 230.4 2656.65 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-8c0c2425ad
+wire 207.0 2829.1 208.1 2849.85 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-35488b736b
+wire 208.1 2849.85 215.75 2885.0 high=9 known=seen within=1.5 date=2025 from=houston-avenue basis=county-aerial id=mb-76ac080822
+
+# Bus stop on the street lamp before 887 Washington Avenue
+sign -497.5 318.95 tall=2.7 face=60 kind=notice text=BUS_STOP within=1 known=seen date=2026 from=washington-ave-853-971 basis=own-photo id=mb-1c10da2a61
+# The south lot of the post office, 451 College Street: its lamp, and the signs at its way out
+light -970.9 466.8 tall=7.0 arm=255 reach=1.7 within=1 known=seen date=2026 from=college-street-post-office basis=own-photo id=mb-bffd88114a
+sign -989.9 471.1 tall=2.4 face=165 kind=notice text=ONE_WAY within=2 known=seen date=2026 from=college-street-post-office basis=own-photo id=mb-06c05bf78c
+sign -989.8 470.3 tall=2.2 face=165 kind=notice text=EXIT_ONLY within=2 known=seen date=2026 from=college-street-post-office basis=own-photo id=mb-bc572577e9
+
+# At the way in to the yard of the postal garage, back to back on one post
+sign -1025.1 480.2 tall=2.0 face=73 kind=notice text=SPEED_LIMIT_10 within=1 known=seen date=2026 from=postal-garage basis=own-photo id=mb-2299f47ac2
+sign -1025.1 480.2 tall=2.2 face=253 kind=stop within=1 known=seen date=2026 from=postal-garage basis=own-photo id=mb-06c79eeba2
+pole -949.0 247.2 tall=10.5 make=unknown known=seen date=2025 from=college-street-406-676 basis=county-aerial id=mb-315c84f505
+pole -957.5 286.8 tall=10.5 make=wood known=measured date=2025 from=college-street-406-676 basis=county-aerial id=mb-2428d9e459
+pole -907.4 306.9 tall=10.5 make=wood known=seen date=2025 from=college-street-406-676 basis=county-aerial,web-photo id=mb-a190edc02c
+pole -966.6 465.2 tall=10.5 make=unknown known=measured date=2025 from=college-street-406-676 basis=county-aerial id=mb-47085d2939
+pole -941.6 458.0 tall=10.5 make=unknown known=measured date=2025 from=college-street-406-676 basis=county-aerial id=mb-a64257842d
+pole -898.0 525.0 tall=10.5 make=unknown known=seen date=2025 from=college-street-406-676 basis=county-aerial id=mb-d65f442f37
+pole -871.0 569.7 tall=10.5 make=wood known=seen date=2021 from=college-street-406-676 basis=web-photo id=mb-1cb9ac3d46
+cover -935.2 292.7 form=grate size=0.9 known=seen date=2023 from=college-street-406-676 basis=web-photo id=mb-38fea929a3
+cover -889.4 548.3 form=box size=0.6 known=seen date=2021 from=college-street-406-676 basis=web-photo id=mb-2748e72ab0
+cover -870.3 570.6 form=vault size=1.6 known=seen date=2021 from=college-street-406-676 basis=web-photo id=mb-c351e1f5f9
+cover -868.8 576.3 form=round size=0.25 known=seen date=2021 from=college-street-406-676 basis=web-photo id=mb-d3b212f17c
+pole -831.9 695.2 tall=10.5 make=wood known=seen date=2021 from=college-street-626-746 basis=web-photo id=mb-38b43f812e
+pole -864.1 932.8 tall=10.3 make=wood known=measured date=2025 from=college-street-626-746 basis=county-gis,county-aerial id=mb-2cfcbfa5d0
+cover -837.5 691.6 form=box size=0.6 known=seen date=2021 from=college-street-626-746 basis=web-photo id=mb-926b2cfbfa
+cover -841.6 871.1 form=round size=0.7 known=measured date=2025 from=college-street-626-746 basis=county-aerial id=mb-06c07964c2
+cover -841.6 888.2 form=round size=0.5 known=measured date=2025 from=college-street-626-746 basis=county-aerial id=mb-fff2b72860
+# Round the building site behind City Hall, from the survey in the planning packet of 2024 (page 122)
+cover -306.15 476.07 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-0bb39cc7eb
+cover -246.52 503.89 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-98f02d0285
+cover -208.48 420.25 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-2e101ade30
+cover -247.71 502.61 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-804002d9d5
+cover -318.12 501.28 form=round size=0.7 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-6946c65295
+cover -295.83 451.93 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-06b57862f7
+cover -289.85 465.19 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-49537e33ea
+cover -300.35 480.25 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-e1b6bcec38
+cover -256.47 509.82 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-d4806dfe42
+cover -211.85 510.06 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-c315c7b16b
+cover -211.84 511.05 form=box size=0.45,0.3 known=measured date=2024 within=0.3 from=walton-lofts-site basis=drawing id=mb-0188c569f3
+pole -891.8 958.3 tall=10.5 make=wood known=seen date=2021-11 from=college-street-756-826 basis=web-photo id=mb-b19a58f11d
+pole -895.8 997.9 tall=10.7 make=wood gear=transformer known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-91881c837b
+pole -910.4 994.0 tall=10.5 make=wood known=seen date=2021-11 from=college-street-756-826 basis=web-photo id=mb-4b2ebdc0cd
+pole -902.6 978.9 tall=10.5 make=wood known=seen date=2021-11 from=college-street-756-826 basis=web-photo id=mb-2671b0fe7c
+pole -905.8 1017.2 tall=12.1 make=wood known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-3d09688d6b
+pole -897.6 1014.7 tall=10.5 make=wood known=seen date=2023-06 from=college-street-756-826 basis=web-photo id=mb-8e02e04b09
+pole -916.2 1008.0 tall=10.5 make=wood known=seen date=2023-06 from=college-street-756-826 basis=web-photo id=mb-bbe9083149
+pole -921.1 1002.4 tall=10.5 make=wood known=seen date=2023-06 from=college-street-756-826 basis=web-photo id=mb-cea40deda7
+cover -870.5 943.4 form=box size=0.6 known=seen date=2021 from=college-street-756-826 basis=web-photo id=mb-9ab4f523b4
+cover -896.4 1000.9 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-79977325a2
+cover -902.9 1002.1 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-014b326b96
+cover -898.0 1000.1 form=round size=0.7 known=seen date=2019 from=college-street-756-826 basis=web-photo id=mb-6cb08f60b1
+cover -943.4 987.7 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-a006228b24
+cover -907.5 994.0 form=grate size=0.9 known=seen date=2021-11 from=college-street-756-826 basis=web-photo id=mb-def9939fa2
+cover -905.4 986.7 form=box size=0.4 known=seen date=2021-11 from=college-street-756-826 basis=web-photo id=mb-5662351fdc
+cover -897.5 1017.4 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-4578ea83a7
+cover -874.0 1021.4 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-2391fb09fe
+cover -916.6 997.7 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-881f7ddf7d
+cover -911.2 1003.9 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-83ba6a3e6f
+cover -910.4 1006.3 form=round size=0.9 known=measured date=2025 from=college-street-756-826 basis=county-aerial id=mb-91d522d853
+cover -919.1 1032.4 form=round size=0.5 known=seen date=2025 from=college-street-756-826 basis=county-aerial id=mb-925b202926
+# Orange Street from 518 to 743, from notes/orange-street-518-743.md
+pole -744.4 515.2 tall=10.5 make=wood known=seen date=2023 from=orange-street-518-743 basis=web-photo id=mb-387d6dbce1
+pole -766.4 524.9 tall=10.5 make=wood known=seen date=2023-06 from=orange-street-518-743 basis=web-photo id=mb-f925403197
+pole -673.2 804.2 tall=10.5 make=wood known=seen date=2023-06 from=orange-street-518-743 basis=web-photo id=mb-2134293e71
+cover -688.5 783.5 form=round size=0.6 known=seen date=2025 from=orange-street-518-743 basis=county-aerial id=mb-8aa6866017
+pole -404.3 424.5 tall=10 make=wood known=measured date=2025 within=0.8 from=dt-walton-way-509-581 basis=county-aerial id=mb-cc14cdc45b
+pole -378.6 424.0 tall=10 make=wood known=measured date=2025 within=0.8 from=dt-walton-way-509-581 basis=county-aerial id=mb-7b129cae71
+cover -285.1 434.0 form=box size=0.6,0.4 known=seen date=2023-06 within=2 from=dt-walton-way-509-581 basis=web-photo id=mb-31314312cd
+cover -279.8 425.6 form=round size=0.6 known=seen date=2023-06 within=1 from=dt-walton-way-509-581 basis=web-photo id=mb-f7fec3b831
+pole -711.3 309.3 tall=10.5 make=wood known=measured date=2025 from=magnolia-street-1015-1134 basis=county-aerial id=mb-0b352ff3f0
+cover -704.0 294.4 form=box size=0.6 known=seen date=2021 from=magnolia-street-1015-1134 basis=web-photo id=mb-cf218b9592
+pole -771.2 344.7 tall=10.5 make=wood known=seen date=2025 from=magnolia-street-1055-1088 basis=county-aerial id=mb-ec5ef3fbc1
+cover -747.4 320.5 form=box size=0.6 known=seen date=2021 from=magnolia-street-1055-1088 basis=web-photo id=mb-20ca41a135
+cover -757.9 327.9 form=grate size=0.9 known=seen date=2025 from=magnolia-street-1055-1088 basis=county-aerial id=mb-25e600f504
+pole -797.6 344.9 tall=10.5 make=wood known=seen date=2025 from=magnolia-open-grounds basis=county-aerial id=mb-c0e41b075c
+pole -926.6 313.2 tall=10.5 make=wood known=seen date=2025 from=magnolia-open-grounds basis=county-aerial id=mb-f675cf6e27
+cover -853.4 370.1 form=round size=0.7 known=measured date=2025 from=magnolia-open-grounds basis=county-aerial id=mb-0e9cf420f4
+cover -844.4 364.5 form=round size=0.7 known=measured date=2025 from=magnolia-open-grounds basis=county-aerial id=mb-13788ac433
+cover -905.3 375.9 form=grate size=0.9 known=seen date=2025 from=magnolia-open-grounds basis=county-aerial id=mb-9b59ec29de
+pole -946.1 853.8 tall=11.5 make=wood known=measured date=2025 from=forsyth-open-lots basis=county-aerial,usgs-lidar,web-photo id=mb-e86f968a83
+pole -912.6 846.2 tall=11.4 make=wood known=measured date=2025 from=forsyth-open-lots basis=county-aerial,usgs-lidar,web-photo id=mb-5d2c81299c
+pole -926.7 813.6 tall=11.3 make=wood known=seen date=2025 from=forsyth-open-lots basis=county-aerial id=mb-dc42cb14b0
+wire -946.1 853.8 -912.6 846.2 high=10.5 count=1 known=seen date=2025 from=forsyth-open-lots basis=county-aerial,web-photo id=mb-be82c7cd25
+pole -1068.4 849.5 tall=6.1 make=wood known=seen date=2025 from=forsyth-houses basis=county-aerial id=mb-b7ef8ad049
+pole -1146.5 829.7 tall=10.5 make=wood known=seen date=2025 from=forsyth-houses basis=county-aerial,county-gis id=mb-1cac8c2f7e
+pole -1166.3 846.0 tall=10.5 make=wood known=seen date=2025 from=forsyth-houses basis=county-aerial,web-photo id=mb-50eba885e9
+pole -1207.2 831.8 tall=11.3 make=wood known=measured date=2025 from=forsyth-houses basis=county-aerial,county-gis id=mb-d577a01abc
+pole -1224.8 808.2 tall=10.5 make=wood known=seen date=2025 from=forsyth-houses basis=county-aerial id=mb-0429f31e78
+cover -1068.0 842.2 form=round size=0.4 known=measured date=2025 from=forsyth-houses basis=county-aerial id=mb-9213578bee
+cover -1149.0 857.6 form=round size=0.6 known=measured date=2025 from=forsyth-houses basis=county-aerial id=mb-535ef1a25b
+cover -1142.6 877.4 form=round size=0.5 known=measured date=2025 from=forsyth-houses basis=county-aerial id=mb-cf926d1fde
+cover -1159.9 842.1 form=round size=0.8 known=measured date=2025 from=forsyth-houses basis=county-aerial id=mb-00c49314e9
+cover -1185.9 835.6 form=round size=0.5 known=measured date=2025 from=forsyth-houses basis=county-aerial id=mb-aa989b68b4
+mast -1144.6 849.0 tall=7.0 known=seen date=2025 from=forsyth-houses basis=county-aerial id=mb-7274ebbb5e
+sign -1216.4 826.0 tall=1.5 face=90 kind=notice known=seen date=2025 from=forsyth-houses basis=county-aerial,web-photo id=mb-e6d08836de
+
+# 424 Second and the 596 Cherry side wall. Positions approximate, June 2023.
+light 35.6 184.8 tall=4.5 arm=180 reach=0.1 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-a3928cac37
+sign 35.3 192.6 tall=2.2 face=180 kind=parking known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-6ee5646b5c
+cover 36.1 180.1 form=round size=0.6 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-33e42d9546
+cover 36.3 182.6 form=box size=0.45,0.55 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-8b1c43faa3
+cover 31.7 187.1 form=round size=0.45 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-f888b52431
+cover 28.7 183.8 form=round size=0.65 known=guess date=2023-06 from=second-st-424 basis=web-photo id=mb-a814b0c590

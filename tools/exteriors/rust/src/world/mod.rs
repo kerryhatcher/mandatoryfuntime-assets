@@ -36,7 +36,10 @@ pub mod outlines;
 pub mod parcel;
 #[path = "../../../../../shared/landscape/park.rs"]
 pub mod park;
+#[path = "../../../../../shared/landscape/poplar_parks.rs"]
 pub mod poplar_parks;
+#[path = "../../../../../shared/furniture/outdoor_seats.rs"]
+pub mod outdoor_seats;
 // Measured lengths such as 3.14 m and 6.28 m are no circles.
 #[allow(clippy::approx_constant)]
 pub mod parcels;

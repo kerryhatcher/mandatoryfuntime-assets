@@ -42,6 +42,8 @@ struct Checkout {
     root: PathBuf,
     park: bool,
     roads: bool,
+    streets: std::collections::BTreeSet<String>,
+    railroads: std::collections::BTreeSet<String>,
     exteriors: std::collections::BTreeSet<String>,
 }
 
@@ -62,7 +64,12 @@ impl Checkout {
         for file in files {
             checkout.include(&file.path);
         }
-        (checkout.park || checkout.roads || !checkout.exteriors.is_empty()).then_some(checkout)
+        (checkout.park
+            || checkout.roads
+            || !checkout.streets.is_empty()
+            || !checkout.railroads.is_empty()
+            || !checkout.exteriors.is_empty())
+        .then_some(checkout)
     }
 
     fn include(&mut self, path: &Path) {
@@ -71,6 +78,26 @@ impl Checkout {
         };
         let Some(dir) = path.parent() else { return };
         let game = self.root.join("target/game");
+        if let Ok(relative) = dir.strip_prefix(game.join("railroads"))
+            && let Some(group) = relative.iter().next().and_then(|v| v.to_str())
+            && rail_target(&self.root, group).is_some()
+        {
+            let id = dir.file_name().and_then(|s| s.to_str()).unwrap_or(group);
+            let target = if rail_target(&self.root, id).as_deref() == Some(dir) {
+                id
+            } else {
+                group
+            };
+            self.railroads.insert(target.to_owned());
+            return;
+        }
+        if let Ok(relative) = dir.strip_prefix(game.join("roads"))
+            && let Some(tile) = relative.iter().next().and_then(|v| v.to_str())
+            && street_target(&self.root, tile).is_some()
+        {
+            self.streets.insert(tile.to_owned());
+            return;
+        }
         if dir.starts_with(game.join("poplar")) && self.root.join("tools/roads/export.py").is_file()
         {
             self.roads = true;
@@ -133,12 +160,28 @@ impl Checkout {
                 watch(path);
             }
         }
-        if self.roads {
-            for path in ["roads", "intersections", "tools/roads/export.py"] {
+        if self.roads || !self.streets.is_empty() {
+            for path in [
+                "roads",
+                "intersections",
+                "tools/roads/export.py",
+                "tools/roads/network.py",
+            ] {
                 watch(path);
             }
         }
-        if self.roads || !self.exteriors.is_empty() {
+        if !self.railroads.is_empty() {
+            watch("railroads");
+            watch("tools/railroads/export.py");
+            watch("tools/railroads/import_terminal.py");
+            watch("parcels/us/ga/bibb/R073-0399");
+            watch("parcels/us/ga/bibb/site-macon-bus-station");
+        }
+        if self.roads
+            || !self.streets.is_empty()
+            || !self.railroads.is_empty()
+            || !self.exteriors.is_empty()
+        {
             for path in [
                 "tools/exteriors/export.py",
                 "tools/exteriors/topography.py",
@@ -178,7 +221,15 @@ impl Checkout {
             run("tools/export.py", &[])?;
         }
         if self.roads {
-            run("tools/roads/export.py", &[])?;
+            run("tools/roads/export.py", &["poplar"])?;
+        }
+        if !self.streets.is_empty() {
+            let ids: Vec<_> = self.streets.iter().map(String::as_str).collect();
+            run("tools/roads/export.py", &ids)?;
+        }
+        if !self.railroads.is_empty() {
+            let ids: Vec<_> = self.railroads.iter().map(String::as_str).collect();
+            run("tools/railroads/export.py", &ids)?;
         }
         if !self.exteriors.is_empty() {
             let ids: Vec<_> = self.exteriors.iter().map(String::as_str).collect();
@@ -191,6 +242,62 @@ impl Checkout {
     }
 }
 
+/// Only resolve local section IDs and tile names backed by checked-in recipes.
+pub fn street_target(root: &Path, id: &str) -> Option<PathBuf> {
+    if !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+        return None;
+    }
+    if id.starts_with("streets-x") {
+        let (x, z) = id.strip_prefix("streets-x")?.split_once("-z")?;
+        x.parse::<i32>().ok()?;
+        z.parse::<i32>().ok()?;
+        return ["roads", "intersections"]
+            .iter()
+            .any(|kind| {
+                root.join(format!("{kind}/us/ga/bibb/network/{id}.jsonl"))
+                    .is_file()
+            })
+            .then(|| root.join("target/game/roads").join(id));
+    }
+    let (kind, key) = id.split_once('-')?;
+    if !matches!(kind, "road" | "intersection") {
+        return None;
+    }
+    let data = fs::read(root.join("roads/us/ga/bibb/network.json")).ok()?;
+    let index: serde_json::Value = serde_json::from_slice(&data).ok()?;
+    let tile = index["assets"][id]["tile"].as_str()?;
+    tile.starts_with("streets-x").then_some(())?;
+    Some(street_target(root, tile)?.join(key))
+}
+
+/// Restrict automatic railroad exports to the reviewed corridor and its checked-in sections.
+pub fn rail_target(root: &Path, id: &str) -> Option<PathBuf> {
+    if !(id.starts_with("rail-")
+        || id.starts_with("rails-x")
+        || matches!(id, "terminal-station" | "terminal-station-site"))
+        || !id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
+        || !root.join("tools/railroads/export.py").is_file()
+    {
+        return None;
+    }
+    let base = root.join("railroads/us/ga/bibb");
+    let dest = root.join("target/game/railroads");
+    let data = fs::read(base.join("network.json")).ok()?;
+    let index: serde_json::Value = serde_json::from_slice(&data).ok()?;
+    let assets = index["assets"].as_object()?;
+    if matches!(id, "terminal-station" | "terminal-station-site") {
+        return Some(dest.join(id));
+    }
+    if id.starts_with("rails-x") {
+        return (assets.values().any(|m| m["tile"] == id)
+            && base.join(format!("network/{id}.jsonl")).is_file())
+        .then(|| dest.join(id));
+    }
+    assets
+        .contains_key(id)
+        .then(|| dest.join("terminal-station").join(id))
+}
+
 /// On first preview, build a missing parcel or street corridor only in the source checkout.
 /// Resolve aliases against local manifests before passing the directory name to uv.
 pub fn build_missing(parcel: &str) -> Result<bool> {
@@ -199,6 +306,16 @@ pub fn build_missing(parcel: &str) -> Result<bool> {
     };
     if std::env::current_dir()? != checkout.root {
         return Ok(false);
+    }
+    if rail_target(&checkout.root, parcel).is_some() {
+        checkout.railroads.insert(parcel.to_owned());
+        checkout.export()?;
+        return Ok(true);
+    }
+    if street_target(&checkout.root, parcel).is_some() {
+        checkout.streets.insert(parcel.to_owned());
+        checkout.export()?;
+        return Ok(true);
     }
     if matches!(parcel, "poplar" | "us/ga/bibb/poplar")
         && checkout.root.join("tools/roads/export.py").is_file()
@@ -424,6 +541,50 @@ mod tests {
     }
 
     #[test]
+    fn only_reviewed_rail_scenes_enable_local_exports() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let base = root.join("railroads/us/ga/bibb");
+        fs::create_dir_all(base.join("network"))?;
+        fs::create_dir_all(root.join("tools/railroads"))?;
+        fs::write(root.join("tools/railroads/export.py"), [])?;
+        fs::write(
+            base.join("network.json"),
+            r#"{"assets":{"rail-terminal-7":{"tile":"rails-x0-z-1"}}}"#,
+        )?;
+        fs::write(base.join("network/rails-x0-z-1.jsonl"), [])?;
+        let mut checkout = Checkout {
+            root: root.clone(),
+            ..Checkout::default()
+        };
+        for id in [
+            "terminal-station",
+            "terminal-station-site",
+            "rails-x0-z-1",
+            "rail-terminal-7",
+        ] {
+            let dir = rail_target(&root, id).unwrap();
+            fs::create_dir_all(&dir)?;
+            let scene = dir.join("scene.json");
+            fs::write(&scene, [])?;
+            checkout.include(&scene);
+            assert!(checkout.railroads.contains(id));
+        }
+        assert_eq!(checkout.railroads.len(), 4);
+        for bad in [
+            "rail-unknown",
+            "rails-x0-z9",
+            "rail-../abc",
+            "--bundle",
+            "terminal-station/..",
+        ] {
+            assert!(rail_target(&root, bad).is_none());
+        }
+        assert!(checkout.inputs().contains_key(&base.join("network.json")));
+        Ok(())
+    }
+
+    #[test]
     fn road_scenes_watch_both_kinds_of_recipe_in_the_checkout_only() -> Result<()> {
         let tmp = tempfile::tempdir()?;
         let root = tmp.path().canonicalize()?;
@@ -457,6 +618,42 @@ mod tests {
             fs::write(root.join(folder).join("example.rs"), [])?;
             assert_ne!(checkout.inputs(), before);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn street_preview_only_resolves_indexed_sections_in_local_tiles() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let base = root.join("roads/us/ga/bibb");
+        fs::create_dir_all(base.join("network"))?;
+        fs::write(
+            base.join("network.json"),
+            r#"{"assets":{"road-42":{"tile":"streets-x-1-z0"},"road-43":{"tile":"../escape"}}}"#,
+        )?;
+        assert!(street_target(&root, "road-42").is_none());
+        fs::write(base.join("network/streets-x-1-z0.jsonl"), [])?;
+        let dir = root.join("target/game/roads/streets-x-1-z0");
+        assert_eq!(street_target(&root, "road-42"), Some(dir.join("42")));
+        for bad in [
+            "road-43",
+            "road-44",
+            "road-../42",
+            "streets-x-1-z0/..",
+            "--bundle",
+        ] {
+            assert!(street_target(&root, bad).is_none());
+        }
+        fs::create_dir_all(dir.join("42"))?;
+        let scene = dir.join("42/scene.json");
+        fs::write(&scene, [])?;
+        let mut checkout = Checkout {
+            root,
+            ..Checkout::default()
+        };
+        checkout.include(&scene);
+        assert!(checkout.streets.contains("streets-x-1-z0"));
+        assert!(!checkout.roads);
         Ok(())
     }
 

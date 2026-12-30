@@ -5,6 +5,9 @@ import { sites, catalog, files, locationName, formatBytes } from "../data";
 const terrain = files.includes("regional-terrain.json")
   ? JSON.parse(readFileSync("release/regional-terrain.json", "utf8"))
   : null;
+const network = files.includes("roads-network.json")
+  ? JSON.parse(readFileSync("release/roads-network.json", "utf8"))
+  : null;
 const streets = files.includes("roads-poplar.json")
   ? JSON.parse(readFileSync("release/roads-poplar.json", "utf8"))
   : null;
@@ -33,6 +36,27 @@ const streets = files.includes("roads-poplar.json")
           {terrain.tiles.map((tile) => (
             <div class="row">
               <strong>{tile.layer}</strong>
+              <a href={catalog.base + tile.file}>{tile.file} · {formatBytes(tile.bytes)}</a>
+            </div>
+          ))}
+        </details>
+      </section>
+    )}
+    {network && (
+      <section id="streets">
+        <h2>Macon streets</h2>
+        <p>
+          Find a street name or section ID in the{" "}
+          <a href={catalog.base + "roads-network.json"}>tile index (JSON)</a>.
+          Each ZIP includes the complete roads and intersections assigned to a
+          one-kilometre square, including any Poplar sections in that square.
+          Coordinates give the tile centre in game metres (X, Z).
+        </p>
+        <details>
+          <summary>Street tiles ({network.tiles.length})</summary>
+          {network.tiles.map((tile) => (
+            <div class="row">
+              <strong>{tile.origin_game_xz.join(", ")} · {tile.sections.length} sections</strong>
               <a href={catalog.base + tile.file}>{tile.file} · {formatBytes(tile.bytes)}</a>
             </div>
           ))}

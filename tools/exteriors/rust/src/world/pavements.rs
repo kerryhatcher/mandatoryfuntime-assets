@@ -107,6 +107,10 @@ impl Part {
         })
     }
 
+    fn middle(&self) -> Vec2 {
+        let [a, b] = self.rows;
+        (a.kerb + a.back + b.kerb + b.back) / 4.0
+    }
     fn length(&self) -> f32 {
         (self.rows[0].kerb.distance(self.rows[1].kerb) + self.rows[0].back.distance(self.rows[1].back)) / 2.0
     }
@@ -308,6 +312,21 @@ pub fn height(p: Vec2) -> Option<f32> {
         .map(|floor| floor.height(p))
 }
 
+const BESIDE: f32 = 11.;
+/// Whether a piece of a road of the map has its pavements from here, and so none of its own.
+pub fn along(a: Vec2, b: Vec2) -> bool {
+    // Most roads are nowhere near any of them.
+    let middle = (a + b) / 2.0;
+    let [x0, z0, x1, z1] = SQUARES.whole;
+    let far = middle.x < x0 - BESIDE || middle.x > x1 + BESIDE || middle.y < z0 - BESIDE || middle.y > z1 + BESIDE;
+    !far && PARTS
+        .iter()
+        .any(|part| part.middle().distance_squared(middle) < BESIDE * BESIDE)
+}
+
+pub(in crate::city) fn centers() -> impl Iterator<Item = [f32; 2]> {
+    PARTS.iter().map(|p| p.middle().into())
+}
 /// The importer assigns each measured slab to exactly one street asset.
 pub(in crate::city) fn draw_section(s: &mut Scene, start: usize, end: usize) {
     for part in &PARTS[start..end] {

@@ -13,6 +13,9 @@ pub struct Placed {
     pub name: String,
     pub path: PathBuf,
     pub matrix: Mat4,
+    /// A requested subnode such as water is inside the GLB. Other selections
+    /// have already been resolved to complete files by the group manifest.
+    pub child: bool,
 }
 
 #[derive(Clone, Default)]
@@ -78,6 +81,17 @@ pub fn prepare(
         groups.push((root.clone(), Mat4::identity(), None));
     }
     for (group, offset, site) in groups {
+        // A street section used to be a single GLB. A request for its original
+        // node still includes every fixture, even in a standalone section.
+        let section = group.parcel.rsplit_once('/').and_then(|(scope, id)| {
+            let kind = match scope.rsplit('/').next()? {
+                "roads" => "road",
+                "intersections" => "intersection",
+                _ => return None,
+            };
+            Some(format!("{kind}-{id}"))
+        });
+        let whole = section.is_some() && node == section.as_deref();
         for member in group.members {
             let mut name = member.node;
             if name == "terrain"
@@ -86,11 +100,13 @@ pub fn prepare(
             {
                 name = format!("{site}-terrain");
             }
-            if node.is_some_and(|n| n != name && !member.children.iter().any(|child| child == n)) {
+            let child = node.is_some_and(|n| member.children.iter().any(|child| child == n));
+            if !whole && !child && node.is_some_and(|n| n != name) {
                 continue;
             }
             layout.parts.push(Placed {
                 name,
+                child,
                 path: locate(&member.parcel, &member.asset, "glb")?,
                 matrix: offset * matrix(member.matrix),
             });
@@ -102,4 +118,46 @@ pub fn prepare(
     );
     file.layout = layout;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn street_section_includes_reused_lamps_and_each_lamp_is_selectable() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let path = temp.path().join("scene.json");
+        let parcel = "us/ga/bibb/roads/42";
+        let member = |node: &str, asset: &str, x: i32| {
+            json!({
+                "parcel":parcel,"node":node,"asset":asset,
+                "matrix":[[1,0,0,x],[0,1,0,0],[0,0,1,0],[0,0,0,1]]
+            })
+        };
+        fs::write(&path,json!({
+            "schema":"mft-group/1","kind":"parcel","parcel":parcel,"game_xz_origin":[0,0],
+            "members":[member("road-42","road-42",0),member("road-42-lamp-01","lamp",4),member("road-42-lamp-02","lamp",8)]
+        }).to_string())?;
+        let mut file = Source {
+            path,
+            label: "scene".into(),
+            _handle: None,
+            parcel: None,
+            catalog_exteriors: vec![],
+            layout: Layout::default(),
+            layers: vec![],
+        };
+        prepare(&mut file, Some("road-42"), None)?;
+        assert_eq!(file.layout.parts.len(), 3);
+        assert!(file.layout.parts.iter().all(|p| !p.child));
+        prepare(&mut file, Some("road-42-lamp-02"), None)?;
+        assert_eq!(file.layout.parts.len(), 1);
+        let lamp = &file.layout.parts[0];
+        assert!(lamp.path.ends_with("lamp.glb"));
+        assert!((lamp.matrix.w.x - 8.).abs() < f32::EPSILON);
+        assert!(prepare(&mut file, Some("road-4"), None).is_err());
+        Ok(())
+    }
 }

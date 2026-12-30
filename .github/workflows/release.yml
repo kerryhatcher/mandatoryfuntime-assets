@@ -16,7 +16,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The native zoom-23 map renders over 30,000 blocks on the hosted runner.
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -44,6 +45,7 @@ jobs:
           npm ci --prefix tools/validator --ignore-scripts --no-audit
           node tools/validator/check.mjs
           node tools/validator/check.mjs --roads
+          node tools/validator/check.mjs --network
       - name: Bundle native Linux preview on tags
         if: github.ref_type == 'tag'
         run: |

@@ -1,9 +1,15 @@
 //! Building, paving, vegetation and sign primitives in parcel coordinates.
 use crate::types::*;
 use std::collections::HashMap;
+#[path = "../../../../shared/utilities/street_devices.rs"]
+pub(crate) mod devices;
 pub mod layers;
-mod devices;
+pub mod network;
+#[path = "../../../../shared/railroads/track.rs"]
+pub mod railroads;
 pub mod roads;
+#[path = "../../../../shared/lighting/street_lights.rs"]
+pub(crate) mod street_lights;
 use std::{
     f32::consts::PI,
     sync::{LazyLock, OnceLock},
@@ -528,6 +534,7 @@ type Batches = HashMap<(IVec2, Mat), Batch>;
 pub struct Scene {
     batches: Batches,
     model: Option<&'static str>,
+    counters: HashMap<&'static str, usize>,
     instances: Vec<(String, &'static str, Batches)>,
     chunk: IVec2,
     seed: u32,
@@ -553,12 +560,27 @@ impl Scene {
     }
 
     /// Give each placement its own local pivot, model ID and selectable node.
-    fn instance(&mut self, family: &str, draw: impl FnOnce(&mut Scene)) {
-        let mut object = Scene::default();
+    pub(crate) fn instance(&mut self, family: &'static str, draw: impl FnOnce(&mut Scene)) {
+        let mut object = Scene {
+            fine: self.fine,
+            one_tile: self.one_tile,
+            ..Scene::default()
+        };
         draw(&mut object);
         let model = object.model.expect("shared model ID");
-        let id = format!("{family}-{:02}", self.instances.len() + 1);
+        assert!(object.instances.is_empty(), "nested placement in {family}");
+        let count = self.counters.entry(family).or_default();
+        *count += 1;
+        let id = format!("{family}-{count:02}");
         self.instances.push((id, model, object.batches));
+    }
+
+    /// Register a complete object drawn by an exterior-only recipe.
+    fn place(&mut self, family: &'static str, model: &'static str, draw: impl FnOnce(&mut Scene)) {
+        self.instance(family, |s| {
+            s.shared_model(model);
+            draw(s);
+        });
     }
 
     pub(crate) fn mat(&mut self, mat: Mat) -> &mut Batch {
@@ -1429,45 +1451,8 @@ impl Scene {
 
     /// A car on any floor. `up` is square to it.
     fn car_on(&mut self, base: Vec3, up: Vec3, heading: f32) {
-        let paint = [
-            Mat::WhiteCar,
-            Mat::SilverCar,
-            Mat::BlackCar,
-            Mat::BlueCar,
-            Mat::WhiteCar,
-        ][(self.random() * 5.0) as usize % 5];
-        let ahead = (Quat::from_rotation_y(heading.to_radians()) * Vec3::Z)
-            .reject_from_normalized(up)
-            .normalize();
-        let side = ahead.cross(up);
-        self.mat(paint)
-            .tilted_block(base + up * 0.58, ahead, up, Vec3::new(4.4, 0.55, 1.8));
-        self.mat(Mat::Glass)
-            .tilted_block(base - ahead * 0.25 + up * 1.08, ahead, up, Vec3::new(2.3, 0.48, 1.55));
-        self.mat(paint)
-            .tilted_block(base - ahead * 0.25 + up * 1.35, ahead, up, Vec3::new(1.9, 0.07, 1.5));
-        for (x, z) in [(1.35, 0.8), (1.35, -0.8), (-1.35, 0.8), (-1.35, -0.8)] {
-            self.mat(Mat::Rubber).tilted_block(
-                base + ahead * x + side * z + up * 0.32,
-                ahead,
-                up,
-                Vec3::new(0.62, 0.62, 0.24),
-            );
-        }
-        for z in [-0.65, 0.65] {
-            self.mat(Mat::Trim).tilted_block(
-                base + ahead * 2.2 + side * z + up * 0.65,
-                ahead,
-                up,
-                Vec3::new(0.04, 0.16, 0.35),
-            );
-            self.mat(Mat::TailLight).tilted_block(
-                base - ahead * 2.2 + side * z + up * 0.65,
-                ahead,
-                up,
-                Vec3::new(0.04, 0.16, 0.35),
-            );
-        }
+        let paint = self.random();
+        self.instance("car", |s| crate::cars::passenger(s, base, up, heading, paint));
     }
 
     /// A box that fills a rectangle on the plan, given by its lowest and highest x and z, between two heights.
@@ -1488,42 +1473,6 @@ impl Scene {
                 }
             });
         }
-    }
-
-    /// A fire hydrant, its large outlet to the road. One that is out of service is bagged.
-    /// The shape and colour are made up: the layer gives neither.
-    fn hydrant(&mut self, map::Hydrant { at, works }: map::Hydrant) {
-        let base = on_ground(at);
-        let road = map::toward_road(at.into());
-        let (to_road, along) = (Vec3::new(road.x, 0.0, road.y), Vec3::new(-road.y, 0.0, road.x));
-        self.mat(Mat::Yellow)
-            .block(base + Vec3::Y * 0.35, along, Vec3::new(0.24, 0.7, 0.24));
-        self.mat(Mat::Yellow)
-            .block(base + Vec3::Y * 0.6, along, Vec3::new(0.44, 0.13, 0.13));
-        self.mat(Mat::Yellow).block(
-            base + to_road * 0.14 + Vec3::Y * 0.45,
-            along,
-            Vec3::new(0.18, 0.18, 0.1),
-        );
-        self.mat(Mat::Trim)
-            .block(base + Vec3::Y * 0.74, along, Vec3::new(0.18, 0.1, 0.18));
-        if !works {
-            self.mat(Mat::DarkCloth)
-                .block(base + Vec3::Y * 0.66, along, Vec3::new(0.52, 0.42, 0.4));
-        }
-    }
-
-    /// A street lamp: one of the county's, or a guess, which is a black post with a glowing head.
-    fn lamp(&mut self, [x, z]: [f32; 2]) {
-        let base = on_ground([x, z]);
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 2.1, Vec3::X, Vec3::new(0.12, 4.2, 0.12));
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 0.3, Vec3::X, Vec3::new(0.3, 0.6, 0.3));
-        self.mat(Mat::LampWhite)
-            .block(base + Vec3::Y * 4.4, Vec3::X, Vec3::new(0.34, 0.45, 0.34));
-        self.mat(Mat::Metal)
-            .block(base + Vec3::Y * 4.67, Vec3::X, Vec3::new(0.44, 0.08, 0.44));
     }
 }
 

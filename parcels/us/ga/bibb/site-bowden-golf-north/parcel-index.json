@@ -34,7 +34,7 @@
       "asset": "exterior.glb",
       "xyz_m": [
         8.38623046875,
-        24.033897399902344,
+        24.7816104888916,
         -81.0947265625
       ]
     },
@@ -50,6 +50,30 @@
       ]
     },
     {
+      "id": "cobble-bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cobble-bench-01.glb",
+      "xyz_m": [
+        -211.711669921875,
+        54.46406555175781,
+        -169.48486328125
+      ],
+      "model": "furniture/benches/cobble"
+    },
+    {
+      "id": "cobble-bench-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "cobble-bench-02.glb",
+      "xyz_m": [
+        278.935546875,
+        24.033897399902344,
+        -2.3330078125
+      ],
+      "model": "furniture/benches/cobble"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +85,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "furniture/benches/cobble": "Slab bench with cobblestone supports"
+  },
   "terrain_coverage": "model-extent"
 }

@@ -233,11 +233,12 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.selectOption("#layer", "parcel");
     await search.fill("no-such-parcel");
     assert.match(await status.textContent(), /No matches/);
+    await popup.waitFor({ state: "hidden" });
     await search.fill("Q0730257");
-    await popup.waitFor();
+    await page.locator('.parcel-popup a[href="/assets/Q073-0248-scene/"]').waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q073-0248-scene/");
     await search.fill("Wesleyan Slide");
-    await popup.waitFor();
+    await page.locator('.parcel-popup a[href="/assets/scene/"]').waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/scene/");
     await page.setViewportSize({ width: 375, height: 740 });
     assert.ok(
@@ -260,5 +261,21 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
+  }
+});
+
+test("street tiles cover the named sections exactly once", {
+  skip: !existsSync("release/roads-network.json"),
+}, () => {
+  const index = JSON.parse(readFileSync("release/roads-network.json", "utf8"));
+  const html = readFileSync("dist/downloads/index.html", "utf8");
+  assert.ok(html.includes(catalog.base + "roads-network.json"));
+  const ids = index.tiles.flatMap((tile) => tile.sections);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids.sort(), Object.keys(index.names).sort());
+  for (const { file, sha256 } of index.tiles) {
+    assert.ok(html.includes(catalog.base + file), file);
+    const bytes = readFileSync("release/" + file);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, file);
   }
 });

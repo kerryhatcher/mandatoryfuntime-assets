@@ -2,7 +2,16 @@
 //! above, right across the street, and at some ditches it has the bottom of the ditch and not the street over it.
 //! Here the street runs on, from its height on one side to its height on the other.
 
+use crate::map;
 use glam::Vec2;
+pub fn beside(p: Vec2) -> bool {
+    let reach = |bed: &Roadbed| bed.half + map::CELL * std::f32::consts::SQRT_2;
+    ROADBEDS.iter().any(|bed| {
+        bed.line.windows(2).any(|pair| {
+            map::distance_to_line(p, Vec2::new(pair[0][0], pair[0][1]), Vec2::new(pair[1][0], pair[1][1])) < reach(bed)
+        })
+    })
+}
 
 struct Roadbed {
     /// The middle of the street, with the surveyed height at each point, or between the ends of the patch in line with those.

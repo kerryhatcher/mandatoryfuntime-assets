@@ -43,7 +43,7 @@ pub const HOUSE: [f32; 4] = [-796.4, 390.1, -793.0, 392.2];
 const ROOF: f32 = 24.5;
 const SILL: f32 = 22.75;
 /// The bricks before its door, which are sunk a step.
-const APRON: [f32; 4] = [-792.8, 390.45, -791.4, 391.85];
+const APRON: [f32; 4] = [-793.0, 390.45, -791.4, 391.85];
 
 /// The street lamps along the pavement of the avenue: a globe like an acorn on a fluted post.
 const LAMPS: [Vec2; 2] = [vec2(-796.5, 422.3), vec2(-822.8, 426.6)];
@@ -67,7 +67,16 @@ const FENCE: &[Vec2] = &[
 ];
 
 pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
-    vec![(wound(rect(APRON)), SILL)]
+    let [a0, b0, a1, b1] = APRON;
+    vec![(wound(rect([a0 - 0.15, b0, a1, b1])), SILL)]
+}
+
+/// Whether `p` falls inside the pump house or its sunken entry well and surrounding walls.
+pub fn on_house(p: Vec2) -> bool {
+    let [hx0, hz0, hx1, hz1] = HOUSE;
+    let [a0, b0, a1, b1] = APRON;
+    (p.x >= hx0 - 0.08 && p.x <= hx1 && p.y >= hz0 - 0.08 && p.y <= hz1 + 0.08)
+        || (p.x >= a0 && p.x <= a1 + 0.14 && p.y >= b0 - 0.14 && p.y <= b1 + 0.14)
 }
 
 pub fn build(m: &mut Model) {

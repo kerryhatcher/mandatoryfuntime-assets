@@ -139,6 +139,19 @@ fn local_dir(args: &Args) -> Result<(PathBuf, String)> {
 }
 
 fn default_site(game: &Path, dist: &Path, parcel: &str) -> Result<(PathBuf, String)> {
+    if game == Path::new("target/game")
+        && let Some(dir) = watch::street_target(Path::new("."), parcel)
+            .or_else(|| watch::rail_target(Path::new("."), parcel))
+    {
+        if !dir.join("scene.json").is_file() {
+            watch::build_missing(parcel)?;
+        }
+        ensure!(
+            dir.join("scene.json").is_file(),
+            "missing network scene for {parcel}"
+        );
+        return Ok((dir, String::new()));
+    }
     // An independently built site does not require the park at the root.
     for dir in [game, dist] {
         if dir.is_dir()
