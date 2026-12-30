@@ -149,6 +149,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
     assert.equal(await status.textContent(), "1 parcel");
+    assert.equal(await page.locator("path[stroke-dasharray]").count(), 0);
     const popup = page.locator(".parcel-popup a");
     assert.equal(
       await popup.getAttribute("href"),

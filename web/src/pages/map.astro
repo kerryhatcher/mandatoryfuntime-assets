@@ -30,14 +30,13 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     </div>
     <div class="map-key">
       <span class="boundary">County GIS boundary ({boundaries})</span>
-      <span class="extent">Model extent ({parcels.length - boundaries})</span>
       <span role="status"></span>
     </div>
     <div id="map" data-layers={JSON.stringify(parcels)}></div>
     <p>
-      Zoom in to see outlines. Dashed boxes show the area covered by a model and
-      can overlap. County parcel boundaries come from Macon-Bibb County
-      Government IT GIS. Street view uses our mapped geometry. Satellite view shows north-up rendered imagery for parcels with published scenes.
+      County parcel boundaries come from Macon-Bibb County Government IT GIS.
+      Street view uses our mapped geometry. Satellite view shows north-up
+      rendered imagery for available scenes.
     </p>
   </section>
 </Layout>
@@ -196,7 +195,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       label(
         p.id.split("/").pop() +
           " · " +
-          (p.geometry ? "County GIS boundary" : "Model extent"),
+          (p.geometry ? "County GIS boundary" : "Parcel location"),
       ),
       link,
     );
@@ -247,24 +246,18 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     let single;
     for (const p of visible) {
       const [w, s, e, n] = p.bounds;
-      const color = p.geometry ? "#175744" : "#b74413";
+      const extent = L.latLngBounds([s, w], [n, e]);
+      const color = p.geometry ? "#175744" : "#687878";
       const outline = p.geometry
         ? L.geoJSON(p.geometry, {
             style: { color, weight: 1.5, fillOpacity: 0 },
           })
-        : L.rectangle(
-            [
-              [s, w],
-              [n, e],
-            ],
-            { color, weight: 1.5, dashArray: "5 4", fillOpacity: 0.14 },
-          );
-      outline.addTo(group);
-      bounds.extend(outline.getBounds());
-      outline.bindPopup(() => popup(p));
-      outline.bindTooltip(() => label(p.title));
+        : undefined;
+      bounds.extend(outline?.getBounds() ?? extent);
+      outline?.addTo(group).bindPopup(() => popup(p)).bindTooltip(() => label(p.title));
       if (key === "parcel") {
-        L.circleMarker(outline.getBounds().getCenter(), {
+        const center = (outline?.getBounds() ?? extent).getCenter();
+        L.circleMarker(center, {
           radius: p.geometry ? 6 : 3,
           color,
           weight: 1,
@@ -273,7 +266,18 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           .bindTooltip(() => label(p.title))
           .bindPopup(() => popup(p))
           .addTo(dots);
-        if (visible.length === 1) single = outline;
+        // For a search or explicit selection, keep a small location marker
+        // when the parcel has no published boundary.
+        const selected = !outline && (visible.length === 1 || query.value.trim());
+        const marker = selected
+          ? L.circleMarker(center, {
+              radius: 5,
+              color,
+              weight: 1,
+              fillOpacity: 0.85,
+            }).bindTooltip(() => label(p.title)).bindPopup(() => popup(p)).addTo(group)
+          : undefined;
+        if (visible.length === 1) single = outline ?? marker;
       }
     }
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
