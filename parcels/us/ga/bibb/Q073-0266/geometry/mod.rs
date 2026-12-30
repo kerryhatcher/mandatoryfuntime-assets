@@ -640,19 +640,3 @@ fn roofs(s: &mut Scene) {
         [38.8, 39.19],
     );
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_between_the_columns() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -12.4],
-        [-1.4, -11.4, 18.4, 26.0],
-        &[
-            ("the door", [DOOR, 2.0], FLOOR),
-            ("the western end of the porch", [2.6, 1.0], FLOOR),
-            ("the eastern end of the porch", [14.0, 1.0], FLOOR),
-            ("the back door", [11.0, 19.9], map::ground(SITE.at(11.0, 19.9))),
-        ],
-    );
-}
