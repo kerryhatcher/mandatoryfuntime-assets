@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/W070-0061",
+  "name": "Fire Station No. 22, 3947 Jeffersonville Road, the Lonzy Edwards Fire Station of 2017, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    6227.0,
+    -4334.0
+  ],
+  "address": "Fire Station No. 22, 3947 Jeffersonville Road, the Lonzy Edwards Fire Station of 2017",
+  "module": "fire_station_22",
+  "parcel_ids": [
+    "W070-0061"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
