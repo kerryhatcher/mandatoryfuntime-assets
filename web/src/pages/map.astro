@@ -61,7 +61,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     </div>
     <div class="map-key">
       <span class="boundary">
-        County GIS boundaries ({boundaries} modeled parcels)
+        County and site boundaries ({boundaries} modeled parcels)
       </span>
       <span role="status"></span>
     </div>
@@ -73,7 +73,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       data-tiles-local={localTiles ? JSON.stringify(localTiles) : undefined}
     ></div>
     <p>
-      County parcel boundaries come from Macon-Bibb County Government IT GIS.
+      County and site boundaries come from Macon-Bibb County Government IT GIS.
       Street view uses our mapped geometry. Satellite view shows north-up
       rendered map tiles. Model outlines can be enabled for close inspection.
     </p>
@@ -384,7 +384,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
           "Satellite (rendered)": satellite,
         },
         {
-          "County parcel boundaries": boundaryGroup,
+          "County and site boundaries": boundaryGroup,
           "Model outlines": modelOutlines,
         },
         { collapsed: false },
@@ -472,7 +472,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         .filter(
           (p) =>
             p.boundary &&
-            (renderedMode() ? p.imagery : p.hasStreet) &&
+            (p.boundary.match === "site-boundary" || (renderedMode() ? p.imagery : p.hasStreet)) &&
             viewport.intersects(parcelBounds(p.boundary.bounds)),
         )
         .sort(
@@ -495,6 +495,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
               feature.properties?.parcel_no ?? p.id,
             ).replaceAll("-", "");
             if (
+              p.boundary?.match !== "site-boundary" &&
               (p.imagery?.coverage_verified ||
                 p.boundary?.match === "extent-overlap") &&
               !p.imagery?.covered_county_ids?.includes(parcelNo)
@@ -507,7 +508,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
             L.geoJSON(feature, {
               pane: "parcel-boundaries",
               style: {
-                color: "#527863",
+                color: p.boundary?.match === "site-boundary" ? "#754698" : "#527863",
                 weight: 1.4,
                 fillColor: /park/i.test(p.title) ? "#dceacb" : "#eeebe5",
                 fillOpacity: renderedMode() ? 0 : 0.08,
@@ -608,7 +609,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         label(
           p.id.split("/").pop() +
             " · " +
-            (p.boundary?.match === "extent-overlap"
+            (p.boundary?.match === "site-boundary" ? "Authored site boundary" : p.boundary?.match === "extent-overlap"
               ? "County GIS polygons near this site"
               : p.boundary
                 ? "County GIS boundary"

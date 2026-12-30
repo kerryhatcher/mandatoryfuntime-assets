@@ -42,7 +42,7 @@ test("terrain files cover every scene and use the CDN", () => {
     assert.equal(assets["game-height"].format, "tif");
     assert.equal(assets.terrain.format, "glb");
     assert.equal(assets.contours.format, "geojson");
-    assert.ok(assets.parcel || assets["model-extent"]);
+    assert.ok(assets.parcel || assets["site-boundary"] || assets["model-extent"]);
     if (module)
       assert.ok(assets.scene.dependencies.some((d) => d.asset === "terrain"));
   }

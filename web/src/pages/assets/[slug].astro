@@ -94,7 +94,7 @@ const layers = (a.interiors ?? []).map((link) => {
       ) : a.format === "geojson" ? (
         <iframe
           title="Parcel map"
-          src={"/map/?layer=" + (a.id === "model-extent" ? "parcel" : a.id) + "&parcel=" + a.site.id + "&embed=1"}
+          src={"/map/?layer=" + (["site-boundary", "model-extent"].includes(a.id) ? "parcel" : a.id) + "&parcel=" + a.site.id + "&embed=1"}
         ></iframe>
       ) : (
         <div class="viewer">
@@ -132,14 +132,15 @@ const layers = (a.interiors ?? []).map((link) => {
         <div class="parts">
           <h2>Game terrain</h2>
           <p>
-            {a.site.terrain_coverage === "model-extent" ? "Model extent only" : "County parcel coverage"}.
+            {a.site.assets["site-boundary"] ? "Authored site boundary" : a.site.terrain_coverage === "model-extent" ? "Model extent only" : "County parcel coverage"}.
             Heights are metres from the game origin.
           </p>
           <a href={a.site.assets["game-height"].url}>Elevation GeoTIFF ↓</a>
           <a href={a.site.assets.contours.url}>1 m contours (GeoJSON) ↓</a>
-          <a href={(a.site.assets.parcel ?? a.site.assets["model-extent"]).url}>
+          {a.site.assets["site-boundary"] && <a href={a.site.assets["site-boundary"].url}>Authored site boundary (GeoJSON) ↓</a>}
+          {(a.site.assets.parcel || a.site.assets["model-extent"]) && <a href={(a.site.assets.parcel ?? a.site.assets["model-extent"]).url}>
             {a.site.assets.parcel ? "Parcel boundary" : "Model extent"} (GeoJSON) ↓
-          </a>
+          </a>}
         </div>
       )}
       {wiki && a.site.module && (

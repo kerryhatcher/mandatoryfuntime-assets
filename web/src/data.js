@@ -37,6 +37,7 @@ const names = {
   grass: "Grass texture",
   surfaces: "Surface kit",
   parcel: "Parcel boundary",
+  "site-boundary": "Authored site boundary",
 };
 export const items = sites
   .flatMap((site) =>

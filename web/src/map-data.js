@@ -89,6 +89,7 @@ export function mapParcels({ local = false, localUrls = local } = {}) {
       hasStreet,
       buildings,
       boundary:
+        boundaries[id]?.match === "site-boundary" ||
         (hasStreet || satellite) &&
         ((!satellite?.coverage_verified &&
           boundaries[id]?.match !== "extent-overlap") ||
