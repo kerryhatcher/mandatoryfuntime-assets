@@ -155,6 +155,7 @@ recipes! {
     village_green_park => "../../../../../parcels/us/ga/bibb/site-village-green-park/geometry/mod.rs",
     west_macon_park => "../../../../../parcels/us/ga/bibb/site-west-macon-park/geometry/mod.rs",
     willingham_court_park => "../../../../../parcels/us/ga/bibb/site-willingham-court-park/geometry/mod.rs",
+    bibb_mill_site => "../../../../../parcels/us/ga/bibb/site-bibb-mill-site/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
