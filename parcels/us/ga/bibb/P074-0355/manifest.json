@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P074-0355",
+  "name": "1071 Adams St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1284.0,
+    1211.0
+  ],
+  "address": "1071 Adams St",
+  "module": "adams_st_1071",
+  "parcel_ids": [
+    "P074-0355"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
