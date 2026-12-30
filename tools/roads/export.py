@@ -15,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from exteriors import export as meshes
+import network
 
 SCOPE = "us/ga/bibb"
 ROUTE = ROOT / "roads" / SCOPE / "poplar.json"
@@ -78,11 +79,7 @@ def build(dest, raw, selected, route, sources):
     for key in selected:
         path, meta = sources[key]
         name = meta["module"]
-        info, groups = meshes.read(raw / name)
-        if info["module"] != name or set(groups) != {name}:
-            raise ValueError(f"Missing geometry for {key}")
-        index, models = meshes.assemble(meta, groups, {})
-        meshes.write_pack(path, dest / str(key), index, models, "street-index.json")
+        network.write_section(path, dest / str(key), meta, raw)
         px, pz = meta["origin_game_xz"]
         matrix = np.eye(4)
         matrix[:3, 3] = [px - x, 0, pz - z]
@@ -139,17 +136,7 @@ def bundle(dest, dist, sources):
     ]
     downloads = []
     for key, (_, meta) in sources.items():
-        members = [
-            dest / str(key) / name
-            for name in (
-                "manifest.json",
-                "wiki.md",
-                "scene.json",
-                "placement.json",
-                "street-index.json",
-                meta["module"] + ".glb",
-            )
-        ]
+        members = network.section_files(dest / str(key))
         files.extend(members)
         archive = dist / (meta["module"] + ".zip")
         archive_pack(archive, dest, members)
@@ -204,7 +191,6 @@ def export_poplar(route, sources, selected):
 
 
 def main():
-    import network
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*", help="poplar, tile, TIGER ID or module name")

@@ -17,11 +17,23 @@ pub fn extract() {
             ..Scene::default()
         };
         build(&mut scene);
-        let mut file = std::io::BufWriter::new(std::fs::File::create(output.join(key)).unwrap());
-        writeln!(file, "{}", serde_json::json!({"module":key,"shared_models":{}})).unwrap();
-        layers::write_groups(&mut file, [(key.to_owned(), scene.batches)]);
-        file.flush().unwrap();
+        write(&output, key, scene);
     }
+}
+
+/// Prefix placement IDs with their section so they remain unique in a tile.
+pub(super) fn write(output: &std::path::Path, key: &str, scene: Scene) {
+    let mut file = std::io::BufWriter::new(std::fs::File::create(output.join(key)).unwrap());
+    let models: std::collections::BTreeMap<_, _> = scene
+        .instances
+        .iter()
+        .map(|(id, model, _)| (format!("{key}-{id}"), model))
+        .collect();
+    writeln!(file, "{}", serde_json::json!({"module":key,"shared_models":models})).unwrap();
+    let groups = std::iter::once((key.to_owned(), scene.batches))
+        .chain(scene.instances.into_iter().map(|(id, _, b)| (format!("{key}-{id}"), b)));
+    layers::write_groups(&mut file, groups);
+    file.flush().unwrap();
 }
 
 #[cfg(test)]

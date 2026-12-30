@@ -1,11 +1,11 @@
 //! Building, paving, vegetation and sign primitives in parcel coordinates.
 use crate::types::*;
 use std::collections::HashMap;
-pub mod layers;
 pub(crate) mod devices;
-pub(crate) mod street_lights;
+pub mod layers;
 pub mod network;
 pub mod roads;
+pub(crate) mod street_lights;
 use std::{
     f32::consts::PI,
     sync::{LazyLock, OnceLock},
@@ -530,6 +530,7 @@ type Batches = HashMap<(IVec2, Mat), Batch>;
 pub struct Scene {
     batches: Batches,
     model: Option<&'static str>,
+    counters: HashMap<&'static str, usize>,
     instances: Vec<(String, &'static str, Batches)>,
     chunk: IVec2,
     seed: u32,
@@ -555,11 +556,18 @@ impl Scene {
     }
 
     /// Give each placement its own local pivot, model ID and selectable node.
-    fn instance(&mut self, family: &str, draw: impl FnOnce(&mut Scene)) {
-        let mut object = Scene::default();
+    pub(crate) fn instance(&mut self, family: &'static str, draw: impl FnOnce(&mut Scene)) {
+        let mut object = Scene {
+            fine: self.fine,
+            one_tile: self.one_tile,
+            ..Scene::default()
+        };
         draw(&mut object);
         let model = object.model.expect("shared model ID");
-        let id = format!("{family}-{:02}", self.instances.len() + 1);
+        assert!(object.instances.is_empty(), "nested placement in {family}");
+        let count = self.counters.entry(family).or_default();
+        *count += 1;
+        let id = format!("{family}-{count:02}");
         self.instances.push((id, model, object.batches));
     }
 
@@ -1431,45 +1439,8 @@ impl Scene {
 
     /// A car on any floor. `up` is square to it.
     fn car_on(&mut self, base: Vec3, up: Vec3, heading: f32) {
-        let paint = [
-            Mat::WhiteCar,
-            Mat::SilverCar,
-            Mat::BlackCar,
-            Mat::BlueCar,
-            Mat::WhiteCar,
-        ][(self.random() * 5.0) as usize % 5];
-        let ahead = (Quat::from_rotation_y(heading.to_radians()) * Vec3::Z)
-            .reject_from_normalized(up)
-            .normalize();
-        let side = ahead.cross(up);
-        self.mat(paint)
-            .tilted_block(base + up * 0.58, ahead, up, Vec3::new(4.4, 0.55, 1.8));
-        self.mat(Mat::Glass)
-            .tilted_block(base - ahead * 0.25 + up * 1.08, ahead, up, Vec3::new(2.3, 0.48, 1.55));
-        self.mat(paint)
-            .tilted_block(base - ahead * 0.25 + up * 1.35, ahead, up, Vec3::new(1.9, 0.07, 1.5));
-        for (x, z) in [(1.35, 0.8), (1.35, -0.8), (-1.35, 0.8), (-1.35, -0.8)] {
-            self.mat(Mat::Rubber).tilted_block(
-                base + ahead * x + side * z + up * 0.32,
-                ahead,
-                up,
-                Vec3::new(0.62, 0.62, 0.24),
-            );
-        }
-        for z in [-0.65, 0.65] {
-            self.mat(Mat::Trim).tilted_block(
-                base + ahead * 2.2 + side * z + up * 0.65,
-                ahead,
-                up,
-                Vec3::new(0.04, 0.16, 0.35),
-            );
-            self.mat(Mat::TailLight).tilted_block(
-                base - ahead * 2.2 + side * z + up * 0.65,
-                ahead,
-                up,
-                Vec3::new(0.04, 0.16, 0.35),
-            );
-        }
+        let paint = self.random();
+        self.instance("car", |s| crate::cars::passenger(s, base, up, heading, paint));
     }
 
     /// A box that fills a rectangle on the plan, given by its lowest and highest x and z, between two heights.

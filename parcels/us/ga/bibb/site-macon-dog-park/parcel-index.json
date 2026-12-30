@@ -35,7 +35,7 @@
       "xyz_m": [
         -0.1292724609375,
         15.006006240844727,
-        -0.96429443359375
+        -4.088134765625
       ]
     },
     {
@@ -122,6 +122,66 @@
       "model": "furniture/benches/slatted"
     },
     {
+      "id": "car-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-01.glb",
+      "xyz_m": [
+        -49.003173828125,
+        19.036243438720703,
+        73.56689453125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-02.glb",
+      "xyz_m": [
+        -39.998779296875,
+        19.048534393310547,
+        73.76171875
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-03.glb",
+      "xyz_m": [
+        -37.00537109375,
+        19.049755096435547,
+        73.35595703125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-04.glb",
+      "xyz_m": [
+        -22.0,
+        19.329166412353516,
+        73.5635986328125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-05.glb",
+      "xyz_m": [
+        -16.0025634765625,
+        19.35906410217285,
+        73.7540283203125
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -134,7 +194,8 @@
     }
   ],
   "shared_models": {
-    "furniture/benches/slatted": "Slatted bench with iron legs"
+    "furniture/benches/slatted": "Slatted bench with iron legs",
+    "transport/cars/passenger": "Parked passenger car"
   },
   "terrain_coverage": "model-extent"
 }

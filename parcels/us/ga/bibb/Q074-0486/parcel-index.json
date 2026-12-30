@@ -52,6 +52,30 @@
       ]
     },
     {
+      "id": "car-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-01.glb",
+      "xyz_m": [
+        8.409271240234375,
+        16.462066650390625,
+        -9.499114990234375
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
+      "id": "car-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "car-02.glb",
+      "xyz_m": [
+        16.822021484375,
+        16.21913719177246,
+        -9.598846435546875
+      ],
+      "model": "transport/cars/passenger"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +87,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "transport/cars/passenger": "Parked passenger car"
+  },
   "terrain_coverage": "parcel"
 }

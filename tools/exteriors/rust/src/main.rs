@@ -15,7 +15,11 @@ mod batch;
 #[rustfmt::skip]
 #[path = "../../../../shared/furniture/benches.rs"]
 mod benches;
+#[path = "../../../../shared/transport/cars.rs"]
+mod cars;
 mod city;
+#[path = "../../../../shared/transport/fleet.rs"]
+mod fleet;
 mod fronts;
 mod junctions;
 mod map;

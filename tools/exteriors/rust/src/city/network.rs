@@ -393,9 +393,6 @@ pub fn extract() {
         for cmd in &recipe[1..] {
             draw(&mut scene, cmd);
         }
-        let mut file = std::io::BufWriter::new(std::fs::File::create(output.join(key)).unwrap());
-        writeln!(file, "{}", serde_json::json!({"module":key,"shared_models":{}})).unwrap();
-        layers::write_groups(&mut file, [(key.to_string(), scene.batches)]);
-        file.flush().unwrap();
+        roads::write(&output, key, scene);
     }
 }

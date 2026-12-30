@@ -147,3 +147,32 @@ class StreetTests(unittest.TestCase):
         self.assertEqual(len(posts), 1569)
         for kind, n in dict(bridge=148, pier=380, hydrant=4201).items():
             self.assertEqual(counts[kind], n)
+
+
+class SharedAssetTests(unittest.TestCase):
+    def test_archives_include_each_current_dependency_once(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import network
+
+        with TemporaryDirectory() as tmp:
+            pack = Path(tmp)
+            scene = pack / "scene.json"
+            scene.write_text(
+                json.dumps(
+                    {
+                        "members": [
+                            {"asset": name}
+                            for name in ("road-1", "road-1-car-01", "post", "post")
+                        ]
+                    }
+                )
+            )
+            (pack / "stale.glb").touch()
+            self.assertCountEqual(
+                [p.name for p in network.section_files(pack) if p.suffix == ".glb"],
+                ["road-1.glb", "road-1-car-01.glb", "post.glb"],
+            )
+            scene.write_text('{"members":[{"asset":"../other"}]}')
+            with self.assertRaisesRegex(ValueError, "Invalid street assets"):
+                network.section_files(pack)

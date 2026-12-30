@@ -2,6 +2,8 @@
   "furniture/benches/slatted": "Slatted bench with iron legs",
   "lighting/posts/acorn": "Acorn globe street lamp post",
   "transport/cars/passenger": "Parked passenger car",
+  "transport/fleet/box-truck": "Short box truck",
+  "transport/fleet/bus": "City bus",
   "transport/postal/dock": "Two-axle postal box truck",
   "transport/postal/garage": "Three-axle postal box truck",
   "transport/postal/van": "Striped postal delivery van",
