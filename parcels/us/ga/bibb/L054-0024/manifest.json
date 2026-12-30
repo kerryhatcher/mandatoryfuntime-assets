@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/L054-0024",
+  "name": "Villa Albicini \u2014 150 Tucker Road, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -8629.0,
+    1253.0
+  ],
+  "address": "150 Tucker Road",
+  "module": "villa_albicini",
+  "parcel_ids": [
+    "L054-0024"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
