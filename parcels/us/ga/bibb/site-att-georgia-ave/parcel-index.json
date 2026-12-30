@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-att-georgia-ave",
+    "name": "AT&T Building, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -696,
+      136
+    ],
+    "address": "1030 Georgia Avenue",
+    "module": "att_georgia_ave",
+    "parcel_ids": [
+      "UTIL102A"
+    ],
+    "boundary": "Authored game site boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)",
+    "site_boundary": "site-boundary.geojson"
+  },
+  "bounds": [
+    -83.63546067600001,
+    32.84012524540001,
+    -83.6349264984,
+    32.8407633958
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.6600341796875,
+        19.690101623535156,
+        1.2649993896484375
+      ]
+    },
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "parent": "scene",
+      "asset": "terrain.glb",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "terrain_coverage": "site-boundary"
+}

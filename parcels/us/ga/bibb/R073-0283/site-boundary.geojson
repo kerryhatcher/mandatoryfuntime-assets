@@ -1,0 +1,38 @@
+{
+  "type": "Feature",
+  "id": "us/ga/bibb/R073-0283",
+  "properties": {
+    "source": "OpenStreetMap way 170561805 (\u00a9 OpenStreetMap contributors, ODbL), matching the game garage frontage on Mulberry Street.",
+    "trace_date": "2026-12-30",
+    "coverage": "Authored game site boundary"
+  },
+  "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -83.6254123,
+            32.8354379
+          ],
+          [
+            -83.6250238,
+            32.835868
+          ],
+          [
+            -83.6256497,
+            32.8362674
+          ],
+          [
+            -83.6260156,
+            32.8358329
+          ],
+          [
+            -83.6254123,
+            32.8354379
+          ]
+        ]
+      ]
+    ]
+  }
+}

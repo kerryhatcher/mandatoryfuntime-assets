@@ -1,0 +1,48 @@
+{
+  "type": "Feature",
+  "id": "us/ga/bibb/site-triangle-plaza",
+  "properties": {
+    "source": "Game 4efa165 Mulberry Plaza grounds and planting outlines, adapted from Kerry Hatcher (MIT) and OpenStreetMap contributors (ODbL). Provisional edges along the shopfronts and Second Street.",
+    "trace_date": "2026-12-30",
+    "coverage": "Authored game site boundary"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -83.62824615547395,
+          32.837698998056254
+        ],
+        [
+          -83.62885285512121,
+          32.837515643529166
+        ],
+        [
+          -83.62876248812024,
+          32.83750449310534
+        ],
+        [
+          -83.62853005582576,
+          32.83736472420536
+        ],
+        [
+          -83.62845906667685,
+          32.83734307752032
+        ],
+        [
+          -83.62818658840824,
+          32.83766539337084
+        ],
+        [
+          -83.62816403363884,
+          32.837729351194426
+        ],
+        [
+          -83.62824615547395,
+          32.837698998056254
+        ]
+      ]
+    ]
+  }
+}

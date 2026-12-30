@@ -10,7 +10,7 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
   const parcels = mapParcels();
   const boundaries = parcels.filter((p) => p.boundary);
   assert.ok(boundaries.length > 0);
-  assert.ok(boundaries.every((p) => p.hasStreet || p.imagery));
+  assert.ok(boundaries.every((p) => p.hasStreet || p.imagery || p.boundary.match === "site-boundary"));
   for (const parcel of boundaries) {
     assert.ok(parcel.boundary.url.startsWith(catalog.base));
     const file = JSON.parse(
@@ -139,9 +139,9 @@ test("county boundaries load at the 100 m scale and leave the map when zoomed ou
     await page.locator(".leaflet-cartography-pane path").first().waitFor();
     await paths.first().waitFor();
     assert.ok(requests.length > 0 && requests.length <= boundaries.length);
-    await page.getByLabel("County parcel boundaries").uncheck();
+    await page.getByLabel("County and site boundaries").uncheck();
     assert.equal(await paths.count(), 0);
-    await page.getByLabel("County parcel boundaries").check();
+    await page.getByLabel("County and site boundaries").check();
     await paths.first().waitFor();
     await page.getByLabel("Satellite (rendered)").check();
     const tiles = page.locator(
