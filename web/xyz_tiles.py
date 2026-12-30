@@ -15,7 +15,7 @@ from pyproj import Transformer
 
 import thumbs
 from render_coverage import occupied
-from vulkan_renderer import frame_image, native, renderer
+from vulkan_renderer import frame_image, native, Renderer as VulkanRenderer
 from tiles import pixel, TILE_SIZE, digest, MIN_ZOOM
 
 NATIVE_ZOOM = 23
@@ -98,7 +98,7 @@ def block_meshes(source):
 class Renderer:
     def __init__(self, sources):
         self.sources = sources
-        self.device = renderer()
+        self.device = VulkanRenderer()
         self.keys = {ident: i for i, ident in enumerate(sources, start=1)}
         self.cache = OrderedDict()
         self.cache_bytes = 0
@@ -117,13 +117,13 @@ class Renderer:
         self.cache_bytes += vertices.nbytes
         return self.keys[ident]
 
-    def render(self, x, y, entries):
+    def submit(self, x, y, entries):
         width = WORLD / 2**BLOCK_ZOOM
         center = ((x + .5) * width - WORLD / 2 - ANCHOR[0],
                   WORLD / 2 - (y + .5) * width - ANCHOR[1])
-        # Do not evict any of this block's meshes until the draw completes.
+        # Do not evict any of this block's meshes until the draw is submitted.
         ids = [self.geometry(ident) for ident in entries]
-        pixels = self.device.draw(
+        self.device.submit(
             (BLOCK_SIZE, BLOCK_SIZE), ids,
             tile_view=[*center, 2 / width, -0.001],
         )
@@ -131,7 +131,9 @@ class Renderer:
             ident, size = self.cache.popitem(last=False)
             self.device.drop(self.keys[ident])
             self.cache_bytes -= size
-        return pixels
+
+    def receive(self):
+        return self.device.receive()
 
 
 def ranges(keys):
@@ -213,7 +215,19 @@ def build(root=ROOT):
             atomic_json(cache_path, {**old, **blocks})
             print(f"Blocks {len(blocks)}/{len(block_sites)}", flush=True)
 
-    with ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 1)) as pool:
+    in_flight = deque()
+    # Bound raw RGBA data awaiting encoding to 192 MiB, plus two GPU readbacks.
+    capacity = max(1, (192 * 1024**2) // (BLOCK_SIZE**2 * 4))
+    workers = min(capacity, os.cpu_count() or 1)
+
+    def enqueue_oldest():
+        key, signature, x, y = in_flight.popleft()
+        if len(pending) >= capacity:
+            harvest()
+        rgba = renderer.receive()
+        pending.append((key, signature, pool.submit(encode_block, root, x, y, rgba)))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for (x, y), entries in sorted(block_sites.items()):
             key = f"{x}/{y}"
             signature = digest([VERSION, key, [(ident, sources[ident][3], imagery[ident]["fingerprint"]) for ident in entries]])
@@ -226,10 +240,12 @@ def build(root=ROOT):
                 continue
             if renderer is None:
                 renderer = Renderer(sources)
-            rgba = renderer.render(x, y, entries)
-            pending.append((key, signature, pool.submit(encode_block, root, x, y, rgba)))
-            if len(pending) >= 12:
-                harvest()
+            renderer.submit(x, y, entries)
+            in_flight.append((key, signature, x, y))
+            if len(in_flight) == 2:
+                enqueue_oldest()
+        while in_flight:
+            enqueue_oldest()
         while pending:
             harvest()
         atomic_json(cache_path, blocks)

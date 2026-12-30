@@ -2,7 +2,8 @@
 #![forbid(unsafe_code)]
 use anyhow::{Context, Result, bail, ensure};
 use pyo3::{prelude::*, types::PyBytes};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, OnceLock};
 use wgpu::{self as gpu, util::DeviceExt};
 
 mod images;
@@ -13,6 +14,7 @@ const STRIDE: usize = 24;
 #[pyclass]
 struct Renderer {
     frame: Option<Frame>,
+    pending: VecDeque<Pending>,
     device: gpu::Device,
     queue: gpu::Queue,
     thumbnail: gpu::RenderPipeline,
@@ -103,6 +105,7 @@ impl Renderer {
                 queue,
                 meshes: HashMap::new(),
                 frame: None,
+                pending: VecDeque::new(),
             });
         }
         bail!("No usable {mode} Vulkan device. Install a Vulkan driver or Mesa lavapipe.")
@@ -134,7 +137,18 @@ impl Renderer {
         ids: Vec<u64>,
         tile_view: Option<[f32; 4]>,
     ) -> Result<Bound<'py, PyBytes>> {
+        ensure!(
+            self.pending.is_empty(),
+            "receive pending frames before draw"
+        );
+        self.submit(size, ids, tile_view)?;
+        self.receive(py)
+    }
+
+    fn submit(&mut self, size: [u32; 2], ids: Vec<u64>, tile_view: Option<[f32; 4]>) -> Result<()> {
+        ensure!(self.pending.len() < 2, "readback queue full");
         let tile = tile_view.is_some();
+        let pipeline = if tile { &self.tile } else { &self.thumbnail };
         let view = tile_view.unwrap_or([0., 0., 1., 1.]);
         let [width, height] = size;
         ensure!(
@@ -148,34 +162,23 @@ impl Renderer {
         };
         let frame = self
             .frame
-            .get_or_insert_with(|| Frame::new(&self.device, extent, tile));
+            .get_or_insert_with(|| Frame::new(&self.device, extent, tile, pipeline));
         if frame.extent != extent || frame.tile != tile {
-            *frame = Frame::new(&self.device, extent, tile);
+            *frame = Frame::new(&self.device, extent, tile, pipeline);
         }
+        // Queue writes, draws and copies execute in order. Only the mapped
+        // staging buffers need separate storage across in-flight submissions.
         let Frame {
-            color,
             resolved,
             msaa,
             depth,
-            read,
-            stride,
+            params,
+            group,
             ..
         } = &*frame;
-        let stride = *stride;
-        let pipeline = if tile { &self.tile } else { &self.thumbnail };
-        let params = Self::buffer(
-            &self.device,
-            &view.map(f32::to_le_bytes).concat(),
-            gpu::BufferUsages::UNIFORM,
-        );
-        let group = self.device.create_bind_group(&gpu::BindGroupDescriptor {
-            label: None,
-            layout: &pipeline.get_bind_group_layout(0),
-            entries: &[gpu::BindGroupEntry {
-                binding: 0,
-                resource: params.as_entire_binding(),
-            }],
-        });
+        let stride = frame.stride;
+        self.queue
+            .write_buffer(params, 0, &view.map(f32::to_le_bytes).concat());
         let mut encoder = self.device.create_command_encoder(&Default::default());
         {
             let mut pass = encoder.begin_render_pass(&gpu::RenderPassDescriptor {
@@ -185,7 +188,11 @@ impl Renderer {
                     depth_slice: None,
                     ops: gpu::Operations {
                         load: gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
-                        store: gpu::StoreOp::Store,
+                        store: if tile {
+                            gpu::StoreOp::Discard
+                        } else {
+                            gpu::StoreOp::Store
+                        },
                     },
                 })],
                 depth_stencil_attachment: Some(gpu::RenderPassDepthStencilAttachment {
@@ -199,7 +206,7 @@ impl Renderer {
                 ..Default::default()
             });
             pass.set_pipeline(pipeline);
-            pass.set_bind_group(0, &group, &[]);
+            pass.set_bind_group(0, group, &[]);
             for id in &ids {
                 for mesh in self.meshes.get(id).context("missing scene buffer")? {
                     pass.set_vertex_buffer(0, mesh.slice(..));
@@ -207,10 +214,19 @@ impl Renderer {
                 }
             }
         }
+        let read = frame.available.pop().unwrap_or_else(|| {
+            self.device.create_buffer(&gpu::BufferDescriptor {
+                label: None,
+                size: u64::from(stride) * u64::from(height),
+                usage: gpu::BufferUsages::MAP_READ | gpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        });
+
         encoder.copy_texture_to_buffer(
-            color.as_image_copy(),
+            frame.color.as_image_copy(),
             gpu::TexelCopyBufferInfo {
-                buffer: read,
+                buffer: &read,
                 layout: gpu::TexelCopyBufferLayout {
                     offset: 0,
                     bytes_per_row: Some(stride),
@@ -219,13 +235,41 @@ impl Renderer {
             },
             extent,
         );
-        self.queue.submit([encoder.finish()]);
-        let (send, recv) = std::sync::mpsc::channel();
+        let submission = self
+            .queue
+            .submit([encoder.finish()])
+            .context("submission failed")?;
+        let status = Arc::new(OnceLock::new());
+        let callback = status.clone();
         read.slice(..).map_async(gpu::MapMode::Read, move |result| {
-            let _ = send.send(result);
+            let _ = callback.set(result);
         });
-        self.device.poll(gpu::PollType::wait_indefinitely())?;
-        recv.recv()??;
+        self.pending.push_back(Pending {
+            read,
+            status,
+            submission,
+            stride,
+            extent,
+        });
+        Ok(())
+    }
+
+    fn receive<'py>(&mut self, py: Python<'py>) -> Result<Bound<'py, PyBytes>> {
+        let Pending {
+            read,
+            status,
+            submission,
+            stride,
+            extent,
+        } = self.pending.pop_front().context("no pending frame")?;
+        let gpu::Extent3d { width, height, .. } = extent;
+        py.detach(|| {
+            self.device.poll(gpu::PollType::Wait {
+                submission_index: Some(submission),
+                timeout: None,
+            })
+        })?;
+        status.get().context("incomplete readback")?.clone()?;
         let mapped = read.slice(..).get_mapped_range()?;
         let row_len = width as usize * 4;
         let result = if row_len == stride as usize {
@@ -243,8 +287,21 @@ impl Renderer {
         };
         drop(mapped);
         read.unmap();
+        if let Some(frame) = &mut self.frame
+            && frame.extent == extent
+        {
+            frame.available.push(read);
+        }
         Ok(result)
     }
+}
+
+struct Pending {
+    read: gpu::Buffer,
+    status: Arc<OnceLock<Result<(), gpu::BufferAsyncError>>>,
+    submission: gpu::SubmissionIndex,
+    stride: u32,
+    extent: gpu::Extent3d,
 }
 
 struct Frame {
@@ -254,12 +311,19 @@ struct Frame {
     resolved: gpu::TextureView,
     msaa: Option<gpu::TextureView>,
     depth: gpu::TextureView,
-    read: gpu::Buffer,
+    available: Vec<gpu::Buffer>,
+    params: gpu::Buffer,
+    group: gpu::BindGroup,
     stride: u32,
 }
 impl Frame {
-    fn new(device: &gpu::Device, extent: gpu::Extent3d, tile: bool) -> Self {
-        let gpu::Extent3d { width, height, .. } = extent;
+    fn new(
+        device: &gpu::Device,
+        extent: gpu::Extent3d,
+        tile: bool,
+        pipeline: &gpu::RenderPipeline,
+    ) -> Self {
+        let gpu::Extent3d { width, .. } = extent;
         let texture = |format, sample_count, usage| {
             device.create_texture(&gpu::TextureDescriptor {
                 label: None,
@@ -280,13 +344,19 @@ impl Frame {
         let depth =
             texture(DEPTH, if tile { 4 } else { 1 }, attachment).create_view(&Default::default());
         let stride = (width * 4).next_multiple_of(gpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let read = device.create_buffer(&gpu::BufferDescriptor {
+        let params = Renderer::buffer(
+            device,
+            &[0; 16],
+            gpu::BufferUsages::UNIFORM | gpu::BufferUsages::COPY_DST,
+        );
+        let group = device.create_bind_group(&gpu::BindGroupDescriptor {
             label: None,
-            size: u64::from(stride) * u64::from(height),
-            usage: gpu::BufferUsages::MAP_READ | gpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[gpu::BindGroupEntry {
+                binding: 0,
+                resource: params.as_entire_binding(),
+            }],
         });
-
         Self {
             extent,
             tile,
@@ -294,7 +364,9 @@ impl Frame {
             resolved,
             msaa,
             depth,
-            read,
+            available: Vec::new(),
+            params,
+            group,
             stride,
         }
     }

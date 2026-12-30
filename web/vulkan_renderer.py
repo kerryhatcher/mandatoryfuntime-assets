@@ -59,6 +59,12 @@ class Renderer:
     def draw(self, dimensions, keys, *, tile_view=None):
         return self.device.draw(tuple(map(int, dimensions)), keys, tile_view)
 
+    def submit(self, dimensions, keys, *, tile_view):
+        self.device.submit(dimensions, keys, tile_view)
+
+    def receive(self):
+        return self.device.receive()
+
     def drop(self, key):
         self.device.release(key)
 
