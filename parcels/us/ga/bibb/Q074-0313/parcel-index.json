@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0313",
+    "name": "1027 Washington Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -697.0,
+      401.0
+    ],
+    "address": "1027 Washington Ave",
+    "module": "washington_ave_1027",
+    "parcel_ids": [
+      "Q074-0313"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63702245679484,
+    32.838336714643006,
+    -83.63664498628474,
+    32.83864778938824
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.22216796875,
+        24.600000381469727,
+        -0.13067626953125
+      ]
+    }
+  ]
+}
