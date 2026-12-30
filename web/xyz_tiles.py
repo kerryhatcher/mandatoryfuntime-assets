@@ -14,14 +14,17 @@ from PIL import Image
 from pyproj import Transformer
 
 import thumbs
-from vulkan_renderer import renderer
+from vulkan_renderer import frame_image, native, renderer
 from tiles import pixel, TILE_SIZE, digest, MIN_ZOOM
 
 NATIVE_ZOOM = 23
 BLOCK_ZOOM = 20
 BLOCK_SIZE = TILE_SIZE * 2 ** (NATIVE_ZOOM - BLOCK_ZOOM)
 WORLD = 2 * math.pi * 6378137
-VERSION = "native-xyz-png-v1"
+PNG_MODE = os.environ.get("MFT_PNG_MODE", "publish")
+if PNG_MODE not in ("publish", "fast"):
+    raise ValueError("MFT_PNG_MODE must be publish or fast")
+VERSION = "native-xyz-fir-v2-" + PNG_MODE
 ROOT = thumbs.root.parent / "target/map-tiles"
 
 
@@ -35,21 +38,19 @@ def put_tile(root, z, x, y, tile):
     path = tile_path(root, z, x, y)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    tile.save(temporary, format="PNG", compress_level=1)
+    if PNG_MODE == "fast":
+        temporary.write_bytes(native().fast_png(tile.tobytes(), tile.size))
+    else:
+        tile.save(temporary, format="PNG", compress_level=1)
     temporary.replace(path)
     return f"{x}/{y}"
 
 
 def encode_block(root, x, y, rgba):
-    image = Image.frombytes("RGBA", (BLOCK_SIZE, BLOCK_SIZE), rgba).transpose(
-        Image.Transpose.FLIP_TOP_BOTTOM
-    )
     levels = {}
     for z in range(NATIVE_ZOOM, BLOCK_ZOOM - 1, -1):
         count = 2 ** (z - BLOCK_ZOOM)
-        scaled = image if z == NATIVE_ZOOM else image.resize(
-            (TILE_SIZE * count, TILE_SIZE * count), Image.Resampling.LANCZOS
-        )
+        scaled = frame_image(rgba, (BLOCK_SIZE, BLOCK_SIZE), (TILE_SIZE * count,) * 2)
         keys = []
         for dx in range(count):
             for dy in range(count):
@@ -67,9 +68,9 @@ def encode_parent(root, z, x, y, children):
     for dx, dy in children:
         with Image.open(tile_path(root, z + 1, x * 2 + dx, y * 2 + dy)) as im:
             mosaic.paste(im, (dx * TILE_SIZE, dy * TILE_SIZE))
-    return put_tile(root, z, x, y, mosaic.resize(
-        (TILE_SIZE, TILE_SIZE), Image.Resampling.LANCZOS
-    ))
+    size = (TILE_SIZE, TILE_SIZE)
+    data = native().resize(mosaic.tobytes(), mosaic.size, size)
+    return put_tile(root, z, x, y, Image.frombytes("RGBA", size, data))
 
 
 class Renderer:

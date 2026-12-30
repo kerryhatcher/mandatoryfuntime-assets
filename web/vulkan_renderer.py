@@ -66,3 +66,12 @@ class Renderer:
 @cache
 def renderer():
     return Renderer()
+
+
+def frame_image(data, source, size):
+    """Resize directly from the native frame and decode its bottom-up rows."""
+    from PIL import Image
+
+    if size != source:
+        data = native().resize(data, source, size)
+    return Image.frombytes("RGBA", size, data, "raw", "RGBA", 0, -1)

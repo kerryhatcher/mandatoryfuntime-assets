@@ -12,10 +12,9 @@ from zipfile import ZipFile
 import numpy as np
 import trimesh
 import shapely as sh
-from PIL import Image
 from pyproj import Transformer
 from tiles import build_tiles
-from vulkan_renderer import renderer
+from vulkan_renderer import frame_image, renderer
 
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
@@ -65,7 +64,7 @@ def map_sources():
         if site["id"] != ident or site["kind"] not in ("road", "intersection"):
             raise ValueError(f"Invalid street manifest: {ident}")
         site.update(file_prefix=archive.stem + "-", download=entry["file"])
-        sources[ident] = (site, scene, True, entry["sha256"])
+        sources[ident] = (site, scene, True, "map-fir-v3-" + entry["sha256"])
     return sources
 
 
@@ -132,10 +131,7 @@ def render(xyz, colors, width, height):
         pixels = device.draw(dimensions, [0])
     finally:
         device.drop(0)
-    img = Image.frombytes("RGBA", dimensions, pixels).transpose(
-        Image.Transpose.FLIP_TOP_BOTTOM
-    )
-    return img.resize((width, height), Image.Resampling.LANCZOS)
+    return frame_image(pixels, dimensions, (width, height))
 
 
 def projection(site, local=False):
@@ -349,7 +345,7 @@ def scene_fingerprint(site):
     source = root.parent / "parcels" / site["id"] / "parcel.geojson"
     boundary_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else ""
     return hashlib.sha256(json.dumps(
-        ["map-v2", asset["sha256"], dependencies, boundary_hash]
+        ["map-fir-v3", asset["sha256"], dependencies, boundary_hash]
     ).encode()).hexdigest()
 
 

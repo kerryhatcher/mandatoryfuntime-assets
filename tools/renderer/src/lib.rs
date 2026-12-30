@@ -5,6 +5,7 @@ use pyo3::{prelude::*, types::PyBytes};
 use std::collections::HashMap;
 use wgpu::{self as gpu, util::DeviceExt};
 
+mod images;
 const FORMAT: gpu::TextureFormat = gpu::TextureFormat::Rgba8Unorm;
 const DEPTH: gpu::TextureFormat = gpu::TextureFormat::Depth32Float;
 const STRIDE: usize = 24;
@@ -301,6 +302,8 @@ impl Frame {
 
 #[pymodule]
 fn mft_renderer(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(images::resize, m)?)?;
+    m.add_function(wrap_pyfunction!(images::fast_png, m)?)?;
     m.add_class::<Renderer>()
 }
 impl Renderer {

@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from vulkan_renderer import Renderer
+from vulkan_renderer import Renderer, native, frame_image
 
 
 @unittest.skipUnless(os.environ.get("MFT_RENDER_DEVICE"), "requires Vulkan")
@@ -28,3 +28,19 @@ class VulkanTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "complete triangles"):
             device.upload(3, b"invalid")
         self.assertEqual(len(device.draw(size, [2])), 65 * 33 * 4)
+
+    def test_image_processing(self):
+        from io import BytesIO
+        from PIL import Image
+
+        pixels = bytes([255, 0, 0, 0, 0, 255, 0, 255])
+        image = frame_image(pixels, (1, 2), (1, 2))
+        self.assertEqual(image.getpixel((0, 0)), (0, 255, 0, 255))
+        mixed = native().resize(pixels, (1, 2), (1, 1))
+        self.assertEqual(list(mixed), [0, 255, 0, 128])
+        with Image.open(BytesIO(native().fast_png(pixels, (1, 2)))) as decoded:
+            self.assertEqual(decoded.tobytes(), pixels)
+        with self.assertRaisesRegex(RuntimeError, "length"):
+            native().resize(b"", (1, 1), (1, 1))
+        with self.assertRaisesRegex(RuntimeError, "dimensions"):
+            native().fast_png(b"", (0, 1))
