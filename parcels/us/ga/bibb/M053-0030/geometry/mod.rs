@@ -7,7 +7,6 @@
 //! `docs/research/cowles-cottage.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 
