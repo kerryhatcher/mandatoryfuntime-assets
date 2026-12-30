@@ -8,7 +8,7 @@ use crate::{batch::{Batch, contains, cut_to_grid, edges, outward, triangulate}, 
 
 #[path = "world/mod.rs"]
 pub mod world;
-use world::{outlines::*, parcels};
+use world::{outlines::*, parcels::{self, mule_barn_and_florist::CORNER_END}};
 
 /// Corners of an outline, as `[x, z]` in metres, with a positive shoelace area.
 pub type Outline = &'static [[f32; 2]];
@@ -539,6 +539,12 @@ impl Scene {
 
             if let Some(front) = b.front.as_ref().filter(|front| (front.faces)(out) && length > 5.0) {
                 self.front(front, middle, right, out, length, b);
+                continue;
+            }
+            // The rounded corner has a bay of its own, over a shop window.
+            if corner && out.x > 0.9 && length > 3.0 {
+                self.bays(middle, right, out, storey);
+                self.street_level(&CORNER_END, middle, right, out, length);
                 continue;
             }
             // The parts of the wall that a photo shows, as distances from its middle to the right.
