@@ -7,6 +7,7 @@ import moderngl as gl
 import numpy as np
 import trimesh
 from PIL import Image
+from pyproj import Transformer
 
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
@@ -52,18 +53,13 @@ def geometry(path, transform):
         )
 
 
-sizes = {}
-for path in (
-    sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
-    + sorted(release.glob("*scene.json"))
-    + [release / "intersection.json"]
-):
+def scene_geometry(path):
     positions, colors = [], []
     bounds = []
     for matrix, mesh in geometry(path, np.eye(4)):
         vertices = trimesh.transform_points(mesh.vertices, matrix)
         bounds.extend([vertices.min(0), vertices.max(0)])
-        positions.append(vertices[mesh.faces].reshape(-1, 3) @ camera)
+        positions.append(vertices[mesh.faces].reshape(-1, 3))
         visual = mesh.visual
         if visual.kind == "vertex":
             rgb = visual.vertex_colors[:, :3] / 255
@@ -89,24 +85,73 @@ for path in (
             0, mesh.face_normals @ matrix[:3, :3].T @ light
         )
         colors.append((rgb[mesh.faces] * shade[:, None, None]).reshape(-1, 3))
-    xyz = np.concatenate(positions)
-    sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
-    xyz -= (xyz.max(0) + xyz.min(0)) / 2
-    xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
-    xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
-    size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
-    fb = ctx.simple_framebuffer((size * 2, size * 2), components=4)
+    return np.concatenate(positions), np.concatenate(colors), bounds
+
+
+def render(xyz, colors, width, height):
+    fb = ctx.simple_framebuffer((width * 2, height * 2), components=4)
     fb.use()
     fb.clear()
-    buffer = ctx.buffer(np.column_stack((xyz, np.concatenate(colors))).astype("f4"))
+    buffer = ctx.buffer(np.column_stack((xyz, colors)).astype("f4"))
     vao = ctx.simple_vertex_array(program, buffer, "position", "rgb")
     vao.render()
     img = Image.frombytes("RGBA", fb.size, fb.read(components=4)).transpose(
         Image.Transpose.FLIP_TOP_BOTTOM
     )
-    img.resize((size, size), Image.Resampling.LANCZOS).save(
-        out / (path.stem + ".webp"), quality=92
-    )
     for resource in [vao, buffer, fb]:
         resource.release()
+    return img.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def satellite(site, xyz, colors):
+    """Project scene vertices into Web Mercator before orthographic rasterization."""
+    prefix = site["file_prefix"]
+    placement = json.loads((release / (prefix + "placement.json")).read_text())
+    a, b, c, d, e, f = placement["scene_xz_to_epsg2240"]
+    x, y, z = xyz.T
+    to_map = Transformer.from_crs(2240, 3857, always_xy=True)
+    east, north = to_map.transform(a * x + b * z + c, d * x + e * z + f)
+    projected = np.column_stack((east, north, -y))
+    lo, hi = projected.min(0), projected.max(0)
+    # Expand by a small margin so antialiasing never clips edge geometry.
+    lo[:2] -= 0.25
+    hi[:2] += 0.25
+    span = hi - lo
+    dimensions = np.maximum(1, np.ceil(span[:2] * min(8, 2048 / max(span[:2])))).astype(int)
+    clip = (projected - (lo + hi) / 2) * 2 / np.maximum(span, 0.001)
+    clip[:, 2] *= 0.95
+    filename = prefix + "satellite.webp"
+    image = render(clip, colors, *dimensions)
+    image.save(satellite_dir / filename, quality=92)
+    to_wgs = Transformer.from_crs(3857, 4326, always_xy=True)
+    west, south = to_wgs.transform(*lo[:2])
+    east, north = to_wgs.transform(*hi[:2])
+    return {"image": "/satellite/" + filename, "bounds": [[south, west], [north, east]]}
+
+
+satellite_dir = root / "public/satellite"
+satellite_dir.mkdir(parents=True, exist_ok=True)
+satellites = {}
+scene_sites = {
+    site["assets"]["scene"]["url"].split("/")[-1]: site
+    for site in sites.values() if "scene" in site["assets"]
+}
+sizes = {}
+for path in (
+    sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
+    + sorted(release.glob("*scene.json"))
+    + [release / "intersection.json"]
+):
+    xyz, colors, bounds = scene_geometry(path)
+    if path.name in scene_sites:
+        site = scene_sites[path.name]
+        satellites[site["id"]] = satellite(site, xyz, colors)
+    sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
+    xyz = xyz @ camera
+    xyz -= (xyz.max(0) + xyz.min(0)) / 2
+    xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
+    xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
+    size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
+    render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
 (out / "sizes.json").write_text(json.dumps(sizes))
+(satellite_dir / "index.json").write_text(json.dumps(satellites))
