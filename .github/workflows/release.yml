@@ -54,6 +54,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - name: Install Mesa for headless thumbnail rendering
+        run: |
+          # glcontext opens libEGL.so and libGL.so by their unversioned names.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl-dev libgl-dev libegl-mesa0 libgl1-mesa-dri
       - name: Render, build and exercise the registry
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
