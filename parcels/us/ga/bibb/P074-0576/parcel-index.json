@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P074-0576",
+    "name": "1622 Lawton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1398.0,
+      1449.0
+    ],
+    "address": "1622 Lawton Ave",
+    "module": "lawton_ave_1622",
+    "parcel_ids": [
+      "P074-0576"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64962796958953,
+    32.83428579390321,
+    -83.64924625382602,
+    32.8346492353351
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.21044921875,
+        31.258987426757812,
+        -4.8734130859375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.5,
+        31.39393424987793,
+        -0.3477783203125
+      ]
+    }
+  ]
+}
