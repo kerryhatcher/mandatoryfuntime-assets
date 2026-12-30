@@ -29,6 +29,7 @@ recipes! {
     central_city_park_bandstand => "../../../../../parcels/us/ga/bibb/site-central-city-park-bandstand/geometry/mod.rs",
     burke_house => "../../../../../parcels/us/ga/bibb/site-burke-house/geometry/mod.rs",
     capt_anderson_house => "../../../../../parcels/us/ga/bibb/site-capt-anderson-house/geometry/mod.rs",
+    cowles_house => "../../../../../parcels/us/ga/bibb/site-cowles-house/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
