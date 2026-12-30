@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0146",
+    "name": "389 Mulberry St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      406.0,
+      -64.0
+    ],
+    "address": "389 Mulberry St",
+    "module": "mulberry_st_389",
+    "parcel_ids": [
+      "R073-0146"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62459857380438,
+    32.83593895330019,
+    -83.62409587294819,
+    32.83632096355801
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.25,
+        -4.186500072479248,
+        0.1725006103515625
+      ]
+    }
+  ]
+}
