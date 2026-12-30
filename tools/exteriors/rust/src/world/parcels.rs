@@ -174,6 +174,7 @@ recipes! {
     fire_station_2 => "../../../../../parcels/us/ga/bibb/Q073-0613/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_5 => "../../../../../parcels/us/ga/bibb/P084-0306/geometry/mod.rs",
+    fire_station_7 => "../../../../../parcels/us/ga/bibb/P101-0204/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
