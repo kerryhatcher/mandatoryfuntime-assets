@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q072-0174",
+    "name": "1125 Walnut St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1001.0,
+      -228.0
+    ],
+    "address": "1125 Walnut St",
+    "module": "walnut_st_1125",
+    "parcel_ids": [
+      "Q072-0174"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63587126736914,
+    32.844471971680946,
+    -83.63528201429315,
+    32.84493712614208
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        2.97454833984375,
+        22.061885833740234,
+        -1.2458038330078125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.0,
+        22.23000144958496,
+        -0.350006103515625
+      ]
+    }
+  ]
+}
