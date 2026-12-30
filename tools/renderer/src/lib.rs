@@ -14,6 +14,9 @@ const STRIDE: usize = 24;
 #[pyclass]
 struct Renderer {
     frame: Option<Frame>,
+    timing: Option<(gpu::QuerySet, gpu::Buffer)>,
+    #[pyo3(get)]
+    last_gpu_ms: Option<f64>,
     pending: VecDeque<Pending>,
     device: gpu::Device,
     queue: gpu::Queue,
@@ -55,8 +58,17 @@ impl Renderer {
             }) {
                 continue;
             }
-            let Ok((device, queue)) =
-                pollster::block_on(adapter.request_device(&Default::default()))
+            let timestamps = std::env::var("MFT_RENDER_PROFILE").as_deref() == Ok("1")
+                && adapter.features().contains(gpu::Features::TIMESTAMP_QUERY);
+            let descriptor = gpu::DeviceDescriptor {
+                required_features: if timestamps {
+                    gpu::Features::TIMESTAMP_QUERY
+                } else {
+                    gpu::Features::empty()
+                },
+                ..Default::default()
+            };
+            let Ok((device, queue)) = pollster::block_on(adapter.request_device(&descriptor))
             else {
                 continue;
             };
@@ -98,7 +110,23 @@ impl Renderer {
                     multiview_mask: None,
                 })
             };
+            let timing = timestamps.then(|| {
+                let queries = device.create_query_set(&gpu::QuerySetDescriptor {
+                    label: None,
+                    ty: gpu::QueryType::Timestamp,
+                    count: 2,
+                });
+                let resolve = device.create_buffer(&gpu::BufferDescriptor {
+                    label: None,
+                    size: 16,
+                    mapped_at_creation: false,
+                    usage: gpu::BufferUsages::QUERY_RESOLVE | gpu::BufferUsages::COPY_SRC,
+                });
+                (queries, resolve)
+            });
             return Ok(Self {
+                timing,
+                last_gpu_ms: None,
                 thumbnail: pipeline(1),
                 tile: pipeline(4),
                 device,
@@ -182,6 +210,13 @@ impl Renderer {
         let mut encoder = self.device.create_command_encoder(&Default::default());
         {
             let mut pass = encoder.begin_render_pass(&gpu::RenderPassDescriptor {
+                timestamp_writes: self.timing.as_ref().map(|(queries, _)| {
+                    gpu::RenderPassTimestampWrites {
+                        query_set: queries,
+                        beginning_of_pass_write_index: Some(0),
+                        end_of_pass_write_index: Some(1),
+                    }
+                }),
                 color_attachments: &[Some(gpu::RenderPassColorAttachment {
                     view: msaa.as_ref().unwrap_or(resolved),
                     resolve_target: tile.then_some(resolved),
@@ -214,10 +249,11 @@ impl Renderer {
                 }
             }
         }
+        let image_len = u64::from(stride) * u64::from(height);
         let read = frame.available.pop().unwrap_or_else(|| {
             self.device.create_buffer(&gpu::BufferDescriptor {
                 label: None,
-                size: u64::from(stride) * u64::from(height),
+                size: image_len + if self.timing.is_some() { 16 } else { 0 },
                 usage: gpu::BufferUsages::MAP_READ | gpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             })
@@ -235,6 +271,10 @@ impl Renderer {
             },
             extent,
         );
+        if let Some((queries, resolve)) = &self.timing {
+            encoder.resolve_query_set(queries, 0..2, resolve, 0);
+            encoder.copy_buffer_to_buffer(resolve, 0, &read, image_len, 16);
+        }
         let submission = self
             .queue
             .submit([encoder.finish()])
@@ -271,12 +311,20 @@ impl Renderer {
         })?;
         status.get().context("incomplete readback")?.clone()?;
         let mapped = read.slice(..).get_mapped_range()?;
+        let (pixels, times) = mapped.split_at(stride as usize * height as usize);
+        if self.timing.is_some() {
+            let begin = u64::from_le_bytes(times[..8].try_into()?);
+            let end = u64::from_le_bytes(times[8..].try_into()?);
+            self.last_gpu_ms = end
+                .checked_sub(begin)
+                .map(|ticks| ticks as f64 * f64::from(self.queue.get_timestamp_period()) / 1e6);
+        }
         let row_len = width as usize * 4;
         let result = if row_len == stride as usize {
-            PyBytes::new(py, &mapped)
+            PyBytes::new(py, pixels)
         } else {
             PyBytes::new_with(py, row_len * height as usize, |dest| {
-                for (row, output) in mapped
+                for (row, output) in pixels
                     .chunks_exact(stride as usize)
                     .zip(dest.chunks_exact_mut(row_len))
                 {
