@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-macon-bus-station",
+    "name": "Macon Bus Station \u2014 5th Street at Poplar Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      613.0,
+      264.0
+    ],
+    "address": "5th Street at Poplar Street",
+    "module": "macon_bus_station",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62552555243136,
+    32.83179723756113,
+    -83.62364781419888,
+    32.833479742608176
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.20001220703125,
+        -9.960000038146973,
+        0.44915771484375
+      ]
+    }
+  ]
+}
