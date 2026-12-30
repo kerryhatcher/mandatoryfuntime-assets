@@ -379,6 +379,7 @@ recipes! {
     forsyth_st_878 => "../../../../../parcels/us/ga/bibb/Q074-0628/geometry/mod.rs",
     forsyth_st_1240 => "../../../../../parcels/us/ga/bibb/Q073-0405/geometry/mod.rs",
     forsyth_st_1262 => "../../../../../parcels/us/ga/bibb/Q073-0406/geometry/mod.rs",
+    forsyth_st_818 => "../../../../../parcels/us/ga/bibb/Q074-0567/geometry/mod.rs",
     porter_house => "../../../../../parcels/us/ga/bibb/L054-0063/geometry/mod.rs",
     levitt_house => "../../../../../parcels/us/ga/bibb/N062-0065/geometry/mod.rs",
     lustron_house => "../../../../../parcels/us/ga/bibb/N072-0368/geometry/mod.rs",
