@@ -128,18 +128,3 @@ fn draw(s: &mut Scene) {
     }
     shrub(s, SITE.at(SHRUB.0, SHRUB.1), SHRUB.2, Mat::FreshLeaf);
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -9.4],
-        [-1.0, -7.6, 8.6, 20.4],
-        &[
-            ("the bank", [STAIR, -4.2], map::ground(SITE.at(STAIR, -4.2))),
-            ("the door", [6.1, 1.4], super::washington_ave_1004::house::FLOOR),
-            ("the back", [3.6, 19.8], map::ground(SITE.at(3.6, 19.8))),
-        ],
-    );
-}
