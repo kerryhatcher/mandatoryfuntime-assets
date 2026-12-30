@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-ocmulgee-earth-lodge",
+    "name": "Ocmulgee Earth Lodge \u2014 Earth Lodge, Ocmulgee Mounds National Historical Park, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      1551.0,
+      -1561.0
+    ],
+    "address": "Earth Lodge, Ocmulgee Mounds National Historical Park",
+    "module": "ocmulgee_earth_lodge",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6057203478083,
+    32.840602387158384,
+    -83.60445762482613,
+    32.84165845308003
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.03076171875,
+        2.995429754257202,
+        -0.0703125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        26.722900390625,
+        6.139282703399658,
+        0.8443603515625
+      ]
+    }
+  ]
+}
