@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q083-0756",
+    "name": "Collins Odom Strickland House \u2014 1495 Second Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      20.0,
+      1871.0
+    ],
+    "address": "1495 Second Street",
+    "module": "collins_odom_strickland_house",
+    "parcel_ids": [
+      "Q083-0756"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64000188505979,
+    32.82373498592285,
+    -83.63944663871509,
+    32.824159837958774
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.4580097198486328,
+        29.727855682373047,
+        0.232666015625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.5,
+        30.141996383666992,
+        0.199951171875
+      ]
+    }
+  ]
+}
