@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0682",
+  "name": "504 Second St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    35.0,
+    361.0
+  ],
+  "address": "504 Second St",
+  "module": "second_st_504",
+  "parcel_ids": [
+    "Q074-0682"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
