@@ -11,6 +11,10 @@ curl -fsSL https://assets.mandatoryfun.org/api/v1/catalog.json -o target/park-ca
 just preview --catalog target/park-catalog.json --parcel us/ga/bibb/Q073-0648 scene
 ```
 
+## Parcel wiki
+
+Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Read the [park](parcels/us/ga/bibb/Q073-0648/wiki.md), [library](parcels/us/ga/bibb/Q073-0248/wiki.md) or [post office](parcels/us/ga/bibb/Q073-0606/wiki.md) article. The website builds a searchable directory at `/wiki/`. In the preview press **F3** and search for `Wesleyan Slide`, or run `just preview --search-parcels 'wiki:Bellamy'` from the checkout.
+
 ## Photography and textures
 
 Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
@@ -319,11 +323,11 @@ Install stable Rust with rustfmt and Clippy, just, uv, Python 3.12 and GNU coreu
 
 ```sh
 just ci
-just release v0.1.0
+just release v0.1.1
 ```
 
 The second command builds into `dist/`, verifies checksums, rebuilds the game and GIS files from the source ZIP and runs the consumer against a temporary local server. The generated catalog always points to the corresponding GitHub release. Before a tag exists, use the local smoke test to exercise downloads.
 
-[GitHub Actions](.github/workflows/release.yml) tests pull requests and main pushes. Pushing a matching tag builds the files, runs the same checks and creates a GitHub Release with the verified artifacts. Use `v0.1.0` for a coordinated crate and parcel release. Site tags such as `us-ga-bibb-Q073-0606-v0.1.0` also build all sites together. Set all three manifest versions first. A coordinated tag also requires both library versions to match. Publishing to crates.io is separate.
+[GitHub Actions](.github/workflows/release.yml) tests pull requests and main pushes. Pushing a matching tag builds the files, runs the same checks and creates a GitHub Release with the verified artifacts. Use `v0.1.1` for a coordinated crate and parcel release. Site tags such as `us-ga-bibb-Q073-0606-v0.1.1` also build all sites together. Set all three manifest versions first. A coordinated tag also requires both library versions to match. Publishing to crates.io is separate.
 
 The checked-in inputs suffice for CI. To refresh locally from the pinned game revision and Podman database, run `python3 tools/snapshot.py ../mandatoryfuntime` for the park and `python3 tools/sites.py ../mandatoryfuntime` for the library and USPS. Review the crop hashes and boundaries. See the [library credits](parcels/us/ga/bibb/Q073-0248/ATTRIBUTION.md) and [USPS credits](parcels/us/ga/bibb/Q073-0606/ATTRIBUTION.md). See the [hosting plan](docs/hosting-plan.md) and [credits](parcels/us/ga/bibb/Q073-0648/ATTRIBUTION.md).

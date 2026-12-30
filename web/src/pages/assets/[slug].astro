@@ -46,7 +46,13 @@ const layers = (a.interiors ?? []).map((link) => {
   <section class="detail">
     <div>
       {dims ? (
-        <div class="viewer" data-model={preview.url} data-resources={a.kind === "Scenes" ? JSON.stringify(resources) : undefined}>
+        <div
+          class="viewer"
+          data-model={preview.url}
+          data-resources={
+            a.kind === "Scenes" ? JSON.stringify(resources) : undefined
+          }
+        >
           <img src={"/thumbs/" + a.slug + ".webp"} alt={a.name} />
           <button class="primary" id="launch" disabled>
             Load 3D · {formatBytes(transfer)}
@@ -95,9 +101,12 @@ const layers = (a.interiors ?? []).map((link) => {
         {a.kind} / {a.format}
       </div>
       <h1>{a.name}</h1>
-      <p>{a.site.name}</p>
+      <p>
+        {a.site.name} · <a href={`/wiki/${a.site.id}/`}>Parcel wiki ↗</a>
+      </p>
       <a class="primary" download href={url}>
-        Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} · {formatBytes(a.bytes)} ↓
+        Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} ·{" "}
+        {formatBytes(a.bytes)} ↓
       </a>
       {layers.map((layer) => (
         <div class="interior" data-layer={JSON.stringify(layer)}>

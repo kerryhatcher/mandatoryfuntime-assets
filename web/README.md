@@ -9,8 +9,8 @@ The site copies a reviewed release catalog to [the discovery URL](https://assets
 Run from the repository root with the game export tools, Node 24, Chrome, and an EGL implementation. On Linux, Mesa software rendering works with `LIBGL_ALWAYS_SOFTWARE=1`. For the first command, use a tag matching the parcel manifests. Skip it if the release is already built in dist.
 
 ```sh
-just release v0.1.0
-python3 web/release.py v0.1.0
+just release v0.1.1
+python3 web/release.py v0.1.1
 uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py
 cd web
 npm ci

@@ -50,6 +50,8 @@ def build(pack):
     save(dest / "placement.json", {m["node"]: m["matrix"] for m in members})
     save(dest / "manifest.json", meta)
     save(dest / "parcel-index.json", index)
+    if (pack / "wiki.md").is_file():
+        (dest / "wiki.md").write_bytes((pack / "wiki.md").read_bytes())
     return dest
 
 

@@ -44,6 +44,29 @@ def bounds(low, high):
     return [lon.min(), lat.min(), lon.max(), lat.max()]
 
 
+def seed_wiki(pack, meta, nodes):
+    """Create editable model notes once, during conversion of a new parcel."""
+    module = meta["module"]
+    title = meta["name"].removesuffix(", Macon, Georgia")
+    fields = dict(schema=1, parcel=meta["id"], title=title,
+                  address=meta["address"] or "Macon, Georgia",
+                  aliases=meta["parcel_ids"], tags=[n["id"] for n in nodes[1:]],
+                  kind="model")
+    base = f"https://github.com/kerryhatcher/mandatoryfuntime/tree/{REV}/src/world/parcels"
+    for path in (f"{module}/mod.rs", f"{module}.rs"):
+        if (WORK / "game/src/world/parcels" / path).is_file():
+            base = base.replace("/tree/", "/blob/") + "/" + path
+            break
+    fields["sources"] = [dict(title=f"Game model · {module}", url=base)]
+    fields["images"] = []
+    with (pack / "wiki.md").open("x", encoding="utf-8") as out:
+        out.write("---\n")
+        for key, value in fields.items():
+            out.write(f"{key}: {json.dumps(value, ensure_ascii=False)}\n")
+        out.write(f"---\n\nThe model of {title} includes {', '.join(fields['tags'])}. "
+                  "Its bounds follow the model geometry and may differ from surveyed parcel lines.\n")
+
+
 def convert(module):
     info, groups = read(WORK / "raw" / module)
     # This registry entry removes a demolished map building. The church
@@ -92,6 +115,7 @@ def convert(module):
                             triangles=triangles, normals=n, rgba=np.concatenate(rgba))
         nodes.append(dict(id=name, kind=name, parent="scene", asset=name + ".glb",
                           xyz_m=(pivot - origin).tolist()))
+    seed_wiki(pack, meta, nodes)
     save(pack / "manifest.json", meta)
     save(pack / "parcel-index.json", dict(schema=1, parcel=meta, bounds=bounds(low, high), nodes=nodes))
     build(pack)

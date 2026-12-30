@@ -12,6 +12,7 @@ mod store;
 mod surfaces;
 mod viewer;
 mod watch;
+mod wiki;
 
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
@@ -221,18 +222,7 @@ fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
         let client = AssetClient::with_options(&catalog, &args.cache, opts)?;
         let rt = tokio::runtime::Runtime::new()?;
         if let Some(root) = index_root {
-            let meta: serde_json::Value = serde_json::from_slice(&catalog)?;
-            for key in meta["parcels"]
-                .as_object()
-                .context("missing parcels")?
-                .keys()
-            {
-                match rt.block_on(client.fetch(key, "parcel-index")) {
-                    Ok(asset) => parcels::try_import(root, asset.path()),
-                    Err(mft_assets::Error::Missing(_)) => (),
-                    Err(err) => log::warn!("Unable to fetch parcel index for {key}: {err}"),
-                }
-            }
+            parcels::catalog(root, &catalog, &client, &rt)?;
         }
         return targets
             .into_iter()
@@ -314,6 +304,7 @@ fn main() -> Result<()> {
     if let Some(query) = args.search_parcels {
         let root = store::root()?;
         parcels::initialize(&root)?;
+        parcels::local(&root);
         println!(
             "{}",
             serde_json::to_string_pretty(&parcels::search(&root, &query)?)?
@@ -333,7 +324,9 @@ fn main() -> Result<()> {
         let root = store::root()?;
         store::initialize(&root)?;
         parcels::initialize(&root)?;
-        parcels::local(&root);
+        if args.feedback_server || args.catalog.is_some() {
+            parcels::local(&root);
+        }
         if args.feedback_server {
             mcp::start(root, 7880, None)?
                 .join()
@@ -367,6 +360,8 @@ fn main() -> Result<()> {
         for path in indexes {
             parcels::try_import(&root, &path);
         }
+        // Prefer edited checkout articles over previously exported copies.
+        parcels::local(&root);
     }
     let (sender, commands) = std::sync::mpsc::sync_channel(16);
     let port = args.mcp_port.unwrap_or(7880);

@@ -34,6 +34,7 @@ def build_all(root):
             )
         )
         (game / "manifest.json").write_bytes((pack / "manifest.json").read_bytes())
+        (game / "wiki.md").write_bytes((pack / "wiki.md").read_bytes())
         results.append((pack, meta, game, gis, bounds))
     # Each transform is relative to the selected model root, including when
     # a building belongs to another parcel in the combined intersection.

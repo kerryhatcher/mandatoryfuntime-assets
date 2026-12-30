@@ -11,6 +11,7 @@ pub struct Selection {
     pub node: String,
     asset: String,
     directory: Option<PathBuf>,
+    excerpt: Option<String>,
 }
 
 impl Selection {
@@ -62,11 +63,12 @@ fn results(root: &Path, query: &str) -> Result<Vec<Selection>> {
         .collect::<Vec<_>>()
         .join(" ");
     let sql = if words.is_empty() {
-        "SELECT p.id,p.name,n.id,n.asset,d.directory FROM parcels p
+        "SELECT p.id,p.name,n.id,n.asset,d.directory,NULL FROM parcels p
          JOIN parcel_nodes n ON p.id=n.parcel_id LEFT JOIN parcel_packs d ON d.parcel_id=p.id
          ORDER BY n.id!='scene',p.name,n.id"
     } else {
-        "SELECT f.parcel_id,f.name,f.node,f.asset,d.directory FROM parcel_fts f
+        "SELECT f.parcel_id,f.name,f.node,f.asset,d.directory,
+         snippet(parcel_fts,5,'[',']','…',22) FROM parcel_fts f
          LEFT JOIN parcel_packs d ON d.parcel_id=f.parcel_id WHERE parcel_fts MATCH ?1
          ORDER BY f.node!='scene',rank,f.name,f.node"
     };
@@ -78,6 +80,7 @@ fn results(root: &Path, query: &str) -> Result<Vec<Selection>> {
             name: r.get(1)?,
             node: r.get(2)?,
             asset: r.get(3)?,
+            excerpt: r.get(5)?,
             directory: r.get::<_, Option<String>>(4)?.map(PathBuf::from),
         })
     })?;
@@ -105,7 +108,7 @@ impl Panel {
                 let input = ui.add(
                     egui::TextEdit::singleline(&mut self.query)
                         .desired_width(560.)
-                        .hint_text("Search by place, parcel ID, asset or node")
+                        .hint_text("Search places, history, parcels and assets")
                         .char_limit(120),
                 );
                 let reset = !self.initialized || input.changed();
@@ -159,6 +162,14 @@ impl Panel {
                     },
                 );
                 ui.separator();
+                if let Some(text) = self
+                    .rows
+                    .get(self.selected)
+                    .and_then(|row| row.excerpt.as_deref())
+                    .filter(|s| !s.is_empty())
+                {
+                    ui.weak(text.replace('\n', " "));
+                }
                 ui.horizontal(|ui| {
                     open |= ui
                         .add_enabled(!self.rows.is_empty(), egui::Button::new("Load"))
@@ -196,7 +207,14 @@ mod tests {
             pack.path().join("scene.json"),
             r#"{"schema":"mft-group/1","kind":"parcel","parcel":"test","game_xz_origin":[0,0],"members":[{"node":"bench","asset":"bench","parcel":"test","matrix":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]}]}"#,
         )?;
+        std::fs::write(
+            pack.path().join("wiki.md"),
+            include_str!("../../../parcels/us/ga/bibb/Q073-0648/wiki.md"),
+        )?;
         crate::parcels::import(root, &index)?;
+        let entry = results(root, "Wesleyan Slide")?.remove(0);
+        assert_eq!(entry.node, "scene");
+        assert!(entry.excerpt.unwrap().contains("Wesleyan"));
         let args = Args::parse_from(["preview", "bench-01"]);
         for query in ["", "washingt", "Q073-0648"] {
             let row = results(root, query)?.remove(0);
@@ -206,8 +224,9 @@ mod tests {
             assert!(node.is_none());
         }
         let rows = results(root, "Macon stream.water")?;
-        assert_eq!(rows.len(), 1);
-        let (file, node) = rows[0].resolve(&args)?;
+        // The scene article may also mention stream and water.
+        let row = rows.iter().find(|r| r.node == "stream.water").unwrap();
+        let (file, node) = row.resolve(&args)?;
         assert_eq!(file.label, "stream");
         assert_eq!(node.as_deref(), Some("stream.water"));
         Ok(())

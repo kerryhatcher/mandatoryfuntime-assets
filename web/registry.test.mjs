@@ -99,6 +99,24 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       assert.equal(new Set(images).size, images.length);
       assert.ok(loaded.includes("tree-01-shared.glb"));
       assert.ok(!loaded.includes("tree-01.glb"));
+      await page.getByRole("link", { name: "Wiki", exact: true }).click();
+      await page.getByRole("searchbox").fill("Bellamy");
+      await page
+        .locator(".directory a:visible")
+        .filter({ hasText: "Washington Memorial Library" })
+        .click();
+      await page.getByRole("heading", { name: "Sources" }).waitFor();
+      assert.equal(
+        await page.locator(".wiki .primary").getAttribute("href"),
+        "/assets/Q073-0248-scene/",
+      );
+      await page.setViewportSize({ width: 375, height: 740 });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.setViewportSize({ width: 1280, height: 720 });
     }
     await page.goto(base + "/map/");
     await page.getByText("4 features", { exact: true }).waitFor();

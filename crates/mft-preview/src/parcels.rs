@@ -87,32 +87,42 @@ fn schema(db: &Connection) -> Result<()> {
         );
         CREATE INDEX IF NOT EXISTS instances_by_model ON model_instances(model);
         CREATE VIRTUAL TABLE IF NOT EXISTS parcel_fts USING fts5(
-            parcel_id, name, node, kind, asset, model, tokenize='porter unicode61'
+            parcel_id, name, node, kind, asset, wiki, model, tokenize='porter unicode61'
         );
     ",
     )?;
-    // FTS5 cannot add a column in place. Preserve imported packs that are offline.
-    if !db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('parcel_fts') WHERE name='model')",
-        [],
-        |row| row.get::<_, bool>(0),
-    )? {
+    // Keep both offline search entries and existing wiki or model metadata.
+    let has = |column: &str| {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('parcel_fts') WHERE name=?1)",
+            [column],
+            |row| row.get::<_, bool>(0),
+        )
+    };
+    let (wiki, model) = (has("wiki")?, has("model")?);
+    if !wiki || !model {
+        let wiki = if wiki { "wiki" } else { "''" };
+        let model = if model { "model" } else { "''" };
         let tx = db.unchecked_transaction()?;
-        tx.execute_batch(
-            "DROP TABLE parcel_fts;
+        tx.execute_batch(&format!(
+            "ALTER TABLE parcel_fts RENAME TO old_parcel_fts;
              CREATE VIRTUAL TABLE parcel_fts USING fts5(
-                parcel_id, name, node, kind, asset, model, tokenize='porter unicode61'
+                 parcel_id, name, node, kind, asset, wiki, model, tokenize='porter unicode61'
              );
+             INSERT INTO parcel_fts SELECT parcel_id,name,node,kind,asset,{wiki},{model}
+             FROM old_parcel_fts;
              INSERT INTO parcel_fts(parcel_id,name,node,kind,asset)
              SELECT n.parcel_id,p.name,n.id,n.kind,n.asset
-             FROM parcel_nodes n JOIN parcels p ON n.parcel_id=p.id;",
-        )?;
+             FROM parcel_nodes n JOIN parcels p ON n.parcel_id=p.id
+             WHERE NOT EXISTS (SELECT 1 FROM old_parcel_fts);
+             DROP TABLE old_parcel_fts;"
+        ))?;
         tx.commit()?;
     }
     Ok(())
 }
 
-fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>) -> Result<()> {
+fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>) -> Result<String> {
     let index: Index = serde_json::from_str(text)?;
     ensure!(index.schema == 1, "unsupported schema {}", index.schema);
     let [west, south, east, north] = index.bounds;
@@ -147,7 +157,7 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
         params![id, text],
         |r| r.get::<_, bool>(0),
     )? {
-        return Ok(());
+        return Ok(id);
     }
     db.execute("DELETE FROM parcel_fts WHERE parcel_id=?1", [&id])?;
     db.execute("DELETE FROM parcels WHERE id=?1", [&id])?;
@@ -212,10 +222,44 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
         WHERE n.parcel_id=?1",
         params![id, name],
     )?;
-    Ok(())
+    Ok(id)
 }
 
 pub fn import(root: &Path, path: &Path) -> Result<usize> {
+    import_with_wiki(root, path, None)
+}
+
+pub fn catalog(
+    root: &Path,
+    catalog: &[u8],
+    client: &mft_assets::AssetClient,
+    rt: &tokio::runtime::Runtime,
+) -> Result<()> {
+    let meta: Value = serde_json::from_slice(catalog)?;
+    for (key, site) in meta["parcels"].as_object().context("missing parcels")? {
+        match rt.block_on(client.fetch(key, "parcel-index")) {
+            Ok(index) => {
+                let wiki = site["assets"].get("wiki").and_then(|_| {
+                    rt.block_on(client.fetch(key, "wiki"))
+                        .map_err(|err| log::warn!("Cannot fetch wiki for {key}: {err}"))
+                        .ok()
+                });
+                if let Err(err) = import_with_wiki(
+                    root,
+                    index.path(),
+                    wiki.as_ref().map(mft_assets::Asset::path),
+                ) {
+                    log::warn!("Cannot import {key}: {err:#}");
+                }
+            }
+            Err(mft_assets::Error::Missing(_)) => (),
+            Err(err) => log::warn!("Unable to fetch parcel index for {key}: {err}"),
+        }
+    }
+    Ok(())
+}
+
+fn import_with_wiki(root: &Path, path: &Path, wiki: Option<&Path>) -> Result<usize> {
     let mut files = Vec::new();
     discover(path, &mut files)?;
     ensure!(
@@ -228,13 +272,37 @@ pub fn import(root: &Path, path: &Path) -> Result<usize> {
     let tx = db.transaction()?;
     let mut seen = HashSet::new();
     for file in files {
-        replace(
+        let id = replace(
             &tx,
             &file,
             &fs::read_to_string(&file).with_context(|| file.display().to_string())?,
             &mut seen,
         )
         .with_context(|| format!("Invalid parcel index {}", file.display()))?;
+        let prefix = file
+            .file_name()
+            .and_then(|f| f.to_str())
+            .and_then(|f| f.strip_suffix(FILE))
+            .unwrap_or_default();
+        let sibling = file.with_file_name(format!("{prefix}wiki.md"));
+        let article = wiki.unwrap_or(&sibling);
+        // Old packs and digest-named catalog files may have no accompanying wiki.
+        if article.is_file() || file.with_file_name("manifest.json").is_file() {
+            let body = if article.is_file() {
+                crate::wiki::read(article, &id)
+                    .with_context(|| format!("Invalid wiki {}", article.display()))?
+            } else {
+                String::new()
+            };
+            // Use the FTS index to avoid scanning every node for each parcel.
+            let query = format!(r#"parcel_id:"{}" AND node:scene"#, id.replace('"', r#""""#));
+            tx.execute(
+                "UPDATE parcel_fts SET wiki=?2 WHERE rowid IN
+                 (SELECT rowid FROM parcel_fts WHERE parcel_fts MATCH ?3)
+                 AND parcel_id=?1 AND node='scene' AND wiki IS NOT ?2",
+                params![id, body, query],
+            )?;
+        }
     }
     tx.commit()?;
     Ok(seen.len())
@@ -243,7 +311,8 @@ pub fn import(root: &Path, path: &Path) -> Result<usize> {
 pub fn search(root: &Path, query: &str) -> Result<Value> {
     let db = store::reader(root)?;
     let mut stmt = db.prepare(
-        "SELECT f.parcel_id,f.name,f.node,f.kind,f.asset,n.parent,n.x_m,n.y_m,n.z_m,m.model
+        "SELECT f.parcel_id,f.name,f.node,f.kind,f.asset,n.parent,n.x_m,n.y_m,n.z_m,
+         snippet(parcel_fts,5,'[',']','…',22),m.model
         FROM parcel_fts f JOIN parcel_nodes n ON n.parcel_id=f.parcel_id AND n.id=f.node
         LEFT JOIN model_instances m ON m.parcel_id=n.parcel_id AND m.node=n.id
         WHERE parcel_fts MATCH ?1 ORDER BY rank, f.parcel_id, f.node LIMIT 50",
@@ -251,7 +320,7 @@ pub fn search(root: &Path, query: &str) -> Result<Value> {
     let rows = stmt.query_map([query],|r| Ok(json!({
         "parcel":r.get::<_,String>(0)?, "name":r.get::<_,String>(1)?,
         "node":r.get::<_,String>(2)?, "kind":r.get::<_,String>(3)?, "asset":r.get::<_,String>(4)?,
-        "model":r.get::<_,Option<String>>(9)?, "parent":r.get::<_,Option<String>>(5)?, "xyz_m":[r.get::<_,f64>(6)?,r.get::<_,f64>(7)?,r.get::<_,f64>(8)?]
+        "model":r.get::<_,Option<String>>(10)?, "wiki_excerpt":r.get::<_,Option<String>>(9)?,"parent":r.get::<_,Option<String>>(5)?, "xyz_m":[r.get::<_,f64>(6)?,r.get::<_,f64>(7)?,r.get::<_,f64>(8)?]
     })))?;
     Ok(Value::Array(rows.collect::<rusqlite::Result<_>>()?))
 }
@@ -268,15 +337,15 @@ pub fn initialize(root: &Path) -> Result<()> {
 }
 
 pub fn local(root: &Path) {
-    let path = Path::new("parcels");
-    if path.is_dir() {
-        try_import(root, path);
-    }
     for dir in ["dist", "target/game"] {
         let file = Path::new(dir).join(FILE);
         if file.is_file() {
             try_import(root, &file);
         }
+    }
+    let path = Path::new("parcels");
+    if path.is_dir() {
+        try_import(root, path);
     }
 }
 
@@ -294,6 +363,21 @@ mod tests {
             check_manifests(&dir?.path(), &mut manifests)?;
         }
         assert_eq!(count, manifests);
+        let indexed: i64 = store::reader(root.path())?.query_row(
+            "SELECT count(*) FROM parcel_fts WHERE wiki != ''",
+            [],
+            |r| r.get(0),
+        )?;
+        assert_eq!(indexed, i64::try_from(count)?);
+        let library = search(root.path(), "wiki:Bellamy")?;
+        assert_eq!(library[0]["parcel"], "us/ga/bibb/Q073-0248");
+        assert_eq!(library[0]["node"], "scene");
+        assert!(
+            library[0]["wiki_excerpt"]
+                .as_str()
+                .unwrap()
+                .contains("[Bellamy]")
+        );
         let matches = search(root.path(), "Washington AND node:\"stream.water\"")?;
         assert_eq!(matches[0]["parent"], "stream");
         let lamps = search(root.path(), "Washington AND model:acorn")?;
@@ -317,6 +401,49 @@ mod tests {
             assert_eq!(index["parcel"], manifest);
             *count += 1;
         }
+        Ok(())
+    }
+
+    #[test]
+    fn upgrade_and_refresh_wiki_without_geometry_changes() -> Result<()> {
+        let data = tempfile::tempdir()?;
+        let root = data.path();
+        store::connect(root)?.execute_batch(
+            "
+            CREATE VIRTUAL TABLE parcel_fts USING fts5(parcel_id,name,node,kind,asset);
+            INSERT INTO parcel_fts VALUES('offline','Archive','scene','scene','scene.json');",
+        )?;
+        initialize(root)?;
+        let db = store::reader(root)?;
+        assert_eq!(
+            db.query_row(
+                "SELECT name FROM parcel_fts WHERE parcel_fts MATCH 'offline'",
+                [],
+                |r| r.get::<_, String>(0)
+            )?,
+            "Archive"
+        );
+        let pack = tempfile::tempdir()?;
+        fs::write(
+            pack.path().join(FILE),
+            include_str!("../../../parcels/us/ga/bibb/Q073-0248/parcel-index.json"),
+        )?;
+        let wiki = pack.path().join("wiki.md");
+        let original = include_str!("../../../parcels/us/ga/bibb/Q073-0248/wiki.md");
+        for (text, count) in [
+            (original.to_owned(), 1),
+            (original.replace("Bellamy", "Example"), 0),
+        ] {
+            fs::write(&wiki, text)?;
+            import(root, pack.path())?;
+            assert_eq!(
+                search(root, "wiki:Bellamy")?.as_array().unwrap().len(),
+                count
+            );
+        }
+        fs::write(&wiki, original.replace("Q073-0248", "wrong"))?;
+        assert!(import(root, pack.path()).is_err());
+        assert_eq!(search(root, "wiki:Example")?.as_array().unwrap().len(), 1);
         Ok(())
     }
 

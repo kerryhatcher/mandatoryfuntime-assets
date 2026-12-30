@@ -1,4 +1,6 @@
+import { prepareWiki } from "./wiki.mjs";
 import { mkdirSync, copyFileSync, readdirSync, writeFileSync } from "node:fs";
+prepareWiki();
 for (const dir of ["layers", "swatches", "api/v1"])
   mkdirSync("public/" + dir, { recursive: true });
 for (const file of readdirSync("release")) {

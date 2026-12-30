@@ -38,6 +38,7 @@ const { title, active = "Library" } = Astro.props;
           {[
             ["Library", "/"],
             ["Map", "/map/"],
+            ["Wiki", "/wiki/"],
             ["Downloads", "/downloads/"],
           ].map(([name, url]) => (
             <a href={url} aria-current={name === active ? "page" : undefined}>

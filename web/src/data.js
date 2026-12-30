@@ -44,35 +44,38 @@ const names = {
 };
 export const items = sites
   .flatMap((site) =>
-    Object.entries(site.assets).filter(([,a])=>!a.runtime_only).map(([id, a]) => {
-      const file = a.url.split("/").pop(),
-        slug = file.slice(0, file.lastIndexOf("."));
-      const name =
-        id === "scene"
-          ? locationName(site)
-          : names[id] || id[0].toUpperCase() + id.slice(1).replaceAll("-", " ");
-      const kind =
-        a.group === "gis"
-          ? "GIS"
-          : id === "scene" || id === "intersection"
-            ? "Scenes"
-            : a.format === "glb"
-              ? "Models"
-              : id === "grass" || id === "surfaces"
-                ? "Textures"
-                : "Metadata";
-      return {
-        ...a,
-        slug,
-        name,
-        id,
-        site,
-        file,
-        kind,
-        href: "/assets/" + slug + "/",
-        rank: first.includes(slug) ? first.indexOf(slug) : 999,
-      };
-    }),
+    Object.entries(site.assets)
+      .filter(([, a]) => !a.runtime_only && !a.url.endsWith("wiki.md"))
+      .map(([id, a]) => {
+        const file = a.url.split("/").pop(),
+          slug = file.slice(0, file.lastIndexOf("."));
+        const name =
+          id === "scene"
+            ? locationName(site)
+            : names[id] ||
+              id[0].toUpperCase() + id.slice(1).replaceAll("-", " ");
+        const kind =
+          a.group === "gis"
+            ? "GIS"
+            : id === "scene" || id === "intersection"
+              ? "Scenes"
+              : a.format === "glb"
+                ? "Models"
+                : id === "grass" || id === "surfaces"
+                  ? "Textures"
+                  : "Metadata";
+        return {
+          ...a,
+          slug,
+          name,
+          id,
+          site,
+          file,
+          kind,
+          href: "/assets/" + slug + "/",
+          rank: first.includes(slug) ? first.indexOf(slug) : 999,
+        };
+      }),
   )
   .sort(
     (a, b) =>
