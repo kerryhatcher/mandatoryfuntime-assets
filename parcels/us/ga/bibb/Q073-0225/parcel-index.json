@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0225",
+    "name": "1288 Hardeman Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1040.0,
+      526.0
+    ],
+    "address": "1288 Hardeman Ave",
+    "module": "hardeman_ave_1288",
+    "parcel_ids": [
+      "Q073-0225"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64081179427585,
+    32.83916402845325,
+    -83.64037660877838,
+    32.83957046834741
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.5,
+        28.61855697631836,
+        0.04998779296875
+      ]
+    }
+  ]
+}
