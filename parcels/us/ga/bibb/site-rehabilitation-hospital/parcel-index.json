@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-rehabilitation-hospital",
+    "name": "Rehabilitation Hospital \u2014 Atrium Health Navicent Rehabilitation Hospital, 3351 Northside Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -7541.0,
+      -2171.0
+    ],
+    "address": "Atrium Health Navicent Rehabilitation Hospital, 3351 Northside Drive",
+    "module": "rehabilitation_hospital",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.68147487386327,
+    32.89233200583606,
+    -83.6794259214637,
+    32.89407487814498
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.302734375,
+        -3.2200000286102295,
+        9.6689453125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.08984375,
+        -3.2627434730529785,
+        -2.2099609375
+      ]
+    }
+  ]
+}
