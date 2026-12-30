@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0308",
+    "name": "1088 Magnolia St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -757.0,
+      370.0
+    ],
+    "address": "1088 Magnolia St",
+    "module": "magnolia_st_1088",
+    "parcel_ids": [
+      "Q074-0308"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63749844033791,
+    32.838743479448866,
+    -83.6368388352495,
+    32.83932689544889
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -9.6153564453125,
+        18.695533752441406,
+        -6.91259765625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.4000244140625,
+        18.807270050048828,
+        0.02880859375
+      ]
+    }
+  ]
+}
