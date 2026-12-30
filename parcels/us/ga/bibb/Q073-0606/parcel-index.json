@@ -3,7 +3,7 @@
   "parcel": {
     "id": "us/ga/bibb/Q073-0606",
     "name": "College Street Post Office, Macon, Georgia",
-    "version": "0.1.1",
+    "version": "0.1.3",
     "snapshot_utc": "2026-12-29T00:00:00.000Z",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "crop_sha256": "85091f390f6a9570d630389ccdebec1b3bc541bac8a6785f49c8108f9a8943c7",
