@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O120-0100",
+  "name": "Fire Training Center \u2014 The Macon-Bibb Fire Training Center, 5520 Tinker Drive, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    2012.0,
+    9900.0
+  ],
+  "address": "The Macon-Bibb Fire Training Center, 5520 Tinker Drive",
+  "module": "fire_training_center",
+  "parcel_ids": [
+    "O120-0100"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
