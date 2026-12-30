@@ -125,6 +125,7 @@ recipes! {
     orthogeorgia_park => "../../../../../parcels/us/ga/bibb/site-orthogeorgia-park/geometry/mod.rs",
     sikes_field => "../../../../../parcels/us/ga/bibb/site-sikes-field/geometry/mod.rs",
     mercer_tennis_center => "../../../../../parcels/us/ga/bibb/site-mercer-tennis-center/geometry/mod.rs",
+    transportation_management_center => "../../../../../parcels/us/ga/bibb/site-transportation-management-center/geometry/mod.rs",
     mercer_university_center => "../../../../../parcels/us/ga/bibb/site-mercer-university-center/geometry/mod.rs",
     mercer_practice_fields => "../../../../../parcels/us/ga/bibb/site-mercer-practice-fields/geometry/mod.rs",
     amerson_playground => "../../../../../parcels/us/ga/bibb/site-amerson-playground/geometry/mod.rs",
