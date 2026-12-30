@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0258",
+  "name": "563 Cherry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    84.0,
+    111.0
+  ],
+  "address": "563 Cherry St",
+  "module": "cherry_st_563",
+  "parcel_ids": [
+    "R073-0258"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
