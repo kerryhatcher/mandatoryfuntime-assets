@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-bowden-golf-far-south",
+    "name": "Bowden Golf Far South \u2014 Bowden Golf Course, the greens of the 3rd and 4th holes, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      3178.0,
+      -4465.0
+    ],
+    "address": "Bowden Golf Course, the greens of the 3rd and 4th holes",
+    "module": "bowden_golf_far_south",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.5736110146703,
+    32.85338078133371,
+    -83.57219109408491,
+    32.854487303883346
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -15.6630859375,
+        23.998916625976562,
+        10.8544921875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.0,
+        17.946884155273438,
+        0.0
+      ]
+    }
+  ]
+}
