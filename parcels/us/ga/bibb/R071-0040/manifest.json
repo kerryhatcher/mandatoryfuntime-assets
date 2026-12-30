@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R071-0040",
+  "name": "763 Boulevard, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -596.0,
+    -1558.0
+  ],
+  "address": "763 Boulevard",
+  "module": "blvd_763",
+  "parcel_ids": [
+    "R071-0040"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
