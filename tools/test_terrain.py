@@ -79,16 +79,23 @@ class TerrainTests(unittest.TestCase):
         triangle = sh.Polygon([(0, 0), (10, 0), (0, 10)])
         land = triangle.difference(sh.box(1, 1, 2, 2))
         ll = affine_transform(land, GAME_TO_WGS.to_shapely())
-        meta = dict(id="site-test", parcel_ids=["existing"],
-                    site_boundary="site-boundary.geojson")
+        meta = dict(
+            id="site-test",
+            parcel_ids=["existing"],
+            site_boundary="site-boundary.geojson",
+        )
         index = dict(parcel=meta, bounds=ll.bounds)
         with tempfile.TemporaryDirectory() as tmp:
             pack = Path(tmp)
             path = pack / meta["site_boundary"]
             with self.assertRaises(FileNotFoundError):
                 topo.footprint(index, {}, pack)
-            feature = dict(type="Feature", id=meta["id"], geometry=mapping(ll),
-                           properties=dict(source="fixture", trace_date="2026-12-30"))
+            feature = dict(
+                type="Feature",
+                id=meta["id"],
+                geometry=mapping(ll),
+                properties=dict(source="fixture", trace_date="2026-12-30"),
+            )
             path.write_text(json.dumps(feature))
             for ids in ([], ["existing"]):
                 meta["parcel_ids"] = ids
@@ -96,8 +103,11 @@ class TerrainTests(unittest.TestCase):
                 self.assertEqual(kind, "site-boundary")
                 self.assertLess(actual.symmetric_difference(land).area, 1e-6)
                 self.assertFalse(actual.covers(sh.Point(9, 9)))
-            for change in [dict(id="wrong"), dict(geometry=mapping(sh.box(0, 0, 1, 1))),
-                           dict(geometry=mapping(sh.Point(*ll.bounds[:2])))]:
+            for change in [
+                dict(id="wrong"),
+                dict(geometry=mapping(sh.box(0, 0, 1, 1))),
+                dict(geometry=mapping(sh.Point(*ll.bounds[:2]))),
+            ]:
                 path.write_text(json.dumps(feature | change))
                 with self.assertRaises(ValueError):
                     topo.footprint(index, {}, pack)

@@ -33,3 +33,16 @@ An explicit boundary takes precedence over county geometry. Invalid or missing d
 Terrain triangles, elevation masks and contours use the site polygon. Exterior terrain defaults to grass. Set optional `terrain_color` to three linear RGB bytes for other ground materials. The polygon also drives the map outline and native hit testing. The catalog publishes `site-boundary` as a GIS asset.
 
 The exporter leaves scenery geometry intact. Check for overlapping finished paving, duplicate furniture, cracks and height changes where the site meets its neighbors. A projecting cornice or umbrella can extend beyond the ground boundary.
+
+## Review neighboring scenes
+
+After exporting the relevant packs, assemble a local scene with nearby streets or named neighbors. The review command links the original files under `target/site-review/` and places each pack using its own game origin. It prints the preview command. The corridor option selects street packs whose bounds intersect the site or a 10 m margin.
+
+```sh
+just roads
+uv run --project tools --locked python tools/site_review.py site-poplar-park-first-st --corridor poplar
+uv run --project tools --locked python tools/site_review.py Q073-0648 --corridor poplar
+just exteriors site-triangle-plaza R073-0240 R073-0239 R073-0238 R073-0237
+uv run --project tools --locked python tools/site_review.py site-triangle-plaza R073-0240 R073-0239 R073-0238 R073-0237
+just preview target/site-review/site-triangle-plaza/scene.json
+```
