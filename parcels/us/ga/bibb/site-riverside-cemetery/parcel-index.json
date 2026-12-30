@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-riverside-cemetery",
+    "name": "Riverside Cemetery \u2014 Riverside Cemetery, 1301 Riverside Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1579.0,
+      -675.0
+    ],
+    "address": "Riverside Cemetery, 1301 Riverside Drive",
+    "module": "riverside_cemetery",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64262698022495,
+    32.84696942412227,
+    -83.63304541666861,
+    32.85504812983471
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.041015625,
+        -17.12150001525879,
+        -7.56298828125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        223.1826171875,
+        17.99163818359375,
+        266.9109802246094
+      ]
+    }
+  ]
+}
