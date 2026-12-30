@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q064-0123",
+    "name": "951 Glenridge Dr, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1475.0,
+      -1343.0
+    ],
+    "address": "951 Glenridge Dr",
+    "module": "glenridge_dr_951",
+    "parcel_ids": [
+      "Q064-0123"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63324812321396,
+    32.85495192522793,
+    -83.63232100420869,
+    32.855787378513206
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.89013671875,
+        -5.271095275878906,
+        -19.886474609375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.0,
+        -8.524999618530273,
+        0.0
+      ]
+    }
+  ]
+}
