@@ -415,7 +415,7 @@
       "parent": "scene",
       "asset": "brick-paths.glb",
       "xyz_m": [
-        6.0076,
+        6.8898,
         23.399,
         6.0434
       ]
@@ -426,9 +426,9 @@
       "parent": "scene",
       "asset": "brick-steps.glb",
       "xyz_m": [
-        -11.403,
-        23.7493,
-        9.1806
+        -11.3513,
+        23.499,
+        9.1714
       ]
     },
     {
@@ -569,9 +569,9 @@
       "parent": "scene",
       "asset": "granite-edging.glb",
       "xyz_m": [
-        5.9789,
+        5.9384,
         23.3446,
-        -0.1683
+        -0.1164
       ]
     },
     {
@@ -2090,7 +2090,7 @@
       "parent": "scene",
       "asset": "west-paths.glb",
       "xyz_m": [
-        -31.3066,
+        -35.3442,
         27.7257,
         18.125
       ]

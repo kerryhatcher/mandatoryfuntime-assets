@@ -23,16 +23,6 @@ const BRICKS: [[f32; 3]; 5] = [
 /// A wall of rubble that keeps its own heights: places along it with the height of its top there, and the height of its foot.
 pub struct Rubble(pub &'static [[f32; 3]], pub f32);
 
-/// The parts of the walks that climb over the ground in steps, by the points of their lines.
-const FLIGHTS: [(&[Vec2], usize, usize); 7] = [
-    (EAST_WALK, 4, 5),
-    (WEST_STAIRS, 0, 2),
-    (MAIN_WALK, 2, 3),
-    (MAIN_WALK, 6, 7),
-    (&BANK_STEPS[0], 0, 1),
-    (&BANK_STEPS[1], 0, 1),
-    (&BANK_STEPS[2], 0, 1),
-];
 /// The walls of the bridge, on either side of the walk.
 const BRIDGE: [Vec2; 2] = [vec2(-845.4, 400.8), vec2(-849.3, 405.9)];
 /// Each bench of slats: where it is, the way it faces, and what it is made of.
@@ -100,6 +90,133 @@ fn pieces(line: &[Vec2]) -> Vec<(Vec2, Vec2)> {
         .collect()
 }
 
+/// One straight run of brick steps: its centerline ends, mitered ground cutout, wider mitered step plan `[r0, r1, l1, l0]`,
+/// whether it climbs (`true`) or descends (`false`), and any uncut surface layer offset (`y`) meeting its `a` or `b` end.
+struct FlightSeg {
+    a: Vec2,
+    b: Vec2,
+    cut: Vec<[f32; 2]>,
+    step: [Vec2; 4],
+    climbs: bool,
+    foot_walk_y: f32,
+    head_walk_y: f32,
+    seal_a: Option<f32>,
+    seal_b: Option<f32>,
+}
+
+fn quad_vec2(plan: &[[f32; 2]]) -> [Vec2; 4] {
+    [
+        Vec2::from(plan[0]),
+        Vec2::from(plan[1]),
+        Vec2::from(plan[2]),
+        Vec2::from(plan[3]),
+    ]
+}
+
+/// All eight straight step segments across the seven park flights (`EAST_WALK[4..=5]`, `WEST_STAIRS[0..=2]`,
+/// `MAIN_WALK[2..=3]`, `MAIN_WALK[6..=7]`, and `BANK_STEPS[0..=2]`), in deterministic draw order.
+fn flight_segments() -> Vec<FlightSeg> {
+    let mut combined = vec![MAIN_WALK[5], MAIN_WALK[6], MAIN_WALK[7]];
+    combined.extend_from_slice(&WEST_STAIRS[1..]);
+
+    let east_cut = &rough::ribbon(EAST_WALK, 2.34)[4].1;
+    let east_step = quad_vec2(&rough::ribbon(EAST_WALK, 2.38)[4].1);
+
+    let ws_cut = rough::ribbon(&combined, 2.24);
+    let ws_step = rough::ribbon(&combined, 2.28);
+
+    let mw2_cut = &rough::ribbon(MAIN_WALK, 2.34)[2].1;
+    let mw2_step = quad_vec2(&rough::ribbon(MAIN_WALK, 2.38)[2].1);
+
+    let mw6_cut = &rough::ribbon(&combined, 2.34)[1].1;
+    let mw6_step = quad_vec2(&rough::ribbon(&combined, 2.38)[1].1);
+
+    let mut segs = vec![
+        FlightSeg {
+            a: EAST_WALK[4],
+            b: EAST_WALK[5],
+            cut: wound(east_cut.clone()),
+            step: east_step,
+            climbs: true,
+            foot_walk_y: 0.027,
+            head_walk_y: 0.027,
+            seal_a: Some(0.027),
+            seal_b: Some(0.027),
+        },
+        FlightSeg {
+            a: WEST_STAIRS[0],
+            b: WEST_STAIRS[1],
+            cut: wound(ws_cut[2].1.clone()),
+            step: quad_vec2(&ws_step[2].1),
+            climbs: true,
+            foot_walk_y: 0.018,
+            head_walk_y: 0.018,
+            seal_a: None,
+            seal_b: None,
+        },
+        FlightSeg {
+            a: WEST_STAIRS[1],
+            b: WEST_STAIRS[2],
+            cut: wound(ws_cut[3].1.clone()),
+            step: quad_vec2(&ws_step[3].1),
+            climbs: true,
+            foot_walk_y: 0.018,
+            head_walk_y: 0.018,
+            seal_a: None,
+            seal_b: Some(0.018),
+        },
+        FlightSeg {
+            a: MAIN_WALK[2],
+            b: MAIN_WALK[3],
+            cut: wound(mw2_cut.clone()),
+            step: mw2_step,
+            climbs: true,
+            foot_walk_y: 0.027,
+            head_walk_y: 0.027,
+            seal_a: Some(0.027),
+            seal_b: Some(0.027),
+        },
+        FlightSeg {
+            a: MAIN_WALK[6],
+            b: MAIN_WALK[7],
+            cut: wound(mw6_cut.clone()),
+            step: mw6_step,
+            climbs: true,
+            foot_walk_y: 0.027,
+            head_walk_y: 0.018,
+            seal_a: Some(0.027),
+            seal_b: None,
+        },
+    ];
+    for flight in BANK_STEPS {
+        let cut = rough::ribbon(&flight, 2.24).swap_remove(0).1;
+        let step = quad_vec2(&rough::ribbon(&flight, 2.28).swap_remove(0).1);
+        segs.push(FlightSeg {
+            a: flight[0],
+            b: flight[1],
+            cut: wound(cut),
+            step,
+            climbs: false,
+            foot_walk_y: 0.018,
+            head_walk_y: 0.0,
+            seal_a: Some(0.018),
+            seal_b: Some(0.0),
+        });
+    }
+    segs
+}
+
+/// Ground and draped-walk cutouts under the brick step flights.
+pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
+    flight_segments()
+        .into_iter()
+        .map(|seg| {
+            let low = map::ground(seg.a).min(map::ground(seg.b)) - 0.45;
+            (seg.cut, low)
+        })
+        .collect()
+}
+
 pub fn build(m: &mut Model) {
     for (i, wall) in rubble().enumerate() {
         m.group(format!("retaining-wall-{:02}", i + 1));
@@ -155,6 +272,65 @@ pub fn build(m: &mut Model) {
             ground - 0.2,
             ground + 0.5,
         );
+    }
+    m.group("granite-edging");
+    // Foundation cheeks beneath the granite edging along the two MAIN_WALK step flights.
+    for (first, last) in [(2usize, 3usize), (6usize, 7usize)] {
+        for side in [-1.0, 1.0] {
+            let full = beside(MAIN_WALK, side * (WIDE / 2.0 + 0.12));
+            let along = (full[last] - full[first]).normalize();
+            let line = [full[first] - along * 0.18, full[last] + along * 0.18];
+            for (a, b) in pieces(&line) {
+                let low = map::ground(a).min(map::ground(b)) - 0.5;
+                let high = map::ground(a).min(map::ground(b)) + 0.03;
+                m.show(Mat::RealGranite, Model::band(a, b, 0.22), low, high);
+            }
+        }
+    }
+    m.group("brick-steps");
+    // Subdivided threshold risers flush with each exposed mitered cut edge so cross-sloped or concave walks never show a gap or protrusion.
+    for seg in flight_segments() {
+        let along = (seg.b - seg.a).normalize();
+        let [r0, r1, l1, l0] = seg.step;
+        for (seal, er, el, sign) in [(seg.seal_a, r0, l0, -1.0), (seg.seal_b, r1, l1, 1.0)] {
+            let Some(layer_y) = seal else { continue };
+            let perp = (el - er).normalize_or_zero().perp();
+            let out_n = if perp.dot(along * sign) >= 0.0 {
+                perp
+            } else {
+                -perp
+            };
+            let (sr, sl) = (er + out_n * 0.015, el + out_n * 0.015);
+            let surface = |p: Vec2| {
+                map::ground(p)
+                    .min(map::ground(p + out_n * 0.015))
+                    .min(map::ground(p - out_n * 0.015))
+                    + layer_y
+            };
+            let n = 24usize;
+            for k in 0..n {
+                let q0 = sr.lerp(sl, k as f32 / n as f32);
+                let q1 = sr.lerp(sl, (k + 1) as f32 / n as f32);
+                let y0 = surface(q0);
+                let y1 = surface(q1);
+                let mut dip = 0.0_f32;
+                for u in [0.25_f32, 0.5, 0.75] {
+                    let yu = y0 + (y1 - y0) * u;
+                    dip = dip.max(yu - surface(q0.lerp(q1, u)));
+                }
+                let tuck = dip + 0.003;
+                m.ramp(
+                    q0,
+                    q1,
+                    0.03,
+                    y0 - tuck,
+                    y1 - tuck,
+                    0.55,
+                    Mat::RealWalk,
+                    Mat::RealWalk,
+                );
+            }
+        }
     }
 }
 
@@ -378,36 +554,47 @@ pub fn draw(s: &mut Scene) {
         }
     }
     s.group("brick-steps");
-    // The steps follow the ground, so a player who walks on it walks on them.
-    for (line, first, last) in FLIGHTS {
-        for w in line[first..=last].windows(2) {
-            let rise = (map::ground(w[1]) - map::ground(w[0])).abs();
-            let count = (rise / 0.16).round().max(2.0) as usize;
-            let along = (w[1] - w[0]).normalize();
-            let deep = w[0].distance(w[1]) / count as f32;
-            for i in 0..count {
-                let p = w[0] + along * (i as f32 + 0.5) * deep;
-                let side = Vec3::new(-along.y, 0.0, along.x);
-                // Each step has sunk a little in its own way.
-                let sunk = 0.015 * s.random();
-                let light = 0.85 + 0.25 * s.random();
-                s.real(Mat::RealWalk, WARM.map(|c| c * light), along, |batch| {
-                    batch.block(up(p, -0.12 - sunk), side, Vec3::new(2.15, 0.42, deep))
-                });
-                let climbs = if map::ground(w[1]) > map::ground(w[0]) {
-                    1.0
-                } else {
-                    -1.0
-                };
-                nose(
-                    s,
-                    p - along * climbs * (deep / 2.0 - 0.09),
-                    map::ground(p) + 0.1 - sunk,
-                    along * climbs,
-                    along.perp(),
-                    2.15,
-                );
-            }
+    for seg in flight_segments() {
+        let rise = (map::ground(seg.b) - map::ground(seg.a)).abs();
+        let count = (rise / 0.16).round().max(2.0) as usize;
+        let along = (seg.b - seg.a).normalize();
+        let [r0, r1, l1, l0] = seg.step;
+        let y_a = map::ground(seg.a) + seg.foot_walk_y;
+        let y_b = map::ground(seg.b) + seg.head_walk_y;
+        let denom = if seg.climbs && seg.seal_b.is_none() {
+            count as f32
+        } else {
+            (count + 1) as f32
+        };
+        for i in 0..count {
+            let (t0, t1) = (i as f32 / count as f32, (i + 1) as f32 / count as f32);
+            // Each step has sunk a little in its own way.
+            let sunk = 0.015 * s.random();
+            let light = 0.85 + 0.25 * s.random();
+            let tread_top = y_a + (y_b - y_a) * ((i + 1) as f32 / denom) - sunk;
+            let step_plan = wound(vec![
+                r0.lerp(r1, t0).into(),
+                r0.lerp(r1, t1).into(),
+                l0.lerp(l1, t1).into(),
+                l0.lerp(l1, t0).into(),
+            ]);
+            s.real(Mat::RealWalk, WARM.map(|c| c * light), along, |batch| {
+                batch.walls(&step_plan, tread_top - 0.55, tread_top);
+                batch.sheet(&step_plan, tread_top, true);
+                batch.sheet(&step_plan, tread_top - 0.55, false);
+            });
+            let (climbs, t_front) = if seg.climbs { (1.0, t0) } else { (-1.0, t1) };
+            let (rf, lf) = (r0.lerp(r1, t_front), l0.lerp(l1, t_front));
+            let front_mid = (rf + lf) / 2.0;
+            let miter_side = (lf - rf).normalize();
+            nose(
+                s,
+                front_mid + along * climbs * 0.09,
+                tread_top + 0.01,
+                along * climbs,
+                miter_side,
+                2.18,
+            );
         }
     }
 }

@@ -275,6 +275,7 @@ pub fn collect(s: &mut Scene) {
         .chain(stairs::cellars())
         .chain(crossings::cellars())
         .chain(east::cellars())
+        .chain(stonework::cellars())
         .collect();
     s.house = east::HOUSE;
     s.lawn = planting::LAWN.to_vec();
