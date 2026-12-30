@@ -1,0 +1,18 @@
+{
+  "id": "us/ga/bibb/Q074-0470",
+  "name": "591 D.T. Walton Way, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -314.0,
+    473.0
+  ],
+  "address": "591 D.T. Walton Way",
+  "module": "dt_walton_way_591",
+  "parcel_ids": [
+    "Q074-0470",
+    "Q074-0471"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
