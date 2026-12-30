@@ -5,7 +5,6 @@
 //! 103.0 m above sea level. The church tells which rooms it has and on which floor; no plan shows how they lie, so that is made
 //! up. Sources are in `docs/research/high-st-1085.md`.
 
-mod furniture;
 mod grounds;
 mod inside;
 mod outside;
