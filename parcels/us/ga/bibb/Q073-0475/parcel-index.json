@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q073-0475",
+    "name": "1048 Tatnall St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1068.0,
+      1208.0
+    ],
+    "address": "1048 Tatnall St",
+    "module": "tatnall_st_1048",
+    "parcel_ids": [
+      "Q073-0475"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64535491657482,
+    32.83428462724137,
+    -83.64479453443448,
+    32.8347418105205
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -7.661865234375,
+        33.521644592285156,
+        -5.750732421875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.2144775390625,
+        33.439998626708984,
+        -0.349365234375
+      ]
+    }
+  ]
+}
