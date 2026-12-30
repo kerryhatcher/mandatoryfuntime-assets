@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-sheriff-district-2",
+  "name": "Bibb County Sheriff's Office, District 2, 2654 Houston Avenue, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    374.0,
+    3291.0
+  ],
+  "address": "Bibb County Sheriff's Office, District 2, 2654 Houston Avenue",
+  "module": "sheriff_district_2",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
