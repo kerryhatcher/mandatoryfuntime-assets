@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O074-0573",
+  "name": "2585 Napier Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -2498.0,
+    1966.0
+  ],
+  "address": "2585 Napier Ave",
+  "module": "napier_ave_2585",
+  "parcel_ids": [
+    "O074-0573"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
