@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0176",
+    "name": "393 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -75.0,
+      116.0
+    ],
+    "address": "393 Cotton Ave",
+    "module": "cotton_ave_393",
+    "parcel_ids": [
+      "Q074-0176"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62977564887389,
+    32.83722319611585,
+    -83.62953025745362,
+    32.837429528804655
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.325958251953125,
+        1.6416001319885254,
+        0.2365570068359375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -1.0935211181640625,
+        0.6579720377922058,
+        -1.326690673828125
+      ]
+    }
+  ]
+}
