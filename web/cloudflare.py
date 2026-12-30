@@ -74,6 +74,19 @@ def main():
     parser.add_argument("phase", choices=["build", "deploy"])
     phase = parser.parse_args().phase
     if not POINTER.exists():
+        # Bootstrap only. The next signed-off release replaces this file.
+        if phase == "deploy":
+            from urllib.request import Request
+            account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+            token = os.environ["CLOUDFLARE_API_TOKEN"]
+            for path in ("workers/scripts/mandatoryfun-assets/settings",
+                         "r2/buckets/mandatoryfun-assets/objects?per_page=1"):
+                request = Request(f"https://api.cloudflare.com/client/v4/accounts/{account}/{path}",
+                                  headers={"Authorization": "Bearer " + token})
+                with urlopen(request, timeout=30) as response:
+                    if not json.load(response)["success"]:
+                        raise RuntimeError("Cloudflare check failed")
+                print("Verified access to", path)
         print("Waiting for the first verified GitHub release")
         return
     pointer = json.loads(POINTER.read_text())
