@@ -11,6 +11,7 @@ macro_rules! recipes {
 recipes! {
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
+    highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
     terminal_station => "../../../../../parcels/us/ga/bibb/R073-0399/geometry/mod.rs",

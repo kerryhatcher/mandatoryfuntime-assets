@@ -93,6 +93,7 @@ pub fn levelled(p: Vec2, natural: f32) -> f32 {
 pub fn patches() -> impl Iterator<Item = &'static map::Patch> {
     static PATCHED: &[&map::Patch] = &[
         &parcels::ocmulgee_cornfield_mound::PATCH,
+        &parcels::highland_hills_grounds::PATCH,
         &parcels::ocmulgee_trading_post::PATCH,
     ];
     PATCHED.iter().copied().chain(&parcels::bowden_golf_course::PATCHES)
