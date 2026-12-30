@@ -1,5 +1,30 @@
 ---
+import { readFileSync } from "node:fs";
 const { w, embedded = false } = Astro.props;
+const manifest = JSON.parse(
+  readFileSync("../parcels/" + w.parcel + "/manifest.json", "utf8"),
+);
+const shortId = w.parcel.split("/").pop();
+const countyIds: string[] = manifest.parcel_ids?.length
+  ? manifest.parcel_ids
+  : /^[A-Z]\d{3}-\d{4}$/.test(shortId)
+    ? [shortId]
+    : [];
+const key = (id: string) => id.replaceAll("-", "").toUpperCase();
+const knownIds = new Set(countyIds.map(key));
+const names: string[] = [...w.aliases];
+for (const id of countyIds) {
+  if (!names.some((name) => key(name) === key(id))) names.push(id);
+}
+const qPublicUrl = (id: string) =>
+  "https://qpublic.schneidercorp.com/Application.aspx?" +
+  new URLSearchParams({
+    AppID: "702",
+    LayerID: "11410",
+    PageTypeID: "4",
+    PageID: "4868",
+    KeyValue: key(id),
+  }).toString();
 const files = "/parcel-notes/" + w.parcel + "/";
 ---
 
@@ -46,11 +71,23 @@ const files = "/parcel-notes/" + w.parcel + "/";
         <a href={"/browse/?parcel=" + w.parcel}>Browse parcel assets</a>
       )}
     </div>
-    {w.aliases.length > 0 && (
+    {names.length > 0 && (
       <>
         <h3>Names and parcel IDs</h3>
-        {w.aliases.map((alias) => (
-          <div>{alias}</div>
+        {names.map((alias) => (
+          <div>
+            {knownIds.has(key(alias)) ? (
+              <a
+                href={qPublicUrl(alias)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {alias} ↗
+              </a>
+            ) : (
+              alias
+            )}
+          </div>
         ))}
       </>
     )}

@@ -1,16 +1,32 @@
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { articles } from "../wiki.mjs";
-import { items, sceneLinks } from "./data.js";
+import { items, sceneLinks, catalog } from "./data.js";
 
 // A release supplies optional GIS layers. The checkout defines map coverage.
-export function mapParcels() {
+const vectorName = (id, kind) => "map/" + kind + "/" + id + ".geojson";
+const vectorUrl = (url, local, id, kind) =>
+  local ? url : catalog.base + vectorName(id, kind);
+
+export function mapParcels({ local = false, localUrls = local } = {}) {
+  const boundaries = JSON.parse(
+    readFileSync("public/parcel-boundaries/index.json", "utf8"),
+  );
+  const imagery = JSON.parse(
+    readFileSync("public/satellite/index.json", "utf8"),
+  );
+  if (local && existsSync("public/satellite/local-index.json")) {
+    const localImagery = JSON.parse(
+      readFileSync("public/satellite/local-index.json", "utf8"),
+    );
+    for (const [id, value] of Object.entries(localImagery))
+      if (!imagery[id]) imagery[id] = value;
+  }
   const layers = new Map();
   for (const asset of items) {
     if (asset.format !== "geojson") continue;
     const id = asset.site.id;
     if (!layers.has(id)) layers.set(id, {});
-    layers.get(id)[asset.id] = asset.url;
+    layers.get(id)[asset.id] = asset;
   }
 
   return articles().map(({ parcel: id, title, address, aliases, href }) => {
@@ -32,16 +48,35 @@ export function mapParcels() {
       )
     )
       throw Error("Invalid parcel index for " + id);
-    const {
-      parcel: boundary,
-      "model-extent": extent,
-      ...overlays
-    } = layers.get(id) ?? {};
-    const outline = boundary ?? extent;
-    const geometry =
-      outline &&
-      JSON.parse(readFileSync("release/" + outline.split("/").pop(), "utf8"));
+    const { parcel: _boundary, ...assets } = layers.get(id) ?? {};
+    const overlays = Object.fromEntries(
+      Object.entries(assets).map(([key, asset]) => [
+        key,
+        localUrls ? "/__local-release/" + asset.file : asset.url,
+      ]),
+    );
     const scene = sceneLinks.get(id);
+    const readLayer = (asset) =>
+      asset && JSON.parse(readFileSync("release/" + asset.file, "utf8"));
+    const footprints = readLayer(assets.footprints);
+    const modeledBuildings = readLayer(assets["modeled-buildings"]);
+    const image = imagery[id];
+    const satellite =
+      image && existsSync("public" + image.image) ? image : undefined;
+    const streets =
+      satellite?.street && existsSync("public" + satellite.street)
+        ? satellite.street
+        : undefined;
+    const buildings = footprints?.features.length
+      ? footprints
+      : modeledBuildings;
+    const hasStreet = Boolean(
+      buildings?.features.length ||
+      (streets &&
+        (satellite.street_features ??
+          JSON.parse(readFileSync("public" + streets, "utf8")).features
+            .length)),
+    );
     return {
       id,
       title,
@@ -49,18 +84,38 @@ export function mapParcels() {
       aliases,
       bounds,
       overlays,
-      geometry: boundary && geometry?.features?.length ? geometry : undefined,
-      extent: extent ? geometry : undefined,
+      imagery: satellite,
+      streets: streets && vectorUrl(streets, localUrls, id, "streets"),
+      hasStreet,
+      buildings,
+      boundary:
+        (hasStreet || satellite) &&
+        ((!satellite?.coverage_verified &&
+          boundaries[id]?.match !== "extent-overlap") ||
+          satellite?.covered_county_ids?.length)
+          ? boundaries[id] && {
+              ...boundaries[id],
+              url: vectorUrl(boundaries[id].url, localUrls, id, "boundaries"),
+            }
+          : undefined,
       href: scene ?? href,
       preview: !!scene,
     };
   });
 }
 
-export const mapFilename = (parcels) =>
-  "map-" +
-  createHash("sha256")
-    .update(JSON.stringify(parcels))
-    .digest("hex")
-    .slice(0, 20) +
-  ".json";
+export const mapFilename = "map.json";
+
+export function mapVectorFiles() {
+  const files = new Map();
+  for (const parcel of mapParcels({ localUrls: true })) {
+    if (parcel.streets)
+      files.set(vectorName(parcel.id, "streets"), "public" + parcel.streets);
+    if (parcel.boundary?.url)
+      files.set(
+        vectorName(parcel.id, "boundaries"),
+        "public" + parcel.boundary.url,
+      );
+  }
+  return files;
+}

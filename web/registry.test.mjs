@@ -6,19 +6,27 @@ import { chromium } from "playwright-core";
 import { mapParcels } from "./src/map-data.js";
 import { items, catalog } from "./src/data.js";
 
-test("Poplar downloads link to the complete corridor and all individual packs", {
-  skip: !existsSync("release/roads-poplar.json"),
-}, () => {
-  const index = JSON.parse(readFileSync("release/roads-poplar.json", "utf8"));
-  const html = readFileSync("dist/downloads/index.html", "utf8");
-  assert.ok(html.includes(catalog.base + "roads-poplar.json"));
-  assert.equal(new Set(index.assets.map((a) => a.file)).size, 60);
-  for (const { file, sha256 } of [index, ...index.assets]) {
-    assert.ok(html.includes(catalog.base + file), file);
-    const bytes = readFileSync("release/" + file);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, file);
-  }
-});
+test(
+  "Poplar downloads link to the complete corridor and all individual packs",
+  {
+    skip: !existsSync("release/roads-poplar.json"),
+  },
+  () => {
+    const index = JSON.parse(readFileSync("release/roads-poplar.json", "utf8"));
+    const html = readFileSync("dist/downloads/index.html", "utf8");
+    assert.ok(html.includes(catalog.base + "roads-poplar.json"));
+    assert.equal(new Set(index.assets.map((a) => a.file)).size, 60);
+    for (const { file, sha256 } of [index, ...index.assets]) {
+      assert.ok(html.includes(catalog.base + file), file);
+      const bytes = readFileSync("release/" + file);
+      assert.equal(
+        createHash("sha256").update(bytes).digest("hex"),
+        sha256,
+        file,
+      );
+    }
+  },
+);
 
 test("terrain files cover every scene and use the CDN", () => {
   const tiles = JSON.parse(readFileSync("release/regional-terrain.json")).tiles;
@@ -88,8 +96,8 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       await page.route("**/*", (route) => {
         const u = new URL(route.request().url());
         if (u.hostname === "cdn.mandatoryfun.org") {
-          const file = u.pathname.split("/").pop();
-          assert.equal(u.href, catalog.base + file);
+          assert.ok(u.href.startsWith(catalog.base), u.href);
+          const file = u.href.slice(catalog.base.length);
           requests.push(file);
           return route.fulfill({
             path: "release/" + file,
@@ -203,8 +211,9 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       assert.ok(existsSync("dist" + p.href + "index.html"), p.id);
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
-    assert.equal(await status.textContent(), "1 parcel");
+    await page.getByText("1 parcel", { exact: true }).waitFor();
     const popup = page.locator(".parcel-popup a");
+    await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q074-0489-scene/");
     assert.ok(
       await page.locator('#layer option[value="objects"]').isDisabled(),
@@ -225,8 +234,10 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await search.fill("no-such-parcel");
     assert.match(await status.textContent(), /No matches/);
     await search.fill("Q0730257");
+    await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/Q073-0248-scene/");
     await search.fill("Wesleyan Slide");
+    await popup.waitFor();
     assert.equal(await popup.getAttribute("href"), "/assets/scene/");
     await page.setViewportSize({ width: 375, height: 740 });
     assert.ok(

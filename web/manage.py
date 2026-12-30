@@ -26,8 +26,8 @@ def run(*args, cwd=WEB):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def registry(tag, snapshot):
-    release.stage(tag, snapshot)
+def registry(tag):
+    release.stage(tag, rebuild_map=True)
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     run(
         "uv",
@@ -77,13 +77,13 @@ def verify():
     for line in (CDN / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split("  ")
         if (
-            not release.valid_name(name)
+            not release.valid_cdn_name(name)
             or name in checks
             or release.digest(CDN / name) != checksum
         ):
             raise ValueError("Bad CDN checksum for " + name)
         checks[name] = checksum
-    if set(checks) != {p.name for p in CDN.iterdir() if p.name != "SHA256SUMS"}:
+    if set(checks) != {p.relative_to(CDN).as_posix() for p in CDN.rglob("*") if p.is_file() and p.name != "SHA256SUMS"}:
         raise ValueError("CDN files do not match checksum list")
     if (
         (SITE / "layers").exists()
@@ -93,7 +93,7 @@ def verify():
         raise ValueError("GIS layers belong on the CDN")
     page = (SITE / "map/index.html").read_text()
     files = re.findall(
-        re.escape(catalog["base"]) + r"(map-[a-f0-9]{20}\.(?:css|json|js))", page
+        re.escape(catalog["base"]) + r"(map\.(?:css|json|js))", page
     )
     if {Path(f).suffix for f in files} != {".js", ".css", ".json"} or not set(
         files
@@ -103,6 +103,17 @@ def verify():
         for a in parcel["assets"].values():
             if checks.get(a["url"].removeprefix(catalog["base"])) != a["sha256"]:
                 raise ValueError(a["url"])
+    if (SITE / "satellite-tiles").exists() or (SITE / "satellite").exists():
+        raise ValueError("Satellite imagery belongs on the CDN")
+    tilejsons = list(CDN.glob("satellite/tilejson.json"))
+    if not tilejsons:
+        raise ValueError("Missing standard XYZ tile index")
+    for tilejson in tilejsons:
+        index = json.loads(tilejson.read_text())
+        if index["tiles"] != [catalog["base"] + tilejson.parent.name + "/{z}/{x}/{y}.png"]:
+            raise ValueError("TileJSON URL does not match CDN")
+        if index["tile_count"] != sum(1 for p in tilejson.parent.rglob("*.png")):
+            raise ValueError("Incomplete satellite pyramid")
     print(
         f"Verified {len(checks)} files for {len(catalog['parcels'])} parcels",
         flush=True,
@@ -160,8 +171,9 @@ def deploy(mode):
     credentials()
     if mode != "deploy-site":
         release.publish()
-    for p in [CDN / "catalog.json", CDN / "SHA256SUMS", *CDN.glob("map-*")]:
-        check_remote(catalog["base"] + p.name, p.read_bytes())
+    map_files = [CDN / name for name in ("map.js", "map.css", "map.json")]
+    for p in [CDN / "catalog.json", CDN / "SHA256SUMS", *map_files, *CDN.glob("satellite/tilejson.json")]:
+        check_remote(catalog["base"] + p.relative_to(CDN).as_posix(), p.read_bytes())
     if mode != "deploy-cdn":
         run("node", "package-worker.mjs")
         run("npm", "run", "deploy")
@@ -223,11 +235,12 @@ def serve(site_port, cdn_port):
                 path.suffix == ".html"
                 or path.name == "catalog.json"
                 or path.name == "SHA256SUMS"
-                or path.match("map-*.json")
+                or path.name == "map.json"
+                or path.name == "tilejson.json"
             ):
                 body = path.read_bytes().replace(base, local)
                 if path.name == "SHA256SUMS":
-                    for p in [CDN / "catalog.json", *CDN.glob("map-*.json")]:
+                    for p in [CDN / "catalog.json", CDN / "map.json", *CDN.glob("satellite/tilejson.json")]:
                         body = body.replace(
                             release.digest(p).encode(),
                             sha256(p.read_bytes().replace(base, local))
@@ -264,12 +277,11 @@ if __name__ == "__main__":
         choices=["registry", "verify", "serve", "deploy", "deploy-cdn", "deploy-site"],
     )
     parser.add_argument("--tag")
-    parser.add_argument("--snapshot", action="store_true")
     parser.add_argument("--site-port", type=int, default=4391)
     parser.add_argument("--cdn-port", type=int, default=4392)
     args = parser.parse_args()
     if args.command == "registry":
-        registry(args.tag, args.snapshot)
+        registry(args.tag)
     elif args.command == "verify":
         verify()
     elif args.command == "serve":

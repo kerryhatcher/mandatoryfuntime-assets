@@ -486,11 +486,33 @@ dt {
   margin: 18px 0;
 }
 #map {
+  background: #f4f2ed;
   height: 64vh;
   border-radius: 16px;
   font:
     14px "Manrope Variable",
     sans-serif;
+}
+#map .parcel-map-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #344238;
+  text-shadow: 0 1px 2px white, 0 -1px 2px white, 1px 0 2px white, -1px 0 2px white;
+}
+#map.rendered-map {
+  background: #e3e6dd;
+}
+#map.rendered-map .leaflet-overlay-pane path.leaflet-interactive {
+  fill-opacity: 0.025;
+}
+#map:not(.rendered-map) .leaflet-model-outlines-pane .model-outline {
+  stroke: #476c62;
+}
+#map.rendered-map .leaflet-tooltip {
+  opacity: 0.85;
 }
 .embed :is(header, footer, .map-tools, h1, .page p) {
   display: none;
@@ -765,7 +787,7 @@ dt {
   font-size: 14px;
   margin: 0 0 16px;
 }
-.map-key .boundary::before, .map-key .extent::before {
+.map-key .boundary::before {
   content: "";
   display: inline-block;
   width: 16px;
@@ -775,7 +797,6 @@ dt {
   margin-right: 7px;
   vertical-align: middle;
 }
-.map-key .extent::before { border: 2px dashed #b74413; background: #b7441320; }
 .map-key [role=status] { margin-left: auto; font: 13px var(--mono); }
 .embed .map-key { display: none; }
 .parcel-popup { display: grid; gap: 6px; overflow-wrap: anywhere; font: 14px/1.45 "Manrope Variable",sans-serif; }

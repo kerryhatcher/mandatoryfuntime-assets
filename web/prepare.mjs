@@ -1,4 +1,5 @@
 import { prepareWiki } from "./wiki.mjs";
+import { prepareBoundaries } from "./parcel-boundaries.mjs";
 import {
   mkdirSync,
   copyFileSync,
@@ -7,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 prepareWiki();
+prepareBoundaries();
 rmSync("public/layers", { recursive: true, force: true });
 for (const dir of ["swatches", "api/v1"])
   mkdirSync("public/" + dir, { recursive: true });

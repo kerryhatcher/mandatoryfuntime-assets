@@ -14,6 +14,7 @@ from hashlib import file_digest, md5, sha256
 from http.client import HTTPException
 from pathlib import Path
 from zipfile import ZipFile
+from cdn_map_bundle import BUNDLE as MAP_BUNDLE, expand as expand_map, valid_map_key
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT.parent / "dist"
@@ -51,34 +52,36 @@ def valid_name(name):
     return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
 
 
-def stage(tag, snapshot=False):
+def valid_cdn_name(name):
+    return valid_name(name) or valid_map_key(name)
+
+
+def stage(tag, rebuild_map=False):
     if not valid_tag(tag):
         raise ValueError("Invalid release tag")
     files = {}
     for line in (DIST / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split("  ")
+        if rebuild_map and (
+            name in (MAP_BUNDLE, "map.json", "map.js", "map.css")
+            or re.fullmatch(r"map-[a-f0-9]{20}\.(json|js|css)", name)
+        ):
+            continue
         if not valid_name(name) or digest(DIST / name) != checksum:
             raise ValueError(f"Invalid release file {name}")
         files[name] = checksum
     catalog = json.loads((DIST / "catalog.json").read_text())
     base = f"{DOMAIN}/{tag}/"
-    if snapshot:
-        # Map files are generated after staging and have their own content hashes.
-        lines = (DIST / "SHA256SUMS").read_bytes().splitlines(keepends=True)
-        source = b"".join(line for line in lines if b"  map-" not in line)
-        base += "parcels-" + sha256(source).hexdigest()[:16] + "/"
     catalog.update(release=tag, base=base)
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
     bundle = "parcel-scenes.zip"
     for name in files:
-        if name not in ("catalog.json", bundle, "intersection.json"):
+        if name not in ("catalog.json", bundle, MAP_BUNDLE, "intersection.json"):
             (OUT / name).hardlink_to(DIST / name)
     files.pop("intersection.json", None)
     for site in catalog["parcels"].values():
-        if not tag.split("-preview")[0].endswith("v" + site["version"]):
-            raise ValueError("Tag and parcel version differ")
         site["assets"].pop("intersection", None)
     if files.pop(bundle, None):
         with ZipFile(DIST / bundle) as archive:
@@ -94,7 +97,14 @@ def stage(tag, snapshot=False):
                     files[name] = sha256(data).hexdigest()
                     (OUT / name).write_bytes(data)
                 catalog["parcels"][key] = site
+    if files.pop(MAP_BUNDLE, None):
+        files.update(expand_map(DIST / MAP_BUNDLE, OUT, base))
+    registry_version = tuple(map(int, re.search(r"v(\d+)\.(\d+)\.(\d+)", tag).groups()))
     for site in catalog["parcels"].values():
+        if not re.fullmatch(r"\d+\.\d+\.\d+", site["version"]):
+            raise ValueError("Invalid parcel package version")
+        if tuple(map(int, site["version"].split("."))) > registry_version:
+            raise ValueError("Registry version predates a parcel package")
         for asset in site["assets"].values():
             name = asset["url"].split("/")[-1]
             if (
@@ -114,13 +124,21 @@ def stage(tag, snapshot=False):
 def publish():
     catalog = json.loads((OUT / "catalog.json").read_text())
     tag = catalog["base"].removeprefix(DOMAIN + "/").rstrip("/")
-    if not re.fullmatch(
-        re.escape(catalog["release"]) + r"(/parcels-[a-f0-9]{16})?", tag
-    ):
+    if not valid_tag(tag) or tag != catalog["release"] or catalog["base"] != f"{DOMAIN}/{tag}/":
         raise ValueError("Invalid release path")
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/r2/buckets/mandatoryfun-assets/objects/{tag}/"
     headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}
+
+    # A finished release version is immutable. Check the catalog before any
+    # uploads so an already-published version cannot receive a mixed release.
+    try:
+        with http.urlopen(http.Request(url + "catalog.json", headers=headers), timeout=120) as response:
+            if response.read() != (OUT / "catalog.json").read_bytes():
+                raise ValueError(f"Version {tag} is already published; choose a new release version")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
 
     # List once per page so a retry does not redownload the entire release.
     listing = url.split("/objects/")[0] + "/objects?"
@@ -141,7 +159,8 @@ def publish():
     print(f"Found {len(existing)} objects at {tag}", flush=True)
 
     def send(file):
-        obj = existing.get(file.name)
+        name = file.relative_to(OUT).as_posix()
+        obj = existing.get(name)
         if obj and obj["size"] == file.stat().st_size:
             # R2 single-part ETags are transport checks. Catalog integrity uses SHA-256.
             if md5(file.read_bytes(), usedforsecurity=False).hexdigest() == obj["etag"]:
@@ -152,11 +171,11 @@ def publish():
                     # Reject a tag collision, including on a partial upload retry.
                     try:
                         with http.urlopen(
-                            http.Request(url + file.name, headers=headers), timeout=180
+                            http.Request(url + name, headers=headers), timeout=180
                         ) as res:
                             if sha256(res.read()).hexdigest() != digest(file):
                                 raise ValueError(
-                                    f"Refusing to replace {tag}/{file.name}"
+                                    f"Refusing to replace {tag}/{name}"
                                 )
                             return
                     except urllib.error.HTTPError as e:
@@ -164,7 +183,7 @@ def publish():
                             raise
                 with file.open("rb") as body:
                     req = http.Request(
-                        url + file.name,
+                        url + name,
                         data=body,
                         method="PUT",
                         headers={
@@ -179,7 +198,7 @@ def publish():
                     with http.urlopen(req, timeout=1500) as res:
                         if not json.load(res)["success"]:
                             raise ValueError(file.name)
-                print("Uploaded", file.name, flush=True)
+                print("Uploaded", name, flush=True)
                 return
             except (OSError, HTTPException) as e:
                 if (
@@ -200,8 +219,8 @@ def publish():
                 sorted(
                     (
                         p
-                        for p in OUT.iterdir()
-                        if p.name not in ("catalog.json", "SHA256SUMS")
+                        for p in OUT.rglob("*")
+                        if p.is_file() and p.name not in ("catalog.json", "SHA256SUMS")
                     ),
                     key=lambda p: -p.stat().st_size,
                 ),
@@ -215,8 +234,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("tag")
     parser.add_argument("--upload", action="store_true")
-    parser.add_argument("--snapshot", action="store_true")
     args = parser.parse_args()
-    stage(args.tag, args.snapshot)
+    stage(args.tag)
     if args.upload:
         publish()
