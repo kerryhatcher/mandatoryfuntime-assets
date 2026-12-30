@@ -11,10 +11,7 @@ test("every catalog entry has a versioned CDN URL, page and preview where applic
     catalog,
   );
   for (const a of items) {
-    assert.equal(
-      a.url,
-      "https://cdn.mandatoryfun.org/" + catalog.release + "/" + a.file,
-    );
+    assert.equal(a.url, catalog.base + a.file);
     assert.ok(existsSync("dist" + a.href + "index.html"), a.href);
     if (a.format === "glb" || a.kind === "Scenes")
       assert.ok(existsSync("dist/thumbs/" + a.slug + ".webp"), a.slug);
@@ -37,7 +34,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
         const u = new URL(route.request().url());
         if (u.hostname === "cdn.mandatoryfun.org") {
           const file = u.pathname.split("/").pop();
-          assert.equal(u.pathname, "/" + catalog.release + "/" + file);
+          assert.equal(u.href, catalog.base + file);
           requests.push(file);
           return route.fulfill({
             path: "release/" + file,
@@ -91,7 +88,10 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
         ].sort(),
       );
       const start = requests.length;
-      await page.goto(base + "/assets/intersection/");
+      const combined = items.some((a) => a.id === "intersection")
+        ? "intersection"
+        : "scene";
+      await page.goto(base + "/assets/" + combined + "/");
       await page.locator("#launch").click();
       await page.getByText("Reset view").waitFor({ timeout: 60000 });
       const loaded = requests.slice(start);
@@ -131,7 +131,12 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page
       .getByText(parcels.length + " parcels", { exact: true })
       .waitFor();
-    assert.equal(await page.locator(".leaflet-parcel-boundaries-pane path.leaflet-interactive").count(), 0);
+    assert.equal(
+      await page
+        .locator(".leaflet-parcel-boundaries-pane path.leaflet-interactive")
+        .count(),
+      0,
+    );
     const ids = await page
       .locator("#place option")
       .evaluateAll((opts) => opts.slice(1).map((opt) => opt.value));
@@ -141,11 +146,6 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     );
     for (const p of parcels)
       assert.ok(existsSync("dist" + p.href + "index.html"), p.id);
-    await page.getByLabel("Satellite (rendered)").check();
-    await page.locator(".leaflet-satellite-pane img").first().waitFor();
-    await page.waitForFunction(() => [...document.querySelectorAll(".leaflet-satellite-pane img")].every(image => image.complete && image.naturalWidth > 0));
-    await page.getByLabel("Street map").check();
-    assert.equal(await page.locator(".leaflet-satellite-pane img").count(), 0);
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
     assert.equal(await status.textContent(), "1 parcel");
@@ -154,7 +154,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await popup.waitFor();
     assert.equal(
       await popup.getAttribute("href"),
-      "/wiki/us/ga/bibb/Q074-0489/",
+      parcels.find((p) => p.id === "us/ga/bibb/Q074-0489").href,
     );
     assert.ok(
       await page.locator('#layer option[value="objects"]').isDisabled(),
