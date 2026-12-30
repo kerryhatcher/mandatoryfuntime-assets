@@ -171,6 +171,7 @@ recipes! {
     jefferson_long_park => "../../../../../parcels/us/ga/bibb/site-jefferson-long-park/geometry/mod.rs",
     macon_dog_park => "../../../../../parcels/us/ga/bibb/site-macon-dog-park/geometry/mod.rs",
     fire_station_1 => "../../../../../parcels/us/ga/bibb/R072-0882/geometry/mod.rs",
+    fire_station_2 => "../../../../../parcels/us/ga/bibb/Q073-0613/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
