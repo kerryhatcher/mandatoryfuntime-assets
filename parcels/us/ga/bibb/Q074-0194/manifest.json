@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0194",
+  "name": "735 Cherry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -221.0,
+    101.0
+  ],
+  "address": "735 Cherry St",
+  "module": "cherry_st_735",
+  "parcel_ids": [
+    "Q074-0194"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
