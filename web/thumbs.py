@@ -1,6 +1,7 @@
 """Render the actual exported geometry to transparent isometric WebP thumbnails."""
 
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -258,6 +259,7 @@ def release_previews():
         if path.name in scene_sites:
             site = scene_sites[path.name]
             satellites[site["id"]] = map_preview(site, path, xyz, colors)
+            satellites[site["id"]]["fingerprint"] = scene_fingerprint(site)
         sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
         xyz = xyz @ camera
         xyz -= (xyz.max(0) + xyz.min(0)) / 2
@@ -298,10 +300,21 @@ def local_previews(directory):
     (satellite_dir / "local-index.json").write_text(json.dumps(local_index))
 
 
+def scene_fingerprint(site):
+    asset = site["assets"]["scene"]
+    dependencies = [
+        sites[d["parcel"]]["assets"][d["asset"]]["sha256"]
+        for d in asset.get("dependencies", [])
+    ]
+    source = root.parent / "parcels" / site["id"] / "parcel.geojson"
+    boundary_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else ""
+    return hashlib.sha256(json.dumps(
+        ["map-v2", asset["sha256"], dependencies, boundary_hash]
+    ).encode()).hexdigest()
+
+
 def release_map_previews(first=None):
     """Generate all map assets from the staged release, without rebuilding thumbnails."""
-    import hashlib
-
     index_path = satellite_dir / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {}
     scene_sites = [site for site in sites.values() if "scene" in site["assets"]]
@@ -317,16 +330,7 @@ def release_map_previews(first=None):
         ident = site["id"]
         asset = site["assets"]["scene"]
         path = release / asset["url"].split("/")[-1]
-        # Include dependency hashes: a scene manifest may stay the same when a mesh changes.
-        dependencies = [
-            sites[d["parcel"]]["assets"][d["asset"]]["sha256"]
-            for d in asset.get("dependencies", [])
-        ]
-        source = root.parent / "parcels" / ident / "parcel.geojson"
-        boundary_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else ""
-        fingerprint = hashlib.sha256(json.dumps(
-            ["map-v2", asset["sha256"], dependencies, boundary_hash]
-        ).encode()).hexdigest()
+        fingerprint = scene_fingerprint(site)
         old = index.get(ident, {})
         if old.get("fingerprint") == fingerprint and all(
             (root / "public" / old[key].lstrip("/")).is_file() for key in ("image", "street")
