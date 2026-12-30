@@ -1,0 +1,52 @@
+use super::*;
+
+#[rustfmt::skip]
+pub(super) fn build(s: &mut Scene) {
+    s.paint(Mat::Asphalt, &[[-511.2876, 332.9756], [-504.3683, 347.4021], [-511.8699, 351.0], [-512.5134, 351.0], [-519.3124, 336.8244]], -2);
+    s.paint(Mat::Asphalt, &[[-509.6169, 338.2569], [-522.0, 344.2103], [-522.0, 332.0051], [-509.4262, 325.96], [-504.66, 335.8738]], -2);
+    s.paint(Mat::YellowPaint, &[[-511.922, 333.4622], [-522.0, 338.3074], [-522.0, 338.1965], [-511.9653, 333.3721]], -1);
+    s.paint(Mat::YellowPaint, &[[-512.0347, 333.2279], [-522.0, 338.0189], [-522.0, 337.908], [-512.078, 333.1378]], -1);
+    s.paint(Mat::Concrete, &[[-489.0, 318.0889], [-500.0, 322.0], [-499.0, 318.0], [-489.0, 313.6667]], 1);
+    s.paint(Mat::Concrete, &[[-500.0, 336.5], [-500.0, 333.0], [-489.0, 327.5], [-489.0, 332.0312]], 1);
+    s.paint(Mat::Concrete, &[[-511.5, 309.0], [-511.5, 325.0], [-514.5, 325.0], [-514.5, 309.0]], 1);
+    s.paint(Mat::Concrete, &[[-500.2, 309.0], [-500.2, 318.0], [-502.6, 318.0], [-502.6, 309.0]], 1);
+    s.paint(Mat::Asphalt, &[[-511.68, 325.01], [-511.68, 323.92], [-511.7, 323.74], [-511.7, 309.0], [-502.4, 309.0], [-502.4, 315.13], [-502.24, 316.23], [-501.79, 317.25], [-501.07, 318.1], [-500.15, 318.72], [-500.0, 318.77], [-500.0, 333.67], [-512.0, 339.0], [-512.0, 326.28], [-511.96, 325.97]], 2);
+    s.paint(Mat::Asphalt, &[[-496.89, 318.83], [-489.0, 315.6276], [-489.0, 328.7803], [-500.0, 333.67], [-500.0, 318.77], [-499.09, 319.07], [-497.98, 319.1]], 2);
+    s.paint(Mat::YellowPaint, &[[-512.0207, 332.3145], [-500.0207, 326.8545], [-499.9793, 326.9455], [-511.9793, 332.4055]], 5);
+    s.paint(Mat::YellowPaint, &[[-490.0696, 322.334], [-489.0, 321.9061], [-489.0, 322.0139], [-490.0304, 322.426], [-499.9793, 326.9455], [-500.0207, 326.8545]], 5);
+    s.paint(Mat::YellowPaint, &[[-511.9707, 332.5745], [-500.0207, 327.1445], [-499.9793, 327.2355], [-511.9293, 332.6655]], 5);
+    s.paint(Mat::YellowPaint, &[[-489.9696, 322.574], [-489.0, 322.1864], [-489.0, 322.2941], [-489.9304, 322.666], [-499.9793, 327.2355], [-500.0207, 327.1445]], 5);
+    s.paint(Mat::WhitePaint, &[[-511.7344, 324.5161], [-502.8144, 318.7361], [-502.7056, 318.9039], [-511.6256, 324.6839]], 5);
+    s.paint(Mat::WhitePaint, &[[-511.7944, 327.8961], [-501.2944, 321.0961], [-501.1856, 321.2639], [-511.6856, 328.0639]], 5);
+    s.paint(Mat::WhitePaint, &[[-511.8741, 326.3385], [-511.0841, 327.5585], [-511.3359, 327.7215], [-512.1259, 326.5015]], 5);
+    s.paint(Mat::WhitePaint, &[[-511.5541, 324.5285], [-510.0341, 326.8785], [-510.2859, 327.0415], [-511.8059, 324.6915]], 5);
+    s.paint(Mat::WhitePaint, &[[-510.5141, 323.8384], [-508.9841, 326.1984], [-509.2359, 326.3616], [-510.7659, 324.0016]], 5);
+    s.paint(Mat::WhitePaint, &[[-509.4641, 323.1584], [-507.9341, 325.5184], [-508.1859, 325.6816], [-509.7159, 323.3216]], 5);
+    s.paint(Mat::WhitePaint, &[[-508.4141, 322.4784], [-506.8841, 324.8384], [-507.1359, 325.0016], [-508.6659, 322.6416]], 5);
+    s.paint(Mat::WhitePaint, &[[-507.3641, 321.7984], [-505.8341, 324.1584], [-506.0859, 324.3216], [-507.6159, 321.9616]], 5);
+    s.paint(Mat::WhitePaint, &[[-506.3141, 321.1184], [-504.7841, 323.4784], [-505.0359, 323.6416], [-506.5659, 321.2816]], 5);
+    s.paint(Mat::WhitePaint, &[[-505.2641, 320.4384], [-503.7341, 322.7984], [-503.9859, 322.9616], [-505.5159, 320.6016]], 5);
+    s.paint(Mat::WhitePaint, &[[-504.2141, 319.7584], [-502.6841, 322.1184], [-502.9359, 322.2816], [-504.4659, 319.9216]], 5);
+    s.paint(Mat::WhitePaint, &[[-503.1641, 319.0784], [-501.6341, 321.4384], [-501.8859, 321.6016], [-503.4159, 319.2416]], 5);
+    s.paint(Mat::YellowPaint, &[[-508.22, 309.0], [-508.22, 318.0], [-508.32, 318.0], [-508.32, 309.0]], 5);
+    s.paint(Mat::YellowPaint, &[[-508.48, 309.0], [-508.48, 318.0], [-508.58, 318.0], [-508.58, 309.0]], 5);
+    s.paint(Mat::WhitePaint, &[[-511.7, 320.55], [-508.8, 320.55], [-508.8, 321.05], [-511.7, 321.05]], 5);
+    s.lamp([-512.6, 320.4]);
+    s.device("pole -489.4 329.6 tall=8.4 make=wood known=seen date=2025 from=washington-avenue id=mb-b669ef794e");
+    s.device("pole -509.5 339.4 tall=10.5 make=wood arms=65 gear=transformer known=measured date=2025 from=washington-avenue id=mb-4faa524cf0");
+    s.device("wire -509.5 339.4 -537.8 352.9 high=9.6 count=3 known=seen date=2025 from=washington-avenue id=mb-6b54d28624");
+    s.device("wire -509.5 339.4 -537.8 352.9 high=6.4 count=2 known=seen date=2025 from=washington-avenue id=mb-0a51d48075");
+    s.device("pole -512.2 313.5 tall=10.2 make=wood known=measured date=2025 from=washington-avenue id=mb-1de1ceee3e");
+    s.device("wire -509.5 339.4 -512.2 313.5 high=8.4 count=2 known=seen date=2025 from=washington-avenue id=mb-860d3f9b48");
+    s.device("cover -508.5 329.7 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-fe09b08239");
+    s.device("cover -506.9 331.6 form=round size=.7 known=measured date=2025 from=washington-avenue id=mb-b719f83281");
+    s.device("cover -510.5 330.4 form=box size=.35,.35 turn=65 known=measured date=2025 from=washington-avenue id=mb-076da62fb6");
+    s.device("cover -516.4 330.1 form=grate size=1.1,.5 turn=155 known=measured date=2025 from=washington-avenue id=mb-d301bfc2be");
+    s.device("cover -499.4 333.6 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-ca494a89d5");
+    s.device("cover -513.4 344.1 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-5f92066d34");
+    s.device("sign -515.0 329.0 tall=2.4 face=270 kind=stop known=seen date=2026 from=washington-ave-901-1044-1083 basis=web-photo id=mb-44a977bc41");
+    s.device("sign -498.4 332.2 tall=3 face=0 kind=notice text=DOWNTOWN_DIRECTIONS within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-b4da6f1df2");
+    s.device("sign -497.5 318.95 tall=2.7 face=60 kind=notice text=BUS_STOP within=1 known=seen date=2026 from=washington-ave-853-971 basis=own-photo id=mb-1c10da2a61");
+    world::pavements::draw_section(s, 562, 566);
+    world::pavements::draw_section(s, 800, 805);
+}

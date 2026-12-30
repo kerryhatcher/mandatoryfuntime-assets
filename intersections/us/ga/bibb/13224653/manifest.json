@@ -1,0 +1,26 @@
+{
+  "id": "us/ga/bibb/intersections/13224653",
+  "kind": "intersection",
+  "module": "intersection-13224653",
+  "name": "Cotton Ave / Poplar St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -191.9,
+    312.65
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tnid": 13224653,
+  "point_game_xz": [
+    -191.895,
+    312.651
+  ],
+  "streets": [
+    "Cotton Ave",
+    "Poplar St"
+  ],
+  "incident_tlids": [
+    81082525,
+    81085782
+  ]
+}

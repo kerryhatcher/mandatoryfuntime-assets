@@ -1,5 +1,6 @@
 ci:
     python3 -m unittest discover -s web
+    uv run --project tools --locked python -m unittest discover -s tools/roads
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
     cargo test --workspace --locked
@@ -19,6 +20,8 @@ release tag:
     target/release/mft-preview --check dist/bridge-01.glb dist/terrain.glb
     uv run --project tools --locked python tools/smoke.py
     just parcel-scenes
+    just roads --bundle
+    target/release/mft-preview --check --parcel poplar
 
 parcel-scenes:
     just exteriors
@@ -27,6 +30,11 @@ parcel-scenes:
 export:
     uv run --project tools --locked python tools/export.py
     just exteriors
+    just roads
+
+[positional-arguments]
+roads *ids:
+    uv run --project tools --locked python tools/roads/export.py "$@"
 
 [positional-arguments]
 exteriors *ids:

@@ -1,0 +1,31 @@
+{
+  "id": "us/ga/bibb/roads/81082120",
+  "kind": "road",
+  "module": "road-81082120",
+  "name": "Broadway · Poplar St connector 81082120",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    371.62,
+    336.84
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81082120,
+  "tnidf": 13224431,
+  "tnidt": 13218994,
+  "fullname": "Broadway",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      370.926,
+      328.689
+    ],
+    [
+      372.324,
+      344.989
+    ]
+  ],
+  "osm_way_ids": [
+    532092853
+  ]
+}

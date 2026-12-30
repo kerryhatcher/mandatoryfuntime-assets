@@ -19,7 +19,15 @@ Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Re
 
 Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
 
-## Preview a local exterior
+## Preview a road or local exterior
+
+Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.
+
+```sh
+just preview --parcel poplar
+just preview --parcel poplar --node road-81061810
+just preview --parcel poplar --node intersection-13218318
+```
 
 Preview a local [exterior parcel](tools/exteriors/README.md) by ID. In this checkout, the previewer builds a missing pack from its Rust recipe on first use. To rebuild it explicitly, run `just exteriors` with the ID.
 
@@ -215,6 +223,7 @@ Choose a [tagged release](https://github.com/kerryhatcher/mandatoryfuntime-asset
 | `intersection.json` | Group of three parcel manifests in park coordinates. Available as `intersection` in the park catalog entry. |
 | `Q073-0248-game.zip`, `Q073-0606-game.zip` | Library and USPS scenes, individual models, terrain and placement matrices. |
 | `Q073-0248-gis.zip`, `Q073-0606-gis.zip` | Each contains `site.gpkg`, GeoJSON layers and a game-height GeoTIFF. Footprints are unions of modeled roof projections. The individual roof polygons include their game Y values. |
+| `roads-poplar.zip`, `roads-poplar.json` | Whole street corridor and a download index for individual road and junction packs with SHA-256 hashes. |
 | `source.zip` | Rebuild the models and GIS layers from the extracted root with stable Rust installed using `uv run --project tools --locked python tools/export.py`. Results go to `target/game` and `target/gis`. |
 | `catalog.json` | Pin URLs, byte counts, hashes, version and geographic bounds with your game. |
 | `mft-assets-*.crate` | Packaged Rust source for the download client. |

@@ -1,6 +1,10 @@
 ---
 import Layout from "../components/Layout.astro";
-import { sites, catalog, files, locationName } from "../data";
+import { readFileSync } from "node:fs";
+import { sites, catalog, files, locationName, formatBytes } from "../data";
+const streets = files.includes("roads-poplar.json")
+  ? JSON.parse(readFileSync("release/roads-poplar.json", "utf8"))
+  : null;
 ---
 
 <Layout title="Downloads" active="Downloads">
@@ -12,6 +16,26 @@ import { sites, catalog, files, locationName } from "../data";
       your game. Verify files against{" "}
       <a href={catalog.base + "SHA256SUMS"}>SHA256SUMS</a>.
     </p>
+    {streets && (
+      <section id="poplar">
+        <h2>Washington Avenue and Poplar Street</h2>
+        <p>Washington Memorial Library to Fifth Street, including both sides of the median.</p>
+        <div class="row">
+          <a href={catalog.base + streets.file}>Download the corridor</a>
+          <a href={catalog.base + "roads-poplar.json"}>Street index (JSON)</a>
+        </div>
+        <details>
+          <summary>Individual roads and intersections ({streets.assets.length})</summary>
+          {streets.assets.map((asset) => (
+            <div class="row">
+              <strong>{asset.name}</strong>
+              <a href={catalog.base + asset.file}>{asset.file} · {formatBytes(asset.bytes)}</a>
+            </div>
+          ))}
+        </details>
+        <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) and U.S. Census Bureau TIGER/Line.</p>
+      </section>
+    )}
     {sites.map((s) => (
       <div class="row">
         <strong>{locationName(s)}</strong>

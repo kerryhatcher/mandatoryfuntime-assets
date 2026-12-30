@@ -75,6 +75,11 @@ def generate(pack, raw):
         info[k] != meta[k] for k in ("module", "parcel_ids", "address")
     ):
         raise ValueError(f"Recipe mismatch in {pack}")
+    return assemble(meta, groups, instances)
+
+
+def assemble(meta, groups, instances):
+    """Make pivot-relative meshes and placements for a single game asset pack."""
     origin = np.array(
         [meta["origin_game_xz"][0], 0, meta["origin_game_xz"][1]], dtype=np.float32
     )
@@ -128,7 +133,11 @@ def build(pack, raw):
     meta = index["parcel"]
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
-    dest = ROOT / "target/game" / pack.name
+    return write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
+
+
+def write_pack(pack, dest, index, meshes, index_name="parcel-index.json"):
+    meta = index["parcel"]
     dest.mkdir(parents=True, exist_ok=True)
     members = []
     for node in index["nodes"][1:]:
@@ -177,7 +186,7 @@ def build(pack, raw):
     )
     save(dest / "placement.json", {m["node"]: m["matrix"] for m in members})
     save(dest / "manifest.json", meta)
-    save(dest / "parcel-index.json", index)
+    save(dest / index_name, index)
     if (pack / "wiki.md").is_file():
         (dest / "wiki.md").write_bytes((pack / "wiki.md").read_bytes())
     return dest

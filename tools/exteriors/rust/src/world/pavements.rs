@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use super::{kit::wound, parcel::Floor};
 use crate::{
     batch::contains,
-    city::{self},
+    city::{self, Mat, Scene},
 };
 
 const FILES: &[&str] = &[include_str!("../../data/pavements/washington-avenue.txt")];
@@ -19,6 +19,7 @@ const FILES: &[&str] = &[include_str!("../../data/pavements/washington-avenue.tx
 const UNDER: f32 = 0.08;
 /// How far beside a slab a point of the ground can be and still be a corner of a square under it.
 const REACH: f32 = 1.42;
+const KERB: f32 = 0.15;
 
 /// A place across a pavement: at the face of the kerb, and at the back; the heights of both, and of the road by the kerb.
 #[derive(Clone, Copy)]
@@ -80,6 +81,17 @@ impl Part {
             (b.back, b.high[1]),
         ]
         .map(|(p, y)| Vec3::new(p.x, y, p.y))
+    }
+
+    /// A place on its top: so far along it, and across it from the kerb, both from 0 to 1.
+    fn at(&self, along: f32, across: f32) -> Vec3 {
+        let [a, b, c, d] = self.corners();
+        // On the same two triangles as the floor.
+        if along + across <= 1.0 {
+            a + (c - a) * along + (b - a) * across
+        } else {
+            d + (b - d) * (1.0 - along) + (c - d) * (1.0 - across)
+        }
     }
 
     fn floors(&self) -> [Floor; 2] {
@@ -285,4 +297,163 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
         }
     }
     y
+}
+
+/// The height of the pavement at a place, if there is one.
+pub fn height(p: Vec2) -> Option<f32> {
+    SQUARES
+        .near(p)
+        .flat_map(|spot| &spot.floors)
+        .find(|floor| contains(&floor.plan, p))
+        .map(|floor| floor.height(p))
+}
+
+/// The importer assigns each measured slab to exactly one street asset.
+pub(in crate::city) fn draw_section(s: &mut Scene, start: usize, end: usize) {
+    for part in &PARTS[start..end] {
+        let [a, b] = part.rows;
+        let into = |row: Row| row.kerb + (row.kerb - row.back).normalize() * 1.4;
+        s.paint(
+            Mat::Asphalt,
+            &wound([a.kerb, b.kerb, into(b), into(a)].map(Into::into).to_vec()),
+            0,
+        );
+        part.draw(s);
+    }
+}
+
+impl Part {
+    fn draw(&self, s: &mut Scene) {
+        let [a, b, c, d] = self.corners();
+        let up = |p: Vec3, y: f32| p + Vec3::Y * y;
+        let normal = {
+            let n = (b - a).cross(c - a).normalize();
+            if n.y < 0.0 { -n } else { n }
+        };
+        let mat = match self.look.top {
+            Top::Concrete | Top::Barred | Top::Pad => Mat::Concrete,
+            Top::Brick => Mat::RedPaver,
+            Top::Asphalt => Mat::Asphalt,
+            Top::Grass => Mat::Lawn,
+        };
+        for corners in [[a, b, c], [d, c, b]] {
+            s.mat(mat).triangle(corners, normal);
+        }
+        // The sides that show: the face of the kerb, and the back where the ground is lower.
+        let out = |from: Vec3, to: Vec3, p: Vec3| {
+            let away = (from - p) * Vec3::new(1.0, 0.0, 1.0);
+            let along = (to - from).normalize();
+            (away - along * away.dot(along)).normalize()
+        };
+        let foot = self.rows.map(|row| row.road - 0.12);
+        let paint = match (self.look.yellow, self.look.worn) {
+            (true, false) => 0xD0A02E,
+            (true, true) => 0xB3A372,
+            _ => 0xA7A297,
+        };
+        s.tinted(paint, |batch| {
+            let face = [a, c, Vec3::new(c.x, foot[1], c.z), Vec3::new(a.x, foot[0], a.z)];
+            batch.quad(face, out(a, c, b));
+            let wide = [a.distance(b), c.distance(d)];
+            batch.quad(
+                [
+                    up(a, 0.006),
+                    up(c, 0.006),
+                    up(c.lerp(d, KERB / wide[1]), 0.006),
+                    up(a.lerp(b, KERB / wide[0]), 0.006),
+                ],
+                normal,
+            );
+        });
+        s.mat(mat).quad([b, d, up(d, -0.3), up(b, -0.3)], out(b, d, a));
+
+        let long = self.length();
+        let across = |s: &mut Scene, at: f32, [from, to]: [f32; 2], wide: f32, lift: f32, lean: f32, rgb: u32| {
+            let (near, far) = ((at / long).clamp(0.0, 1.0), ((at + wide) / long).clamp(0.0, 1.0));
+            let (near2, far2) = (
+                ((at + lean) / long).clamp(0.0, 1.0),
+                ((at + lean + wide) / long).clamp(0.0, 1.0),
+            );
+            // In two halves, as the top bends along its diagonal.
+            let half = (from + to) / 2.0;
+            let mid = |u: f32, v: f32| (u + v) / 2.0;
+            let corners = |p: f32, q: f32, u0: f32, u1: f32, v0: f32, v1: f32| {
+                [self.at(u0, p), self.at(u1, p), self.at(v1, q), self.at(v0, q)].map(|p| up(p, lift))
+            };
+            let quads = [
+                corners(from, half, near, far, mid(near, near2), mid(far, far2)),
+                corners(half, to, mid(near, near2), mid(far, far2), near2, far2),
+            ];
+            s.tinted(rgb, |batch| quads.into_iter().for_each(|quad| batch.quad(quad, normal)));
+        };
+        let edge = KERB / a.distance(b).max(KERB * 2.0);
+        if self.look.verge > edge {
+            for corners in [
+                [
+                    self.at(0.0, edge),
+                    self.at(0.0, self.look.verge),
+                    self.at(1.0, self.look.verge),
+                ],
+                [self.at(0.0, edge), self.at(1.0, self.look.verge), self.at(1.0, edge)],
+            ] {
+                s.mat(Mat::Lawn).triangle(corners.map(|p| up(p, 0.02)), normal);
+            }
+        }
+        let inner = [edge.max(self.look.verge), 1.0];
+        match self.look.top {
+            Top::Concrete | Top::Barred => {
+                // One slab after another at even places along the whole street, whatever the rows are, each of its own colour.
+                let first = (self.from / self.slab).floor();
+                let mut slab = first;
+                while slab * self.slab < self.from + long {
+                    let start = (slab * self.slab - self.from).max(0.0);
+                    let end = ((slab + 1.0) * self.slab - self.from).min(long);
+                    // The number of a slab and the street's direction, not the row, so that a slab over two parts is one colour.
+                    let chance = city::chance(
+                        IVec2::new(slab as i32, (self.look.tone[0] + self.slab * 10.0) as i32),
+                        77,
+                    );
+                    let rgb = self.look.tone.map(|c| (c * (0.9 + 0.2 * chance)).round() as u32);
+                    if end - start > 0.03 {
+                        across(
+                            s,
+                            start,
+                            inner,
+                            end - start,
+                            0.004,
+                            0.0,
+                            (rgb[0] << 16) | (rgb[1] << 8) | rgb[2],
+                        );
+                    }
+                    if slab > first {
+                        across(s, start, inner, 0.018, 0.0075, 0.0, 0x4E4A44);
+                    }
+                    slab += 1.0;
+                }
+            }
+            Top::Pad => {
+                let count = (long / 0.12).round().max(1.0);
+                across(s, 0.0, inner, long, 0.006, 0.0, 0xC9781E);
+                for i in 0..count as usize {
+                    across(
+                        s,
+                        (i as f32 + 0.3) * long / count,
+                        [inner[0] + 0.02, 0.98],
+                        0.035,
+                        0.016,
+                        0.0,
+                        0xE08D2B,
+                    );
+                }
+            }
+            _ => {}
+        }
+        if self.look.top == Top::Barred {
+            let mut at = 0.25;
+            while at + 0.7 < long {
+                across(s, at, inner, 0.18, 0.009, 0.5, 0xC9A436);
+                at += 0.95;
+            }
+        }
+    }
 }

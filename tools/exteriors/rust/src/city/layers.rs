@@ -239,43 +239,48 @@ pub fn extract() {
         ]
         .into_iter()
         .chain(scene.instances.into_iter().map(|(id, _, batches)| (id, batches)));
-        for (group, batches) in groups {
-            let mut batches: Vec<_> = batches.into_iter().collect();
-            batches.sort_by_key(|((tile, m), _)| (format!("{m:?}"), tile.x, tile.y));
-            for ((_, mat), batch) in batches {
-                if batch.is_empty() {
-                    continue;
-                }
-                let (rgb, _, _) = mat.look();
-                writeln!(
-                    file,
-                    "{}",
-                    json!([
-                        group,
-                        format!("{mat:?}"),
-                        rgb,
-                        batch.positions.len(),
-                        batch.indices.len(),
-                        batch.colours.len()
-                    ])
-                )
-                .unwrap();
-                for n in batch
-                    .positions
-                    .iter()
-                    .flatten()
-                    .chain(batch.normals.iter().flatten())
-                    .chain(batch.colours.iter().flatten())
-                {
-                    file.write_all(&n.to_le_bytes()).unwrap();
-                }
-                for n in batch.indices {
-                    file.write_all(&n.to_le_bytes()).unwrap();
-                }
-            }
-        }
+        write_groups(&mut file, groups);
         file.flush().unwrap();
         std::fs::rename(tmp, path).unwrap();
+    }
+}
+
+pub(super) fn write_groups(mut file: impl std::io::Write, groups: impl IntoIterator<Item = (String, Batches)>) {
+    use serde_json::json;
+    for (group, batches) in groups {
+        let mut batches: Vec<_> = batches.into_iter().collect();
+        batches.sort_by_key(|((tile, m), _)| (format!("{m:?}"), tile.x, tile.y));
+        for ((_, mat), batch) in batches {
+            if batch.is_empty() {
+                continue;
+            }
+            let (rgb, _, _) = mat.look();
+            writeln!(
+                file,
+                "{}",
+                json!([
+                    group,
+                    format!("{mat:?}"),
+                    rgb,
+                    batch.positions.len(),
+                    batch.indices.len(),
+                    batch.colours.len()
+                ])
+            )
+            .unwrap();
+            for n in batch
+                .positions
+                .iter()
+                .flatten()
+                .chain(batch.normals.iter().flatten())
+                .chain(batch.colours.iter().flatten())
+            {
+                file.write_all(&n.to_le_bytes()).unwrap();
+            }
+            for n in batch.indices {
+                file.write_all(&n.to_le_bytes()).unwrap();
+            }
+        }
     }
 }
 

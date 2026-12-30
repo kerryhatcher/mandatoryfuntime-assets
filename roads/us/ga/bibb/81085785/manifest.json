@@ -1,0 +1,36 @@
+{
+  "id": "us/ga/bibb/roads/81085785",
+  "kind": "road",
+  "module": "road-81085785",
+  "name": "Poplar St · 1st Street Ln to 1st St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -100.38,
+    308.4
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81085785,
+  "tnidf": 13225452,
+  "tnidt": 13224654,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -52.767,
+      307.842
+    ],
+    [
+      -138.916,
+      308.656
+    ],
+    [
+      -147.713,
+      310.978
+    ]
+  ],
+  "osm_way_ids": [
+    375715905,
+    532092866
+  ]
+}

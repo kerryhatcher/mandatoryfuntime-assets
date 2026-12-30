@@ -35,12 +35,13 @@ fn collect(path: &Path, stamps: &mut Stamps) {
     }
 }
 
-// Run only the two exporters shipped with this checkout. An imported manifest
+// Run only the exporters shipped with this checkout. An imported manifest
 // must never be able to select a script, recipe path or command-line option.
 #[derive(Default)]
 struct Checkout {
     root: PathBuf,
     park: bool,
+    roads: bool,
     exteriors: std::collections::BTreeSet<String>,
 }
 
@@ -61,7 +62,7 @@ impl Checkout {
         for file in files {
             checkout.include(&file.path);
         }
-        (checkout.park || !checkout.exteriors.is_empty()).then_some(checkout)
+        (checkout.park || checkout.roads || !checkout.exteriors.is_empty()).then_some(checkout)
     }
 
     fn include(&mut self, path: &Path) {
@@ -70,6 +71,11 @@ impl Checkout {
         };
         let Some(dir) = path.parent() else { return };
         let game = self.root.join("target/game");
+        if dir.starts_with(game.join("poplar")) && self.root.join("tools/roads/export.py").is_file()
+        {
+            self.roads = true;
+            return;
+        }
         if dir == game || (dir.parent() == Some(&game) && dir.join("terrain.glb").is_file()) {
             self.park = self.root.join("tools/export.py").is_file();
             return;
@@ -117,7 +123,12 @@ impl Checkout {
                 watch(path);
             }
         }
-        if !self.exteriors.is_empty() {
+        if self.roads {
+            for path in ["roads", "intersections", "tools/roads/export.py"] {
+                watch(path);
+            }
+        }
+        if self.roads || !self.exteriors.is_empty() {
             for path in [
                 "tools/exteriors/export.py",
                 "tools/exteriors/rust/Cargo.toml",
@@ -154,16 +165,21 @@ impl Checkout {
         if self.park {
             run("tools/export.py", &[])?;
         }
+        if self.roads {
+            run("tools/roads/export.py", &[])?;
+        }
         if !self.exteriors.is_empty() {
             let ids: Vec<_> = self.exteriors.iter().map(String::as_str).collect();
             run("tools/exteriors/export.py", &ids)?;
         }
-        parcels::import(&store::root()?, &self.root.join("target/game"))?;
+        if self.park || !self.exteriors.is_empty() {
+            parcels::import(&store::root()?, &self.root.join("target/game"))?;
+        }
         Ok(())
     }
 }
 
-/// On first preview, build a missing exterior only in the source checkout.
+/// On first preview, build a missing exterior or street corridor only in the source checkout.
 /// Resolve aliases against local manifests before passing the directory name to uv.
 pub fn build_missing(parcel: &str) -> Result<bool> {
     let Some(mut checkout) = Checkout::local() else {
@@ -171,6 +187,13 @@ pub fn build_missing(parcel: &str) -> Result<bool> {
     };
     if std::env::current_dir()? != checkout.root {
         return Ok(false);
+    }
+    if matches!(parcel, "poplar" | "us/ga/bibb/poplar")
+        && checkout.root.join("tools/roads/export.py").is_file()
+    {
+        checkout.roads = true;
+        checkout.export()?;
+        return Ok(true);
     }
     let packs = checkout.root.join("parcels/us/ga/bibb");
     if packs.is_dir()
@@ -347,6 +370,43 @@ mod tests {
             assert_ne!(checkout.inputs(), before);
             fs::remove_file(recipe)?;
             assert_eq!(checkout.inputs(), before);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn road_scenes_watch_both_kinds_of_recipe_in_the_checkout_only() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let mut checkout = Checkout {
+            root: root.clone(),
+            ..Checkout::default()
+        };
+        for relative in [
+            "tools/roads/export.py",
+            "downloads/poplar/scene.json",
+            "target/game/poplar/81061810/scene.json",
+            "target/game/poplar/scene.json",
+        ] {
+            let file = root.join(relative);
+            fs::create_dir_all(file.parent().unwrap())?;
+            fs::write(file, [])?;
+        }
+        checkout.include(&root.join("downloads/poplar/scene.json"));
+        assert!(!checkout.roads);
+        for path in [
+            "target/game/poplar/81061810/scene.json",
+            "target/game/poplar/scene.json",
+        ] {
+            checkout.roads = false;
+            checkout.include(&root.join(path));
+            assert!(checkout.roads && !checkout.park && checkout.exteriors.is_empty());
+        }
+        for folder in ["roads", "intersections"] {
+            let before = checkout.inputs();
+            fs::create_dir_all(root.join(folder))?;
+            fs::write(root.join(folder).join("example.rs"), [])?;
+            assert_ne!(checkout.inputs(), before);
         }
         Ok(())
     }

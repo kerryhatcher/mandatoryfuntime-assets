@@ -1,9 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { mapParcels } from "./src/map-data.js";
 import { items, catalog } from "./src/data.js";
+
+test("Poplar downloads link to the complete corridor and all individual packs", {
+  skip: !existsSync("release/roads-poplar.json"),
+}, () => {
+  const index = JSON.parse(readFileSync("release/roads-poplar.json", "utf8"));
+  const html = readFileSync("dist/downloads/index.html", "utf8");
+  assert.ok(html.includes(catalog.base + "roads-poplar.json"));
+  assert.equal(new Set(index.assets.map((a) => a.file)).size, 60);
+  for (const { file, sha256 } of [index, ...index.assets]) {
+    assert.ok(html.includes(catalog.base + file), file);
+    const bytes = readFileSync("release/" + file);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256, file);
+  }
+});
 
 test("every catalog entry has a versioned CDN URL, page and preview where applicable", () => {
   assert.deepEqual(

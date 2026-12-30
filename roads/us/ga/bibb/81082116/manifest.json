@@ -1,0 +1,32 @@
+{
+  "id": "us/ga/bibb/roads/81082116",
+  "kind": "road",
+  "module": "road-81082116",
+  "name": "Cotton Ave · Poplar St connector 81082116",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -207.72,
+    335.24
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81082116,
+  "tnidf": 13218905,
+  "tnidt": 13224427,
+  "fullname": "Cotton Ave",
+  "mtfcc": "S1400",
+  "centerline_game_xz": [
+    [
+      -203.973,
+      329.707
+    ],
+    [
+      -211.474,
+      340.775
+    ]
+  ],
+  "osm_way_ids": [
+    151298236,
+    532092871
+  ]
+}

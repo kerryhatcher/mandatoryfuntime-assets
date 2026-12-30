@@ -1,0 +1,31 @@
+{
+  "id": "us/ga/bibb/roads/81062794",
+  "kind": "road",
+  "module": "road-81062794",
+  "name": "Poplar St · 1st St to Cotton Ave",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -180.7,
+    343.42
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062794,
+  "tnidf": 13218906,
+  "tnidt": 13224427,
+  "fullname": "Poplar St",
+  "mtfcc": "S1400",
+  "centerline_game_xz": [
+    [
+      -149.925,
+      346.061
+    ],
+    [
+      -211.474,
+      340.775
+    ]
+  ],
+  "osm_way_ids": [
+    532092871
+  ]
+}

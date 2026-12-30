@@ -1,0 +1,26 @@
+{
+  "id": "us/ga/bibb/intersections/13224654",
+  "kind": "intersection",
+  "module": "intersection-13224654",
+  "name": "1st St / Poplar St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -147.71,
+    310.98
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tnid": 13224654,
+  "point_game_xz": [
+    -147.713,
+    310.978
+  ],
+  "streets": [
+    "1st St",
+    "Poplar St"
+  ],
+  "incident_tlids": [
+    81085782,
+    81085785
+  ]
+}

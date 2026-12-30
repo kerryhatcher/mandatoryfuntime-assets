@@ -22,7 +22,11 @@ mod map;
 mod types;
 const GROUND_Y: f32 = -0.05;
 fn main() {
-    city::layers::extract();
+    if std::env::args().nth(1).as_deref() == Some("--roads") {
+        city::roads::extract();
+    } else {
+        city::layers::extract();
+    }
 }
 
 #[cfg(test)]

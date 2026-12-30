@@ -43,6 +43,7 @@ jobs:
         run: |
           npm ci --prefix tools/validator --ignore-scripts --no-audit
           node tools/validator/check.mjs
+          node tools/validator/check.mjs --roads
       - name: Bundle native Linux preview on tags
         if: github.ref_type == 'tag'
         run: |

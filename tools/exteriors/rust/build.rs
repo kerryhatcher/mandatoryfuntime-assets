@@ -11,6 +11,12 @@ const FOLDERS: [(&str, &str, &str); 5] = [
 ];
 
 fn main() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    fs::write(
+        Path::new(&env::var("OUT_DIR").unwrap()).join("streets.rs"),
+        streets(&root),
+    )
+    .unwrap();
     let data = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("data");
     let mut code = String::new();
     println!("cargo::rerun-if-changed=build.rs");
@@ -37,4 +43,32 @@ fn main() {
         writeln!(code, "];").unwrap();
     }
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("parts.rs"), code).unwrap();
+}
+
+fn streets(root: &Path) -> String {
+    let mut code = String::new();
+    let mut entries = Vec::new();
+    for kind in ["road", "intersection"] {
+        let folder = root.join(format!("{kind}s/us/ga/bibb"));
+        println!("cargo::rerun-if-changed={}", folder.display());
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            let recipe = path.join("geometry/mod.rs");
+            if recipe.is_file() {
+                let id = path.file_name().unwrap().to_str().unwrap();
+                assert!(id.bytes().all(|b| b.is_ascii_digit()));
+                entries.push((format!("{kind}-{id}"), recipe));
+            }
+        }
+    }
+    entries.sort();
+    for (i, (_, path)) in entries.iter().enumerate() {
+        writeln!(code, "#[path = {path:?}] mod piece_{i};").unwrap();
+    }
+    code.push_str("const STREETS: &[(&str, fn(&mut Scene))] = &[\n");
+    for (i, (key, _)) in entries.iter().enumerate() {
+        writeln!(code, "({key:?}, piece_{i}::build),").unwrap();
+    }
+    code.push_str("];\n");
+    code
 }

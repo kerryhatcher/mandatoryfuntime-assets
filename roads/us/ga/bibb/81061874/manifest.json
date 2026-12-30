@@ -1,0 +1,39 @@
+{
+  "id": "us/ga/bibb/roads/81061874",
+  "kind": "road",
+  "module": "road-81061874",
+  "name": "Washington Ave · Spring St to Crutchfields Ln",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -549.13,
+    351.55
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81061874,
+  "tnidf": 13218361,
+  "tnidt": 13218333,
+  "fullname": "Washington Ave",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -504.04,
+      329.678
+    ],
+    [
+      -534.716,
+      344.331
+    ],
+    [
+      -582.257,
+      367.876
+    ],
+    [
+      -594.131,
+      373.618
+    ]
+  ],
+  "osm_way_ids": [
+    9033511
+  ]
+}

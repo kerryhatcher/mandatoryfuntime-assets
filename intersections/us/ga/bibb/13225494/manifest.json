@@ -1,0 +1,26 @@
+{
+  "id": "us/ga/bibb/intersections/13225494",
+  "kind": "intersection",
+  "module": "intersection-13225494",
+  "name": "3rd St / Poplar St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    211.44,
+    342.16
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tnid": 13225494,
+  "point_game_xz": [
+    211.437,
+    342.158
+  ],
+  "streets": [
+    "3rd St",
+    "Poplar St"
+  ],
+  "incident_tlids": [
+    81084192,
+    81084193
+  ]
+}

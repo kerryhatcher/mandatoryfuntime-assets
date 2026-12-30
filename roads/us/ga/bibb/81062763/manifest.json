@@ -1,0 +1,35 @@
+{
+  "id": "us/ga/bibb/roads/81062763",
+  "kind": "road",
+  "module": "road-81062763",
+  "name": "Poplar St · High Pl to Spring Street Ln",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -411.99,
+    312.11
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062763,
+  "tnidf": 13218891,
+  "tnidt": 13218890,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -391.888,
+      315.228
+    ],
+    [
+      -415.564,
+      310.861
+    ],
+    [
+      -432.261,
+      310.644
+    ]
+  ],
+  "osm_way_ids": [
+    9034488
+  ]
+}
