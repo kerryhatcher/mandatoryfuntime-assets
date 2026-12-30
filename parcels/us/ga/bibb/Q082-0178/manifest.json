@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q082-0178",
+  "name": "805 Martin Luther King Jr. Boulevard, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    323.0,
+    907.0
+  ],
+  "address": "805 Martin Luther King Jr. Boulevard",
+  "module": "martin_luther_king_jr_blvd_805",
+  "parcel_ids": [
+    "Q082-0178"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
