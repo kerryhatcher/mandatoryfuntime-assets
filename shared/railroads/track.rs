@@ -42,18 +42,16 @@ impl Scene {
 
     fn rail_deck(&mut self, bridge: &Bridge, supported: bool) {
         let half = bridge.width / 2.;
+        // Ballast fills the recess in the supporting structure. The bus
+        // station already provides the beams and piers under Poplar.
+        self.band(Mat::Dirt, bridge, (-half, half), (-0.4, 0.), |_| true);
         if !supported {
-            self.band(Mat::Dirt, bridge, (-half, half), (-0.4, 0.), |_| true);
             for side in [-half, half] {
                 self.band(Mat::Steel, bridge, (side - 0.12, side + 0.12), (-1.3, 0.7), |i| {
                     let p = bridge.line[i].midpoint(bridge.line[i + 1]);
                     p.y - map::ground(p.xz()) > 1.2
                 });
             }
-        } else {
-            // Poplar has a complete supporting deck in the bus station.
-            // Only the wearing course follows the surveyed track profile.
-            self.band(Mat::Dirt, bridge, (-half, half), (-0.05, 0.), |_| true);
         }
         self.deck_dashes(Mat::Bark, bridge, TIES, 0., TIE_WIDTH, 0.02);
         for side in [-HALF_GAUGE, HALF_GAUGE] {
@@ -73,7 +71,11 @@ fn draw(scene: &mut Scene, recipe: &serde_json::Value) {
     assert!(xyz.len() >= 2);
     if let Some(width) = recipe["width"].as_f64() {
         let width = width as f32;
-        let line: Vec<_> = xyz.into_iter().map(|[x, y, z]| vec3(x, y + GROUND_Y, z)).collect();
+        let mut line: Vec<_> = xyz.into_iter().map(|[x, y, z]| vec3(x, y + GROUND_Y, z)).collect();
+        if let Some(landing) = recipe.get("landing_xz") {
+            let [x, z]: [f32; 2] = serde_json::from_value(landing.clone()).expect("bridge landing");
+            line.push(vec3(x, map::ground(vec2(x, z)), z));
+        }
         let (lo, hi) = line
             .iter()
             .fold((Vec2::MAX, Vec2::MIN), |(a, b), p| (a.min(p.xz()), b.max(p.xz())));
@@ -82,11 +84,7 @@ fn draw(scene: &mut Scene, recipe: &serde_json::Value) {
             line,
             width,
             bounds: [lo - width, hi + width],
-            lanes: Lanes {
-                against: 0,
-                along: 0,
-                middle: false,
-            },
+            lanes: Lanes::default(),
         };
         scene.rail_deck(&bridge, recipe["supported"].as_bool().expect("deck ownership"));
         let piers: Vec<[f32; 5]> = serde_json::from_value(recipe["piers"].clone()).expect("bridge piers");
@@ -108,6 +106,12 @@ fn draw(scene: &mut Scene, recipe: &serde_json::Value) {
                 .copied()
                 .find(|p| (roof[1]..roof[3]).contains(&p[1]))
                 .expect("track over passage");
+            // The surveyed bed sits 5 cm below the historic roof. Bring
+            // the painted steel up to the tops of the solid rails at the cut.
+            for [_, height, z] in &mut scene.mat(Mat::Steel).positions {
+                let distance = (*z - roof[1]).abs().min((*z - roof[3]).abs());
+                *height += (y + 0.03 - *height) * (1. - distance / 2.).max(0.);
+            }
             scene.passage_track(x, roof, y);
         }
     }
@@ -131,6 +135,72 @@ mod tests {
         for [x, _, z] in &s.mat(Mat::Steel).positions {
             assert!(((x - 635.4).abs() - 0.72).abs() < 0.046);
             assert!((z - roof[1]).abs().min((z - roof[3]).abs()) < 0.001);
+        }
+    }
+
+    fn pilot(key: &str) -> Scene {
+        let tile = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../railroads/us/ga/bibb/network/rails-x0-z0.jsonl");
+        let record = std::fs::read_to_string(tile)
+            .unwrap()
+            .lines()
+            .map(|row| serde_json::from_str::<serde_json::Value>(row).unwrap())
+            .find(|record| record[0] == key)
+            .unwrap();
+        let mut s = Scene {
+            one_tile: true,
+            fine: true,
+            ..Scene::default()
+        };
+        draw(&mut s, &record[1]);
+        s
+    }
+
+    #[test]
+    fn both_rails_reach_the_ground_cut_and_sleepers_clear_the_poplar_roof() {
+        let mut bus = Scene {
+            one_tile: true,
+            fine: true,
+            ..Scene::default()
+        };
+        bus.bus_station_shell();
+        let roof = bus
+            .mat(Mat::Dirt)
+            .positions
+            .iter()
+            .filter(|[x, _, z]| *x > 634. && (316.0..=340.).contains(z))
+            .map(|v| v[1])
+            .reduce(f32::max)
+            .unwrap();
+        for number in [4, 7, 8] {
+            let mut bridge = pilot(&format!("rail-poplar-{number}"));
+            let mut south = pilot(&format!("rail-terminal-{number}-south"));
+            let sleepers = &bridge.mat(Mat::Bark).positions;
+            assert!(!sleepers.is_empty() && sleepers.iter().all(|p| p[1] > roof));
+            let steel = &bridge.mat(Mat::Steel).positions;
+            for [x, _, z] in &south.mat(Mat::Steel).positions {
+                if (*z - 340.).abs() < 0.001 {
+                    assert!(
+                        steel.iter().any(|p| p[2] >= 340. && (p[0] - x).abs() < 0.1),
+                        "rail {number} stops short at {x}"
+                    );
+                }
+            }
+            assert!(steel.iter().filter(|p| p[2] >= 340.).count() >= 8);
+        }
+    }
+
+    #[test]
+    fn painted_rails_meet_the_solid_passage_rails() {
+        let (roof, y) = parcels::terminal_station::yard::passage_top();
+        for number in 1..=5 {
+            let mut s = pilot(&format!("rail-terminal-{number}"));
+            let steel = &s.mat(Mat::Steel).positions;
+            for edge in [roof[1], roof[3]] {
+                let near: Vec<_> = steel.iter().filter(|p| (p[2] - edge).abs() < 0.002).collect();
+                assert!(near.len() > 8);
+                assert!(near.iter().all(|p| p[1] >= y - 0.001 && p[1] <= y + 0.031));
+            }
         }
     }
 

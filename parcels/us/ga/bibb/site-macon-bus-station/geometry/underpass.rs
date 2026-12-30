@@ -85,10 +85,13 @@ impl Scene {
             for row in OUTER {
                 self.fill(Mat::PaintGrey, strip((x0, x1), row), road(x) - 1.0, y - 1.0);
             }
-            self.fill(Mat::PaintGrey, strip((x0, x1), [-HALF, HALF]), y - 1.1, y - 0.1);
-            // Paving where buses once stood, and then the track bed.
+            // The three surveyed ballast beds start east of the last slot.
+            // Recess the roof below their lowest point (-2.607 m) so the
+            // original flat gravel cannot cover the ties on tracks 7 and 8.
+            let grade = if x1 > 634.0 { y.min(-2.65) } else { y };
+            self.fill(Mat::PaintGrey, strip((x0, x1), [-HALF, HALF]), y - 1.1, grade - 0.1);
             let surface = if x < 622.0 { Mat::Concrete } else { Mat::Dirt };
-            self.fill(surface, strip((x0, x1), [-HALF, HALF]), y - 0.1, y - 0.01);
+            self.fill(surface, strip((x0, x1), [-HALF, HALF]), grade - 0.1, grade - 0.01);
             // The beams over the arcades.
             for row in ROWS {
                 self.fill(Mat::PaintGrey, strip((x0, x1), row), road(x) + 4.3, y - 1.1);

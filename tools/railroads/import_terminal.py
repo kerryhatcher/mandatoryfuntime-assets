@@ -131,6 +131,16 @@ def sections(data):
         if name != "walnut-west":
             deck["xyz"] = shift_deck(deck["xyz"], one(shifts, key))
         deck["supported"] = name.startswith("poplar-")
+        # The deck profiles stop inside the terrain cut at Poplar (Z 340).
+        # Keep the survey intact and carry the rails onto the graded bank.
+        # A short overlap also closes the west Walnut gap at the first turnout.
+        if deck["supported"] or name == "walnut-west":
+            south = deck["supported"]
+            approach = SOUTH[int(name[-1])] if south else TRACKS[4]
+            a, b = one(tracks, approach)[:2]
+            z = 340.2 if south else a[2] + 0.2
+            t = (z - a[2]) / (b[2] - a[2])
+            deck["landing_xz"] = [round(a[0] + t * (b[0] - a[0]), 6), z]
         yield name, key, deck
 
 

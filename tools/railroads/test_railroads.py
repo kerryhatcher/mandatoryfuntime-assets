@@ -63,6 +63,10 @@ class TerminalTests(unittest.TestCase):
             a = self.lines["walnut-" + bridge]["xyz"][i]
             b = self.lines[approach]["xyz"][-1 if bridge == "east" else 0]
             self.assertLess(math.dist(a, b), 0.06)
+        west = self.lines["walnut-west"]
+        self.assertGreater(
+            west["landing_xz"][1], self.lines["terminal-4-north"]["xyz"][0][2]
+        )
         self.assertEqual(
             source.shift_deck(
                 [(0, 2, 0), (1, 3, 0), (4, 9, 0)], [(0, 0), (0, 4), (0, 8)]
