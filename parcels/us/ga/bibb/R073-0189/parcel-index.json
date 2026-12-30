@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0189",
+    "name": "527 Mulberry St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      132.0,
+      -68.0
+    ],
+    "address": "527 Mulberry St",
+    "module": "mulberry_st_527",
+    "parcel_ids": [
+      "R073-0189"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62680110914084,
+    32.83750969614114,
+    -83.62662362132646,
+    32.83768046133945
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.20001220703125,
+        -3.3359999656677246,
+        0.3000030517578125
+      ]
+    }
+  ]
+}
