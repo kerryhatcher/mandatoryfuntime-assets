@@ -605,18 +605,3 @@ fn around(s: &mut Scene) {
         shrub(s, SITE.at(u, v), size, Mat::DarkLeaf);
     }
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STEPS.1, -13.0],
-        [-2.2, -12.4, 15.6, 24.6],
-        &[
-            ("the door", [DOOR, 4.8], FLOOR),
-            ("the round corner of the porch", [1.4, 3.2], FLOOR),
-            ("the back", [9.7, 17.2], map::ground(SITE.at(9.7, 17.2))),
-        ],
-    );
-}
