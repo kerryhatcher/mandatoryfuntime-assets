@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/V084-0007",
+  "name": "Fire Station No. 20, 2302 Weaver Road, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    6727.0,
+    -2219.0
+  ],
+  "address": "Fire Station No. 20, 2302 Weaver Road",
+  "module": "fire_station_20",
+  "parcel_ids": [
+    "V084-0007"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
