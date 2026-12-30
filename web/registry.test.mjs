@@ -153,6 +153,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     );
     await popup.click();
     await page.getByText("View parcel map").click();
+    await page.getByText("1 parcel", { exact: true }).waitFor();
     assert.equal(
       await page.locator("#place").inputValue(),
       "us/ga/bibb/Q074-0489",
