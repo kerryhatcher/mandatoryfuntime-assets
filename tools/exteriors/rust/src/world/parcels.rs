@@ -927,5 +927,6 @@ recipes! {
     first_st_368 => "../../../../../parcels/us/ga/bibb/Q074-0173/geometry/mod.rs",
     first_st_455 => "../../../../../parcels/us/ga/bibb/Q074-0376/geometry/mod.rs",
     mulberry_st_732 => "../../../../../parcels/us/ga/bibb/Q074-0182/geometry/mod.rs",
+    cotton_ave_369 => "../../../../../parcels/us/ga/bibb/Q074-0178/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
