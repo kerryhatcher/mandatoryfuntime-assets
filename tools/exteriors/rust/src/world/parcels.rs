@@ -510,6 +510,7 @@ recipes! {
     willingham_hill_oneal_cottage => "../../../../../parcels/us/ga/bibb/Q073-0237/geometry/mod.rs",
     college_st_155 => "../../../../../parcels/us/ga/bibb/Q072-0242/geometry/mod.rs",
     college_st_158 => "../../../../../parcels/us/ga/bibb/Q072-0155/geometry/mod.rs",
+    college_st_163 => "../../../../../parcels/us/ga/bibb/Q072-0151/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
