@@ -186,3 +186,112 @@ async fn bundled_asset_with_no_network() {
         );
     }
 }
+
+#[test]
+fn interior_links_are_optional_and_use_the_requested_root() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut data: serde_json::Value =
+        serde_json::from_slice(&catalog("https://example.org/model.glb")).unwrap();
+    let site = &mut data["parcels"][PARK];
+    site["parcel_ids"] = json!(["Q073-0257"]);
+    site["assets"]["scene"]["interiors"] = json!([{
+        "parcel": "us/ga/bibb/Q073-0248",
+        "asset": "library-interior",
+        "exterior": "library",
+        "translation_m": [9.0, 32.5, 82.0]
+    }]);
+    let client = AssetClient::open(&serde_json::to_vec(&data).unwrap(), dir.path()).unwrap();
+    let [layer] = client.interiors("us/ga/bibb/Q073-0257", "scene").unwrap() else {
+        panic!("Expected one interior");
+    };
+    assert_eq!(layer.asset, "library-interior");
+    assert_eq!(layer.exterior, "library");
+    assert_eq!(layer.parcel, "us/ga/bibb/Q073-0248");
+    assert!((layer.translation_m[1] - 32.5).abs() < f32::EPSILON);
+    assert!(client.interiors(PARK, "bridge-01").unwrap().is_empty());
+    assert!(client.interiors(PARK, "missing").is_err());
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[tokio::test]
+async fn group_reads_only_manifest_and_rejects_invalid_members() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut doc = json!({"schema":"mft-group/1","kind":"parcel","parcel":PARK,
+        "game_xz_origin":[-840,400],"members":[{"parcel":PARK,"node":"bridge-01","asset":"bridge-01",
+        "matrix":[[1,0,0,12],[0,1,0,0],[0,0,1,-3],[0,0,0,1]]}]});
+    let bytes = doc.to_string();
+    let digest = format!("{:x}", Sha256::digest(bytes.as_bytes()));
+    std::fs::write(dir.path().join(format!("{digest}.json")), &bytes).unwrap();
+    let mut lock: serde_json::Value =
+        serde_json::from_slice(&catalog("https://example.com/bridge.glb")).unwrap();
+    lock["parcels"][PARK]["assets"]["scene"] = json!({"format":"json","sha256":digest,"bytes":bytes.len(),"url":"https://example.com/scene.json"});
+    let client = AssetClient::with_options(
+        lock.to_string().as_bytes(),
+        dir.path(),
+        Options {
+            offline: true,
+            ..Options::default()
+        },
+    )
+    .unwrap();
+    let group = client.group(PARK, "scene").await.unwrap();
+    assert_eq!(group.members[0].asset, "bridge-01");
+    assert!(matches!(
+        client.fetch(PARK, "bridge-01").await,
+        Err(Error::Offline)
+    ));
+    doc["members"][0]["asset"] = json!("../outside");
+    assert!(matches!(
+        mft_assets::Group::parse(doc.to_string().as_bytes()),
+        Err(Error::Invalid)
+    ));
+}
+
+#[tokio::test]
+async fn runtime_pins_verified_textures_beside_the_model() {
+    let bundle = tempfile::tempdir().unwrap();
+    let cache = tempfile::tempdir().unwrap();
+    let model = format!("{:x}", Sha256::digest(b"model"));
+    let image = format!("{:x}", Sha256::digest(b"image"));
+    let image_name = format!("{image}.jpg");
+    let model_name = format!("{model}.glb");
+    let mut doc: serde_json::Value =
+        serde_json::from_slice(&catalog("https://example.org")).unwrap();
+    let entries = &mut doc["parcels"][PARK]["assets"];
+    entries["bridge-01"]["runtime"] = json!("bridge-01-shared");
+    entries["bridge-01-shared"] = json!({"url":"https://example.org/a.glb","format":"glb",
+        "sha256":model,"bytes":5,"dependencies":[{"parcel":PARK,"asset":image}]});
+    entries[&image] =
+        json!({"url":"https://example.org/a.jpg","format":"jpg","sha256":image,"bytes":5});
+    let other = format!("{:x}", Sha256::digest(b"other"));
+    entries["other"] = json!({"url":"https://example.org/other.glb","format":"glb","sha256":other,
+        "bytes":5,"dependencies":[{"parcel":PARK,"asset":image}]});
+    std::fs::write(bundle.path().join(format!("{other}.glb")), b"other").unwrap();
+    std::fs::write(bundle.path().join(&model_name), b"model").unwrap();
+    std::fs::write(cache.path().join(&image_name), b"image").unwrap();
+    let opts = Options {
+        offline: true,
+        bundled: Some(bundle.path().to_owned()),
+        cache_bytes: 10,
+        ..Options::default()
+    };
+    let client = AssetClient::with_options(doc.to_string().as_bytes(), cache.path(), opts).unwrap();
+    let asset = client.fetch_runtime(PARK, "bridge-01").await.unwrap();
+    assert_eq!(asset.path(), cache.path().join(&model_name));
+    assert_eq!(
+        asset.textures().next().unwrap(),
+        asset.path().with_file_name(&image_name)
+    );
+    // A partially bundled model must be staged beside its cached image.
+    // A second model cannot evict either file during an import.
+    assert!(matches!(
+        client.fetch_runtime(PARK, "other").await,
+        Err(Error::Capacity)
+    ));
+    drop(asset);
+    std::fs::write(cache.path().join(&image_name), b"wrong").unwrap();
+    assert!(matches!(
+        client.fetch_runtime(PARK, "bridge-01").await,
+        Err(Error::Offline)
+    ));
+}

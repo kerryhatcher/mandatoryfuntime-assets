@@ -1,5 +1,5 @@
 //! Pick the visible surface once per gesture. Paint lives in GLB coordinates.
-use super::{Motion, World};
+use super::{Motion, Visibility, World};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use three_d::{
@@ -104,7 +104,7 @@ impl Map {
         frame: &FrameInput,
         cam: &Camera,
         only: Option<usize>,
-        water: bool,
+        visibility: Visibility,
     ) -> Result<Self, RendererError> {
         let gl = &frame.context;
         let (w, h) = (frame.viewport.width, frame.viewport.height);
@@ -129,16 +129,16 @@ impl Map {
                         continue;
                     }
                     for (mesh, part) in model.iter().zip(&world.parts[item]) {
-                        if part.water && !water {
+                        if !visibility.shows(&part.role) {
                             continue;
                         }
                         ids.push(Target {
                             item,
-                            name: part.name.clone(),
-                            object: if part.name == "geometry_0" {
+                            name: part.role.name.clone(),
+                            object: if part.role.name == "geometry_0" {
                                 world.items[item].label.clone()
                             } else {
-                                part.name.clone()
+                                part.role.name.clone()
                             },
                         });
                         render_with_material(
@@ -251,11 +251,11 @@ impl Marks {
         frame: &FrameInput,
         cam: &Camera,
         only: Option<usize>,
-        water: bool,
+        visibility: Visibility,
     ) -> Result<(), RendererError> {
         while let Some(mut g) = self.gestures.pop_front() {
             if g.map.is_none() {
-                g.map = Some(Map::read(world, frame, cam, only, water)?);
+                g.map = Some(Map::read(world, frame, cam, only, visibility)?);
             }
             self.apply(&mut g);
             if !g.finished {
@@ -336,7 +336,7 @@ impl Marks {
         frame: &FrameInput,
         cam: &Camera,
         only: Option<usize>,
-        water: bool,
+        visibility: Visibility,
     ) {
         let screen = frame.screen();
         for mark in &self.marks {
@@ -345,7 +345,7 @@ impl Marks {
                 continue;
             }
             for (mesh, part) in world.models[i].iter().zip(&world.parts[i]) {
-                if part.name != mark.target.name || (!water && part.water) {
+                if part.role.name != mark.target.name || !visibility.shows(&part.role) {
                     continue;
                 }
                 if mark.points.is_empty() {

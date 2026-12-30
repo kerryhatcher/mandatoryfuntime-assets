@@ -1,0 +1,56 @@
+---
+import Layout from "../components/Layout.astro";
+import Library from "../components/Library.astro";
+import { sites, locationName } from "../data";
+const headlines = [
+  "Washington Park",
+  "Memorial Library",
+  "College Street Post Office",
+];
+---
+
+<Layout title="Asset library">
+  <div class="hero">
+    {sites.map((s, i) => (
+      <article hidden={i !== 0}>
+        <img
+          src={"/thumbs/" + s.file_prefix + "scene.webp"}
+          alt={locationName(s) + " isometric 3D model"}
+        />
+        <div class="copy">
+          <div class="eyebrow">
+            <i></i> Featured parcel &nbsp; / &nbsp; 0{i + 1}
+          </div>
+          <h1>{headlines[i]}</h1>
+          <p>
+            Macon, Georgia &nbsp; · &nbsp; {Object.keys(s.assets).length} assets
+          </p>
+          <div class="actions">
+            <a class="primary" href={"/assets/" + s.file_prefix + "scene/"}>
+              Explore in 3D <span>↗</span>
+            </a>
+            <a href={"/browse/?parcel=" + s.id}>Browse parcel →</a>
+          </div>
+        </div>
+        <span class="parcel">{s.id.split("/").pop()}</span>
+      </article>
+    ))}
+    <div class="arrows">
+      <button aria-label="Previous parcel">←</button>
+      <button aria-label="Next parcel">→</button>
+    </div>
+  </div>
+  <Library />
+</Layout>
+<script>
+  const slides = [...document.querySelectorAll(".hero article")];
+  let i = 0;
+  document.querySelectorAll(".arrows button").forEach(
+    (button, k) =>
+      (button.onclick = () => {
+        slides[i].hidden = true;
+        i = (i + (k ? 1 : -1) + slides.length) % slides.length;
+        slides[i].hidden = false;
+      }),
+  );
+</script>

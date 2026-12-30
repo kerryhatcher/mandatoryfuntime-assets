@@ -109,7 +109,7 @@ fn replace(db: &Connection, file: &Path, text: &str, seen: &mut HashSet<String>)
         .parent()
         .context("index directory")?
         .to_owned();
-    if dir.join("scene.glb").is_file() {
+    if dir.join("scene.json").is_file() {
         db.execute(
             "INSERT OR REPLACE INTO parcel_packs VALUES(?,?)",
             params![id, dir.to_str().context("non-UTF8 directory")?],
@@ -278,7 +278,7 @@ mod tests {
         let mut doc = json!({"schema":1,"bounds":[0,0,1,1],
             "parcel":{"id":"a","name":"Park","version":"1"},
             "nodes":[{"id":"bench","kind":"seat","parent":"scene","asset":"bench.glb","xyz_m":[1,2,3]},
-                     {"id":"scene","kind":"scene","asset":"scene.glb"}]});
+                     {"id":"scene","kind":"scene","asset":"scene.json"}]});
         for id in ["a", "b"] {
             let dir = source.path().join(id);
             fs::create_dir(&dir)?;

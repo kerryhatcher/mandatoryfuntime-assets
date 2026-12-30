@@ -1,4 +1,4 @@
-//! Independent mesh writer for the MIT-licensed Washington Park recipes.
+//! Independent mesh writer for the MIT-licensed parcel recipes.
 //! No renderer or game executable is required.
 #![forbid(unsafe_code)]
 use batch::{Batch, contains};
@@ -11,6 +11,14 @@ use std::{
     sync::LazyLock,
 };
 mod batch;
+mod civic;
+#[path = "../../../parcels/us/ga/bibb/Q073-0248/geometry/mod.rs"]
+mod library;
+mod masonry;
+mod shapes;
+#[path = "../../../parcels/us/ga/bibb/Q073-0606/geometry/mod.rs"]
+mod usps;
+static GRID: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
 mod kit;
 mod map;
 mod outdoors;
@@ -100,6 +108,44 @@ palette!(
     TowerWall = 0x999995,
     Trim = 0xF3EADA,
     WhitePaint = 0xF5F0E6,
+    TailLight = 0xe74138,
+    Lawn = 0x70894f,
+    Asphalt = 0x525354,
+    BlackCar = 0x222327,
+    BlueCar = 0x375880,
+    Butter = 0xF1DF9C,
+    ClearGlass = 0x91AEBB,
+    Copper = 0x916147,
+    Coral = 0xDA7767,
+    Cream = 0xF5EACE,
+    Dirt = 0x8D6C51,
+    Glass = 0x506978,
+    Gold = 0xD4AD57,
+    Green = 0x3A775A,
+    GreyBrick = 0x99948B,
+    Lemon = 0xECDF68,
+    LitGlass = 0xFFEFCE,
+    LitWindow = 0xFFEBBE,
+    Maroon = 0x782638,
+    Mulch = 0x624539,
+    Navy = 0x253A62,
+    Olive = 0x71713C,
+    PaintGrey = 0x737679,
+    PaleBlue = 0x94BAD2,
+    Pine = 0xB58753,
+    Purple = 0x644880,
+    Putty = 0xBEAF99,
+    Roof = 0x555452,
+    Shingle = 0x70675B,
+    SignGlow = 0xFFD97D,
+    SilverCar = 0xAFB2B6,
+    Slate = 0x565F6D,
+    Stucco = 0xDDCDAE,
+    Sunny = 0xF1AF49,
+    Teal = 0x288180,
+    WhiteCar = 0xF1F2EF,
+    Yellow = 0xF7BE38,
+    YellowPaint = 0xE6BB42,
     Paint = 0xFFFFFF
 );
 
@@ -108,6 +154,7 @@ struct Scene {
     name: String,
     meshes: BTreeMap<String, BTreeMap<Mat, Batch>>,
     surfaces: Vec<serde_json::Value>,
+    tops: Vec<(Plan, f32)>,
     cuts: Vec<(Plan, f32)>,
     felt: Vec<(Plan, f32, f32)>,
     house: [f32; 4],
@@ -115,6 +162,12 @@ struct Scene {
     seed: u32,
 }
 impl Scene {
+    fn indoors(&mut self, draw: impl FnOnce(&mut Scene)) {
+        let name = self.name.clone();
+        self.group(format!("{name}-interior"));
+        draw(self);
+        self.group(name);
+    }
     fn group(&mut self, id: impl Into<String>) {
         self.name = id.into();
     }
@@ -125,11 +178,24 @@ impl Scene {
             .entry(mat)
             .or_default()
     }
-    fn real(&mut self, mat: Mat, rgb: [f32; 3], _: Vec2, draw: impl FnOnce(&mut Batch)) {
+    fn real(&mut self, mat: Mat, rgb: [f32; 3], way: Vec2, draw: impl FnOnce(&mut Batch)) {
         let batch = self.mat(mat);
         batch.tint(LinearRgba::WHITE);
+        let n = batch.positions.len();
         draw(batch);
-        batch.tint(LinearRgba::rgb(rgb[0], rgb[1], rgb[2]));
+        let turn = (way.to_angle() / std::f32::consts::TAU)
+            .rem_euclid(1.)
+            .min(0.949);
+        let tint = LinearRgba::new(rgb[0], rgb[1], rgb[2], turn);
+        batch.tint(tint);
+        // A lay operation is triangulated later, in Python. Carry its paint too.
+        if n == batch.positions.len()
+            && let Some(last) = self.surfaces.last_mut()
+            && last[0] == self.name
+            && last[4] == format!("{mat:?}")
+        {
+            last[5] = json!(tint.0);
+        }
     }
     fn tinted(&mut self, rgb: u32, draw: impl FnOnce(&mut Batch)) {
         let [_, r, g, b] = rgb.to_be_bytes();
@@ -140,14 +206,22 @@ impl Scene {
             draw,
         );
     }
-    fn single(&mut self, _mat: Mat, colour: LinearRgba, draw: impl FnOnce(&mut Batch)) {
-        let batch = self.mat(Mat::Paint);
+    fn single(&mut self, mat: Mat, mut colour: LinearRgba, draw: impl FnOnce(&mut Batch)) {
+        let batch = self.mat(mat);
+        batch.tint(LinearRgba::WHITE);
+        colour.0[3] = 2.;
         draw(batch);
         batch.tint(colour);
     }
     fn lay(&mut self, _tile: IVec2, mat: Mat, outline: &[[f32; 2]], layer: i32) {
-        self.surfaces
-            .push(json!([self.name, mat.rgb(), outline, layer]));
+        self.surfaces.push(json!([
+            self.name,
+            mat.rgb(),
+            outline,
+            layer,
+            format!("{mat:?}"),
+            [1., 1., 1., 1.]
+        ]));
     }
 }
 
@@ -157,7 +231,14 @@ fn main() -> std::io::Result<()> {
         seed: (sign::chance(ivec2(-4, 1), 77) * 1e9) as u32,
         ..Default::default()
     };
-    park::collect(&mut scene);
+    GRID.set(std::fs::read(std::env::args_os().nth(2).expect("grid"))?)
+        .unwrap();
+    match std::env::args().nth(3).as_deref() {
+        Some("library") => library::collect(&mut scene),
+        Some("usps") => usps::collect(&mut scene),
+        Some("park") => park::collect(&mut scene),
+        _ => panic!("unknown site"),
+    }
     let mut index = vec![];
     let mut stream = BufWriter::new(std::fs::File::create(dir.join("geometry.bin"))?);
     for (name, mats) in scene.meshes {
@@ -189,5 +270,5 @@ fn main() -> std::io::Result<()> {
         }
     }
     stream.flush()?;
-    std::fs::write(dir.join("geometry.json"),json!({"batches":index,"surfaces":scene.surfaces,"cuts":scene.cuts,"lawn":scene.lawn,"house":scene.house}).to_string())
+    std::fs::write(dir.join("geometry.json"),json!({"tops":scene.tops,"batches":index,"surfaces":scene.surfaces,"cuts":scene.cuts,"lawn":scene.lawn,"house":scene.house}).to_string())
 }

@@ -1,0 +1,144 @@
+---
+import { items, sites, locationName, formatBytes } from "../data";
+---
+
+<section id="library">
+  <div class="tools">
+    <h2>
+      Asset library <small id="count">{items.length}</small>
+    </h2>
+    <label class="search">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search assets…"
+        aria-label="Search assets"
+      />
+      <kbd>/</kbd>
+    </label>
+    <select aria-label="Filter by parcel">
+      <option value="">All parcels</option>
+      {sites.map((s) => (
+        <option value={s.id}>{locationName(s)}</option>
+      ))}
+    </select>
+  </div>
+  <div class="tabs">
+    {["All", "Models", "Scenes", "Textures", "GIS", "Metadata"].map((k, i) => (
+      <button aria-pressed={i === 0 ? "true" : "false"}>{k}</button>
+    ))}
+  </div>
+  <div class="grid">
+    {items.map((a, i) => (
+      <a
+        class="card"
+        href={a.href}
+        data-site={a.site.id}
+        data-kind={a.kind}
+        data-text={[
+          a.id,
+          a.slug,
+          a.name,
+          a.kind,
+          a.format,
+          a.site.name,
+          a.site.id,
+          a.site.parcel_ids?.join(" "),
+        ]
+          .join(" ")
+          .toLowerCase()}
+      >
+        <div class="art">
+          <span class="tag">{a.format}</span>
+          <span class="go">↗</span>
+          {a.format === "glb" || a.kind === "Scenes" ? (
+            <img
+              loading={i < 8 ? "eager" : "lazy"}
+              src={"/thumbs/" + a.slug + ".webp"}
+              alt=""
+            />
+          ) : a.format === "png" ? (
+            <img loading="lazy" src={"/swatches/" + a.file} alt="" />
+          ) : a.id === "surfaces" ? (
+            <img loading="lazy" src="/swatches/rock.jpg" alt="" />
+          ) : (
+            <b>{a.format.toUpperCase()}</b>
+          )}
+        </div>
+        <div class="caption">
+          <strong>{a.name}</strong>
+          <span>
+            {locationName(a.site)} <em>{formatBytes(a.bytes)}</em>
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <p id="empty" hidden>
+    No assets match those filters. <button>Clear filters</button>
+  </p>
+</section>
+<script>
+  const input = document.querySelector("input"),
+    select = document.querySelector("select"),
+    buttons = [...document.querySelectorAll(".tabs button")],
+    cards = [...document.querySelectorAll(".card")];
+  const params = new URLSearchParams(location.search);
+  input.value = params.get("q") || "";
+  select.value = params.get("parcel") || "";
+  function filter(kind) {
+    const words = input.value.toLowerCase().trim().split(/\s+/);
+    let count = 0;
+    for (const b of buttons)
+      b.setAttribute("aria-pressed", String(b.textContent === kind));
+    for (const c of cards) {
+      c.hidden =
+        (kind !== "All" && c.dataset.kind !== kind) ||
+        (select.value && select.value !== c.dataset.site) ||
+        !words.every((w) => c.dataset.text.includes(w));
+      if (!c.hidden) count++;
+    }
+    document.querySelector("#count").textContent = String(count);
+    document.querySelector("#empty").hidden = !!count;
+    const p = new URLSearchParams();
+    if (input.value) p.set("q", input.value);
+    if (select.value) p.set("parcel", select.value);
+    if (kind !== "All") p.set("type", kind);
+    history.replaceState(
+      null,
+      "",
+      location.pathname + (p.size ? "?" + p : "") + location.hash,
+    );
+  }
+  const update = () =>
+    filter(
+      buttons.find((b) => b.getAttribute("aria-pressed") === "true")
+        .textContent,
+    );
+  input.oninput = select.onchange = update;
+  buttons.forEach((b) => (b.onclick = () => filter(b.textContent)));
+  document.querySelector("#empty button").onclick = () => {
+    input.value = select.value = "";
+    filter("All");
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+  filter(
+    buttons.find((b) => b.textContent === params.get("type"))?.textContent ||
+      "All",
+  );
+</script>

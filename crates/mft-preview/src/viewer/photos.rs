@@ -198,6 +198,33 @@ fn sign_pose(left: Vec3, foot: Vec3) -> Pose {
     pose
 }
 
+fn sign_endpoints(vertices: &[Vec3]) -> Option<(Vec3, Vec3)> {
+    let bottom = vertices.iter().map(|v| v.y).min_by(f32::total_cmp)?;
+    let base = || vertices.iter().filter(|v| v.y < bottom + 0.055);
+    let span = |axis: fn(&Vec3) -> f32| {
+        let min = base().map(axis).min_by(f32::total_cmp)?;
+        let max = base().map(axis).max_by(f32::total_cmp)?;
+        Some((min, max))
+    };
+    let (xmin, xmax) = span(|v| v.x)?;
+    let (zmin, zmax) = span(|v| v.z)?;
+    let project: fn(&Vec3) -> f32 = if zmax - zmin > xmax - xmin {
+        |v| v.z
+    } else {
+        |v| v.x
+    };
+    let (min, max) = span(project)?;
+    let average = |at: f32| {
+        let (sum, count) = base()
+            .filter(|v| (project(v) - at).abs() < 0.08)
+            .fold((vec3(0., 0., 0.), 0.0_f32), |(sum, count), v| {
+                (sum + *v, count + 1.)
+            });
+        (count > 0.).then(|| sum / count)
+    };
+    Some((average(min)?, average(max)?))
+}
+
 fn sign_in(world: &World) -> Option<Pose> {
     let item = &world.items[0];
     let mut vertices = Vec::new();
@@ -208,11 +235,8 @@ fn sign_in(world: &World) -> Option<Pose> {
             vertices.extend(mesh.positions.to_f32());
         }
     }
-    let bottom = vertices.iter().map(|v| v.y).min_by(f32::total_cmp)?;
-    vertices.retain(|v| v.y < bottom + 0.055);
-    let left = vertices.iter().min_by(|a, b| a.x.total_cmp(&b.x))?;
-    let foot = vertices.iter().max_by(|a, b| a.x.total_cmp(&b.x))?;
-    Some(sign_pose(*left, *foot))
+    let (left, foot) = sign_endpoints(&vertices)?;
+    Some(sign_pose(left, foot))
 }
 
 struct Placed {
@@ -713,7 +737,7 @@ mod tests {
         let data = json!({"scene_xz_to_epsg2240":[3.,0.,100.,0.,-3.,200.],
             "bridge":[[0.,0.,1.,10.],[0.,1.,0.,0.],[-1.,0.,0.,20.],[0.,0.,0.,1.]]});
         fs::write(dir.path().join("placement.json"), data.to_string())?;
-        let mut context = json!({"assets":[{"id":"scene","path":dir.path().join("scene.glb")}]});
+        let mut context = json!({"assets":[{"id":"scene","path":dir.path().join("scene.json")}]});
         let scene = Map::load(&context)?;
         assert_eq!(scene.delta(30., -60.), [10., 20.]);
         assert!(scene.yaw(0.).abs() < 0.001);
@@ -726,6 +750,32 @@ mod tests {
         );
         assert!((bridge.yaw(0.) + 90.).abs() < 0.001);
         Ok(())
+    }
+
+    #[test]
+    fn sign_pose_handles_north_south_baseline() {
+        let expected_left = vec3(60.751, 32.057, 18.995);
+        let expected_foot = vec3(61.656, 32.057, 22.325);
+        let out = vec3(-0.9649, 0., 0.2625) * 0.025;
+        let vertices = [
+            expected_left + out,
+            expected_left - out,
+            vec3(61.512, 32.057, 21.793),
+            expected_foot + out,
+            expected_foot - out,
+            expected_foot + vec3(0.18, 0.9, 0.7),
+        ];
+        let (left, foot) = sign_endpoints(&vertices).expect("sign baseline endpoints");
+        assert!((left - expected_left).magnitude() < 0.0001);
+        assert!((foot - expected_foot).magnitude() < 0.0001);
+        let pose = sign_pose(left, foot);
+        let r = pose.rotation();
+        for (x, y, target) in [(116., 440., left), (647., 552., foot)] {
+            let on_photo = pose.center()
+                + r.x.truncate() * (x - 440.) * pose.width_m / 880.
+                + r.y.truncate() * (330. - y) * pose.width_m / 880.;
+            assert!((on_photo - target - r.z.truncate() * 0.08).magnitude() < 0.0001);
+        }
     }
 
     #[test]

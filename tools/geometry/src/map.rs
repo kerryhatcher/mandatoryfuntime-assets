@@ -19,7 +19,7 @@ pub fn distance_to_line(p: Vec2, a: Vec2, b: Vec2) -> f32 {
 
 // Same signed centimetre grid and triangle diagonal as the game.
 pub fn ground(p: Vec2) -> f32 {
-    let data = include_bytes!("../../../parcels/us/ga/bibb/Q073-0648/ground.bin");
+    let data = crate::GRID.get().expect("geometry grid");
     let field = |i: usize| i32::from_le_bytes(data[i * 4..i * 4 + 4].try_into().unwrap());
     let (x, z) = (p.x.floor() as i32 - field(1), p.y.floor() as i32 - field(2));
     assert!(field(0) == 1 && x >= 0 && z >= 0 && x + 1 < field(3) && z + 1 < field(4));

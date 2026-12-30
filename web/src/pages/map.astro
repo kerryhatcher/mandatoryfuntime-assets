@@ -1,0 +1,116 @@
+---
+import Layout from "../components/Layout.astro";
+import { sites, geo, locationName } from "../data";
+import "leaflet/dist/leaflet.css";
+const layers = sites.map((s) => ({
+  id: s.id,
+  name: locationName(s),
+  prefix: s.file_prefix,
+  parcel: geo(s, "parcel"),
+}));
+---
+
+<Layout title="Parcel map" active="Map">
+  <section class="page map-page">
+    <h1>Parcel map</h1>
+    <div class="map-tools">
+      <select aria-label="Parcel" id="place">
+        <option value="">All parcels</option>
+        {sites.map((s) => (
+          <option value={s.id}>{locationName(s)}</option>
+        ))}
+      </select>
+      <select aria-label="Layer" id="layer">
+        {[
+          "parcel",
+          "objects",
+          "footprints",
+          "contours",
+          "modeled-buildings",
+          "crossings",
+        ].map((id) => (
+          <option value={id}>{id.replace("-", " ")}</option>
+        ))}
+      </select>
+      <span role="status"></span>
+    </div>
+    <div id="map" data-layers={JSON.stringify(layers)}></div>
+    <p>
+      Game terrain and reconstructed buildings · Parcel boundaries by Macon-Bibb
+      County Government IT GIS
+    </p>
+  </section>
+</Layout>
+<script>
+  import L from "leaflet";
+  const params = new URLSearchParams(location.search);
+  if (params.has("embed")) document.body.classList.add("embed");
+  const layers = JSON.parse(document.querySelector("#map").dataset.layers);
+  const map = L.map("map", {
+    maxZoom: 23,
+    minZoom: 14,
+    attributionControl: false,
+  });
+  L.control.scale({ imperial: false }).addTo(map);
+  const group = L.layerGroup().addTo(map);
+  const place = document.querySelector("#place"),
+    layer = document.querySelector("#layer");
+  place.value = params.get("parcel") || "";
+  layer.value = params.get("layer") || "parcel";
+  if (!layer.value) layer.value = "parcel";
+  let session = 0;
+  async function refresh() {
+    const ticket = ++session;
+    const sites = layers.filter((s) => !place.value || place.value === s.id);
+    const bounds = L.latLngBounds([]);
+    group.clearLayers();
+    let count = 0;
+    const status = document.querySelector("[role=status]");
+    status.textContent = "Loading…";
+    for (const s of sites) {
+      const outline = L.geoJSON(s.parcel, {
+        style: { color: "#205c4a", fillOpacity: 0.12, weight: 2 },
+      }).addTo(group);
+      bounds.extend(outline.getBounds());
+      outline.bindPopup(
+        '<a href="/assets/' +
+          s.prefix +
+          'scene/" target="_top">' +
+          s.name +
+          " ↗</a>",
+      );
+      if (layer.value === "parcel") {
+        outline.bindTooltip(s.name, {
+          permanent: !place.value,
+          direction: "center",
+        });
+        count += s.parcel.features.length;
+      } else {
+        const data = await fetch(
+          "/layers/" + s.prefix + layer.value + ".geojson",
+        ).then((r) => r.json());
+        if (session !== ticket) return;
+        count += data.features.length;
+        const overlay = L.geoJSON(data, {
+          style: { color: "#c05025", weight: 1.5 },
+          pointToLayer: (_, latlng) =>
+            L.circleMarker(latlng, {
+              radius: 4,
+              color: "#bc4316",
+              fillOpacity: 0.8,
+            }),
+          onEachFeature: (f, l) => {
+            const el = document.createElement("span");
+            el.textContent = String(f.id ?? f.properties.asset_id);
+            l.bindTooltip(el);
+          },
+        }).addTo(group);
+        if (count) bounds.extend(overlay.getBounds());
+      }
+    }
+    map.fitBounds(bounds, { padding: [22, 22] });
+    status.textContent = count + " features";
+  }
+  place.onchange = layer.onchange = refresh;
+  refresh();
+</script>

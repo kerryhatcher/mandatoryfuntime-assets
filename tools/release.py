@@ -15,7 +15,11 @@ from pathlib import Path
 import fiona
 import numpy as np
 import objects
+import materials
 import park
+import shared
+from export import build_all
+from sites import SITES
 import rasterio
 import shapely as sh
 import trimesh
@@ -31,6 +35,22 @@ def info(path):
         "bytes": path.stat().st_size,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
+
+
+def game_files(files, scratch):
+    """Use the lightweight variant under each original local ID in offline packs."""
+    packed = files.copy()
+    scene = json.loads(files["scene.json"].read_text())
+    for name in files:
+        if name.endswith("-shared.glb"):
+            packed[name.removesuffix("-shared.glb") + ".glb"] = packed.pop(name)
+    for member in scene["members"]:
+        member["asset"] = member["asset"].removesuffix("-shared")
+        assert member["asset"] + ".glb" in packed
+    local = scratch / "scene.json"
+    local.write_text(json.dumps(scene, indent=2) + "\n")
+    packed["scene.json"] = local
+    return packed
 
 
 def archive(output, files, meta):
@@ -50,64 +70,149 @@ def archive(output, files, meta):
         assert z.testzip() is None
 
 
-def validate(game, gis, meta):
+def validate_entrances(shell, kind, origin, placement):
+    # Project only the shell geometry in the door jambs onto each facade.
+    # Coordinates use the local survey frames of the two building recipes.
+    if kind == "library":
+        u, v, floor = 0.964095, 0.265556, 34.35
+        doors = [(0, -924.3, 233.7, 4.83, 2.14), (1, 251.0, -958.75, 1.92, 2.16)]
+    else:
+        u, v, floor = 0.96363, 0.267238, 33.0
+        doors = [(1, 166.1, -1054.3, 1.9, 2.4), (1, 166.6, -1016.1, 1.9, 2.4)]
+    xyz = shell.copy().apply_transform(placement).triangles
+    xz = (xyz[:, :, [0, 2]] + origin) @ np.linalg.inv([[u, -v], [v, u]])
+    for axis, plane, mid, width, height in doors:
+        near = np.all(abs(xz[:, :, axis] - plane) < 0.17, axis=1)
+        face = np.stack([xz[:, :, 1 - axis] - mid, xyz[:, :, 1] - floor], axis=2)[near]
+        polys = sh.polygons(face)
+        cover = sh.union_all(polys[sh.area(polys) > 1e-7])
+        opening = sh.box(-width / 2, 0, width / 2, height)
+        assert cover.buffer(0.0002).covers(opening), f"Gap in {kind} entrance at {mid}"
+
+
+def validate(pack, game, gis, meta):
+    kind = meta.get("model", "park")
     for file in game.glob("*.glb"):
-        scene = trimesh.load_scene(file, process=False)
+        scene = trimesh.load_scene(
+            file, process=False, merge_primitives=True, skip_materials=True
+        )
         assert scene.geometry and np.isfinite(scene.bounds).all()
-    scene = trimesh.load_scene(game / "scene.glb", process=False)
-    nodes = set(scene.graph.nodes_geometry)
-    assert {
-        "bridge-01",
-        "terrain",
-        "bench-01",
-        "tree-01",
-        "fountain",
-        "stream",
-        "stone-house",
-        "brick-paths",
-    } <= nodes
+    group = json.loads((game / "scene.json").read_text())
+    assert group["schema"] == "mft-group/1" and group["kind"] == "parcel"
+    assert group["parcel"] == meta["id"]
+    positions = json.loads((game / "placement.json").read_text())
+    assert group["game_xz_origin"] == positions["game_xz_origin"]
+    members = {m["node"]: m for m in group["members"]}
+    assert len(members) == len(group["members"])
+    nodes = set(members)
+    for name, member in members.items():
+        assert member["parcel"] == meta["id"]
+        asset = "terrain-surface" if name == "terrain" else name
+        if (game / f"{asset}-shared.glb").is_file():
+            asset += "-shared"
+        assert member["asset"] == asset
+        assert np.allclose(
+            member["matrix"], np.eye(4) if name == "terrain" else positions[name]
+        )
+        nodes.update(member["children"])
+    assert not (game / "scene.glb").exists()
+    assert not any(name.endswith("-interior") for name in nodes)
+    index = json.loads((game / "parcel-index.json").read_text())
+    optional = {n["id"] for n in index["nodes"] if n.get("optional")}
+    if kind in ("library", "usps"):
+        interior = kind + "-interior"
+        assert optional == {interior}
+        assert positions[kind] == positions[interior]
+        assert index["interiors"][kind][0]["translation_m"] == [0, 0, 0]
+        assert index["interiors"]["scene"][0]["asset"] == interior
+        shell = trimesh.load_scene(game / f"{kind}.glb", process=False)
+        outer = shell.to_geometry()
+        validate_entrances(outer, kind, meta["origin_game_xz"], positions[kind])
+    if kind == "library":
+        assert {"library", "library-paths"} <= nodes
+    elif kind == "usps":
+        assert {
+            "usps",
+            "postal-garage",
+            "postal-yard",
+            "usps-paths",
+        } <= nodes
     water = {node for node in nodes if node.endswith(".water")}
-    assert "stream.water" in water
-    for child in water:
-        parent = child.removesuffix(".water")
-        assert scene.graph.transforms.parents[child] == parent
-        standalone = trimesh.load_scene(game / f"{parent}.glb", process=False)
-        assert child in standalone.graph.nodes_geometry
+    if kind == "park":
+        materials.validate(game)
+        assert {
+            "bridge-01",
+            "terrain",
+            "bench-01",
+            "tree-01",
+            "fountain",
+            "stream",
+            "stone-house",
+            "brick-paths",
+        } <= nodes
+        assert "stream.water" in water
+        for child in water:
+            parent = child.removesuffix(".water")
+            assert child in members[parent]["children"]
+            standalone = trimesh.load_scene(
+                game / f"{parent}.glb",
+                process=False,
+                merge_primitives=True,
+                skip_materials=True,
+            )
+            assert standalone.graph.transforms.parents[child] == parent
     nodes -= water
-    assert nodes == {p.stem for p in game.glob("*.glb")} - {"scene"}
+    nodes |= optional
+    assert nodes == {
+        p.stem for p in game.glob("*.glb") if not p.stem.endswith("-shared")
+    } - {"terrain-surface"}
     for name, count in [
-        ("parcel", 1),
-        ("footprints", 0),
-        ("modeled-buildings", 1),
+        ("parcel", len(meta.get("parcel_ids", [pack.name]))),
+        ("footprints", 0 if kind == "park" else None),
+        ("modeled-buildings", {"park": 1, "library": 8, "usps": 13}[kind]),
         ("objects", len(nodes) - 1),
-        ("crossings", 1),
+        ("crossings", int(kind == "park")),
         ("contours", None),
     ]:
         features = json.loads((gis / f"{name}.geojson").read_text())["features"]
         assert all(shape(f["geometry"]).is_valid for f in features)
-        with fiona.open(gis / "park.gpkg", layer=name) as layer:
+        with fiona.open(
+            gis / ("park.gpkg" if kind == "park" else "site.gpkg"), layer=name
+        ) as layer:
             assert layer.crs.to_epsg() == 2240 and len(layer) == len(features)
             assert len(layer) == count if count is not None else len(layer) > 0
-    x, z, grid, transform = park.grid(PACK, meta)
+    x, z, grid, transform = park.grid(pack, meta)
     with rasterio.open(gis / "game-height.tif") as src:
         assert src.crs.to_epsg() == 2240 and src.nodata == -9999
         data = src.read(1, masked=True)
         assert data.count() > 5000 and data.mask.any()
         assert np.array_equal(data.compressed(), grid[~data.mask].astype("float32"))
         assert np.allclose(src.xy(0, 0), transform * (x, z), rtol=0, atol=0.001)
-        model = trimesh.load_scene(game / "terrain.glb", process=False).to_geometry()
+        model = trimesh.load_scene(
+            game / "terrain.glb",
+            process=False,
+            merge_primitives=True,
+            skip_materials=True,
+        ).to_geometry()
         vx, y, vz = model.vertices.T
         ox, oz = meta["origin_game_xz"]
         expected = park.interpolate(grid, vx + ox - x, vz + oz - z)
         assert np.max(abs(y - expected)) < 0.0001
-    raw, _ = objects.collect()
-    surface_nodes = sorted({name for name, _, _, _ in raw["surfaces"]})
+    raw, _ = objects.collect(pack, kind)
+    surface_nodes = sorted({name for name, *_ in raw["surfaces"]})
     by_layer = defaultdict(sh.Polygon)
     for name in surface_nodes:
-        matrix, geom_name = scene.graph[name]
-        surf = scene.geometry[geom_name].copy().apply_transform(matrix)
+        surf = trimesh.load_scene(
+            game / f"{name}.glb",
+            process=False,
+            merge_primitives=True,
+            skip_materials=True,
+        ).to_geometry()
+        surf.apply_transform(members[name]["matrix"])
         tris = surf.vertices[surf.faces]
-        ground_y = park.interpolate(grid, tris[:, :, 0] + ox - x, tris[:, :, 2] + oz - z)
+        ground_y = park.interpolate(
+            grid, tris[:, :, 0] + ox - x, tris[:, :, 2] + oz - z
+        )
         dy = tris[:, :, 1] - ground_y
         tri_layers = np.rint(dy.mean(axis=1) / 0.009).astype(int)
         assert np.all(tri_layers >= 1)
@@ -130,6 +235,7 @@ def release(tag, output):
     if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tag not in (
         f"v{version}",
         f"{prefix}-v{version}",
+        *(f"us-ga-bibb-{key}-v{version}" for key in SITES),
     ):
         raise ValueError("tag must match the parcel manifest version")
     repo = os.environ.get("GITHUB_REPOSITORY", "kerryhatcher/mandatoryfuntime-assets")
@@ -146,73 +252,127 @@ def release(tag, output):
             raise ValueError(f"run cargo package -p {name} first")
         shutil.copy(package, output)
     with tempfile.TemporaryDirectory() as tmp:
-        game, gis = Path(tmp) / "game", Path(tmp) / "gis"
-        game.mkdir()
-        gis.mkdir()
-        bounds = park.build(PACK, meta, game, gis)
-        validate(game, gis, meta)
-        if (game / "parcel-index.json").read_bytes() != (PACK / "parcel-index.json").read_bytes():
-            raise ValueError("Refresh parcel-index.json from target/game after just export")
-        common = {
-            "LICENSE": ROOT / "LICENSE",
-            "ATTRIBUTION.md": PACK / "ATTRIBUTION.md",
-            "README.md": ROOT / "README.md",
-        }
+        results = build_all(Path(tmp))
         sources = [
-            PACK / name
-            for name in (
-                "ground.bin",
-                "manifest.json",
-                "parcel.geojson",
-                "parcel-index.json",
-                "ATTRIBUTION.md",
-            )
-        ]
-        sources.extend(
             TOOLS / name
             for name in (
                 "park.py",
+                "sites.py",
                 "objects.py",
+                "materials.py",
+                "shared.py",
                 "snapshot.py",
                 "pyproject.toml",
                 "uv.lock",
                 "export.py",
             )
-        )
-        sources.extend((PACK / "geometry").glob("*.rs"))
+        ]
+        sources.extend(materials.files())
         sources.extend((TOOLS / "geometry/src").glob("*.rs"))
         sources.extend([TOOLS / "geometry/Cargo.toml", TOOLS / "geometry/Cargo.lock"])
+        for pack, *_ in results:
+            sources.extend(
+                p
+                for p in pack.rglob("*")
+                if p.is_file()
+                and p.suffix in {".rs", ".json", ".bin", ".geojson", ".md"}
+            )
+        common = {"LICENSE": ROOT / "LICENSE", "README.md": ROOT / "README.md"}
         archive(
             output / "source.zip",
-            {**common, **{str(p.relative_to(ROOT)): p for p in sources}},
+            {
+                **common,
+                "ATTRIBUTION.md": PACK / "ATTRIBUTION.md",
+                **{str(p.relative_to(ROOT)): p for p in sources},
+            },
             meta,
         )
-        assets = {}
-        for folder in [game, gis]:
-            archive(
-                output / f"{folder.name}.zip",
-                {**common, **{p.name: p for p in folder.iterdir()}},
-                meta,
+        catalog = {"schema": 1, "parcels": {}}
+        group = json.loads((Path(tmp) / "game/intersection.json").read_text())
+        assert group["kind"] == "intersection" and group["schema"] == "mft-group/1"
+        assert group["game_xz_origin"] == meta["origin_game_xz"]
+        assert len(group["members"]) == len(results)
+        groups = {m["parcel"]: m for m in group["members"]}
+        for pack, site, game, gis, bounds in results:
+            interiors = json.loads((game / "parcel-index.json").read_text())[
+                "interiors"
+            ]
+            assert (
+                site["version"] == version
+                and site["game_commit"] == meta["game_commit"]
             )
-            for file in sorted(folder.iterdir()):
-                shutil.copyfile(file, output / file.name)
-                assert file.stem not in assets
-                assets[file.stem] = {
-                    **info(file),
-                    "format": file.suffix[1:],
-                    "url": base + file.name,
-                    "group": folder.name,
-                    "dependencies": [],
+            validate(pack, game, gis, site)
+            if (game / "parcel-index.json").read_bytes() != (
+                pack / "parcel-index.json"
+            ).read_bytes():
+                raise ValueError(
+                    f"Refresh {pack}/parcel-index.json from {game} after export"
+                )
+            member = groups[site["id"]]
+            assert member["asset"] == "scene"
+            offset = np.eye(4)
+            offset[[0, 2], 3] = np.subtract(
+                site["origin_game_xz"], meta["origin_game_xz"]
+            )
+            assert np.allclose(member["matrix"], offset)
+            prefix = "" if pack == PACK else pack.name + "-"
+            assets = {}
+            credit = pack / "ATTRIBUTION.md"
+            shutil.copy(credit, output / (prefix + credit.name))
+            for group, folder in (("game", game), ("gis", gis)):
+                files = {
+                    p.name: p
+                    for p in sorted(folder.iterdir())
+                    if p.is_file() and p.name != "manifest.json"
                 }
-        shutil.copy(PACK / "ATTRIBUTION.md", output)
+                packed = game_files(files, Path(tmp)) if group == "game" else files
+                archive(
+                    output / f"{prefix}{group}.zip",
+                    {**common, "ATTRIBUTION.md": credit, **packed},
+                    site,
+                )
+                for name, file in files.items():
+                    image = bool(re.fullmatch(r"[0-9a-f]{64}\.(jpg|png)", name))
+                    filename = name if image else prefix + name
+                    if image:
+                        assert file.stem == info(file)["sha256"]
+                    shutil.copyfile(file, output / filename)
+                    assert file.stem not in assets
+                    assets[file.stem] = {
+                        **info(file),
+                        "format": file.suffix[1:],
+                        "url": base + filename,
+                        "group": group,
+                        "dependencies": [],
+                    }
+                    if image:
+                        assets[file.stem]["runtime_only"] = True
+                    if name.endswith("-shared.glb"):
+                        assets[file.stem]["runtime_only"] = True
+                        assets[file.stem]["dependencies"] = [
+                            {"parcel": site["id"], "asset": Path(texture).stem}
+                            for texture in shared.verify(file)
+                        ]
+            for key in assets:
+                if key + "-shared" in assets:
+                    assets[key]["runtime"] = key + "-shared"
+            for key in ("scene", "intersection"):
+                if key in assets:
+                    manifest = json.loads((game / f"{key}.json").read_text())
+                    assets[key]["dependencies"] = [
+                        {"parcel": m["parcel"], "asset": m["asset"]}
+                        for m in manifest["members"]
+                    ]
+            for key, links in interiors.items():
+                assets[key]["interiors"] = links
+            catalog["parcels"][site["id"]] = {
+                **site,
+                "assets": assets,
+                "bounds": bounds,
+                "file_prefix": prefix,
+                "attribution": base + prefix + credit.name,
+            }
         shutil.copy(ROOT / "LICENSE", output)
-        parcel = {
-            **meta,
-            "assets": assets,
-            "bounds": bounds,
-            "attribution": base + "ATTRIBUTION.md",
-        }
-        catalog = {"schema": 1, "parcels": {meta["id"]: parcel}}
         (output / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
         sums = [info(p)["sha256"] + "  " + p.name for p in sorted(output.iterdir())]
         (output / "SHA256SUMS").write_text("\n".join(sums) + "\n")
@@ -225,3 +385,9 @@ if __name__ == "__main__":
         dest.mkdir(exist_ok=True)
         for item in Path(tmp).iterdir():
             item.replace(dest / item.name)
+        for obsolete in [
+            "scene.glb",
+            "intersection.glb",
+            *(f"{key}-scene.glb" for key in SITES),
+        ]:
+            (dest / obsolete).unlink(missing_ok=True)

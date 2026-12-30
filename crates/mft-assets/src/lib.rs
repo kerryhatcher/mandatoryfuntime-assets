@@ -1,5 +1,7 @@
 //! Async, content-addressed game assets. Use one client per dedicated cache directory.
 //! Fetches require a Tokio runtime. Dropping a fetch future cancels the request.
+mod group;
+pub use group::{Group, GroupKind, Member};
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -42,12 +44,34 @@ struct Catalog {
 }
 #[derive(Deserialize)]
 struct Parcel {
+    #[serde(default, rename = "parcel_ids")]
+    numbers: Vec<String>,
     version: String,
     bounds: [f64; 4],
     assets: HashMap<String, Entry>,
 }
+/// Optional building contents. Fetch by parcel and asset only when needed.
+/// Apply the translation in the requested model's local Y-up coordinate frame.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Interior {
+    pub parcel: String,
+    pub asset: String,
+    pub exterior: String,
+    pub translation_m: [f32; 3],
+}
+
+#[derive(Deserialize)]
+struct Dependency {
+    parcel: String,
+    asset: String,
+}
 #[derive(Deserialize)]
 struct Entry {
+    #[serde(default)]
+    dependencies: Vec<Dependency>,
+    runtime: Option<String>,
+    #[serde(default)]
+    interiors: Vec<Interior>,
     url: String,
     sha256: String,
     bytes: u64,
@@ -74,11 +98,19 @@ impl Entry {
 
 /// Retain this handle until the engine has finished reading the file.
 #[derive(Clone, Debug)]
-pub struct Asset(Arc<PathBuf>);
+pub struct Asset {
+    file: Arc<PathBuf>,
+    textures: Vec<Arc<PathBuf>>,
+}
 impl Asset {
     #[must_use]
     pub fn path(&self) -> &Path {
-        self.0.as_path()
+        self.file.as_path()
+    }
+
+    /// Verified sibling images held in the cache for the lifetime of this handle.
+    pub fn textures(&self) -> impl Iterator<Item = &Path> {
+        self.textures.iter().map(|p| p.as_path())
     }
 }
 
@@ -184,7 +216,41 @@ impl AssetClient {
         })
     }
 
-    /// Fetch a self-contained file. Cached bytes are verified even when offline.
+    fn entry(&self, parcel: &str, id: &str) -> Result<&Entry, Error> {
+        self.catalog
+            .parcels
+            .get(parcel)
+            .or_else(|| {
+                let (scope, number) = parcel.rsplit_once('/')?;
+                self.catalog.parcels.iter().find_map(|(key, site)| {
+                    let (region, _) = key.rsplit_once('/')?;
+                    (scope == region && site.numbers.iter().any(|alias| alias == number))
+                        .then_some(site)
+                })
+            })
+            .and_then(|p| p.assets.get(id))
+            .ok_or_else(|| Error::Missing(format!("{parcel}/{id}")))
+    }
+
+    /// Discover optional interiors without downloading any files.
+    /// Older catalogs and assets without interiors return an empty slice.
+    /// # Errors
+    /// Returns a lookup error for an unknown parcel or asset.
+    pub fn interiors(&self, parcel: &str, id: &str) -> Result<&[Interior], Error> {
+        Ok(&self.entry(parcel, id)?.interiors)
+    }
+
+    /// Prefer the shared-texture variant when the requested asset has one.
+    /// Other asset types and older catalogs use the original file.
+    /// # Errors
+    /// Same as [`Self::fetch`].
+    pub async fn fetch_runtime(&self, parcel: &str, id: &str) -> Result<Asset, Error> {
+        let target = self.entry(parcel, id)?.runtime.as_deref().unwrap_or(id);
+        self.fetch(parcel, target).await
+    }
+
+    /// Fetch one file. Runtime GLBs also pin their shared textures.
+    /// Group manifests remain lazy. Cached bytes are verified even when offline.
     /// # Errors
     /// Returns a lookup, network, integrity, capacity or filesystem error.
     pub async fn fetch(&self, parcel: &str, id: &str) -> Result<Asset, Error> {
@@ -199,20 +265,53 @@ impl AssetClient {
         id: &str,
         mut progress: impl FnMut(u64, u64),
     ) -> Result<Asset, Error> {
-        let entry = self
-            .catalog
-            .parcels
-            .get(parcel)
-            .and_then(|p| p.assets.get(id))
-            .ok_or_else(|| Error::Missing(format!("{parcel}/{id}")))?;
-        let slot = self.slots.get(&entry.name()).ok_or(Error::Invalid)?;
-        let _gate = slot.gate.lock().await;
-        if let Some(dir) = &self.options.bundled {
-            let path = dir.join(entry.name());
-            if verified(&path, entry).await? {
-                return Ok(Asset(Arc::new(path)));
+        let entry = self.entry(parcel, id)?;
+        let mut images = Vec::new();
+        if entry.format == "glb" {
+            for link in &entry.dependencies {
+                let image = self.entry(&link.parcel, &link.asset)?;
+                if !matches!(image.format.as_str(), "jpg" | "png") || link.asset != image.sha256 {
+                    return Err(Error::Invalid);
+                }
+                images.push(image);
             }
         }
+        // Engines resolve glTF image URIs beside the GLB. Use a complete
+        // bundle in place, or stage missing siblings in the writable cache.
+        if let Some(dir) = &self.options.bundled {
+            let file = dir.join(entry.name());
+            if verified(&file, entry).await? {
+                let mut textures = Vec::new();
+                for image in &images {
+                    let path = dir.join(image.name());
+                    if !verified(&path, image).await? {
+                        break;
+                    }
+                    textures.push(Arc::new(path));
+                }
+                if textures.len() == images.len() {
+                    return Ok(Asset {
+                        file: Arc::new(file),
+                        textures,
+                    });
+                }
+            }
+        }
+        let file = self.cached(entry, &mut progress).await?;
+        let mut textures = Vec::new();
+        for image in images {
+            textures.push(self.cached(image, &mut progress).await?);
+        }
+        Ok(Asset { file, textures })
+    }
+
+    async fn cached(
+        &self,
+        entry: &Entry,
+        progress: &mut impl FnMut(u64, u64),
+    ) -> Result<Arc<PathBuf>, Error> {
+        let slot = self.slots.get(&entry.name()).ok_or(Error::Invalid)?;
+        let _gate = slot.gate.lock().await;
         if verified(&slot.path, entry).await? {
             if let Ok(file) = fs::File::open(slot.path.as_ref()).await {
                 let _ = file
@@ -220,7 +319,22 @@ impl AssetClient {
                     .await
                     .set_modified(std::time::SystemTime::now());
             }
-            return Ok(Asset(slot.path.clone()));
+            return Ok(slot.path.clone());
+        }
+        if let Some(dir) = &self.options.bundled {
+            let path = dir.join(entry.name());
+            if verified(&path, entry).await? {
+                fs::create_dir_all(&self.cache).await?;
+                let temp = tempfile::NamedTempFile::new_in(&self.cache)?.into_temp_path();
+                fs::copy(path, &temp).await?;
+                if !verified(&temp, entry).await? {
+                    return Err(Error::Integrity);
+                }
+                let _commit = self.commit.lock().await;
+                self.make_room(entry).await?;
+                temp.persist(slot.path.as_ref()).map_err(|e| e.error)?;
+                return Ok(slot.path.clone());
+            }
         }
         if self.options.offline {
             return Err(Error::Offline);
@@ -231,12 +345,12 @@ impl AssetClient {
         let _permit = self.requests.acquire().await.map_err(|_| Error::Invalid)?;
         fs::create_dir_all(&self.cache).await?;
         for attempt in 0..=2 {
-            match self.download(entry, &mut progress).await {
+            match self.download(entry, progress).await {
                 Ok(temp) => {
                     let _commit = self.commit.lock().await;
                     self.make_room(entry).await?;
                     temp.persist(slot.path.as_ref()).map_err(|e| e.error)?;
-                    return Ok(Asset(slot.path.clone()));
+                    return Ok(slot.path.clone());
                 }
                 Err(Error::Http(e))
                     if attempt < 2

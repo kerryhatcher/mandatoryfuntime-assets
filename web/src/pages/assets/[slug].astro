@@ -1,0 +1,161 @@
+---
+import Layout from "../../components/Layout.astro";
+import { items, sizes, locationName, formatBytes, catalog } from "../../data";
+export function getStaticPaths() {
+  return items.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const dims = sizes[a.slug];
+const url = a.url;
+const preview = a.runtime ? a.site.assets[a.runtime] : a;
+const resources = {};
+let transfer = preview.bytes;
+const counted = new Set();
+function dependencies(asset) {
+  for (const { parcel, asset: id } of asset.dependencies ?? []) {
+    const entry = catalog.parcels[parcel].assets[id];
+    const key = parcel + "/" + id;
+    if (resources[key]) continue;
+    resources[key] = entry.url;
+    if (counted.has(entry.sha256)) continue;
+    counted.add(entry.sha256);
+    transfer += entry.bytes;
+    dependencies(entry);
+  }
+}
+dependencies(preview);
+const layers = (a.interiors ?? []).map((link) => {
+  const item = items.find(
+    (item) => item.site.id === link.parcel && item.id === link.asset,
+  );
+  return {
+    ...link,
+    url: item.url,
+    href: item.href,
+    bytes: item.bytes,
+    title: locationName(item.site),
+  };
+});
+---
+
+<Layout title={a.name}>
+  <p class="crumb">
+    <a href="/browse/">Library</a> /{" "}
+    <a href={"/browse/?parcel=" + a.site.id}>{locationName(a.site)}</a>
+  </p>
+  <section class="detail">
+    <div>
+      {dims ? (
+        <div class="viewer" data-model={preview.url} data-resources={a.kind === "Scenes" ? JSON.stringify(resources) : undefined}>
+          <img src={"/thumbs/" + a.slug + ".webp"} alt={a.name} />
+          <button class="primary" id="launch" disabled>
+            Load 3D · {formatBytes(transfer)}
+          </button>
+        </div>
+      ) : a.format === "png" ? (
+        <img width="100%" src={"/swatches/" + a.file} alt={a.name} />
+      ) : a.id === "surfaces" ? (
+        <div class="samples">
+          {[
+            "bark",
+            "concrete",
+            "granite",
+            "grass",
+            "leaves",
+            "litter",
+            "paving",
+            "rock",
+            "rubble",
+            "walk",
+          ].map((n) => (
+            <div>
+              <img src={"/swatches/" + n + ".jpg"} alt={n} />
+              {n}
+            </div>
+          ))}
+        </div>
+      ) : a.format === "geojson" ? (
+        <iframe
+          title="Parcel map"
+          src={"/map/?layer=" + a.id + "&parcel=" + a.site.id + "&embed=1"}
+        ></iframe>
+      ) : (
+        <div class="viewer">
+          <h2>{a.file}</h2>
+        </div>
+      )}
+      {dims && (
+        <p id="hint" aria-live="polite">
+          Drag to orbit · Scroll to zoom · Right-drag to pan
+        </p>
+      )}
+    </div>
+    <aside>
+      <div class="eyebrow">
+        {a.kind} / {a.format}
+      </div>
+      <h1>{a.name}</h1>
+      <p>{a.site.name}</p>
+      <a class="primary" download href={url}>
+        Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} · {formatBytes(a.bytes)} ↓
+      </a>
+      {layers.map((layer) => (
+        <div class="interior" data-layer={JSON.stringify(layer)}>
+          <strong>{layer.title}</strong>
+          <p>
+            <a href={layer.href}>Interior model</a> · {formatBytes(layer.bytes)}
+          </p>
+          <button disabled aria-pressed="false">
+            Show interior
+          </button>
+          <label hidden>
+            <input type="checkbox" /> Hide exterior
+          </label>
+          <small role="status">Load 3D to enable</small>
+        </div>
+      ))}
+      <dl>
+        {[
+          ["Parcel", a.site.id],
+          ["Asset ID", a.id],
+          ["Version", catalog.release],
+          ...(dims ? [["X × Y × Z", dims.join(" × ") + " m"]] : []),
+          ["SHA-256", a.sha256],
+        ].map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{a.site.credits}</p>
+      <a href={a.site.attribution}>Parcel credits ↗</a> ·{" "}
+      <a href="/downloads/#credits">Licenses</a>
+      {a.kind === "Scenes" && (
+        <p>
+          <a href={"/browse/?parcel=" + a.site.id}>
+            Browse individual assets →
+          </a>
+        </p>
+      )}
+    </aside>
+  </section>
+</Layout>
+<script>
+  const btn = document.querySelector("#launch");
+  if (btn) btn.disabled = false;
+  if (btn)
+    btn.onclick = async () => {
+      btn.disabled = true;
+      btn.textContent = "Loading…";
+      try {
+        const { show } = await import("../../viewer.js");
+        await show(btn.parentElement, btn);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Retry 3D";
+        document.querySelector("#hint").textContent =
+          "Preview unavailable. Check WebGL and your connection, or download the asset.";
+      }
+    };
+</script>

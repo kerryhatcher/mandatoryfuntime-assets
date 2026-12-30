@@ -8,13 +8,13 @@ ci:
 release tag:
     cargo package --locked -p mft-assets --allow-dirty
     cargo package --locked -p mft-movement --allow-dirty
-    cargo build --locked -p mft-preview
+    cargo build --release --locked -p mft-preview
     cargo build --locked --example fetch
     uv run --project tools --locked python tools/release.py "{{tag}}"
     cd dist && sha256sum -c SHA256SUMS
-    target/debug/mft-preview --check --parcel Q073-0648 --dir dist
-    target/debug/mft-preview --check dist/scene.glb --node bridge-01
-    target/debug/mft-preview --check dist/bridge-01.glb dist/terrain.glb
+    target/release/mft-preview --check --parcel Q073-0648 --dir dist
+    target/release/mft-preview --check dist/scene.json --node bridge-01
+    target/release/mft-preview --check dist/bridge-01.glb dist/terrain.glb
     uv run --project tools --locked python tools/smoke.py
 
 export:
@@ -22,4 +22,4 @@ export:
 
 [positional-arguments]
 preview *args:
-    cargo run --locked -p mft-preview -- "$@"
+    cargo run --release --locked -p mft-preview -- "$@"

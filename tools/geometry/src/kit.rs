@@ -31,7 +31,7 @@ impl Slab {
     }
 }
 impl Slab {
-    fn draw(&self, s: &mut Scene) {
+    pub fn draw(&self, s: &mut Scene) {
         let corner = |p: [f32; 2], drop: f32| Vec3::new(p[0], self.height(p.into()) - drop, p[1]);
         let normal = Vec3::new(-self.slope.x, 1.0, -self.slope.y).normalize();
         for t in crate::batch::triangulate(&self.plan) {

@@ -1,12 +1,15 @@
 mod browser;
 mod diagnostics;
 mod feedback;
+mod groups;
+mod interiors;
 mod mcp;
 mod models;
 mod navigation;
 mod parcels;
 mod session;
 mod store;
+mod surfaces;
 mod viewer;
 mod watch;
 
@@ -19,6 +22,7 @@ use std::{
 };
 
 /// Inspect local GLBs, named objects or a whole parcel without launching the game.
+#[expect(clippy::struct_excessive_bools, reason = "independent CLI flags")]
 #[derive(Parser, Debug, Clone)]
 #[command(version, arg_required_else_help = true)]
 struct Args {
@@ -60,6 +64,9 @@ struct Args {
     /// Inspect just this named glTF node and its descendants.
     #[arg(long)]
     node: Option<String>,
+    /// Load all optional interiors for the selected building or scene.
+    #[arg(long)]
+    interiors: bool,
     /// Report model bounds and triangle counts without opening a window.
     #[arg(long)]
     check: bool,
@@ -70,9 +77,25 @@ struct Source {
     label: String,
     path: PathBuf,
     _handle: Option<Asset>,
+    parcel: Option<String>,
+    catalog_exteriors: Vec<String>,
+    layout: groups::Layout,
+    layers: Vec<interiors::Layer>,
 }
 
-fn local_dir(args: &Args) -> Result<PathBuf> {
+fn matches_site(id: &str, meta: &serde_json::Value, parcel: &str) -> bool {
+    let (scope, short) = id.rsplit_once('/').unwrap_or(("", id));
+    if id == parcel || short == parcel {
+        return true;
+    }
+    meta["parcel_ids"].as_array().is_some_and(|ids| {
+        ids.iter()
+            .filter_map(serde_json::Value::as_str)
+            .any(|alias| parcel == alias || parcel == format!("{scope}/{alias}"))
+    })
+}
+
+fn local_dir(args: &Args) -> Result<(PathBuf, String)> {
     if let Some(parcel) = &args.parcel
         && Path::new(parcel).is_dir()
     {
@@ -80,38 +103,61 @@ fn local_dir(args: &Args) -> Result<PathBuf> {
             args.dir.is_none(),
             "choose either a parcel directory or --dir"
         );
-        return Ok(parcel.into());
+        return Ok((parcel.into(), String::new()));
     }
     let dir = args.dir.clone().unwrap_or_else(|| {
-        if Path::new("target/game/scene.glb").exists() {
+        if Path::new("target/game/scene.json").exists() {
             "target/game".into()
         } else {
             "dist".into()
         }
     });
-    if let Some(parcel) = &args.parcel {
-        let manifest = dir.join("manifest.json");
-        let id = if manifest.exists() {
+    let Some(parcel) = &args.parcel else {
+        return Ok((dir, String::new()));
+    };
+    if dir.join("catalog.json").is_file() && !dir.join("manifest.json").is_file() {
+        let catalog: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir.join("catalog.json"))?)?;
+        let map = catalog["parcels"].as_object().context("missing parcels")?;
+        for (id, meta) in map {
+            if matches_site(id, meta, parcel) {
+                let prefix = meta["file_prefix"].as_str().unwrap_or_default();
+                ensure!(
+                    prefix
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || c == '-'),
+                    "invalid file prefix"
+                );
+                return Ok((dir, prefix.to_string()));
+            }
+        }
+    } else {
+        let mut dirs = vec![dir.clone()];
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            if entry.file_type()?.is_dir() && entry.path().join("manifest.json").is_file() {
+                dirs.push(entry.path());
+            }
+        }
+        for path in dirs {
+            let manifest = path.join("manifest.json");
+            if !manifest.is_file() {
+                continue;
+            }
             let meta: serde_json::Value = serde_json::from_slice(&fs::read(manifest)?)?;
-            meta["id"].as_str().context("missing parcel id")?.to_owned()
-        } else if dir.join("catalog.json").exists() {
-            let meta: serde_json::Value =
-                serde_json::from_slice(&fs::read(dir.join("catalog.json"))?)?;
-            let map = meta["parcels"].as_object().context("missing parcels")?;
-            ensure!(map.len() == 1, "select the parcel using --catalog");
-            map.keys().next().context("empty catalog")?.clone()
-        } else {
-            anyhow::bail!("unidentified parcel directory. Pass its path directly to --parcel")
-        };
-        ensure!(
-            parcel == &id || id.rsplit('/').next() == Some(parcel),
-            "expected parcel {id}, received {parcel}"
-        );
+            if matches_site(
+                meta["id"].as_str().context("missing parcel id")?,
+                &meta,
+                parcel,
+            ) {
+                return Ok((path, String::new()));
+            }
+        }
     }
-    Ok(dir)
+    anyhow::bail!("parcel {parcel} not found in {}", dir.display())
 }
 
-fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
+fn targets(args: &Args) -> Result<Vec<(String, PathBuf)>> {
     let mut targets: Vec<_> = args
         .targets
         .iter()
@@ -134,6 +180,11 @@ fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
         ensure!(args.parcel.is_some(), "provide a model, list or --parcel");
         targets.push(("scene".to_owned(), PathBuf::new()));
     }
+    Ok(targets)
+}
+
+fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
+    let targets = targets(args)?;
     if let (Some(file), Some(parcel)) = (&args.catalog, &args.parcel) {
         let opts = Options {
             offline: args.offline,
@@ -159,16 +210,26 @@ fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
         return targets
             .into_iter()
             .map(|(label, _)| {
-                let handle = rt.block_on(client.fetch(parcel, &label))?;
-                Ok(Source {
+                let handle = rt.block_on(client.fetch_runtime(parcel, &label))?;
+                let mut source = Source {
                     path: handle.path().into(),
+                    catalog_exteriors: client
+                        .interiors(parcel, &label)?
+                        .iter()
+                        .map(|l| l.exterior.clone())
+                        .collect(),
                     label,
                     _handle: Some(handle),
-                })
+                    parcel: Some(parcel.clone()),
+                    layout: groups::Layout::default(),
+                    layers: vec![],
+                };
+                groups::prepare(&mut source, args.node.as_deref(), Some((&client, &rt)))?;
+                Ok(source)
             })
             .collect();
     }
-    let dir = local_dir(args)?;
+    let (dir, prefix) = local_dir(args)?;
     targets
         .into_iter()
         .map(|(name, base)| {
@@ -176,14 +237,19 @@ fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
             let path = if explicit.is_file() || explicit.extension().is_some() {
                 explicit
             } else {
-                dir.join(format!("{name}.glb"))
+                let ext = if matches!(name.as_str(), "scene" | "intersection") {
+                    "json"
+                } else {
+                    "glb"
+                };
+                dir.join(format!("{prefix}{name}.{ext}"))
             };
             ensure!(
                 path.is_file(),
                 "{} is missing. Build the local pack with just export or pass a GLB path",
                 path.display()
             );
-            Ok(Source {
+            let mut source = Source {
                 label: path
                     .file_stem()
                     .context("missing filename")?
@@ -191,7 +257,13 @@ fn sources(args: &Args, index_root: Option<&Path>) -> Result<Vec<Source>> {
                     .into_owned(),
                 path,
                 _handle: None,
-            })
+                parcel: None,
+                catalog_exteriors: vec![],
+                layout: groups::Layout::default(),
+                layers: vec![],
+            };
+            groups::prepare(&mut source, args.node.as_deref(), None)?;
+            Ok(source)
         })
         .collect()
 }
@@ -243,7 +315,10 @@ fn main() -> Result<()> {
         }
         Some(root)
     };
-    let files = sources(&args, data.as_deref())?;
+    let mut files = sources(&args, data.as_deref())?;
+    if args.interiors {
+        interiors::enable(&mut files, &args, args.node.as_deref())?;
+    }
     let items = models::load(&files, args.node.as_deref())?;
     for item in &items {
         let s = item.bounds.size();

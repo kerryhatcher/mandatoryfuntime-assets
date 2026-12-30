@@ -1,4 +1,4 @@
-"""Washington Park pilot. All heights come from the pinned game tile."""
+"""Parcel mesh and GIS exports. Heights come from pinned game tiles."""
 
 import hashlib
 import json
@@ -7,6 +7,8 @@ import struct
 
 from collections import defaultdict
 import objects
+import materials
+import shared
 import fiona
 import numpy as np
 import rasterio
@@ -101,8 +103,8 @@ def terrain(heights, boundary):
     return mesh
 
 
-def write_vectors(folder, layers, snapshot):
-    (folder / "park.gpkg").unlink(missing_ok=True)
+def write_vectors(folder, layers, snapshot, stem="park"):
+    (folder / f"{stem}.gpkg").unlink(missing_ok=True)
     for name, (kind, features) in layers.items():
         collection = []
         schema = {
@@ -112,7 +114,7 @@ def write_vectors(folder, layers, snapshot):
         with (
             fiona.Env(OGR_CURRENT_DATE=snapshot),
             fiona.open(
-                folder / "park.gpkg",
+                folder / f"{stem}.gpkg",
                 "w",
                 driver="GPKG",
                 layer=name,
@@ -153,8 +155,8 @@ def polygonal(geom):
     return sh.union_all(parts) if parts else sh.Polygon()
 
 
-def scenery(heights, boundary, x, z):
-    data, groups = objects.collect()
+def scenery(heights, boundary, x, z, pack, model):
+    data, groups = objects.collect(pack, model)
 
     def ring(points):
         return sh.Polygon(np.asarray(points) - [x, z]).buffer(0)
@@ -164,26 +166,35 @@ def scenery(heights, boundary, x, z):
     islands = sh.union_all(
         [
             ring(outline)
-            for name, _, outline, _ in data["surfaces"]
+            for name, _, outline, *_ in data["surfaces"]
             if name in ("pavement-art", "east-paths")
         ]
     ).convex_hull
     apron = islands.buffer(3, quad_segs=3)
-    ground = boundary.union(ring(data["lawn"])).union(apron).difference(cuts)
+    if model == "park":
+        boundary = boundary.union(ring(data["lawn"])).union(apron)
+    ground = boundary.difference(cuts)
     layers = defaultdict(list)
-    for name, rgb, outline, layer in data["surfaces"]:
-        layers[name, rgb, layer].append(ring(outline))
+    for name, rgb, outline, layer, recipe, tint in data["surfaces"]:
+        layers[name, rgb, layer, recipe, tuple(tint)].append(ring(outline))
     seen = {}
     areas = {}
+    previous = None
+    other = None
     for key in sorted(layers, key=lambda k: (k[2], k[0], k[1]), reverse=True):
-        name, rgb, layer = key
+        name, rgb, layer, *_ = key
         area = polygonal(sh.union_all(layers[key]).difference(cuts))
         if area.is_empty:
             continue
         prior = seen.get(layer)
+        # Strips turning a corner can overlap within one material. Trim the joint
+        # but still reject unexpected overlap with different park surfaces.
+        if previous != key[:3]:
+            previous = key[:3]
+            other = prior
         if prior is not None and sh.intersects(area, prior):
-            overlap = area.intersection(prior).area
-            assert overlap <= 1e-3, (
+            overlap = area.intersection(other).area if other is not None else 0
+            assert model != "park" or overlap <= 1e-3, (
                 f"same-layer surface overlap on layer {layer} for {name}: {overlap:.6f} m^2"
             )
             area = polygonal(area.difference(prior))
@@ -191,23 +202,34 @@ def scenery(heights, boundary, x, z):
                 continue
         seen[layer] = area if prior is None else prior.union(area)
         areas[key] = area
-    for name, rgb, layer in layers:
-        area = areas.get((name, rgb, layer))
+    for key in layers:
+        name, rgb, layer, recipe, tint = key
+        area = areas.get(key)
         if area is None:
             continue
         path = terrain(heights, area)
         path.apply_translation([x, layer * 0.009, z])
         path.visual.vertex_colors = np.array([*objects.colour(rgb), 1.0])
+        path.metadata.update(
+            recipe=recipe, tint=np.broadcast_to(tint, (len(path.vertices), 4))
+        )
         groups[name].append(path)
-    return terrain(heights, ground), groups, sh.box(*data["house"])
+    return terrain(heights, ground), groups, data
 
 
 def build(pack, meta, game, gis):
     x, z, heights, transform = grid(pack, meta)
-    ll = shape(json.loads((pack / "parcel.geojson").read_text()))
-    parcel = project_geometry(
-        ll, Transformer.from_crs(4326, 2240, always_xy=True).transform
-    )
+    model_id = meta.get("model", "park")
+    source = json.loads((pack / "parcel.geojson").read_text())
+    if model_id == "park":
+        features = [(meta["id"], shape(source))]
+    else:
+        features = [(f["id"], shape(f["geometry"])) for f in source["features"]]
+        assert [k for k, _ in features] == meta["parcel_ids"]
+    ll = sh.union_all([g for _, g in features])
+    project = Transformer.from_crs(4326, 2240, always_xy=True).transform
+    parcels = [(k, project_geometry(g, project), None) for k, g in features]
+    parcel = sh.union_all([g for _, g, _ in parcels])
     pixel = transform * Affine.translation(x, z)
     boundary = project_geometry(parcel, lambda e, n: (~pixel) * (e, n))
     mesh = terrain(heights, boundary)
@@ -248,37 +270,85 @@ def build(pack, meta, game, gis):
                     level,
                 )
             )
-    ends = np.array(meta["bridge_game_xz"])
-    center = ends.mean(axis=0)
-    deck = float(interpolate(heights, *(center - [x, z])))
-    crossing = sh.LineString([transform * tuple(p) for p in ends])
-    assert parcel.contains(crossing)
-    render, groups, house = scenery(heights, boundary, x, z)
+    render, groups, data = scenery(heights, boundary, x, z, pack, model_id)
+    crossings = []
+    footprints = []
+    if model_id == "park":
+        ends = np.array(meta["bridge_game_xz"])
+        center = ends.mean(axis=0)
+        deck = float(interpolate(heights, *(center - [x, z])))
+        crossing = sh.LineString([transform * tuple(p) for p in ends])
+        assert parcel.contains(crossing)
+        crossings.append(("bridge-01", crossing, deck))
+        buildings = [
+            (
+                "stone-house",
+                project_geometry(
+                    sh.box(*data["house"]), lambda u, v: transform * (u, v)
+                ),
+                None,
+            )
+        ]
+    else:
+        buildings = []
+        for i, (outline, top) in enumerate(data["tops"]):
+            part = sh.Polygon([transform * tuple(p) for p in outline])
+            buildings.append((f"{model_id}-roof-{i + 1:02}", part, top))
+        for i, outline in enumerate(
+            sh.get_parts(sh.union_all([g for _, g, _ in buildings]))
+        ):
+            assert parcel.intersects(outline)
+            footprints.append(
+                (f"{model_id}-footprint-{i + 1:02}", sh.MultiPolygon([outline]), None)
+            )
     origin = meta["origin_game_xz"]
     mesh.apply_translation([x - origin[0], 0, z - origin[1]])
-    # Seamless procedural albedo with a two-metre repeat.
+    # Export a loose copy for tools that need a separate texture.
     texture = np.random.default_rng(73).integers(-13, 14, (256, 256, 1))
     image = Image.fromarray((texture + [112, 137, 79]).astype("uint8"))
-    image.save(game / "grass.png")
+    if model_id == "park":
+        image = Image.open(materials.ROOT / "grass.jpg")
+        materials.save_grass(image, game / "grass.png")
+    else:
+        image.save(game / "grass.png")
     mesh.visual = tm.visual.TextureVisuals(
         uv=mesh.vertices[:, [0, 2]] / 2,
         material=tm.visual.material.PBRMaterial(
             baseColorTexture=image, metallicFactor=0, roughnessFactor=1
         ),
     )
-    mesh.export(game / "terrain.glb")
+    if model_id == "park":
+        materials.grass(mesh, origin)
+        materials.write(mesh, game / "terrain.glb")
+    else:
+        mesh.export(game / "terrain.glb")
+    shared.externalize(game / "terrain.glb")
     render.apply_translation([x - origin[0], 0, z - origin[1]])
     render.visual = tm.visual.TextureVisuals(
         uv=render.vertices[:, [0, 2]] / 2, material=mesh.visual.material
     )
+    if model_id == "park":
+        materials.grass(render, origin)
     scene = tm.Scene()
     scene.add_geometry(render, node_name="terrain", geom_name="terrain")
     anchors = []
     placements = {}
+    interiors = {}
+    pivots = {}
     for name, parts in sorted(groups.items()):
         model = tm.util.concatenate(parts)
         pivot = model.bounds.mean(axis=0)
         pivot[1] = model.bounds[0, 1]
+        # Adjacent yard and drive edges need the same float32 rounding in GLB.
+        if model_id == "usps" and name.endswith("-paths"):
+            pivot[[0, 2]] = origin
+        # The shell sorts before its optional interior. Both assets use the
+        # shell's coordinate frame, independent of the extent of furnishings.
+        if name.endswith("-interior"):
+            exterior = name.removesuffix("-interior")
+            pivot = pivots[exterior].copy()
+            interiors[name] = exterior
+        pivots[name] = pivot
         placement = np.eye(4)
         if name == "bridge-01":
             dx, dz = ends[1] - ends[0]
@@ -290,47 +360,60 @@ def build(pack, meta, game, gis):
         inverse = np.linalg.inv(placement)
         wet = [part for part in parts if part.metadata.get("water")]
         if wet:
-            model = tm.util.concatenate([p for p in parts if not p.metadata.get("water")])
+            model = tm.util.concatenate(
+                [p for p in parts if not p.metadata.get("water")]
+            )
             water = tm.util.concatenate(wet).apply_transform(inverse)
-            child = dict(node_name=name + ".water", geom_name=name + ".water", parent_node_name=name)
+            child = dict(
+                node_name=name + ".water",
+                geom_name=name + ".water",
+                parent_node_name=name,
+            )
+        if model_id == "park":
+            materials.tag(
+                model, [part for part in parts if not part.metadata.get("water")]
+            )
+            if wet:
+                materials.tag(water, wet)
         model.apply_transform(inverse)
         if wet:
             standalone = tm.Scene()
             standalone.add_geometry(model, node_name=name, geom_name=name)
             standalone.add_geometry(water, **child)
-            standalone.export(game / f"{name}.glb")
+            materials.write(standalone, game / f"{name}.glb")
         else:
-            model.export(game / f"{name}.glb")
+            if model_id == "park":
+                materials.write(model, game / f"{name}.glb")
+            else:
+                model.export(game / f"{name}.glb")
         anchors.append(
             (name, sh.Point(transform * (pivot[0], pivot[2])), float(pivot[1]))
         )
         placement[:3, 3] -= [origin[0], 0, origin[1]]
         placements[name] = placement.tolist()
+        if name in interiors:
+            continue
         scene.add_geometry(model, node_name=name, geom_name=name, transform=placement)
         if wet:
             scene.add_geometry(water, **child)
     write_vectors(
         gis,
         {
-            "parcel": ("MultiPolygon", [(meta["id"], parcel, None)]),
+            "parcel": ("MultiPolygon", parcels),
             "objects": ("Point", anchors),
-            "modeled-buildings": (
-                "Polygon",
-                [
-                    (
-                        "stone-house",
-                        project_geometry(house, lambda u, v: transform * (u, v)),
-                        None,
-                    )
-                ],
-            ),
-            "footprints": ("MultiPolygon", []),
+            "modeled-buildings": ("Polygon", buildings),
+            "footprints": ("MultiPolygon", footprints),
             "contours": ("MultiLineString", contours),
-            "crossings": ("LineString", [("bridge-01", crossing, deck)]),
+            "crossings": ("LineString", crossings),
         },
         meta["snapshot_utc"],
+        "park" if model_id == "park" else "site",
     )
-    scene.export(game / "scene.glb")
+    # The fitted ground includes cutouts. Keep the separate uncut topo for GIS.
+    if model_id == "park":
+        materials.write(render, game / "terrain-surface.glb")
+    else:
+        render.export(game / "terrain-surface.glb")
     placement_data = {
         **placements,
         "game_xz_origin": origin,
@@ -339,18 +422,63 @@ def build(pack, meta, game, gis):
         "height_reference": meta["height_reference"],
     }
     (game / "placement.json").write_text(json.dumps(placement_data, indent=2) + "\n")
-    nodes = [{"id": "scene", "kind": "scene", "asset": "scene.glb"}]
+    nodes = [{"id": "scene", "kind": "scene", "asset": "scene.json"}]
     for name in sorted(scene.graph.nodes_geometry):
         parent = scene.graph.transforms.parents[name]
         child = parent != scene.graph.base_frame
         position = scene.graph[name][0][:3, 3]
-        nodes.append({
-            "id": name,
-            "kind": "water" if child else (name.rsplit("-", 1)[0] if name[-1].isdigit() else name),
-            "parent": parent if child else "scene",
-            "asset": (parent if child else name) + ".glb",
-            "xyz_m": [round(float(v), 4) for v in position],
-        })
+        nodes.append(
+            {
+                "id": name,
+                "kind": (
+                    "water"
+                    if child
+                    else (name.rsplit("-", 1)[0] if name[-1].isdigit() else name)
+                ),
+                "parent": parent if child else "scene",
+                "asset": (parent if child else name) + ".glb",
+                "xyz_m": [round(float(v), 4) for v in position],
+            }
+        )
+    for name, exterior in interiors.items():
+        assert placements[name] == placements[exterior]
+        nodes.append(
+            {
+                "id": name,
+                "kind": "interior",
+                "parent": exterior,
+                "asset": name + ".glb",
+                "optional": True,
+                "xyz_m": [round(row[3], 4) for row in placements[name][:3]],
+            }
+        )
     index = {"schema": 1, "parcel": meta, "bounds": ll.bounds, "nodes": nodes}
     (game / "parcel-index.json").write_text(json.dumps(index, indent=2) + "\n")
+    members = []
+    for node in nodes:
+        if node.get("parent") != "scene" or node.get("optional"):
+            continue
+        name = node["id"]
+        asset = "terrain-surface" if name == "terrain" else name
+        members.append(
+            dict(
+                parcel=meta["id"],
+                asset=shared.externalize(game / f"{asset}.glb"),
+                node=name,
+                matrix=scene.graph[name][0].tolist(),
+                children=[
+                    n["id"]
+                    for n in nodes
+                    if n.get("parent") == name and not n.get("optional")
+                ],
+            )
+        )
+    group = dict(
+        schema="mft-group/1",
+        kind="parcel",
+        parcel=meta["id"],
+        game_xz_origin=origin,
+        members=members,
+    )
+    (game / "scene.json").write_text(json.dumps(group, indent=2) + "\n")
     return ll.bounds

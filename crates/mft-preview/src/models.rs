@@ -6,6 +6,7 @@ use three_d::{
 use three_d_asset::{Node, Scene};
 
 pub struct Item {
+    pub shader_inputs: Vec<Option<crate::surfaces::Inputs>>,
     pub label: String,
     pub cpu: CpuModel,
     pub surfaces: Vec<Surface>,
@@ -35,9 +36,10 @@ pub struct Surface {
     pub name: String,
     pub water: bool,
     pub ground: bool,
+    pub exterior: bool,
 }
 
-fn surfaces(nodes: &[Node], parent: &Surface, output: &mut Vec<Surface>) {
+fn surfaces(nodes: &[Node], parent: &Surface, shells: &[String], output: &mut Vec<Surface>) {
     for node in nodes {
         if node.geometry.is_some() {
             output.push(parent.clone());
@@ -45,9 +47,11 @@ fn surfaces(nodes: &[Node], parent: &Surface, output: &mut Vec<Surface>) {
         }
         let surface = Surface {
             name: node.name.clone(),
+            exterior: parent.exterior || shells.contains(&node.name),
             water: parent.water || node.name.strip_suffix(".water").is_some(),
             ground: parent.ground
                 || node.name == "terrain"
+                || node.name.ends_with("-terrain")
                 || node.name.ends_with("-paths")
                 || node.name.ends_with("-stairs")
                 || matches!(
@@ -55,13 +59,13 @@ fn surfaces(nodes: &[Node], parent: &Surface, output: &mut Vec<Surface>) {
                     "brick-steps" | "pool-crossing" | "brick-bridge" | "bridge-01"
                 ),
         };
-        surfaces(&node.children, &surface, output);
+        surfaces(&node.children, &surface, shells, output);
     }
 }
 
 // glTF COLOR_0 is linear. The loader hands those bytes to a renderer expecting sRGB.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn srgb(byte: u8) -> u8 {
+pub(crate) fn srgb(byte: u8) -> u8 {
     let v = f32::from(byte) / 255.;
     let encoded = if v <= 0.003_130_8 {
         12.92 * v
@@ -71,27 +75,182 @@ fn srgb(byte: u8) -> u8 {
     (encoded * 255.).round() as u8
 }
 
-fn read(file: &Source, node: Option<&str>) -> Result<Item> {
-    let bytes = std::fs::read(&file.path)?;
-    ensure!(
-        bytes.starts_with(b"glTF"),
-        "expected a self-contained binary GLB"
-    );
-    let mut scene: Scene = three_d_asset::io::deserialize("asset.glb", bytes)?;
-    if let Some(name) = node {
-        scene.children =
-            vec![find(&scene.children, name).with_context(|| format!("no node named {name}"))?];
+fn append_interiors(
+    file: &Source,
+    cpu: &mut CpuModel,
+    roles: &mut Vec<Surface>,
+    shader_inputs: &mut Vec<Option<crate::surfaces::Inputs>>,
+) -> Result<()> {
+    for layer in &file.layers {
+        let bytes = std::fs::read(&layer.path)
+            .with_context(|| format!("opening {}", layer.path.display()))?;
+        let extra: Scene = three_d_asset::io::deserialize("interior.glb", bytes)?;
+        let extra: CpuModel = extra.into();
+        let [x, y, z] = layer.link.translation_m;
+        for mut part in extra.geometries {
+            part.transformation = Mat4::from_translation(vec3(x, y, z)) * part.transformation;
+            if let Some(index) = &mut part.material_index {
+                *index += cpu.materials.len();
+            }
+            roles.push(Surface {
+                name: layer.link.asset.clone(),
+                ..Surface::default()
+            });
+            shader_inputs.push(None);
+            cpu.geometries.push(part);
+        }
+        cpu.materials.extend(extra.materials);
     }
-    let parcel = node.is_none() && find(&scene.children, "terrain").is_some();
-    let mut roles = Vec::new();
-    surfaces(&scene.children, &Surface::default(), &mut roles);
+    Ok(())
+}
+
+// Only resolve sibling digest names. An imported GLB cannot request arbitrary
+// paths or URLs. The catalog client verifies image hashes before returning.
+fn decode(path: &std::path::Path, bytes: Vec<u8>) -> Result<Scene> {
+    let mut assets = three_d_asset::io::RawAssets::new();
+    let glb = gltf::binary::Glb::from_slice(&bytes)?;
+    let header: serde_json::Value = serde_json::from_slice(&glb.json)?;
+    if let Some(images) = header["images"].as_array() {
+        for image in images {
+            let Some(uri) = image["uri"].as_str() else {
+                continue;
+            };
+            if uri.starts_with("data:") {
+                continue;
+            }
+            ensure!(
+                uri.split_once('.')
+                    .is_some_and(|(hash, ext)| hash.len() == 64
+                        && hash.bytes().all(|b| b.is_ascii_hexdigit())
+                        && matches!(ext, "jpg" | "png")),
+                "unsupported texture URI {uri}"
+            );
+            let texture = path.with_file_name(uri);
+            assets.insert(
+                uri,
+                std::fs::read(&texture)
+                    .with_context(|| format!("opening {}", texture.display()))?,
+            );
+        }
+    }
+    assets.insert("asset.glb", bytes);
+    Ok(assets.deserialize("asset.glb")?)
+}
+
+struct Assembly {
+    cpu: CpuModel,
+    roles: Vec<Surface>,
+    inputs: Vec<Option<crate::surfaces::Inputs>>,
+}
+
+impl Assembly {
+    fn append(
+        &mut self,
+        path: &std::path::Path,
+        node: Option<&str>,
+        placed: Option<&crate::groups::Placed>,
+        root: &Surface,
+        shells: &[String],
+    ) -> Result<()> {
+        let bytes = std::fs::read(path).with_context(|| format!("opening {}", path.display()))?;
+        ensure!(bytes.starts_with(b"glTF"), "expected a binary GLB");
+        let batches = crate::surfaces::read(&bytes)?;
+        let mut scene = decode(path, bytes)?;
+        if let Some(name) = node.filter(|name| placed.is_none_or(|part| part.name != *name)) {
+            scene.children =
+                vec![find(&scene.children, name).with_context(|| format!("no node named {name}"))?];
+        }
+        let mut inputs = crate::surfaces::ordered(&scene.children, batches);
+        let mut roles = Vec::new();
+        surfaces(&scene.children, root, shells, &mut roles);
+        let model: CpuModel = scene.into();
+        if inputs.is_empty() {
+            inputs.resize_with(roles.len(), || None);
+        }
+        ensure!(
+            roles.len() == model.geometries.len() && inputs.len() == roles.len(),
+            "primitive metadata mismatch in {}",
+            path.display()
+        );
+        // A recipe has the same PBR fallback across all members in this pack.
+        // Keep one copy of its decoded textures and upload it only once.
+        let shared = placed.is_some() && inputs.iter().any(Option::is_some);
+        let mut material_indices = Vec::new();
+        for material in model.materials {
+            let known = shared && crate::surfaces::has_recipe(&material.name);
+            let existing = self
+                .cpu
+                .materials
+                .iter()
+                .position(|m| known && m.name == material.name);
+            material_indices.push(existing.unwrap_or_else(|| {
+                self.cpu.materials.push(material);
+                self.cpu.materials.len() - 1
+            }));
+        }
+        for (mut part, mut role) in model.geometries.into_iter().zip(roles) {
+            if let Some(placed) = placed {
+                part.transformation = placed.matrix * part.transformation;
+                if !role.water {
+                    role.name.clone_from(&placed.name);
+                    role.exterior = shells.contains(&role.name);
+                    role.ground |= role.name == "terrain"
+                        || role.name.ends_with("-terrain")
+                        || role.name.ends_with("-paths");
+                }
+            }
+            if let Some(index) = &mut part.material_index {
+                *index = *material_indices
+                    .get(*index)
+                    .context("invalid material index")?;
+            }
+            self.cpu.geometries.push(part);
+            self.roles.push(role);
+        }
+        self.inputs.extend(inputs);
+        Ok(())
+    }
+}
+
+fn read(file: &Source, node: Option<&str>) -> Result<Item> {
+    let (exterior, shells) = crate::interiors::shells(file);
+    let root = Surface {
+        exterior,
+        ..Surface::default()
+    };
+    let mut assembly = Assembly {
+        cpu: CpuModel {
+            name: file.label.clone(),
+            geometries: vec![],
+            materials: vec![],
+        },
+        roles: vec![],
+        inputs: vec![],
+    };
+    if file.layout.parts.is_empty() {
+        assembly.append(&file.path, node, None, &root, &shells)?;
+    } else {
+        for placed in &file.layout.parts {
+            assembly.append(&placed.path, node, Some(placed), &root, &shells)?;
+        }
+    }
+    let Assembly {
+        mut cpu,
+        mut roles,
+        inputs: mut shader_inputs,
+    } = assembly;
+    let parcel = node.is_none() && roles.iter().any(|role| role.name == "terrain");
     let mut count = 0;
-    let mut cpu: CpuModel = scene.into();
+    append_interiors(file, &mut cpu, &mut roles, &mut shader_inputs)?;
     let mut bounds = Bounds::EMPTY;
     let mut triangles = Vec::new();
     ensure!(
         roles.len() == cpu.geometries.len(),
         "missing primitive metadata"
+    );
+    ensure!(
+        shader_inputs.len() == roles.len(),
+        "surface stream count mismatch"
     );
     for (part, role) in cpu.geometries.iter_mut().zip(&roles) {
         let CpuGeometry::Triangles(mesh) = &mut part.geometry else {
@@ -138,6 +297,7 @@ fn read(file: &Source, node: Option<&str>) -> Result<Item> {
     // A water-only selection is visible even though it has no collision floor.
     ensure!(count > 0, "model contains no triangle meshes");
     Ok(Item {
+        shader_inputs,
         label: node.unwrap_or(&file.label).to_owned(),
         cpu,
         surfaces: roles,
@@ -209,6 +369,7 @@ mod tests {
     fn height_uses_triangle_and_ignores_empty_space() {
         let triangle = [vec3(0., 0., 0.), vec3(1., 2., 0.), vec3(0., 1., 1.)];
         let item = Item {
+            shader_inputs: vec![],
             label: "ramp".into(),
             bounds: Bounds::new_with_positions(&triangle),
             count: 1,

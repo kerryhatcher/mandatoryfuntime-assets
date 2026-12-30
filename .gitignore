@@ -29,3 +29,9 @@ __pycache__/
 /tools/validator/node_modules/
 
 /.mft-feedback/
+/web/node_modules/
+/web/.astro/
+/web/.cloudflare/
+/web/dist/
+/web/public/
+/web/release/

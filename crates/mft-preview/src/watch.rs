@@ -58,7 +58,10 @@ fn inputs(root: Option<&Path>) -> Stamps {
             "parcels",
             "tools/export.py",
             "tools/park.py",
+            "tools/shared.py",
             "tools/objects.py",
+            "tools/materials.py",
+            "surfaces",
             "tools/geometry/src",
             "tools/geometry/Cargo.toml",
             "tools/geometry/Cargo.lock",
@@ -93,6 +96,12 @@ fn export(root: &Path) -> Result<()> {
     Ok(())
 }
 
+pub enum Request {
+    Reload,
+    Interiors,
+    Select(Selection),
+}
+
 pub enum Update {
     Building,
     Ready(Vec<Item>, Option<serde_json::Value>),
@@ -125,13 +134,34 @@ impl Active {
     fn stamps(&self) -> Stamps {
         self.files
             .iter()
-            .map(|f| {
+            .flat_map(|f| {
+                std::iter::once(&f.path)
+                    .chain(f.layers.iter().map(|l| &l.path))
+                    .chain(f.layout.manifests.iter())
+                    .chain(f.layout.parts.iter().map(|p| &p.path))
+            })
+            .map(|path| {
                 (
-                    f.path.clone(),
-                    f.path.metadata().and_then(|m| m.modified()).ok(),
+                    path.clone(),
+                    path.metadata().and_then(|m| m.modified()).ok(),
                 )
             })
             .collect()
+    }
+
+    fn toggle(&mut self, args: &Args) -> Result<Update> {
+        let mut files = self.files.clone();
+        if files.iter().any(|file| !file.layers.is_empty()) {
+            for file in &mut files {
+                file.layers.clear();
+            }
+        } else {
+            crate::interiors::enable(&mut files, args, self.node.as_deref())?;
+        }
+        let items = models::load(&files, self.node.as_deref())?;
+        self.files = files;
+        self.models = self.stamps();
+        Ok(Update::Ready(items, None))
     }
 
     fn select(&mut self, selection: &Selection, args: &Args) -> Result<Update> {
@@ -159,18 +189,20 @@ impl Active {
         if !changed && !force && stamps == self.models {
             return Ok(None);
         }
-        self.models = stamps;
-        Ok(Some(Update::Ready(
-            models::load(&self.files, self.node.as_deref())?,
-            None,
-        )))
+        let mut files = self.files.clone();
+        for file in &mut files {
+            if file.parcel.is_none() {
+                crate::groups::prepare(file, self.node.as_deref(), None)?;
+            }
+        }
+        let items = models::load(&files, self.node.as_deref())?;
+        self.files = files;
+        self.models = self.stamps();
+        Ok(Some(Update::Ready(items, None)))
     }
 }
 
-pub fn start(
-    files: Vec<Source>,
-    args: Args,
-) -> (mpsc::Sender<Option<Selection>>, mpsc::Receiver<Update>) {
+pub fn start(files: Vec<Source>, args: Args) -> (mpsc::Sender<Request>, mpsc::Receiver<Update>) {
     let (reload, signals) = mpsc::channel();
     let (updates, receive) = mpsc::channel();
     thread::spawn(move || {
@@ -178,7 +210,8 @@ pub fn start(
         loop {
             let result = match signals.recv_timeout(Duration::from_millis(400)) {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
-                Ok(Some(selection)) => active.select(&selection, &args).map(Some),
+                Ok(Request::Interiors) => active.toggle(&args).map(Some),
+                Ok(Request::Select(selection)) => active.select(&selection, &args).map(Some),
                 request => active.tick(request.is_ok(), &updates),
             };
             let update = match result {
@@ -206,7 +239,7 @@ mod tests {
         fs::create_dir_all(&dir)?;
         let before = inputs(Some(root));
         fs::create_dir_all(root.join("target/game"))?;
-        fs::write(root.join("target/game/scene.glb"), [])?;
+        fs::write(root.join("target/game/scene.json"), [])?;
         assert_eq!(inputs(Some(root)), before);
         let recipe = dir.join("trees.rs");
         fs::write(&recipe, "fn tree() {}")?;

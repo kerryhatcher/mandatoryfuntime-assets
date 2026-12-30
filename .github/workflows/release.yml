@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*', 'us-ga-bibb-Q073-0648-v*']
+    tags: ['v*', 'us-ga-bibb-Q073-0648-v*', 'us-ga-bibb-Q073-0248-v*', 'us-ga-bibb-Q073-0606-v*']
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
           if [[ -z "$TAG" ]]; then
             TAG="us-ga-bibb-Q073-0648-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)"
           fi
-          [[ "$TAG" =~ ^(us-ga-bibb-Q073-0648-)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$TAG" =~ ^(us-ga-bibb-Q073-(0648|0248|0606)-)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           just release "$TAG"
       - name: Validate glTF files
         run: |
@@ -42,10 +42,33 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           cargo build --release --locked -p mft-preview
-          target/release/mft-preview --check dist/scene.glb
-          tar -czf dist/mft-preview-linux-x86_64.tar.gz README.md LICENSE -C target/release mft-preview
+          target/release/mft-preview --check dist/scene.json
+          tar -czf dist/mft-preview-linux-x86_64.tar.gz README.md LICENSE surfaces/PHOTOGRAPHY.md -C target/release mft-preview
           cd dist
           sha256sum mft-preview-linux-x86_64.tar.gz >> SHA256SUMS
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Render, build and exercise the registry
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          python3 web/release.py "${TAG:-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)}"
+          uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py
+          cd web
+          npm ci --no-audit
+          npm run build
+          npm test
+          npm run deploy -- --dry-run
+          cd ..
+          bash web/test-handoff.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref_type == 'tag'
+        with:
+          name: registry
+          path: web/dist/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release
@@ -63,12 +86,33 @@ jobs:
         with:
           name: release
           path: dist
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: registry
+          path: registry
       - name: Publish verified files to the pushed tag
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          tar -czf registry.tar.gz -C registry .
           cd dist
           sha256sum -c SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Washington Park $TAG" --generate-notes ./*
+            --title "College Street and Washington Avenue $TAG" --generate-notes ./* ../registry.tar.gz
+      - name: Advance the Workers Builds production branch
+        working-directory: source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch origin refs/heads/deploy-assets
+          git worktree add --detach ../production FETCH_HEAD
+          bash web/handoff.sh ../production "$TAG" ../dist/SHA256SUMS ../registry.tar.gz
+          git -C ../production config user.name 'github-actions[bot]'
+          git -C ../production config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C ../production add web
+          git -C ../production commit -m "Deploy verified $TAG"
+          git -C ../production push origin HEAD:refs/heads/deploy-assets

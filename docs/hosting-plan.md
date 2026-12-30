@@ -31,7 +31,7 @@ let bridge = assets.fetch(park, "bridge-01").await?;
 load_model(bridge.path());
 ```
 
-**Publish individual runtime files alongside the ZIPs.** For the pilot, upload the self-contained bridge GLB and park scene GLB as separate release assets. Index each by parcel ID, version and logical asset ID with its HTTPS URL, byte size, SHA-256, format, attribution and exact dependency list. Generate the lockfile from reviewed catalog entries. The game selects which assets to pin. Pinning costs only metadata until the first request. Keep GIS and Source downloads opt-in. If the number of files outgrows GitHub Releases, serve the same immutable files from object storage using the same client interface.
+**Publish individual runtime files alongside the ZIPs.** For the pilot, upload the self-contained bridge GLB and park scene manifest as separate release assets. Index each by parcel ID, version and logical asset ID with its HTTPS URL, byte size, SHA-256, format, attribution and exact dependency list. Generate the lockfile from reviewed catalog entries. The game selects which assets to pin. Pinning costs only metadata until the first request. Keep GIS and Source downloads opt-in. If the number of files outgrows GitHub Releases, serve the same immutable files from object storage using the same client interface.
 
 1. **Request.** Resolve the requested ID and its dependencies against the bundled lockfile. Return verified bundled or cached files immediately without a network check. Allow explicit prefetch for a nearby parcel or a planned route. Let the game choose when to prefetch.
 2. **Download.** Combine concurrent requests for the same hash. Limit parallel downloads, enforce byte limits, support cancellation and retry transient errors with bounded backoff. Stream to a temporary file, verify size and SHA-256, then atomically move it into a cache keyed by hash. Never load partial or mismatched content.
@@ -67,7 +67,7 @@ Counts above are a dated baseline. Investigate differences on refresh. Use a lea
 
 | Download | Contents |
 | --- | --- |
-| Game | Self-contained `scene.glb`, individual GLBs for bridge, bench and fountain where present, terrain mesh, reusable texture sets and placement JSON. Keep water, vegetation and optional collision shapes separate. |
+| Game | `scene.json` and `intersection.json` group manifests, individual GLBs for bridge, bench and fountain where present, terrain mesh, reusable texture sets and placement JSON. Keep water, vegetation and optional collision shapes separate. |
 | GIS | One RFC 7946 GeoJSON per vector layer, a projected GeoPackage with equivalent layers, a cloud-optimized GeoTIFF of game heights, and a style file for QGIS. Include parcels, building footprints, contours, paths, crossings, water and object anchors. Identify game-derived layers explicitly. |
 | Source | Editable meshes or procedural recipes, texture inputs cleared for redistribution, sanitized spatial inputs where allowed, dependency lockfiles, build instructions and pinned upstream revisions. Document retrieval and checksums for external dependencies. |
 

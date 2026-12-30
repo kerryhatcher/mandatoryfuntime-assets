@@ -1,6 +1,19 @@
 # Mandatory Fun Time assets
 
-Washington Park in Macon, Georgia is the first independently downloadable parcel for [Escape: The Moonlit Lab](https://github.com/kerryhatcher/mandatoryfuntime). The park scene combines game terrain, paths, stonework, bridges, stairs, benches, trees, sculptures, signs, a pump house, a stream, pools and a fountain. Individual GLBs share their IDs with scene nodes. Repeated details such as bank rocks are grouped. Materials approximate the game shaders and water is static. The surrounding city is outside this export.
+Washington Park, Washington Memorial Library and the College Street Post Office in Macon, Georgia are independently downloadable sites for [Escape: The Moonlit Lab](https://github.com/kerryhatcher/mandatoryfuntime). The park scene combines game terrain, paths, stonework, bridges, stairs, benches, trees, sculptures, signs, a pump house, a stream, pools and a fountain. Individual GLBs share their IDs with scene nodes. Repeated details such as bank rocks are grouped. The preview renders photo materials, procedural wear and animated water. Standard GLB viewers use PBR textures and static water. The surrounding city is outside this export.
+
+[Browse the assets](https://assets.mandatoryfun.org/) · [Explore the parcel map](https://assets.mandatoryfun.org/map/) · [Download packages](https://assets.mandatoryfun.org/downloads/) · [Game catalog](https://assets.mandatoryfun.org/api/v1/catalog.json)
+
+The [registry build and deployment guide](web/README.md) covers the Astro website and versioned R2 downloads. To try the park using the same catalog a game consumes, run these commands from the checkout.
+
+```sh
+curl -fsSL https://assets.mandatoryfun.org/api/v1/catalog.json -o target/park-catalog.json --create-dirs
+just preview --catalog target/park-catalog.json --parcel us/ga/bibb/Q073-0648 scene
+```
+
+## Photography and textures
+
+Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
 
 ## Inspect a model or walk a parcel
 
@@ -8,11 +21,25 @@ Run these commands from the checkout with stable Rust, just and uv. The viewer o
 
 ```sh
 just export
+just preview intersection
+just preview --parcel Q073-0248
+just preview --parcel Q073-0606
+just preview --parcel Q073-0606 postal-garage
 just preview bridge-01
 just preview bench-01 fountain standing-stone
 just preview --parcel Q073-0648
 just preview --parcel Q073-0648 --node bridge-01
 ```
+
+**College Street and Washington Avenue** — `intersection` shows all three sites at their original game positions. Street rights-of-way between the parcels are open gaps. Use flight to cross them. Select a single site with `--parcel` or isolate a named model in the combined view with `just preview intersection --node library`.
+
+| Site | Parcel ID | Example models |
+| --- | --- | --- |
+| Washington Park | `Q073-0648` | `bridge-01`, `fountain`, `stream` |
+| Washington Memorial Library, 1180 Washington Avenue | `Q073-0248` or `Q073-0257` | `library`, `library-interior`, `library-paths` |
+| US Post Office, 451 College Street | `Q073-0606` | `usps`, `usps-interior`, `usps-paths`, `postal-garage`, `postal-yard` |
+
+The library spans two tax parcels. Its single catalog entry under `us/ga/bibb/Q073-0248` keeps both boundaries in GIS. The client also accepts `us/ga/bibb/Q073-0257`. Interiors include static fixtures and furnishings. The preview does not simulate doors or indoor navigation.
 
 You start in flight looking down at 35.3° from a 45° diagonal with a perspective camera. The top bar records the eye position in metres and the camera angles for screenshots. A single file uses its original GLB coordinates, including when inspecting a node. Lists use the shared preview coordinates. Yaw runs from 0° facing −Z to 90° facing −X. Positive pitch looks up. Both mouse axes use the game's normal directions.
 
@@ -20,7 +47,7 @@ On Linux with Wayland, drag the top info bar to move between monitors. Press H t
 
 Press **F3** to browse parcels and assets. Type a place, parcel ID, asset or node such as `Macon bench` or `stream.water`. Select a row and click **Load**, double-click the row, or press Enter. **Whole parcel** opens the complete scene. Loading a new selection frames it and updates the active feedback and MCP context.
 
-The viewer watches the loaded GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change runs the full park export via uv in the background, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
+The viewer watches loaded manifests and their selected GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change runs the full park export via uv in the background, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
 
 | Control | Action |
 | --- | --- |
@@ -31,8 +58,10 @@ The viewer watches the loaded GLBs. When running the checkout build against its 
 | Space, C | Rise or descend in flight |
 | Tab, I | Focus the next asset, toggle isolation |
 | Home, G, H | Frame all assets, toggle the grid, toggle the overlay |
-| 1 | Toggle material textures. Vertex colors and lighting remain visible. |
+| 1 | Switch the park between photo materials with animated water and its original solid palette. |
 | 2 | Toggle water and waterfall surfaces. Banks, bridges and basins stay visible. |
+| 3 | Load or unload optional interiors in the selected building, parcel or intersection. |
+| 4 | Hide or show the exteriors of buildings with optional interiors. |
 | Ctrl+C | Quit from the terminal or the main viewport and finish any submitted save. |
 | F3 | Search and load a parcel or asset. Esc closes search. |
 | F4 | Browse nearby walk photos or adjust the placed photo |
@@ -44,13 +73,13 @@ The viewer watches the loaded GLBs. When running the checkout build against its 
 | L | Search the current preview’s logs |
 | Esc | Stop an agent path, cancel a drag, close log search or discard the feedback draft. Use the window close button to quit. |
 
-The HUD and MCP `get_state` show both display switches. The number pad also works. Washington Park exports water as `<asset>.water` child nodes in the parcel and individual GLBs. These surfaces have no physics in the preview and do not act as floors. Run `just export` to regenerate older models that combine water and stonework.
+The HUD and MCP `get_state` show both display switches. The number pad also works. Washington Park exports water as `<asset>.water` child nodes in the individual GLBs. These surfaces have no physics in the preview and do not act as floors. Run `just export` to regenerate older models that combine water and stonework.
 
-Models in a list stand side by side at their original scale. A parcel loads its complete `scene.glb` with internal placements intact. The viewer translates each whole model onto a common display floor. Walking follows the terrain, paths, steps and crossings in the park. Other models use their highest mesh surface, with a flat fallback outside. The viewer does not simulate the game’s walls, restricted areas or separate collision geometry.
+Models in a list stand side by side at their original scale. A parcel assembles the individual GLBs listed in `scene.json` with their placements intact. The viewer translates each whole model onto a common display floor. Walking follows the terrain, paths, steps and crossings in the park. Other models use their highest mesh surface, with a flat fallback outside. The viewer does not simulate the game’s walls, restricted areas or separate collision geometry.
 
 ### Parcel index
 
-Each source parcel includes a versioned `parcel-index.json` beside its manifest. Schema 1 stores the manifest under `parcel`, WGS 84 bounds in west, south, east, north order, and `nodes` with local IDs, kinds, GLB filenames, parent IDs and scene pivots in metres. The root is `scene`. Child water nodes share their parent's GLB. Run `just export` after source changes and copy the generated index from `target/game` back beside the source manifest when it changes. Release checks compare both copies. The game ZIP and catalog carry the generated index.
+Each source parcel includes a versioned `parcel-index.json` beside its manifest. Schema 1 stores the manifest under `parcel`, WGS 84 bounds in west, south, east, north order, and `nodes` with local IDs, kinds, model or group filenames, parent IDs and scene pivots in metres. The root is `scene`. Child water nodes share their parent's GLB. Run `just export` after source changes and copy the generated index from `target/game` back beside the source manifest when it changes. Release checks compare both copies. The game ZIP and catalog carry the generated index.
 
 The interactive viewer and feedback server scan `parcels/`, `dist` and `target/game` at startup. The viewer also indexes opened game packs and catalog indexes when available. Import other unpacked packs recursively to make them available for local loading. A source index alone supports search without the GLBs.
 
@@ -137,7 +166,7 @@ Press **L** to filter the latest 1,024 process-local events. The panel shows the
 just preview ./models/bench.glb
 # One ID or file path per line. Paths resolve relative to the text file.
 just preview --list models.txt
-# An unpacked game.zip directory containing scene.glb
+# An unpacked game.zip directory containing scene.json
 just preview --parcel ./washington-park
 # A pinned catalog. Add --offline to use only the cache.
 just preview --catalog catalog.json --parcel us/ga/bibb/Q073-0648 bridge-01
@@ -145,7 +174,7 @@ just preview --catalog catalog.json --parcel us/ga/bibb/Q073-0648 bridge-01
 just preview --check --parcel Q073-0648
 ```
 
-Local IDs resolve under `target/game` after export, otherwise `dist`. Use `--dir` to choose a different pack. Catalog mode accepts asset IDs and the full parcel key. The preview currently loads static, self-contained GLBs with PNG or JPEG textures. You can also run `cargo install --locked --path crates/mft-preview` and substitute `mft-preview` for `just preview`.
+Local IDs resolve under `target/game` after export, otherwise `dist`. Use `--dir` to choose a different pack. Catalog mode accepts asset IDs and the full parcel key. The preview loads self-contained GLBs with PNG or JPEG textures. For Washington Park it recognizes the bundled surface recipes and runs the GLSL port. You can also run `cargo install --locked --path crates/mft-preview` and substitute `mft-preview` for `just preview`.
 
 ## Reuse the movement controller
 
@@ -157,17 +186,86 @@ Choose a [tagged release](https://github.com/kerryhatcher/mandatoryfuntime-asset
 
 | File | Use |
 | --- | --- |
-| `game.zip` | Open `scene.glb` in a glTF 2.0 importer or reuse `bridge-01.glb`, `terrain.glb` and `grass.png` separately. |
+| `game.zip` | Assemble `scene.json` with the included GLBs. Keep sibling image files with the models when importing. |
 | `gis.zip` | Open `park.gpkg` and `game-height.tif` in QGIS. Separate GeoJSON files contain the parcel, crossing, one-metre contours, object pivots, modeled pump house and an empty surveyed footprint layer. |
+| `surfaces.zip` | Original photo and packed relief JPEGs, material recipes, Bevy WESL source, portable WGSL and GLSL modules, and integration notes. Fetch the park asset ID `surfaces` for this kit. |
+| `intersection.json` | Group of three parcel manifests in park coordinates. Available as `intersection` in the park catalog entry. |
+| `Q073-0248-game.zip`, `Q073-0606-game.zip` | Library and USPS scenes, individual models, terrain and placement matrices. |
+| `Q073-0248-gis.zip`, `Q073-0606-gis.zip` | Each contains `site.gpkg`, GeoJSON layers and a game-height GeoTIFF. Footprints are unions of modeled roof projections. The individual roof polygons include their game Y values. |
 | `source.zip` | Rebuild the models and GIS layers from the extracted root with stable Rust installed using `uv run --project tools --locked python tools/export.py`. Results go to `target/game` and `target/gis`. |
 | `catalog.json` | Pin URLs, byte counts, hashes, version and geographic bounds with your game. |
 | `mft-assets-*.crate` | Packaged Rust source for the download client. |
 | `mft-movement-*.crate` | Independent first-person controller. |
 | `mft-preview-linux-x86_64.tar.gz` | Native viewer built by GitHub Actions on release tags. |
 
+The [surface kit](surfaces/README.md) explains the custom `_MFT_TINT` and `_MFT_POSITION` attributes. Preserve these floats when converting the models. The shaders use them to position textures, orient brickwork and animate water through bends and over falls. The native preview embeds its own shader and photo library. Rebuild the preview after editing the shader or original JPEGs. Downloaded assets cannot supply executable shader code.
+
 **All topography comes from the game's baked ground grid.** The GIS database supplies only the tax parcel boundary. The GeoTIFF stores game Y in metres, with −9999 outside the parcel. The grid includes the game's −0.05 m offset and excludes later runtime modifications such as basin cutouts. Use the data for game design and visualization. It has no survey vertical datum.
 
-The scene is right-handed, Y-up, in metres. Add (−840, 400) to scene X,Z to recover game X,Z. The bridge origin is at the deck center, with +X along the crossing. In `placement.json` each object matrix is row-major for column vectors. Most pivots use the bottom center of the bounding box. The standalone terrain follows the parcel boundary. The scene extends to nearby park details and cuts out the stairs and basins. The six affine coefficients map scene X,Z to EPSG:2240 US survey feet as E = aX + bZ + c and N = dX + eZ + f. GeoJSON coordinates are WGS 84 longitude and latitude.
+The scene is right-handed, Y-up, in metres. Add `game_xz_origin` from the site’s `placement.json` to scene X,Z to recover game X,Z. The park and intersection use (−840, 400), the library (−850, 490), and USPS (−970, 395). The bridge origin is at the deck center, with +X along the crossing. In `placement.json` each object matrix is row-major for column vectors. Most pivots use the bottom center of the bounding box. The standalone terrain follows the parcel boundary. The scene extends to nearby park details and cuts out the stairs and basins. The six affine coefficients map scene X,Z to EPSG:2240 US survey feet as E = aX + bZ + c and N = dX + eZ + f. GeoJSON coordinates are WGS 84 longitude and latitude.
+
+## Assemble groups on demand
+
+The catalog IDs `intersection` and `scene` now refer to JSON. Each `mft-group/1` manifest lists direct `members`. Resolve each member’s `parcel` and `asset` in the same version of the catalog. Catalog `dependencies` lists those pairs for discovery. The intersection references three parcel manifests. Each parcel references individual GLBs. Optional interiors stay outside the dependency list.
+
+Each member has a `node` name and a row-major 4×4 `matrix` acting on column vectors. Multiply the parcel matrix by the object matrix for intersection coordinates. To get game coordinates, add the root manifest’s `game_xz_origin` once. The `children` array identifies selectable nodes already inside a GLB. The `terrain` node uses the fitted `terrain-surface` model. The uncut `terrain.glb` remains available separately.
+
+With an existing Rust client, fetch only the library shell at its intersection position.
+
+```rust
+let crossing = client.group("us/ga/bibb/Q073-0648", "intersection").await?;
+for site in crossing.members.iter().filter(|m| m.node == "library") {
+    let parcel = client.group(&site.parcel, &site.asset).await?;
+    for part in parcel.members.iter().filter(|m| m.node == "library") {
+        let shell = client.fetch(&part.parcel, &part.asset).await?;
+        // Import shell.path() under site.matrix, then apply part.matrix locally.
+    }
+}
+```
+
+Use `Group::parse` for local JSON. For an offline intersection, extract the park game ZIP and put the neighboring game packs in `Q073-0248/` and `Q073-0606/` beneath it. The preview also accepts the flat release directory. Opening a whole group loads every required model. Use `just preview intersection --node usps` to load only the post office shell. A game can choose its own distance and eviction rules. The viewer and game client share texture files across members.
+
+### Shared textures
+
+The catalog keeps the original single-file GLB for direct downloads. Its optional `runtime` field identifies a smaller GLB that references sibling JPEG or PNG files named by SHA-256. Group members select these variants automatically. Each runtime GLB lists the images as catalog `dependencies`. Resolve those entries through the pinned catalog. The same image has one URL across parcels in a release. Asset handles keep the model and images together until the engine finishes reading them.
+
+```rust
+let tree = client.fetch_runtime("us/ga/bibb/Q073-0648", "tree-01").await?;
+for image in tree.textures() {
+    println!("{}", image.display());
+}
+// Pass tree.path() to the engine. Its glTF reader resolves the relative image URIs.
+```
+
+For a portable single-file copy use `client.fetch(parcel, "tree-01")` or the website’s GLB download. The offline game ZIP uses the lightweight GLBs under ordinary filenames and a matching local `scene.json`. Keep the images beside the models. The ZIP’s `manifest.json` lists the checksums for this layout. Texture credits remain in the glTF image metadata and the photography attribution file.
+
+## Optional building interiors
+
+A building must look complete from outside with no interior loaded. Keep walls, foundations, roofs, skylights, windows, frames and closed exterior doors in the base GLB. Keep internal partitions, furniture and fixtures in a separate `<building>-interior.glb`. Buildings without modeled rooms need only the base asset.
+
+The standalone building, parcel scene and combined intersection omit the optional geometry. The library and USPS game ZIPs include the separate files for offline use. The combined intersection's interiors come from the two neighboring parcels. Download those through the catalog or keep the neighboring packs alongside the park in their parcel-ID folders.
+
+```sh
+just preview --parcel Q073-0248 library
+just preview --parcel Q073-0606 --interiors
+just preview --interiors intersection
+just preview --parcel Q073-0248 library-interior
+```
+
+In the browser, load 3D and choose **Show interior** for each building. **Hide exterior** reveals the rooms for inspection. In the native viewer, **3** toggles all available interiors together and **4** independently toggles their shells. Press **3** then **4** to inspect rooms with the shells hidden. Press **3** again to hide both. Terrain and unrelated objects stay visible. Keep the parcel index alongside local models so the viewer can identify the shells. Closed doors are static. Use flight to inspect rooms.
+
+The catalog entry's optional `interiors` list and `parcel-index.json` describe the attachment points. Each link identifies the source `parcel`, `asset`, `exterior` node and `translation_m`. Use identity rotation and unit scale. Parent the interior directly to its building at the local origin, or attach it to the selected model root with the listed translation. Apply only one of these transforms. Standalone shells and interiors share the same pivot. The scene and intersection use different origins.
+
+```rust
+let parcel = "us/ga/bibb/Q073-0248";
+let shell = client.fetch(parcel, "library").await?;
+// Discover available interiors without network requests.
+for layer in client.interiors(parcel, "library")? {
+    // Run this fetch when the player requests entry.
+    let rooms = client.fetch(&layer.parcel, &layer.asset).await?;
+    // Import rooms.path() under the shell and toggle that child's visibility.
+}
+```
 
 ## Import the Rust client
 
@@ -196,9 +294,9 @@ async fn main() -> Result<(), mft_assets::Error> {
 Use one client per dedicated writable cache. Keep the returned handle until the engine finishes reading. For Bevy 0.20.1 enable the `bevy` feature, register each pair from `client.bevy_sources()?` with `app.register_asset_source(name, source)` before adding DefaultPlugins, then load `client.bevy_path(&bridge)?.with_label("Scene0")` through AssetServer. The caller controls when to swap out the existing visual.
 
 - `fetch_with_progress` reports received and total bytes. Dropping the future cancels it.
-- `prefetch([west, south, east, north], "scene")` selects intersecting parcels in degrees.
+- `prefetch([west, south, east, north], "scene")` fetches only the manifests of intersecting parcels in degrees.
 - `Options` configures offline mode, a 1 GiB default cache budget, four concurrent transfers by default, pinned filenames and an optional bundle directory. Use `<sha256>.<format>` filenames for bundles and pins. Active handles and pins survive eviction. Reserve additional space for temporary downloads.
-- Files are self-contained. The client accepts HTTPS release URLs and loopback HTTP for testing. It verifies the pinned size and SHA-256 before use. Review catalog changes with your game release.
+- Standalone downloads embed their images. Runtime GLBs use shared images. The client accepts HTTPS release URLs and loopback HTTP for testing. It verifies the pinned size and SHA-256 before use. Review catalog changes with your game release.
 
 ## Build and release
 
@@ -211,6 +309,6 @@ just release v0.1.0
 
 The second command builds into `dist/`, verifies checksums, rebuilds the game and GIS files from the source ZIP and runs the consumer against a temporary local server. The generated catalog always points to the corresponding GitHub release. Before a tag exists, use the local smoke test to exercise downloads.
 
-[GitHub Actions](.github/workflows/release.yml) tests pull requests and main pushes. Pushing a matching tag builds the files, runs the same checks and creates a GitHub Release with the verified artifacts. Use `us-ga-bibb-Q073-0648-v0.1.0` for the parcel alone or `v0.1.0` for a coordinated crate and parcel release. Set the manifest version first. A coordinated tag also requires both library versions to match. Publishing to crates.io is separate.
+[GitHub Actions](.github/workflows/release.yml) tests pull requests and main pushes. Pushing a matching tag builds the files, runs the same checks and creates a GitHub Release with the verified artifacts. Use `v0.1.0` for a coordinated crate and parcel release. Site tags such as `us-ga-bibb-Q073-0606-v0.1.0` also build all sites together. Set all three manifest versions first. A coordinated tag also requires both library versions to match. Publishing to crates.io is separate.
 
-The checked-in inputs suffice for CI. To refresh locally from the pinned game revision and Podman database, run `python3 tools/snapshot.py ../mandatoryfuntime` and review the crop hashes and boundary before updating the manifest. See the [hosting plan](docs/hosting-plan.md) and [credits](parcels/us/ga/bibb/Q073-0648/ATTRIBUTION.md).
+The checked-in inputs suffice for CI. To refresh locally from the pinned game revision and Podman database, run `python3 tools/snapshot.py ../mandatoryfuntime` for the park and `python3 tools/sites.py ../mandatoryfuntime` for the library and USPS. Review the crop hashes and boundaries. See the [library credits](parcels/us/ga/bibb/Q073-0248/ATTRIBUTION.md) and [USPS credits](parcels/us/ga/bibb/Q073-0606/ATTRIBUTION.md). See the [hosting plan](docs/hosting-plan.md) and [credits](parcels/us/ga/bibb/Q073-0648/ATTRIBUTION.md).

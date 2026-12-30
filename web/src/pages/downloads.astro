@@ -1,0 +1,57 @@
+---
+import Layout from "../components/Layout.astro";
+import { sites, catalog, files, locationName } from "../data";
+---
+
+<Layout title="Downloads" active="Downloads">
+  <section class="page">
+    <div class="eyebrow">{catalog.release}</div>
+    <h1>Downloads</h1>
+    <p>
+      Pin this <a href={catalog.base + "catalog.json"}>versioned catalog</a> in
+      your game. Verify files against{" "}
+      <a href={catalog.base + "SHA256SUMS"}>SHA256SUMS</a>.
+    </p>
+    {sites.map((s) => (
+      <div class="row">
+        <strong>{locationName(s)}</strong>
+        {["game.zip", "gis.zip", "ATTRIBUTION.md"].map((n) => (
+          <a href={catalog.base + s.file_prefix + n}>{n}</a>
+        ))}
+        <a href={"/browse/?parcel=" + s.id}>All files →</a>
+      </div>
+    ))}
+    <h2>Tools & source</h2>
+    <div class="row">
+      {files
+        .filter((f) => /\.crate$|\.tar.gz$|^source.zip$|^surfaces.zip$/.test(f))
+        .map((f) => (
+          <a href={catalog.base + f}>{f}</a>
+        ))}
+    </div>
+    <h2>Download from Rust</h2>
+    <p>
+      Save the versioned catalog beside your Rust source. Inside a Tokio task,
+      fetch a single object by parcel and asset ID.
+    </p>
+    <pre>{'let client = mft_assets::AssetClient::open(include_bytes!("catalog.json"), "cache/mft")?;\nlet bridge = client.fetch("us/ga/bibb/Q073-0648", "bridge-01").await?;'}</pre>
+    <p>
+      <a href="https://github.com/kerryhatcher/mandatoryfuntime-assets#import-the-rust-client">
+        Rust and Bevy integration ↗
+      </a>
+    </p>
+    <h2 id="credits">Credits & licenses</h2>
+    <p>
+      Washington Park photography and textures © 2026 Kerry Hatcher,{" "}
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      Photographs processed into surface maps.{" "}
+      <a href={catalog.base + "PHOTOGRAPHY.md"}>Attribution details</a>
+    </p>
+    <p>
+      <a href={catalog.base + "LICENSE"}>MIT license</a> for code and model
+      geometry. Parcel boundaries and underlying ground courtesy of Macon-Bibb
+      County Government IT GIS. See each parcel’s credits for terms. Elevations
+      use game coordinates and have no survey datum.
+    </p>
+  </section>
+</Layout>

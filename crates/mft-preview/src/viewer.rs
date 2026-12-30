@@ -4,7 +4,7 @@ use crate::navigation::{Command, Request, Route};
 use crate::{
     Source,
     browser::{Panel, Selection},
-    models::Item,
+    models::{Item, Surface},
     watch::{self, Update},
 };
 use mft_movement::{Controller, Input, Vec2 as Motion, Vec3 as Point};
@@ -33,12 +33,26 @@ const VERTICAL_FOV: f32 = 55.;
 const NEAR: f32 = 0.01;
 const FAR: f32 = 5000.;
 
-struct Part {
-    name: String,
+#[derive(Clone, Copy)]
+struct Visibility {
     water: bool,
+    exteriors: bool,
+}
+
+impl Visibility {
+    fn shows(self, role: &Surface) -> bool {
+        (self.water || !role.water) && (self.exteriors || !role.exterior)
+    }
+}
+
+struct Part {
+    shader: Option<crate::surfaces::Buffers>,
+    role: Surface,
     alternate: PhysicalMaterial,
 }
 struct World {
+    renderer: Option<crate::surfaces::Renderer>,
+    water_motion: bool,
     parts: Vec<Vec<Part>>,
     textures: bool,
     items: Vec<Item>,
@@ -48,11 +62,32 @@ struct World {
 }
 
 impl World {
-    fn new(gl: &Context, items: Vec<Item>) -> anyhow::Result<Self> {
+    fn has_shells(&self) -> bool {
+        self.parts.iter().flatten().any(|p| p.role.exterior)
+    }
+
+    fn interiors_loaded(&self) -> bool {
+        self.items
+            .iter()
+            .any(|i| i.surfaces.iter().any(|s| s.name.ends_with("-interior")))
+    }
+
+    fn new(gl: &Context, mut items: Vec<Item>) -> anyhow::Result<Self> {
+        let renderer = crate::surfaces::Renderer::new(
+            gl,
+            items.iter().flat_map(|i| i.shader_inputs.iter().flatten()),
+        )
+        .unwrap_or_else(|err| {
+            log::warn!("Using glTF fallback materials: {err:#}");
+            None
+        });
         let mut bounds = Bounds::EMPTY;
         let mut models = Vec::new();
-        let mut parts = Vec::new();
-        for item in &items {
+        let mut parts: Vec<Vec<Part>> = Vec::new();
+        for item in &mut items {
+            if renderer.is_some() {
+                crate::surfaces::solid_colors(item)?;
+            }
             bounds.expand_with_aabb(item.bounds);
             let model = Model::<PhysicalMaterial>::new(gl, &item.cpu)?;
             // Model::new uploads triangle primitives in CPU order.
@@ -61,11 +96,12 @@ impl World {
                     .geometries
                     .iter()
                     .zip(&item.surfaces)
-                    .filter(|(p, _)| matches!(p.geometry, three_d::CpuGeometry::Triangles(_)))
+                    .zip(&item.shader_inputs)
+                    .filter(|((p, _), _)| matches!(p.geometry, three_d::CpuGeometry::Triangles(_)))
                     .zip(model.iter())
-                    .map(|((_, role), gpu)| Part {
-                        name: role.name.clone(),
-                        water: role.water,
+                    .map(|(((_, role), input), gpu)| Part {
+                        shader: input.as_ref().map(|batch| batch.upload(gl)),
+                        role: role.clone(),
                         alternate: PhysicalMaterial {
                             albedo_texture: None,
                             normal_texture: None,
@@ -104,7 +140,11 @@ impl World {
                 ..Default::default()
             },
         );
+        let water_motion =
+            renderer.is_some() && parts.iter().flatten().any(|p: &Part| p.role.water);
         Ok(Self {
+            renderer,
+            water_motion,
             items,
             models,
             parts,
@@ -145,7 +185,7 @@ struct View {
     context: serde_json::Value,
     pending: bool,
     textures: bool,
-    water: bool,
+    visibility: Visibility,
     saving: Option<crate::feedback::Pending>,
     diagnostics: crate::diagnostics::Recorder,
     draft: Option<crate::feedback::Draft>,
@@ -183,7 +223,10 @@ impl View {
             context,
             pending: false,
             textures: true,
-            water: true,
+            visibility: Visibility {
+                water: true,
+                exteriors: true,
+            },
             saving: None,
             diagnostics: crate::diagnostics::Recorder::new(),
             draft: None,
@@ -300,6 +343,7 @@ impl View {
                 *world = next;
                 if let Some(context) = context {
                     self.photos = photos::Photos::default();
+                    self.visibility.exteriors = true;
                     self.context = context;
                     self.frame(world, None);
                 }
@@ -357,7 +401,10 @@ impl View {
                 }
             }
             Key::Key1 | Key::Numpad1 => self.textures = !self.textures,
-            Key::Key2 | Key::Numpad2 => self.water = !self.water,
+            Key::Key2 | Key::Numpad2 => self.visibility.water = !self.visibility.water,
+            Key::Key4 | Key::Numpad4 if world.has_shells() => {
+                self.visibility.exteriors = !self.visibility.exteriors;
+            }
             Key::G => self.grid = !self.grid,
             Key::H => self.hud = !self.hud,
             _ => {}
@@ -487,7 +534,7 @@ impl View {
     }
 
     fn display(&self, world: &World) -> serde_json::Value {
-        serde_json::json!({"textures":self.textures,"water":self.water,"water_parts":world.parts.iter().flatten().filter(|p|p.water).count()})
+        serde_json::json!({"textures":self.textures,"water":self.visibility.water,"interiors":world.interiors_loaded(),"exteriors":self.visibility.exteriors && world.has_shells(),"surface_shader":self.textures && world.renderer.is_some(),"water_parts":world.parts.iter().flatten().filter(|p|p.role.water).count()})
     }
 
     fn finish_save(&mut self, status: &mut String) {
@@ -558,11 +605,11 @@ impl View {
             target,
             Vec3::unit_y(),
             degrees(VERTICAL_FOV),
-            NEAR,
+            self.near_plane(world),
             FAR,
         );
         let only = self.only();
-        if let Err(err) = self.marks.update(world, frame, &cam, only, self.water) {
+        if let Err(err) = self.marks.update(world, frame, &cam, only, self.visibility) {
             log::error!("Picking failed: {err}");
             *status = "Could not select surface".into();
         }
@@ -583,14 +630,33 @@ impl View {
                 let visible = model
                     .iter()
                     .zip(&world.parts[i])
-                    .filter(|(_, p)| self.water || !p.water)
+                    .filter(|(_, p)| {
+                        self.visibility.shows(&p.role)
+                            && (!self.textures || p.shader.is_none() || world.renderer.is_none())
+                    })
                     .map(|(part, _)| part);
                 screen.render(&cam, visible, &[&sky, &sun]);
+                if self.textures
+                    && let Some(renderer) = &world.renderer
+                {
+                    let seconds = Duration::from_secs_f64(frame.accumulated_time.max(0.) / 1000.)
+                        .as_secs_f32();
+                    let _ = screen.write(|| {
+                        for (part, state) in model.iter().zip(&world.parts[i]) {
+                            if self.visibility.shows(&state.role)
+                                && let Some(batch) = &state.shader
+                            {
+                                renderer.draw(&cam, &part.geometry, batch, seconds);
+                            }
+                        }
+                        Ok::<_, std::convert::Infallible>(())
+                    });
+                }
             }
         }
         drop(screen);
         self.photos.draw(frame, &cam, world.items[0].shift);
-        self.marks.draw(world, frame, &cam, only, self.water);
+        self.marks.draw(world, frame, &cam, only, self.visibility);
         let overlay = Instant::now();
         self.panels(world, frame, gui, status);
         self.diagnostics.frame(start, scene, overlay, self.pending);
@@ -691,6 +757,30 @@ impl View {
         ));
     }
 
+    // Preserve depth precision for centimetre-thick paving from an aerial view.
+    fn near_plane(&self, world: &World) -> f32 {
+        (world.bounds.distance(vector(self.player.eye())) * 0.1).clamp(NEAR, 5.)
+    }
+
+    fn frame_interval(&self, world: &World) -> Duration {
+        let active = self.route.is_some()
+            || self.dragging
+            || self.marks.busy()
+            || self.draft.is_some()
+            || self.logs.is_some()
+            || self.browser.is_some()
+            || self.photos.open
+            || !self.keys.is_empty()
+            || self.player.mode() == mft_movement::Mode::Landing;
+        Duration::from_millis(if active {
+            12
+        } else if world.water_motion && self.textures && self.visibility.water {
+            33
+        } else {
+            190
+        })
+    }
+
     fn camera_record(&self, world: &World) -> serde_json::Value {
         let (space, eye) = self.coordinates(world);
         let feet = self.player.feet;
@@ -711,7 +801,7 @@ impl View {
             "roll_deg": 0,
             "projection": "perspective",
             "vertical_fov_deg": VERTICAL_FOV,
-            "near_m": NEAR,
+            "near_m": self.near_plane(world),
             "far_m": FAR
         })
     }
@@ -825,6 +915,25 @@ impl View {
         window.set_inner_size(size);
     }
 
+    fn controls(&self, world: &World) -> String {
+        let on = |b: bool| if b { "on" } else { "off" };
+        let layers = if world.has_shells() {
+            format!(
+                "3 Interiors {}   4 Exteriors {}   ",
+                on(world.interiors_loaded()),
+                on(self.visibility.exteriors)
+            )
+        } else {
+            String::new()
+        };
+        format!(
+            "1 Textures {}   2 Water {}   {}F3 Search   F4 Photos   Tab Next   I Solo   Home Frame   G Grid   R Reload   H HUD   L Logs",
+            on(self.textures),
+            on(self.visibility.water),
+            layers
+        )
+    }
+
     fn overlay(&self, world: &World, ui: &egui::Ui, status: &str) {
         use egui::{Align2, Color32, FontId, Rect, pos2, vec2};
         let painter = ui.painter();
@@ -911,8 +1020,13 @@ impl View {
             FontId::proportional(14.),
             Color32::WHITE,
         );
-        let on = |b: bool| if b { "on" } else { "off" };
-        painter.text(pos2(35.,bottom-18.),Align2::LEFT_CENTER,format!("F3 Search   F4 Photos   Tab Next   I Solo   Home Frame all   G Grid   R Reload   H HUD   L Logs    1 Textures {}    2 Water {}",on(self.textures),on(self.water)),FontId::proportional(13.),dim);
+        painter.text(
+            pos2(35., bottom - 18.),
+            Align2::LEFT_CENTER,
+            self.controls(world),
+            FontId::proportional(13.),
+            dim,
+        );
         {
             let c = area.center();
             for d in [vec2(5., 0.), vec2(0., 5.)] {
@@ -933,7 +1047,7 @@ fn event(
     key_event: &WindowEvent,
     now: Duration,
     control: &mut ControlFlow,
-    reload: &mpsc::Sender<Option<Selection>>,
+    reload: &mpsc::Sender<watch::Request>,
 ) {
     if view.panel_event(key_event, control) {
         return;
@@ -997,8 +1111,11 @@ fn event(
                                 view.logs = Some(crate::session::LogPanel::default());
                             }
                         }
+                        Key::Key3 | Key::Numpad3 => {
+                            let _ = reload.send(watch::Request::Interiors);
+                        }
                         Key::R => {
-                            let _ = reload.send(None);
+                            let _ = reload.send(watch::Request::Reload);
                         }
                         _ => view.press(key, world, now),
                     }
@@ -1106,18 +1223,7 @@ pub fn run(
 
     let mut status = String::from("Watching files");
     events.run(move |ev, _, control| {
-        let active = view.route.is_some()
-            || view.dragging
-            || view.marks.busy()
-            || view.draft.is_some()
-            || view.logs.is_some()
-            || view.browser.is_some()
-            || view.photos.open
-            || !view.keys.is_empty()
-            || view.player.mode() == mft_movement::Mode::Landing;
-        *control = ControlFlow::WaitUntil(
-            Instant::now() + Duration::from_millis(if active { 12 } else { 190 }),
-        );
+        *control = ControlFlow::WaitUntil(Instant::now() + view.frame_interval(&world));
         if matches!(ev, Event::LoopDestroyed) {
             crate::shutdown();
             view.finish_save(&mut status);
@@ -1153,7 +1259,7 @@ pub fn run(
                     view.draw(&mut world, &mut frame, &mut gui, &mut status);
                     if let Some(load) = view.load.take() {
                         status = format!("Loading {}…", load.node);
-                        let _ = reload.send(Some(load));
+                        let _ = reload.send(watch::Request::Select(load));
                     }
                     if let Err(err) = gl.swap_buffers() {
                         log::error!("Display error: {err}");
@@ -1179,4 +1285,76 @@ pub fn run(
             _ => {}
         }
     })
+}
+
+#[cfg(test)]
+mod visibility_tests {
+    use super::{Surface, Visibility};
+    use clap::Parser;
+
+    #[test]
+    fn shell_and_water_filters_are_independent() {
+        let ordinary = Surface::default();
+        let shell = Surface {
+            exterior: true,
+            ..Surface::default()
+        };
+        let pool = Surface {
+            water: true,
+            ..Surface::default()
+        };
+        for exteriors in [false, true] {
+            for water in [false, true] {
+                let visibility = Visibility { water, exteriors };
+                assert!(visibility.shows(&ordinary));
+                assert_eq!(visibility.shows(&shell), exteriors);
+                assert_eq!(visibility.shows(&pool), water);
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires just export"]
+    fn exported_building_layers() -> anyhow::Result<()> {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/game");
+        let hidden = Visibility {
+            water: true,
+            exteriors: false,
+        };
+        for (path, buildings) in [
+            ("Q073-0248/library.glb", 1),
+            ("Q073-0606/scene.json", 1),
+            ("intersection.json", 2),
+        ] {
+            let args =
+                crate::Args::parse_from([std::path::PathBuf::from("preview"), dir.join(path)]);
+            let mut files = crate::sources(&args, None)?;
+            for loaded in [false, true] {
+                if loaded {
+                    crate::interiors::enable(&mut files, &args, None)?;
+                }
+                let items = crate::models::load(&files, None)?;
+                let roles = &items[0].surfaces;
+                let names = |visible: bool| {
+                    roles
+                        .iter()
+                        .filter(|r| hidden.shows(r) == visible)
+                        .map(|r| r.name.as_str())
+                        .collect::<std::collections::HashSet<_>>()
+                };
+                let visible = names(true);
+                assert_eq!(names(false).len(), buildings, "{path}");
+                assert_eq!(
+                    visible.iter().filter(|n| n.ends_with("-interior")).count(),
+                    if loaded { buildings } else { 0 }
+                );
+                if path.ends_with("library.glb") {
+                    assert_eq!(visible.is_empty(), !loaded);
+                } else {
+                    assert!(visible.contains("terrain"));
+                }
+            }
+        }
+        Ok(())
+    }
 }

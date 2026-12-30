@@ -18,7 +18,8 @@ impl Selection {
         let label = self
             .asset
             .strip_suffix(".glb")
-            .ok_or_else(|| anyhow::anyhow!("Expected a GLB"))?;
+            .or_else(|| self.asset.strip_suffix(".json"))
+            .ok_or_else(|| anyhow::anyhow!("Expected a GLB or group manifest"))?;
         ensure!(
             !label.is_empty() && !label.contains(['/', '\\']),
             "Invalid asset name"
@@ -29,6 +30,7 @@ impl Selection {
             request.parcel = Some(self.parcel.clone());
             request.targets = vec![label.to_owned()];
             request.list = None;
+            request.node.clone_from(&filter);
             return Ok((crate::sources(&request, None)?.remove(0), filter));
         }
         let Some(dir) = &self.directory else {
@@ -37,14 +39,17 @@ impl Selection {
                 self.parcel
             );
         };
-        Ok((
-            Source {
-                label: label.to_owned(),
-                path: dir.join(&self.asset),
-                _handle: None,
-            },
-            filter,
-        ))
+        let mut file = Source {
+            label: label.to_owned(),
+            path: dir.join(&self.asset),
+            _handle: None,
+            parcel: None,
+            catalog_exteriors: vec![],
+            layout: crate::groups::Layout::default(),
+            layers: vec![],
+        };
+        crate::groups::prepare(&mut file, filter.as_deref(), None)?;
+        Ok((file, filter))
     }
 }
 
@@ -187,14 +192,17 @@ mod tests {
             &index,
             include_str!("../../../parcels/us/ga/bibb/Q073-0648/parcel-index.json"),
         )?;
-        std::fs::write(pack.path().join("scene.glb"), [])?;
+        std::fs::write(
+            pack.path().join("scene.json"),
+            r#"{"schema":"mft-group/1","kind":"parcel","parcel":"test","game_xz_origin":[0,0],"members":[{"node":"bench","asset":"bench","parcel":"test","matrix":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]}]}"#,
+        )?;
         crate::parcels::import(root, &index)?;
         let args = Args::parse_from(["preview", "bench-01"]);
         for query in ["", "washingt", "Q073-0648"] {
             let row = results(root, query)?.remove(0);
             assert_eq!(row.node, "scene");
             let (file, node) = row.resolve(&args)?;
-            assert_eq!(file.path, pack.path().canonicalize()?.join("scene.glb"));
+            assert_eq!(file.path, pack.path().canonicalize()?.join("scene.json"));
             assert!(node.is_none());
         }
         let rows = results(root, "Macon stream.water")?;

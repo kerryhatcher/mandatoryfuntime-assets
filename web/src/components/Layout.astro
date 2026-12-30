@@ -1,0 +1,65 @@
+---
+import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../style.css";
+import { catalog } from "../data";
+const { title, active = "Library" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath fill='%23162d28' d='M1 11 18 1l17 10-17 10zM1 14l16 9v16L1 30z'/%3E%3Cpath fill='%23ef692f' d='m19 23 16-9v8l-9 5v3l7-4v5l-14 8z'/%3E%3C/svg%3E"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · Mandatory Fun Assets</title>
+    <meta
+      name="description"
+      content="Explore and download open 3D models, materials and game terrain from Macon, Georgia."
+    />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Mandatory Fun home">
+          <svg width="37" height="40" viewBox="0 0 36 40" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 11 18 1l17 10-17 10zM1 14l16 9v16L1 30z"
+            />
+            <path fill="#ef692f" d="m19 23 16-9v8l-9 5v3l7-4v5l-14 8z" />
+          </svg>
+          Mandatory Fun<span>Assets</span>
+        </a>
+        <nav>
+          {[
+            ["Library", "/"],
+            ["Map", "/map/"],
+            ["Downloads", "/downloads/"],
+          ].map(([name, url]) => (
+            <a href={url} aria-current={name === active ? "page" : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <a
+          class="repo"
+          href="https://github.com/kerryhatcher/mandatoryfuntime-assets"
+        >
+          GitHub ↗
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <span>Mandatory Fun &nbsp; / &nbsp; {catalog.release}</span>
+      <a href="/api/v1/catalog.json">JSON catalog ↗</a>
+      <a href="/downloads/#credits">Credits & licenses</a>
+    </footer>
+  </body>
+</html>

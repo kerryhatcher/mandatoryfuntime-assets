@@ -1,0 +1,220 @@
+// Adapted from mandatoryfuntime 4efa165, copyright 2026 Kerry Hatcher (MIT).
+struct Relief {
+    // The picture's size across and down in metres, the kind (see KINDS), and how much it is worn.
+    form: vec4<f32>,
+    // The map's x axis on the ground of the world, and where the map begins.
+    axes: vec4<f32>,
+    // The size of the picture of what lies under it, how strong the relief is, and how light the picture is made.
+    under: vec4<f32>,
+    // The colour of the sky that lies in the water.
+    sky: vec4<f32>,
+    // The flat colour, and 1 where only that is drawn.
+    mean: vec4<f32>,
+}
+
+@group(0) @binding(100) var<uniform> relief: Relief;
+@group(0) @binding(101) var colour_picture: texture_2d<f32>;
+@group(0) @binding(102) var pictures: sampler;
+@group(0) @binding(103) var relief_picture: texture_2d<f32>;
+@group(0) @binding(104) var under_colour: texture_2d<f32>;
+@group(0) @binding(105) var under_relief: texture_2d<f32>;
+
+const LAID: f32 = 0.0;
+const ROUND: f32 = 1.0;
+const GROUND: f32 = 2.0;
+const WATER: f32 = 3.0;
+const FALL: f32 = 4.0;
+const TURN: f32 = 6.2831853;
+
+fn hash(p: vec2<f32>) -> f32 {
+    let q = fract(p * vec2<f32>(0.1031, 0.1030));
+    let r = q + dot(q, q.yx + 33.33);
+    return fract((r.x + r.y) * r.x);
+}
+
+fn noise(p: vec2<f32>) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2<f32>(1.0, 0.0)), u.x), mix(hash(i + vec2<f32>(0.0, 1.0)), hash(i + vec2<f32>(1.0, 1.0)), u.x), u.y);
+}
+
+// Noise of several sizes, about 0.5 in the middle.
+fn rough_noise(p: vec2<f32>) -> f32 {
+    return 0.53 * noise(p) + 0.27 * noise(p * 2.13 + 7.1) + 0.2 * noise(p * 4.7 + 3.3);
+}
+
+struct Look {
+    colour: vec3<f32>,
+    normal: vec3<f32>,
+    roughness: f32,
+}
+
+// One picture on a plane: `right` and `down` are its axes in the world.
+fn look(uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, right: vec3<f32>, down: vec3<f32>, out: vec3<f32>, strength: f32) -> Look {
+    let c = textureSampleGrad(colour_picture, pictures, uv, dx, dy).rgb;
+    let r = textureSampleGrad(relief_picture, pictures, uv, dx, dy).rgb;
+    let slope = (r.rg * 2.0 - 1.0) * strength;
+    return Look(c, normalize(out + right * slope.x + down * slope.y), r.b);
+}
+
+fn look_under(uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, right: vec3<f32>, down: vec3<f32>, out: vec3<f32>, strength: f32) -> Look {
+    let c = textureSampleGrad(under_colour, pictures, uv, dx, dy).rgb;
+    let r = textureSampleGrad(under_relief, pictures, uv, dx, dy).rgb;
+    let slope = (r.rg * 2.0 - 1.0) * strength;
+    return Look(c, normalize(out + right * slope.x + down * slope.y), r.b);
+}
+
+fn blend(a: Look, b: Look, share: f32) -> Look {
+    return Look(mix(a.colour, b.colour, share), normalize(mix(a.normal, b.normal, share)), mix(a.roughness, b.roughness, share));
+}
+
+// The height of the waves: three trains of them that run with the stream, bent by noise so that none is straight.
+fn waves(p: vec2<f32>, time: f32) -> f32 {
+    let bend = noise(p * 0.9 + vec2<f32>(-time * 0.35, 0.0)) * 3.0;
+    let a = sin(p.x * 7.0 - time * 2.6 + bend) * 0.35;
+    let b = sin(p.x * 11.0 + p.y * 8.0 - time * 3.7 + bend * 1.7) * 0.2;
+    let c = noise(p * vec2<f32>(5.0, 7.5) + vec2<f32>(-time * 1.3, time * 0.2)) + 0.5 * noise(p * vec2<f32>(12.0, 15.0) + vec2<f32>(-time * 2.1, 0.0));
+    return a + b + c;
+}
+
+struct Surface {
+    colour: vec3<f32>,
+    normal: vec3<f32>,
+    roughness: f32,
+    reflectance: f32,
+    emission: vec3<f32>,
+}
+
+// All directions and positions are in Y-up game space. Times are seconds.
+fn mft_surface(at: vec3<f32>, n: vec3<f32>, tint: vec4<f32>, eye: vec3<f32>, seconds: f32) -> Surface {
+    let x_axis = vec3<f32>(1.0,0.0,0.0);
+    let z_axis = vec3<f32>(0.0,0.0,1.0);
+    let place = at;
+    let distance_m = distance(eye, at);
+    let kind = relief.form.z;
+    // Which way it lies, on the ground: the tint's alpha is a share of a full turn. 1 is along the map.
+    let turn = select(tint.a, 0.0, tint.a > 0.95) * TURN;
+    let way = vec2<f32>(cos(turn), sin(turn));
+    let right = x_axis * way.x + z_axis * way.y;
+    let down = -x_axis * way.y + z_axis * way.x;
+    let flat_at = vec2<f32>(dot(at.xz, way), dot(at.xz, vec2<f32>(-way.y, way.x)));
+    let side = normalize(vec3<f32>(n.z, 0.0, -n.x) + vec3<f32>(1e-5, 0.0, 0.0));
+    let wall_at = vec2<f32>(dot(place, side), -place.y);
+    let size = relief.form.xy;
+    let flat_uv = flat_at / size;
+    let wall_uv = wall_at / size;
+    // How fast each changes on the screen has to be asked before anything depends on the place.
+    let at_dx = dpdx(at);
+    let at_dy = dpdy(at);
+    let across = vec2<f32>(-way.y, way.x);
+    let plan_dx = vec2<f32>(dot(at_dx.xz, way), dot(at_dx.xz, across));
+    let plan_dy = vec2<f32>(dot(at_dy.xz, way), dot(at_dy.xz, across));
+    let face_dx = dpdx(wall_at);
+    let face_dy = dpdy(wall_at);
+    let flat_dx = plan_dx / size;
+    let flat_dy = plan_dy / size;
+    let wall_dx = face_dx / size;
+    let wall_dy = face_dy / size;
+    let below = relief.under.xy;
+    let strength = relief.under.z;
+    let level = smoothstep(0.55, 0.8, abs(n.y));
+
+    var found: Look;
+    var shine = vec3<f32>(0.0);
+    if tint.a >= 2.0 || relief.mean.w > 0.5 {
+        // A leaf or a blade of its own, or the plain version for slow devices.
+        found = Look(select(relief.mean.rgb, vec3<f32>(1.0), tint.a >= 2.0), n, 0.62);
+    } else if kind == WATER {
+        // The metres down the stream and across it are in the tint, so that the waves run round its bends.
+        let p = tint.rg;
+        let swift = tint.b;
+        let time = seconds;
+        let step = 0.03;
+        let here = waves(p, time);
+        let fade = 1.0 / (1.0 + distance_m * distance_m * 0.004);
+        let slope = vec2<f32>(waves(p + vec2<f32>(step, 0.0), time) - here, waves(p + vec2<f32>(0.0, step), time) - here) / step * relief.form.w * swift * fade;
+        let wave = normalize(n - right * slope.x - down * slope.y);
+        // The bed is seen through it, bent by the waves and deeper than the surface.
+        let v = normalize(eye - at);
+        let deep = relief.under.w;
+        let shift = (v - n * dot(v, n)) / max(dot(v, n), 0.25) * deep * 0.75;
+        let bed_at = (vec2<f32>(dot(at.xz, way), dot(at.xz, vec2<f32>(-way.y, way.x))) - vec2<f32>(dot(shift, right), dot(shift, down)) + slope * 0.12) / below;
+        let bed = look_under(bed_at, plan_dx / below, plan_dy / below, right, down, n, 0.6);
+        // Light that the waves gather on the bed.
+        let glints = pow(clamp(here * 0.62, 0.0, 1.0), 5.0) * 0.5 * fade;
+        let through = exp(-vec3<f32>(3.4, 2.1, 2.5) * deep * (1.0 + 0.6 / max(dot(v, n), 0.3)));
+        let murk = vec3<f32>(0.018, 0.028, 0.022);
+        let mirror = 0.02 + 0.98 * pow(1.0 - max(dot(wave, v), 0.0), 5.0);
+        // Foam where the waves are steepest.
+        let foam = smoothstep(0.86, 1.05, here * 0.55 + rough_noise(p * 2.0 - vec2<f32>(time * 0.6, 0.0)) * 0.55) * 0.35 * fade * smoothstep(0.7, 1.6, swift);
+        let colour = mix(bed.colour * (1.0 + glints) * through + murk, vec3<f32>(0.62, 0.68, 0.69), foam) * (1.0 - mirror);
+        found = Look(colour, wave, mix(0.07, 0.6, foam));
+        shine = relief.sky.rgb * mirror;
+    } else if kind == FALL {
+        let time = seconds;
+        let p = wall_at;
+        // Threads of water that get longer and whiter as they fall.
+        let sway = (noise(vec2<f32>(p.x * 3.0, p.y * 1.5 - time * 2.0)) - 0.5) * 0.12;
+        let thread = noise(vec2<f32>((p.x + sway) * 26.0, p.y * 2.2 - time * 5.5)) * 0.6 + noise(vec2<f32>((p.x + sway) * 61.0, p.y * 5.0 - time * 9.0)) * 0.4;
+        let share = smoothstep(0.38, 0.72, thread);
+        let wet = textureSampleGrad(under_colour, pictures, p / below, face_dx / below, face_dy / below).rgb * 0.45;
+        let tilt = side * (thread - 0.5) * 1.2;
+        found = Look(mix(wet, vec3<f32>(0.60, 0.67, 0.69), share), normalize(n + tilt), mix(0.12, 0.45, share));
+        shine = relief.sky.rgb * 0.25 * (1.0 - share);
+    } else if kind == ROUND {
+        // From three sides, by which way it faces.
+        let share = pow(abs(vec3<f32>(dot(n, x_axis), n.y, dot(n, z_axis))), vec3<f32>(4.0));
+        let w = share / (share.x + share.y + share.z);
+        let a = look(at.zy * vec2<f32>(1.0, -1.0) / size, at_dx.zy / size, at_dy.zy / size, z_axis, vec3<f32>(0.0, -1.0, 0.0), n, strength);
+        let b = look(at.xz / size, at_dx.xz / size, at_dy.xz / size, x_axis, z_axis, n, strength);
+        let c = look(at.xy * vec2<f32>(1.0, -1.0) / size, at_dx.xy / size, at_dy.xy / size, x_axis, vec3<f32>(0.0, -1.0, 0.0), n, strength);
+        found = Look(a.colour * w.x + b.colour * w.y + c.colour * w.z, normalize(a.normal * w.x + b.normal * w.y + c.normal * w.z), a.roughness * w.x + b.roughness * w.y + c.roughness * w.z);
+        // Moss and dust on what faces up, damp at the foot.
+        let moss = smoothstep(0.55, 0.95, n.y) * smoothstep(0.5, 0.68, rough_noise(at.xz * 3.1)) * relief.form.w;
+        found.colour = mix(found.colour, vec3<f32>(0.05, 0.075, 0.018), moss * 0.7);
+    } else {
+        let wall = look(wall_uv, wall_dx, wall_dy, side, vec3<f32>(0.0, -1.0, 0.0), n, strength);
+        let floor = look(flat_uv, flat_dx, flat_dy, right, down, n, strength);
+        found = blend(wall, floor, level);
+        if kind == GROUND {
+            // A second look at another size and place, so that the picture does not repeat.
+            let other = look(flat_uv.yx * 0.73 + 0.37, flat_dx.yx * 0.73, flat_dy.yx * 0.73, down, right, n, strength);
+            found = blend(found, other, smoothstep(0.35, 0.65, noise(at.xz * 0.8)));
+        }
+        // Wear. On the ground, water has washed the slopes: rills run straight down them, with bare earth in between, and leaves gather on the flat.
+        let under = look_under(flat_at.yx / below, plan_dx.yx / below, plan_dy.yx / below, down, right, n, strength);
+        let spread = rough_noise(at.xz * 0.42);
+        if kind == GROUND {
+            let steep = 1.0 - n.y;
+            let fall = normalize(vec2<f32>(dot(n, x_axis), dot(n, z_axis)) + vec2<f32>(1e-5, 0.0));
+            let along = dot(at.xz, fall);
+            let aside = dot(at.xz, vec2<f32>(-fall.y, fall.x));
+            let rill = noise(vec2<f32>(aside * 1.7 + (noise(vec2<f32>(along * 0.7, aside * 0.4)) - 0.5) * 1.6, along * 0.22));
+            let cut = smoothstep(0.62, 0.8, rill) * smoothstep(0.02, 0.09, steep) * relief.form.w;
+            // On the steep banks leaves lie nearly everywhere, and little grass grows.
+            let bank_share = 0.24 * smoothstep(0.05, 0.12, steep);
+            let litter = clamp(smoothstep(0.5, 0.62, bank_share + spread + (noise(at.xz * 7.0) - 0.5) * 0.14), 0.0, 1.0) * relief.form.w;
+            found = blend(found, under, litter);
+            // Georgia's red clay.
+            let clay = vec3<f32>(0.20, 0.085, 0.04) * (0.6 + 0.9 * noise(at.xz * 21.0));
+            found.colour = mix(found.colour, clay, cut * 0.75);
+            let bank = (noise(vec2<f32>(aside * 1.7 + 0.12, along * 0.22)) - noise(vec2<f32>(aside * 1.7 - 0.12, along * 0.22))) * 3.0 * cut;
+            found.normal = normalize(found.normal - (x_axis * -fall.y + z_axis * fall.x) * bank);
+            // Large patches that are drier.
+            found.colour *= mix(vec3<f32>(0.82, 0.92, 0.8), vec3<f32>(1.3, 1.16, 0.85), rough_noise(at.xz * 0.13 + 4.0));
+        } else {
+            // On brick and stone: earth in the joints, moss on what faces up, and dark streaks down the walls. The joints are what is rough.
+            let joint = smoothstep(0.6, 0.95, found.roughness);
+            let dirt = level * smoothstep(0.52, 0.75, spread) * (0.25 + 0.75 * joint) * relief.form.w;
+            found = blend(found, under, dirt);
+            let streak = (1.0 - level) * smoothstep(0.55, 0.8, noise(vec2<f32>(wall_at.x * 2.3, wall_at.y * 0.35))) * relief.form.w;
+            found.colour *= 1.0 - 0.45 * streak;
+            found.colour *= 0.8 + 0.4 * noise(select(wall_at, at.xz, level > 0.5) * 0.7);
+        }
+    }
+
+    let light = select(relief.under.w, 1.0, kind >= WATER || tint.a >= 2.0 || relief.mean.w > 0.5);
+    let shade = select(tint.rgb, vec3<f32>(1.0), kind >= WATER);
+    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), select(0.18, 0.5, kind >= WATER), shine);
+}
