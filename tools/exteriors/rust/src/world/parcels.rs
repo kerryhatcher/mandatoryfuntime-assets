@@ -437,6 +437,7 @@ recipes! {
     dt_walton_way_590 => "../../../../../parcels/us/ga/bibb/Q074-0463/geometry/mod.rs",
     new_st_192 => "../../../../../parcels/us/ga/bibb/Q074-0126/geometry/mod.rs",
     new_st_144 => "../../../../../parcels/us/ga/bibb/R073-0047/geometry/mod.rs",
+    new_st_332 => "../../../../../parcels/us/ga/bibb/Q074-0189/geometry/mod.rs",
     roberts_academy => "../../../../../parcels/us/ga/bibb/site-roberts-academy/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
