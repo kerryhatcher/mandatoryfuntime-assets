@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0356",
+    "name": "532 and 544 Cherry St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      114.0,
+      191.0
+    ],
+    "address": "532 and 544 Cherry St",
+    "module": "cherry_st_544",
+    "parcel_ids": [
+      "R073-0356",
+      "R073-0355"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62871034866187,
+    32.83555353800408,
+    -83.6282416944507,
+    32.83602754975487
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.41949462890625,
+        -1.5469995737075806,
+        0.011993408203125
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        3.0,
+        -1.1100000143051147,
+        0.8000030517578125
+      ]
+    }
+  ]
+}
