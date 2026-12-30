@@ -840,5 +840,6 @@ recipes! {
     walnut_st_869 => "../../../../../parcels/us/ga/bibb/Q074-0102/geometry/mod.rs",
     walnut_st_926 => "../../../../../parcels/us/ga/bibb/Q074-0060/geometry/mod.rs",
     walnut_st_932 => "../../../../../parcels/us/ga/bibb/Q074-0061/geometry/mod.rs",
+    walnut_st_940 => "../../../../../parcels/us/ga/bibb/Q074-0062/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
