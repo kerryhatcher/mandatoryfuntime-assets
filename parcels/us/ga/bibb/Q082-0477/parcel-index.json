@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q082-0477",
+    "name": "818 Pine St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -48.0,
+      730.0
+    ],
+    "address": "818 Pine St",
+    "module": "pine_st_818",
+    "parcel_ids": [
+      "Q082-0477"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63348824008811,
+    32.83242509861719,
+    -83.63296476457221,
+    32.832926863685145
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.40000152587890625,
+        3.638000011444092,
+        0.199951171875
+      ]
+    }
+  ]
+}
