@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q054-0034",
+    "name": "Joseph League House \u2014 1849 Waverland Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -2549.0,
+      -3019.0
+    ],
+    "address": "1849 Waverland Drive",
+    "module": "joseph_league_house",
+    "parcel_ids": [
+      "Q054-0034"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63232013484064,
+    32.87279839293641,
+    -83.6311538051567,
+    32.87379682190884
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -6.822509765625,
+        37.80170440673828,
+        2.736572265625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.4501953125,
+        36.697601318359375,
+        0.25
+      ]
+    }
+  ]
+}
