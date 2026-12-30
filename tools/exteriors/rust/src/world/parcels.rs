@@ -888,5 +888,6 @@ recipes! {
     georgia_ave_981 => "../../../../../parcels/us/ga/bibb/Q074-0042/geometry/mod.rs",
     georgia_ave_990 => "../../../../../parcels/us/ga/bibb/Q074-0228/geometry/mod.rs",
     cherry_st_462 => "../../../../../parcels/us/ga/bibb/R073-0331/geometry/mod.rs",
+    cherry_st_837 => "../../../../../parcels/us/ga/bibb/Q074-0218/geometry/mod.rs",
     cotton_ave_420 => "../../../../../parcels/us/ga/bibb/Q074-0385/geometry/mod.rs",
 }
