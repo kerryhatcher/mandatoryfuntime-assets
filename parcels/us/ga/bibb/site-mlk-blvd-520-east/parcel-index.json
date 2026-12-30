@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-mlk-blvd-520-east",
+    "name": "Mlk Blvd 520 East \u2014 520 Martin Luther King Jr Blvd, building 4, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      433.0,
+      384.0
+    ],
+    "address": "520 Martin Luther King Jr Blvd, building 4",
+    "module": "mlk_blvd_520_east",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62724822705383,
+    32.83237030132793,
+    -83.62655025464134,
+    32.83303114247731
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.48748779296875,
+        -6.90000057220459,
+        1.04998779296875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.32501220703125,
+        -6.304001331329346,
+        0.350006103515625
+      ]
+    }
+  ]
+}
