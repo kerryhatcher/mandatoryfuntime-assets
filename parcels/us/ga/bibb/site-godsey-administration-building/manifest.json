@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-godsey-administration-building",
+  "name": "Godsey Administration Building \u2014 Godsey Administration Building, Mercer University, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1134.0,
+    1620.0
+  ],
+  "address": "Godsey Administration Building, Mercer University",
+  "module": "godsey_administration_building",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
