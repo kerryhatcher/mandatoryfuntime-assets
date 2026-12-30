@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0250",
+    "name": "Pizzeria \u2014 336 2nd St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      48.0,
+      55.0
+    ],
+    "address": "336 2nd St",
+    "module": "pizzeria",
+    "parcel_ids": [
+      "R073-0250"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.628380182617,
+    32.836994670565616,
+    -83.62802511892919,
+    32.837266807664925
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.19867706298828125,
+        -1.6400002241134644,
+        0.1506195068359375
+      ]
+    }
+  ]
+}
