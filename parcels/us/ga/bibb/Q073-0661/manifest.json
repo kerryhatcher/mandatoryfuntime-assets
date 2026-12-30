@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0661",
+  "name": "1060 High St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -712.0,
+    611.0
+  ],
+  "address": "1060 High St",
+  "module": "high_st_1060",
+  "parcel_ids": [
+    "Q073-0661"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
