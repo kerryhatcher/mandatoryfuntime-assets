@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/O074-0215",
+  "name": "2733 Hillcrest Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -3029.0,
+    1953.0
+  ],
+  "address": "2733 Hillcrest Ave",
+  "module": "hillcrest_ave_2733",
+  "parcel_ids": [
+    "O074-0215"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
