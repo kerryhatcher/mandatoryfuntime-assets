@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0707",
+    "name": "871 Cherry Street Ln, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -442.0,
+      219.0
+    ],
+    "address": "871 Cherry Street Ln",
+    "module": "cherry_street_ln_871",
+    "parcel_ids": [
+      "Q074-0707"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.63361163174169,
+    32.83837955573092,
+    -83.63336161132969,
+    32.83859807634606
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.349853515625,
+        11.482000350952148,
+        0.434356689453125
+      ]
+    }
+  ]
+}
