@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0260",
+    "name": "562 Mulberry Street Ln, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      98.0,
+      84.0
+    ],
+    "address": "562 Mulberry Street Ln",
+    "module": "mulberry_street_ln_562",
+    "parcel_ids": [
+      "R073-0260"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62808253804461,
+    32.836515250077376,
+    -83.62780586010115,
+    32.83680283997776
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.250152587890625,
+        -2.401000499725342,
+        -0.289886474609375
+      ]
+    }
+  ]
+}
