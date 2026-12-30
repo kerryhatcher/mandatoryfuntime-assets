@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/M101-0143",
+  "name": "Fire Station No. 12, 5565 Bloomfield Road, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -2855.0,
+    8859.0
+  ],
+  "address": "Fire Station No. 12, 5565 Bloomfield Road",
+  "module": "fire_station_12",
+  "parcel_ids": [
+    "M101-0143"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
