@@ -8,7 +8,6 @@
 use crate::city::world::masonry::Face;
 
 use super::{
-    mezzanine,
     plan::*,
     platform::{BEHIND, DOOR_X, PASSAGE},
     yard::TRACKS_AT,
@@ -201,7 +200,7 @@ impl Scene {
         self.station_trusses();
         self.station_ramps();
         self.station_trucking_platform();
-        self.station_rear_room();
+
     }
 
     /// Brick between stone piers and a long strip of glass above it on the side of the tracks, stone bays with benches on
@@ -567,29 +566,6 @@ impl Scene {
     }
 
     /// The room that shows through the half-round window, with a window of its own behind.
-    fn station_rear_room(&mut self) {
-        let f = floor();
-        let (x, half) = REAR;
-        let [y, top] = [f + mezzanine::LEVEL, f + mezzanine::LEVEL + 3.1];
-        let [z0, z1] = [MIDDLE - half, MIDDLE + half];
-        self.fill(Mat::OakFloor, [DOOR_X, z0, x, z1], y - 0.25, y);
-        self.mat(Mat::Trim).sheet(&outline([DOOR_X, z0, x, z1]), top, false);
-        for plan in [
-            [x, z0 - 0.2, x + 0.2, z1 + 0.2],
-            [597.5, z0 - 0.2, x, z0],
-            [597.5, z1, x, z1 + 0.2],
-        ] {
-            self.fill(Mat::Cream, plan, y - 0.25, top);
-        }
-        let face = Face::between(vec2(x - 0.02, MIDDLE - 1.0), vec2(x - 0.02, MIDDLE + 1.0), y);
-        self.lunette(Mat::LitWindow, face, 0.0, 1.0, 2.0, 0.02);
-        self.arch_band(Mat::Trim, face, 0.0, 1.0, 2.0, 0.25, 0.08);
-        for v in [-1.0, 0.0, 1.0] {
-            self.on_face(Mat::Metal, face, v, (1.0, 2.7), 0.07, 0.02, 0.05);
-        }
-        self.mat(Mat::SignGlow)
-            .tuft(Vec3::new(598.8, top - 0.1, MIDDLE), Vec3::new(0.3, 0.1, 0.3));
-    }
 
     /// Its roof, which stands above that of the concourse, as seen from outside.
     pub(super) fn station_rear_roof(&mut self) {
