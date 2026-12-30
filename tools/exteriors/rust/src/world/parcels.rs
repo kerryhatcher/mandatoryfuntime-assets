@@ -24,6 +24,7 @@ recipes! {
     cherry_st_596 => "../../../../../parcels/us/ga/bibb/R073-0360/geometry/mod.rs",
     first_presbyterian_church => "../../../../../parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
     ellamae_league_house => "../../../../../parcels/us/ga/bibb/Q062-0010/geometry/mod.rs",
+    joseph_league_house => "../../../../../parcels/us/ga/bibb/Q054-0034/geometry/mod.rs",
     cherokee_brick => "../../../../../parcels/us/ga/bibb/Q094-0001/geometry/mod.rs",
     railroad_overpass => "../../../../../parcels/us/ga/bibb/S072-0172/geometry/mod.rs",
     fort_hawkins => "../../../../../parcels/us/ga/bibb/S071-0657/geometry/mod.rs",
