@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-centenary-united-methodist-church",
+  "name": "Centenary United Methodist Church \u2014 1290 College Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -971.0,
+    1558.0
+  ],
+  "address": "1290 College Street",
+  "module": "centenary_united_methodist_church",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
