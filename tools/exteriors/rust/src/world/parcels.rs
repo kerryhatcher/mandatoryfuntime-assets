@@ -53,6 +53,7 @@ recipes! {
     washington_ave_901 => "../../../../../parcels/us/ga/bibb/Q074-0324/geometry/mod.rs",
     washington_ave_913 => "../../../../../parcels/us/ga/bibb/Q074-0323/geometry/mod.rs",
     washington_ave_923 => "../../../../../parcels/us/ga/bibb/Q074-0322/geometry/mod.rs",
+    washington_ave_939 => "../../../../../parcels/us/ga/bibb/Q074-0320/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
