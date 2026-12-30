@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P084-0306",
+    "name": "Fire Station No. 5, 2265 Second Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -117.0,
+      2695.0
+    ],
+    "address": "Fire Station No. 5, 2265 Second Street",
+    "module": "fire_station_5",
+    "parcel_ids": [
+      "P084-0306"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.64640555846019,
+    32.81829645601512,
+    -83.64563708437345,
+    32.81893298323879
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -6.603675842285156,
+        31.335113525390625,
+        -0.08349609375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.5800018310546875,
+        30.99950408935547,
+        -0.5048828125
+      ]
+    }
+  ]
+}
