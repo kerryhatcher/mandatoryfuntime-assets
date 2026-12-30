@@ -25,6 +25,7 @@ recipes! {
     braddocks => "../../../../../parcels/us/ga/bibb/R073-0237/geometry/mod.rs",
     small_house => "../../../../../parcels/us/ga/bibb/site-small-house/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
+    ambrose_baber_house => "../../../../../parcels/us/ga/bibb/site-ambrose-baber-house/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
     rosa_parks_square => "../../../../../parcels/us/ga/bibb/site-rosa-parks-square/geometry/mod.rs",
