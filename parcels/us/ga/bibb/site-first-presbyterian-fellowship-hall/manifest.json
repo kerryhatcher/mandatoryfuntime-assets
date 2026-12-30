@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-first-presbyterian-fellowship-hall",
+  "name": "First Presbyterian Fellowship Hall \u2014 682 Mulberry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -87.0,
+    43.0
+  ],
+  "address": "682 Mulberry St",
+  "module": "first_presbyterian_fellowship_hall",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
