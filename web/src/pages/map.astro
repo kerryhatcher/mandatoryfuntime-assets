@@ -2,7 +2,7 @@
 import Layout from "../components/Layout.astro";
 import { mapParcels } from "../map-data";
 import "leaflet/dist/leaflet.css";
-const parcels = mapParcels();
+const parcels = mapParcels({ local: import.meta.env.DEV });
 const boundaries = parcels.filter((p) => p.geometry).length;
 const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
 ---
@@ -75,14 +75,13 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     style: { ...style, fillOpacity: 1 },
   }).addTo(streetMode);
   for (const site of parcels) {
-    if (!site.geometry) continue;
-    vector(site.geometry, {
+    if (site.geometry) vector(site.geometry, {
       color: "#d2d4c9",
       fillColor: /park/i.test(site.title) ? "#e0edcf" : "#edeae3",
       weight: 1,
     });
     if (site.streets) {
-      for (const kind of ["path", "water", "vegetation"]) {
+      for (const kind of ["path", "water", "vegetation", "building"]) {
         vector({
           type: "FeatureCollection",
           features: site.streets.features.filter(f => f.properties.kind === kind),

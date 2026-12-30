@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { articles } from "../wiki.mjs";
 import { items, sceneLinks } from "./data.js";
 
 // A release supplies optional GIS layers. The checkout defines map coverage.
-export function mapParcels() {
+export function mapParcels({ local = false } = {}) {
   const imagery = JSON.parse(readFileSync("public/satellite/index.json", "utf8"));
+  if (local && existsSync("public/satellite/local-index.json"))
+    Object.assign(imagery, JSON.parse(readFileSync("public/satellite/local-index.json", "utf8")));
   const layers = new Map();
   for (const asset of items) {
     if (asset.format !== "geojson") continue;

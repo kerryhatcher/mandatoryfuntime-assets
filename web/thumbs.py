@@ -1,6 +1,8 @@
 """Render the actual exported geometry to transparent isometric WebP thumbnails."""
 
+import argparse
 import json
+import math
 from pathlib import Path
 
 import moderngl as gl
@@ -39,7 +41,7 @@ release = root / "release"
 sites = json.loads((release / "catalog.json").read_text())["parcels"]
 
 
-def geometry(path, transform, name=None):
+def geometry(path, transform, name=None, local=False):
     if path.suffix == ".glb":
         model = trimesh.load_scene(path, process=False)
         for node in model.graph.nodes_geometry:
@@ -48,16 +50,18 @@ def geometry(path, transform, name=None):
         return
     group = json.loads(path.read_text())
     for member in group["members"]:
-        asset = sites[member["parcel"]]["assets"][member["asset"]]
-        yield from geometry(
-            release / asset["url"].split("/")[-1], transform @ member["matrix"], member["node"]
-        )
+        if local:
+            member_path = path.parent / (member["asset"] + ".glb")
+        else:
+            asset = sites[member["parcel"]]["assets"][member["asset"]]
+            member_path = release / asset["url"].split("/")[-1]
+        yield from geometry(member_path, transform @ member["matrix"], member["node"], local)
 
 
-def scene_geometry(path):
+def scene_geometry(path, local=False):
     positions, colors = [], []
     bounds = []
-    for matrix, mesh, _ in geometry(path, np.eye(4)):
+    for matrix, mesh, _ in geometry(path, np.eye(4), local=local):
         vertices = trimesh.transform_points(mesh.vertices, matrix)
         bounds.extend([vertices.min(0), vertices.max(0)])
         positions.append(vertices[mesh.faces].reshape(-1, 3))
@@ -104,15 +108,33 @@ def render(xyz, colors, width, height):
     return img.resize((width, height), Image.Resampling.LANCZOS)
 
 
-def street_geometry(site, path):
-    """Extract mapped surfaces from the exported scene, preserving actual outlines."""
-    prefix = site["file_prefix"]
-    placement = json.loads((release / (prefix + "placement.json")).read_text())
+def projection(site, local=False):
+    """Return a function mapping scene X/Z coordinates to WGS84."""
+    if local:
+        ox, oz = site["origin_game_xz"]
+        east = 111320 * math.cos(math.radians(32.8372))
+        def project(x, z):
+            a, b = x + ox - 3.1, -(z + oz + 3.1)
+            return (
+                -83.62823370 + (a * 0.81423298 - b * 0.58053824) / east,
+                32.83779450 + (-a * 0.58053824 - b * 0.81423298) / 110900,
+            )
+        return project
+    placement = json.loads((release / (site["file_prefix"] + "placement.json")).read_text())
     a, b, c, d, e, f = placement["scene_xz_to_epsg2240"]
     to_wgs = Transformer.from_crs(2240, 4326, always_xy=True)
+    return lambda x, z: to_wgs.transform(a*x+b*z+c, d*x+e*z+f)
+
+
+def street_geometry(site, path, local=False):
+    """Extract mapped surfaces from the exported scene, preserving actual outlines."""
+    prefix = site["file_prefix"]
+    project = projection(site, local)
     features = []
-    for matrix, mesh, name in geometry(path, np.eye(4)):
-        if any(word in name for word in ("paths", "pavement", "stairs", "drive", "parking", "crossing")):
+    for matrix, mesh, name in geometry(path, np.eye(4), local=local):
+        if local and name == "exterior":
+            kind = "building"
+        elif any(word in name for word in ("paths", "pavement", "stairs", "drive", "parking", "crossing")):
             kind = "path"
         elif any(word in name for word in ("pool", "stream", "fountain", "waterfall")):
             kind = "water"
@@ -129,7 +151,7 @@ def street_geometry(site, path):
         area = sh.union_all(polygons[valid]).simplify(0.20, preserve_topology=True)
         if area.is_empty:
             continue
-        mapped = sh.transform(area, lambda x, z: to_wgs.transform(a*x+b*z+c, d*x+e*z+f), interleaved=False)
+        mapped = sh.transform(area, project, interleaved=False)
         mapped = sh.set_precision(mapped, 0.0000001)
         if mapped.is_empty:
             continue
@@ -143,14 +165,13 @@ def street_geometry(site, path):
     return "/satellite/" + filename
 
 
-def satellite(site, xyz, colors):
+def satellite(site, xyz, colors, local=False):
     """Project scene vertices into Web Mercator before orthographic rasterization."""
     prefix = site["file_prefix"]
-    placement = json.loads((release / (prefix + "placement.json")).read_text())
-    a, b, c, d, e, f = placement["scene_xz_to_epsg2240"]
     x, y, z = xyz.T
-    to_map = Transformer.from_crs(2240, 3857, always_xy=True)
-    east, north = to_map.transform(a * x + b * z + c, d * x + e * z + f)
+    lon, lat = projection(site, local)(x, z)
+    to_map = Transformer.from_crs(4326, 3857, always_xy=True)
+    east, north = to_map.transform(lon, lat)
     projected = np.column_stack((east, north, -y))
     lo, hi = projected.min(0), projected.max(0)
     # Expand by a small margin so antialiasing never clips edge geometry.
@@ -171,28 +192,60 @@ def satellite(site, xyz, colors):
 
 satellite_dir = root / "public/satellite"
 satellite_dir.mkdir(parents=True, exist_ok=True)
-satellites = {}
-scene_sites = {
-    site["assets"]["scene"]["url"].split("/")[-1]: site
-    for site in sites.values() if "scene" in site["assets"]
-}
-sizes = {}
-for path in (
-    sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
-    + sorted(release.glob("*scene.json"))
-    + [release / "intersection.json"]
-):
-    xyz, colors, bounds = scene_geometry(path)
-    if path.name in scene_sites:
-        site = scene_sites[path.name]
-        satellites[site["id"]] = satellite(site, xyz, colors)
-        satellites[site["id"]]["street"] = street_geometry(site, path)
-    sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
-    xyz = xyz @ camera
-    xyz -= (xyz.max(0) + xyz.min(0)) / 2
-    xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
-    xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
-    size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
-    render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
-(out / "sizes.json").write_text(json.dumps(sizes))
-(satellite_dir / "index.json").write_text(json.dumps(satellites))
+def release_previews():
+    satellites = {}
+    scene_sites = {
+        site["assets"]["scene"]["url"].split("/")[-1]: site
+        for site in sites.values() if "scene" in site["assets"]
+    }
+    sizes = {}
+    for path in (
+        sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
+        + sorted(release.glob("*scene.json"))
+        + [release / "intersection.json"]
+    ):
+        xyz, colors, bounds = scene_geometry(path)
+        if path.name in scene_sites:
+            site = scene_sites[path.name]
+            satellites[site["id"]] = satellite(site, xyz, colors)
+            satellites[site["id"]]["street"] = street_geometry(site, path)
+        sizes[path.stem] = np.ptp(bounds, axis=0).round(2).tolist()
+        xyz = xyz @ camera
+        xyz -= (xyz.max(0) + xyz.min(0)) / 2
+        xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
+        xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
+        size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
+        render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
+    (out / "sizes.json").write_text(json.dumps(sizes))
+    (satellite_dir / "index.json").write_text(json.dumps(satellites))
+
+
+def local_previews(directory):
+    """Render already-exported local parcel scenes for the development map."""
+    published = json.loads((satellite_dir / "index.json").read_text())
+    local_index = {}
+    for scene in sorted(directory.glob("*/scene.json")):
+        manifest = json.loads((scene.parent / "manifest.json").read_text())
+        ident = manifest["id"]
+        if ident in published:
+            continue
+        # Only use models that belong to this checkout's parcel catalog.
+        pack = root.parent / "parcels" / ident
+        if not (pack / "parcel-index.json").is_file():
+            continue
+        site = {**manifest, "file_prefix": "local-" + scene.parent.name + "-"}
+        xyz, colors, _ = scene_geometry(scene, local=True)
+        local_index[ident] = satellite(site, xyz, colors, local=True)
+        local_index[ident]["street"] = street_geometry(site, scene, local=True)
+        print("Rendered", ident, flush=True)
+    (satellite_dir / "local-index.json").write_text(json.dumps(local_index))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-dir", type=Path, help="render additional already-exported parcel scenes for dev")
+    args = parser.parse_args()
+    if args.local_dir:
+        local_previews(args.local_dir)
+    else:
+        release_previews()

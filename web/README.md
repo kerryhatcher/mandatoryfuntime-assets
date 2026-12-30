@@ -25,7 +25,7 @@ Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D*
 
 ## Parcel map
 
-The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. A missing index, mismatched ID or invalid geographic extent fails the build.
+The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. To render additional local game exports for the development map, run `uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py --local-dir target/game` from the repository root. The local imagery index is used in dev mode. A missing index, mismatched ID or invalid geographic extent fails the build.
 
 The map uses published parcel GeoJSON where available. Dashed rectangles use the model’s west, south, east and north coordinates and may overlap. They do not establish property lines. At overview zoom, points mark the centers of the outlines. A model can span multiple tax parcels.
 
