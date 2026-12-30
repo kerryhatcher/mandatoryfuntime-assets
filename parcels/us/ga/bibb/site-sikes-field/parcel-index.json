@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-sikes-field",
+    "name": "Sikes Field \u2014 Sikes Field at the Skelton Complex, Mercer University, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1125.0,
+      2088.0
+    ],
+    "address": "Sikes Field at the Skelton Complex, Mercer University",
+    "module": "sikes_field",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.6516358830543,
+    32.8278380723055,
+    -83.65043411311372,
+    32.828852036305946
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.0166015625,
+        27.638959884643555,
+        1.994873046875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.364013671875,
+        28.209232330322266,
+        0.216796875
+      ]
+    }
+  ]
+}
