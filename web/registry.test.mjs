@@ -131,6 +131,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page
       .getByText(parcels.length + " parcels", { exact: true })
       .waitFor();
+    assert.equal(await page.locator(".leaflet-overlay-pane path.leaflet-interactive").count(), 0);
     const ids = await page
       .locator("#place option")
       .evaluateAll((opts) => opts.slice(1).map((opt) => opt.value));

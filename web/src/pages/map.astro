@@ -138,11 +138,14 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
   map.on("moveend", visibleRenders);
   satellite.on("remove", () => satellite.clearLayers());
   const group = L.layerGroup();
-  const dots = L.layerGroup();
   function showGeometry() {
-    const overview = map.getZoom() < 16 && dots.getLayers().length > 1;
-    (overview ? group : dots).remove();
-    (overview ? dots : group).addTo(map);
+    const overview = map.getZoom() < 16 && layer.value === "parcel";
+    if (overview) {
+      map.closePopup();
+      group.remove();
+    } else {
+      group.addTo(map);
+    }
   }
   map.on("zoomend", showGeometry);
 
@@ -224,7 +227,6 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     }
     history.replaceState(null, "", url);
     group.clearLayers();
-    dots.clearLayers();
     if (!sites.length) {
       status.textContent = "No matches. Try another name or ID.";
       if (!map.getZoom()) {
@@ -257,15 +259,6 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       outline?.addTo(group).bindPopup(() => popup(p)).bindTooltip(() => label(p.title));
       if (key === "parcel") {
         const center = (outline?.getBounds() ?? extent).getCenter();
-        L.circleMarker(center, {
-          radius: p.geometry ? 6 : 3,
-          color,
-          weight: 1,
-          fillOpacity: 0.85,
-        })
-          .bindTooltip(() => label(p.title))
-          .bindPopup(() => popup(p))
-          .addTo(dots);
         // For a search or explicit selection, keep a small location marker
         // when the parcel has no published boundary.
         const selected = !outline && (visible.length === 1 || query.value.trim());
@@ -286,7 +279,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     if (key === "parcel") {
       status.textContent =
         visible.length + (visible.length === 1 ? " parcel" : " parcels");
-      if (!params.has("embed")) single?.openPopup();
+      if (!params.has("embed") && map.hasLayer(group)) single?.openPopup();
       return;
     }
     status.textContent = "Loading…";
