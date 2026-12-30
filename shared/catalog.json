@@ -1,6 +1,10 @@
 {
   "furniture/benches/slatted": "Slatted bench with iron legs",
   "lighting/posts/acorn": "Acorn globe street lamp post",
+  "transport/cars/passenger": "Parked passenger car",
+  "transport/postal/dock": "Two-axle postal box truck",
+  "transport/postal/garage": "Three-axle postal box truck",
+  "transport/postal/van": "Striped postal delivery van",
   "utilities/boxes/paired": "Paired pole-mounted utility boxes with conduit",
   "vegetation/plants/lilies": "Clump of lilies",
   "vegetation/plants/shrub": "Rounded shrub",
