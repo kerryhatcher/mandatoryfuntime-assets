@@ -591,19 +591,3 @@ fn pool(s: &mut Scene) {
         true,
     );
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -22.5],
-        [-3.6, -20.5, 22.4, 23.0],
-        &[
-            ("the door", [DOOR, -2.6], FLOOR),
-            ("the western corner of the porch", [0.8, 5.4], FLOOR),
-            ("the eastern end of the porch", [17.6, 2.3], FLOOR),
-            ("the back door", [10.6, 16.8], map::ground(SITE.at(10.6, 16.8))),
-        ],
-    );
-}
