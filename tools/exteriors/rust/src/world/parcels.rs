@@ -150,6 +150,7 @@ recipes! {
     memorial_park => "../../../../../parcels/us/ga/bibb/site-memorial-park/geometry/mod.rs",
     murphey_park => "../../../../../parcels/us/ga/bibb/site-murphey-park/geometry/mod.rs",
     north_macon_park => "../../../../../parcels/us/ga/bibb/site-north-macon-park/geometry/mod.rs",
+    riverview_park => "../../../../../parcels/us/ga/bibb/site-riverview-park/geometry/mod.rs",
     fire_station_3 => "../../../../../parcels/us/ga/bibb/site-fire-station-3/geometry/mod.rs",
     fire_station_22 => "../../../../../parcels/us/ga/bibb/W070-0061/geometry/mod.rs",
     fire_training_center => "../../../../../parcels/us/ga/bibb/O120-0100/geometry/mod.rs",
