@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0227",
+  "name": "546 Arlington Pl, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1006.0,
+    561.0
+  ],
+  "address": "546 Arlington Pl",
+  "module": "arlington_pl_546",
+  "parcel_ids": [
+    "Q073-0227"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
