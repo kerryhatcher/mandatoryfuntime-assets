@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0506",
+  "name": "1020 Washington Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -676.0,
+    430.0
+  ],
+  "address": "1020 Washington Ave",
+  "module": "washington_ave_1020",
+  "parcel_ids": [
+    "Q074-0506"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
