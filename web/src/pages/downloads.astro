@@ -15,9 +15,15 @@ import { sites, catalog, files, locationName } from "../data";
     {sites.map((s) => (
       <div class="row">
         <strong>{locationName(s)}</strong>
-        {["game.zip", "gis.zip", "ATTRIBUTION.md"].map((n) => (
-          <a href={catalog.base + s.file_prefix + n}>{n}</a>
-        ))}
+        {["game.zip", "gis.zip", "ATTRIBUTION.md"]
+          .filter((n) => files.includes(s.file_prefix + n))
+          .map((n) => (
+            <a href={catalog.base + s.file_prefix + n}>{n}</a>
+          ))}
+        <a href={"/assets/" + s.file_prefix + "scene/"}>Preview</a>
+        <a href={s.assets.scene.url} download>
+          scene.json
+        </a>
         <a href={"/browse/?parcel=" + s.id}>All files →</a>
       </div>
     ))}

@@ -10,11 +10,28 @@ test("every catalog entry has a versioned CDN URL, page and preview where applic
     JSON.parse(readFileSync("dist/api/v1/catalog.json")),
     catalog,
   );
+  const scenes = items.filter((a) => a.kind === "Scenes");
+  const parcels = mapParcels();
+  assert.equal(scenes.length, parcels.length);
+  assert.equal(new Set(items.map((a) => a.slug)).size, items.length);
+  assert.ok(parcels.every((p) => p.preview));
+  for (const a of scenes) {
+    assert.equal(a.id, "scene");
+    const group = JSON.parse(readFileSync("release/" + a.file));
+    assert.equal(group.kind, "parcel");
+    assert.equal(group.parcel, a.site.id);
+    assert.ok(group.members.length > 0);
+    for (const m of group.members) {
+      assert.ok(catalog.parcels[m.parcel].assets[m.asset]);
+      assert.ok(
+        a.dependencies.some(
+          (d) => d.parcel === m.parcel && d.asset === m.asset,
+        ),
+      );
+    }
+  }
   for (const a of items) {
-    assert.equal(
-      a.url,
-      "https://cdn.mandatoryfun.org/" + catalog.release + "/" + a.file,
-    );
+    assert.equal(a.url, catalog.base + a.file);
     assert.ok(existsSync("dist" + a.href + "index.html"), a.href);
     if (a.format === "glb" || a.kind === "Scenes")
       assert.ok(existsSync("dist/thumbs/" + a.slug + ".webp"), a.slug);
@@ -37,7 +54,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
         const u = new URL(route.request().url());
         if (u.hostname === "cdn.mandatoryfun.org") {
           const file = u.pathname.split("/").pop();
-          assert.equal(u.pathname, "/" + catalog.release + "/" + file);
+          assert.equal(u.href, catalog.base + file);
           requests.push(file);
           return route.fulfill({
             path: "release/" + file,
@@ -62,7 +79,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.locator('.card[href="/assets/bench-01/"]').click();
     await page.locator("#launch").click();
     await page.locator("canvas").waitFor();
-    await page.getByText("Reset view").click();
+    await page.getByText("Reset view").press("Enter");
     if (!process.env.LIVE_SITE) {
       await page.goto(base + "/assets/Q073-0248-library/");
       await page.locator("#launch").click();
@@ -90,16 +107,6 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
           ].dependencies[0].asset + ".png",
         ].sort(),
       );
-      const start = requests.length;
-      await page.goto(base + "/assets/intersection/");
-      await page.locator("#launch").click();
-      await page.getByText("Reset view").waitFor({ timeout: 60000 });
-      const loaded = requests.slice(start);
-      const images = loaded.filter((name) => /\.(jpg|png)$/.test(name));
-      assert.ok(images.length > 1);
-      assert.equal(new Set(images).size, images.length);
-      assert.ok(loaded.includes("tree-01-shared.glb"));
-      assert.ok(!loaded.includes("tree-01.glb"));
       await page.getByRole("link", { name: "Wiki", exact: true }).click();
       await page.getByRole("searchbox").fill("Bellamy");
       await page
@@ -125,6 +132,25 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       );
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    await page.goto(base + "/?type=Scenes");
+    const total = Object.keys(catalog.parcels).length;
+    await page.getByText(String(total), { exact: true }).waitFor();
+    assert.equal(
+      await page.locator('.card[data-kind="Scenes"]').count(),
+      total,
+    );
+    assert.equal(
+      await page.locator('.card[href="/assets/intersection/"]').count(),
+      0,
+    );
+    await page.locator("#more").click();
+    assert.equal(await page.locator(".card:visible").count(), 96);
+    await page.getByRole("searchbox").fill("Q074-0489");
+    await page.locator(".card:visible").click();
+    assert.equal(page.url(), base + "/assets/Q074-0489-scene/");
+    await page.locator("#launch").click();
+    await page.locator("canvas").waitFor({ timeout: 60000 });
+    await page.locator(".wiki .prose").waitFor();
     await page.goto(base + "/map/");
     const parcels = mapParcels();
     const status = page.locator(".map-key [role=status]");
@@ -144,10 +170,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await search.fill("830 Poplar");
     assert.equal(await status.textContent(), "1 parcel");
     const popup = page.locator(".parcel-popup a");
-    assert.equal(
-      await popup.getAttribute("href"),
-      "/wiki/us/ga/bibb/Q074-0489/",
-    );
+    assert.equal(await popup.getAttribute("href"), "/assets/Q074-0489-scene/");
     assert.ok(
       await page.locator('#layer option[value="objects"]').isDisabled(),
     );

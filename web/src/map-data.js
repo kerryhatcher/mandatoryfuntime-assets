@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { articles } from "../wiki.mjs";
 import { items, sceneLinks } from "./data.js";
@@ -9,7 +10,7 @@ export function mapParcels() {
     if (asset.format !== "geojson") continue;
     const id = asset.site.id;
     if (!layers.has(id)) layers.set(id, {});
-    layers.get(id)[asset.id] = asset.file;
+    layers.get(id)[asset.id] = asset.url;
   }
 
   return articles().map(({ parcel: id, title, address, aliases, href }) => {
@@ -33,7 +34,8 @@ export function mapParcels() {
       throw Error("Invalid parcel index for " + id);
     const { parcel: boundary, ...overlays } = layers.get(id) ?? {};
     const geometry =
-      boundary && JSON.parse(readFileSync("release/" + boundary, "utf8"));
+      boundary &&
+      JSON.parse(readFileSync("release/" + boundary.split("/").pop(), "utf8"));
     const scene = sceneLinks.get(id);
     return {
       id,
@@ -48,3 +50,11 @@ export function mapParcels() {
     };
   });
 }
+
+export const mapFilename = (parcels) =>
+  "map-" +
+  createHash("sha256")
+    .update(JSON.stringify(parcels))
+    .digest("hex")
+    .slice(0, 20) +
+  ".json";

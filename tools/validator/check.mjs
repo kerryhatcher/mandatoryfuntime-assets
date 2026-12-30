@@ -1,7 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { validateBytes } from "gltf-validator";
 
-const dist = new URL("../../dist/", import.meta.url);
+const dist = new URL(process.argv.includes("--registry") ? "../../web/release/" : "../../dist/", import.meta.url);
 for (const name of (await readdir(dist)).filter(file => file.endsWith(".glb"))) {
   const bytes = await readFile(new URL(name, dist));
   const { issues } = await validateBytes(bytes, {

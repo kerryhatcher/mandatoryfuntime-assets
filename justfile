@@ -17,6 +17,11 @@ release tag:
     target/release/mft-preview --check dist/scene.json --node bridge-01
     target/release/mft-preview --check dist/bridge-01.glb dist/terrain.glb
     uv run --project tools --locked python tools/smoke.py
+    just parcel-scenes
+
+parcel-scenes:
+    just exteriors
+    python3 tools/parcel_scenes.py
 
 export:
     uv run --project tools --locked python tools/export.py
@@ -29,3 +34,36 @@ exteriors *ids:
 [positional-arguments]
 preview *args:
     cargo run --release --locked -p mft-preview -- "$@"
+
+# Build all downloads and the matching site for local use or publication.
+build tag=`python3 -c 'import json;print("v"+json.load(open("parcels/us/ga/bibb/Q073-0648/manifest.json"))["version"])'`:
+    just release "{{tag}}"
+    just registry-snapshot "{{tag}}"
+
+# Render the staged CDN and site for a new release tag.
+registry tag:
+    python3 web/manage.py registry --tag "{{tag}}"
+
+# Preserve the base release when publishing a new snapshot.
+registry-snapshot tag:
+    python3 web/manage.py registry --snapshot --tag "{{tag}}"
+
+# Serve both origins on loopback without Cloudflare credentials.
+serve site_port="4391" cdn_port="4392":
+    python3 web/manage.py serve --site-port "{{site_port}}" --cdn-port "{{cdn_port}}"
+
+verify:
+    python3 web/manage.py verify
+    cd web && npm test
+
+deploy:
+    python3 web/manage.py deploy
+
+deploy-cdn:
+    python3 web/manage.py deploy-cdn
+
+deploy-site:
+    python3 web/manage.py deploy-site
+
+verify-live:
+    cd web && LIVE_SITE=1 npm test

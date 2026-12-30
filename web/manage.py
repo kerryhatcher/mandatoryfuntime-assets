@@ -1,0 +1,221 @@
+"""Build, serve and deploy a matched registry and CDN from a checkout."""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.request import Request, urlopen
+
+import release
+
+WEB = release.ROOT
+PROJECT = WEB.parent
+SITE = WEB / "dist"
+CDN = release.OUT
+API = SITE / "api/v1/catalog.json"
+DOMAIN = "https://assets.mandatoryfun.org"
+
+
+def run(*args, cwd=WEB):
+    subprocess.run(args, cwd=cwd, check=True)
+
+
+def registry(tag, snapshot):
+    release.stage(tag, snapshot)
+    run(
+        "npm",
+        "ci",
+        "--prefix",
+        "tools/validator",
+        "--ignore-scripts",
+        "--no-audit",
+        cwd=PROJECT,
+    )
+    run("node", "tools/validator/check.mjs", "--registry", cwd=PROJECT)
+    os.environ.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    run(
+        "uv",
+        "run",
+        "--project",
+        "tools",
+        "--locked",
+        "--with",
+        "moderngl==5.12.0",
+        "python",
+        "web/thumbs.py",
+        cwd=PROJECT,
+    )
+    run("npm", "ci", "--no-audit")
+    run("npm", "run", "build")
+    verify()
+    run("npm", "test")
+    run("npm", "run", "deploy", "--", "--dry-run")
+
+
+def verify():
+    catalog = json.loads(API.read_bytes())
+    if API.read_bytes() != (CDN / "catalog.json").read_bytes():
+        raise ValueError("Site and CDN catalogs differ")
+    checks = {}
+    for line in (CDN / "SHA256SUMS").read_text().splitlines():
+        checksum, name = line.split("  ")
+        if (
+            not release.valid_name(name)
+            or name in checks
+            or release.digest(CDN / name) != checksum
+        ):
+            raise ValueError("Bad CDN checksum for " + name)
+        checks[name] = checksum
+    if set(checks) != {p.name for p in CDN.iterdir() if p.name != "SHA256SUMS"}:
+        raise ValueError("CDN files do not match checksum list")
+    if (SITE / "layers").exists() or any(SITE.rglob("*.geojson")):
+        raise ValueError("GIS layers belong on the CDN")
+    page = (SITE / "map/index.html").read_text()
+    files = re.findall(
+        re.escape(catalog["base"]) + r"(map-[a-f0-9]{20}\.(?:css|json|js))", page
+    )
+    if {Path(f).suffix for f in files} != {".js", ".css", ".json"} or not set(
+        files
+    ) <= checks.keys():
+        raise ValueError("Missing CDN map assets")
+    for parcel in catalog["parcels"].values():
+        for a in parcel["assets"].values():
+            if checks.get(a["url"].removeprefix(catalog["base"])) != a["sha256"]:
+                raise ValueError(a["url"])
+    print(
+        f"Verified {len(checks)} files for {len(catalog['parcels'])} parcels",
+        flush=True,
+    )
+    return catalog
+
+
+def check_remote(url, expected):
+    for i in range(6):
+        try:
+            request = Request(
+                url, headers={"User-Agent": "MandatoryFunAssets/1.0", "Origin": DOMAIN}
+            )
+            with urlopen(request, timeout=45) as response:
+                if response.read() == expected:
+                    return
+        except OSError:
+            if i == 5:
+                raise
+        time.sleep(2**i)
+    raise ValueError("Published file differs from the build: " + url)
+
+
+def credentials():
+    # Prefer explicitly supplied deployment credentials. Local OAuth stays local.
+    if not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+        os.environ["CLOUDFLARE_ACCOUNT_ID"] = subprocess.check_output(
+            ["gh", "variable", "get", "CLOUDFLARE_ACCOUNT_ID"], text=True, cwd=PROJECT
+        ).strip()
+    if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+        if os.environ.get("CI"):
+            raise RuntimeError("Set CLOUDFLARE_API_TOKEN for direct deployment")
+        auth = json.loads(
+            subprocess.check_output(["wrangler", "auth", "token", "--json"])
+        )
+        os.environ["CLOUDFLARE_API_TOKEN"] = auth["token"]
+
+
+def deploy(mode):
+    catalog = verify()
+    credentials()
+    if mode != "deploy-site":
+        release.publish()
+    for p in [CDN / "catalog.json", CDN / "SHA256SUMS", *CDN.glob("map-*")]:
+        check_remote(catalog["base"] + p.name, p.read_bytes())
+    if mode != "deploy-cdn":
+        run("node", "package-worker.mjs")
+        run("npm", "run", "deploy")
+        check_remote(DOMAIN + "/api/v1/catalog.json", API.read_bytes())
+        check_remote(DOMAIN + "/map/", (SITE / "map/index.html").read_bytes())
+
+
+def serve(site_port, cdn_port):
+    catalog = verify()
+    base = catalog["base"].encode()
+    local = f"http://127.0.0.1:{cdn_port}/".encode()
+
+    class Handler(SimpleHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header(
+                "Access-Control-Allow-Origin", f"http://127.0.0.1:{site_port}"
+            )
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+        def send_head(self):
+            # Translate only the local preview responses. Production artifacts stay intact.
+            from hashlib import sha256
+            from io import BytesIO
+
+            path = Path(self.translate_path(self.path))
+            if path.is_dir() and self.path.split("?")[0].endswith("/"):
+                path = path / "index.html"
+            if path.is_file() and (
+                path.suffix == ".html"
+                or path.name == "catalog.json"
+                or path.name == "SHA256SUMS"
+                or path.match("map-*.json")
+            ):
+                body = path.read_bytes().replace(base, local)
+                if path.name == "SHA256SUMS":
+                    for p in [CDN / "catalog.json", *CDN.glob("map-*.json")]:
+                        body = body.replace(
+                            release.digest(p).encode(),
+                            sha256(p.read_bytes().replace(base, local))
+                            .hexdigest()
+                            .encode(),
+                        )
+                self.send_response(200)
+                self.send_header("Content-Type", self.guess_type(str(path)))
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                return BytesIO(body)
+            return super().send_head()
+
+    with (
+        ThreadingHTTPServer(
+            ("127.0.0.1", cdn_port), partial(Handler, directory=str(CDN))
+        ) as cdn,
+        ThreadingHTTPServer(
+            ("127.0.0.1", site_port), partial(Handler, directory=str(SITE))
+        ) as site,
+    ):
+        Thread(target=cdn.serve_forever, daemon=True).start()
+        print(f"Site http://127.0.0.1:{site_port}/   CDN {local.decode()}", flush=True)
+        try:
+            site.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "command",
+        choices=["registry", "verify", "serve", "deploy", "deploy-cdn", "deploy-site"],
+    )
+    parser.add_argument("--tag")
+    parser.add_argument("--snapshot", action="store_true")
+    parser.add_argument("--site-port", type=int, default=4391)
+    parser.add_argument("--cdn-port", type=int, default=4392)
+    args = parser.parse_args()
+    if args.command == "registry":
+        registry(args.tag, args.snapshot)
+    elif args.command == "verify":
+        verify()
+    elif args.command == "serve":
+        serve(args.site_port, args.cdn_port)
+    else:
+        deploy(args.command)

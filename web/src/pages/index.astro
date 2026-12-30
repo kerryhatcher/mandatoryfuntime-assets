@@ -11,7 +11,7 @@ const headlines = [
 
 <Layout title="Asset library">
   <div class="hero">
-    {sites.map((s, i) => (
+    {sites.slice(0, headlines.length).map((s, i) => (
       <article hidden={i !== 0}>
         <img
           src={"/thumbs/" + s.file_prefix + "scene.webp"}

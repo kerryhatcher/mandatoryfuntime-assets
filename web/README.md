@@ -2,30 +2,39 @@
 
 [The library](https://assets.mandatoryfun.org/) is an Astro build on Cloudflare Workers Static Assets. Directory URLs use trailing slashes. A missing page serves 404.html. The project has no server-side Worker or R2 binding. The separate R2 custom domain serves exact object keys under `https://cdn.mandatoryfun.org/<tag>/`.
 
-The site copies a reviewed release catalog to [the discovery URL](https://assets.mandatoryfun.org/api/v1/catalog.json). The same JSON lives beside the files under the versioned CDN prefix. Pin that version in a game. Each asset has its original file size and SHA-256 digest. The mirrored catalog and its checksums differ from the GitHub copies because the download hosts differ. Game and GIS payloads are byte-identical.
+The site copies a reviewed release catalog to [the discovery URL](https://assets.mandatoryfun.org/api/v1/catalog.json). The same JSON lives beside the files under the versioned CDN prefix. Pin that version in a game. Each asset has its original file size and SHA-256 digest. The GitHub release carries the original game and GIS packages plus a checksummed transport archive for the remaining parcels. The site catalog exposes each parcel, scene and individual model file at its own CDN URL. Games can load a single scene without downloading the archive.
 
 ## Build and test
 
-Run from the repository root with the game export tools, Node 24, Chrome, and an EGL implementation. On Linux, Mesa software rendering works with `LIBGL_ALWAYS_SOFTWARE=1`. For the first command, use a tag matching the parcel manifests. Skip it if the release is already built in dist.
+Run these commands from the repository root with Rust, just, uv, Python 3.12+, Node 24, Chrome and an EGL implementation installed. On Ubuntu install libegl-dev, libgl-dev, libegl-mesa0 and libgl1-mesa-dri. Set CHROME_PATH if needed.
 
-```sh
-just release v0.1.1
-python3 web/release.py v0.1.1
-uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py
-cd web
-npm ci
-npm run build
-npm test
-npm run deploy -- --dry-run
-```
+| Command | Result |
+| --- | --- |
+| `just build` | Builds the full release, prepares an immutable CDN snapshot in `web/release/`, renders thumbnails, builds the site in `web/dist/`, runs tests and a deployment dry run. No upload. |
+| `just serve` | Serves the built site at http://127.0.0.1:4391/ and CDN at http://127.0.0.1:4392/ with local links and CORS. Override the ports with `just serve 4491 4492`. |
+| `just registry-snapshot v0.1.1` | Rebuilds both outputs from an existing `dist/` release with the corresponding base tag. |
+| `just registry TAG` | Stages a fresh tag at its permanent prefix for CI. |
+| `just verify` | Checks staged file hashes, matching catalogs, map placement and browser behavior. |
+| `just deploy` | Uploads to production R2, verifies the CDN, deploys the site and checks live URLs. |
+| `just deploy-cdn` | Uploads and checks the CDN only. |
+| `just deploy-site` | Verifies that the matching catalog, checksums and map files are already live before switching the site. |
+| `just verify-live` | Exercises the production library, scene preview and parcel map in Chrome. |
 
-The browser test intercepts file requests with the staged release. Set CHROME_PATH for a nonstandard Chrome installation. To check production, run `LIVE_SITE=1 npm test`. Use `npm run dev` for layout work. The CDN accepts browser requests from the production site. Local 3D tests use the intercepted files.
+Use `just build` and `just serve` for local development. Local serving rewrites URLs in memory. The production artifacts stay unchanged. To deploy from a workstation, supply CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in the environment or use the existing Wrangler OAuth login and the repository account ID variable through an authenticated GitHub CLI. Local OAuth stays on the workstation. Use a credential scoped to this account with Worker deployment and R2 object access.
 
 Thumbnails render the actual meshes with the solid palette. Selecting **Load 3D** fetches the selected GLB or assembles a group from its manifests and individual models using static glTF materials. The button estimates a cold load including required members. The manifest download contains only JSON. Runtime previews share digest-named textures and count each image once in the size estimate. Individual GLB downloads still embed the textures. For animated water and shader inspection use mft-preview. The map requires no external map service.
 
+## Parcel scenes
+
+`just release` builds the core sites first, then runs `just parcel-scenes`. This exports each additional parcel and packages the scene manifest, separate GLBs, parcel index and wiki in `dist/parcel-scenes.zip`. Each scene retains the version from its own manifest. The registry expands the archive, checks the size and SHA-256 of every member and builds a parcel-only catalog. The legacy intersection stays in the original core packages. The Scenes filter, map and wiki all link to the same individual scene page.
+
+When adding parcels to a published base release, restore its verified files and original `SHA256SUMS` into `dist/`, then run `just parcel-scenes`, `just registry-snapshot v0.1.1` with the appropriate tag, and `just deploy`. Snapshots use a new subdirectory derived from the checksums. Keep published prefixes immutable. Use the discovery URL to find the current catalog and its `base` to pin that exact snapshot.
+
+Run `node tools/validator/check.mjs --registry` after staging to check all GLBs. The website tests check that each repository parcel has exactly one scene, valid member links, a thumbnail, and an article. Use `/?type=Scenes` to open the parcel list.
+
 ## Parcel map
 
-The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. A missing index, mismatched ID or invalid geographic extent fails the build.
+The browser fetches the parcel index, GeoJSON, map script and Leaflet stylesheet from R2. The static site contains the map page and shared layout. The site discovers every parcel with a manifest and reads its wiki and `parcel-index.json` at build time. New parcels appear on the next site build without waiting for a game release. A missing index, mismatched ID or invalid geographic extent fails the build.
 
 The map uses published parcel GeoJSON where available. Dashed rectangles use the model’s west, south, east and north coordinates and may overlap. They do not establish property lines. At overview zoom, points mark the centers of the outlines. A model can span multiple tax parcels.
 
@@ -33,7 +42,12 @@ Search by name, alias, address or ID. Link to a model with `/map/?parcel=us/ga/b
 
 ## Cloudflare releases
 
-GitHub Actions tests the site and release handoff on every build. For a supported tag, it publishes the release files and the tested site as `registry.tar.gz`. Only after publication does the workflow advance [deploy-assets](https://github.com/kerryhatcher/mandatoryfuntime-assets/tree/deploy-assets). GitHub uses its built-in job token with contents write permission. No Cloudflare secret or account ID is needed in GitHub.
+GitHub Actions builds and tests the CDN and website on main and pull requests. A supported release tag also publishes the GitHub release and the tested website archive. Configure **one** production path.
+
+- Direct deployment uses a repository variable `CLOUDFLARE_ACCOUNT_ID` and an Actions secret `CLOUDFLARE_API_TOKEN` with Workers deployment and R2 edit permissions. Only the tagged publish job uses this secret. It runs the same deployment code as `just deploy`.
+- With no token secret, Actions advances [deploy-assets](https://github.com/kerryhatcher/mandatoryfuntime-assets/tree/deploy-assets) using GitHub’s built-in job token. Connect the branch to Workers Builds as described below. Cloudflare holds the deployment credential.
+
+Both paths check the live catalog and map against the release. A disconnected deployment branch fails that check.
 
 The deployment branch contains just the deployment scripts, locked npm dependencies and a generated `web/production.json`. The marker pins the tag and the SHA-256 hashes of the release checksum list and site archive. Its absence on the initial branch leaves the live preview untouched. The branch is independent of main. Restrict write access to trusted release maintainers and the publishing workflow.
 

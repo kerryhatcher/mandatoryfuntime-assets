@@ -787,3 +787,7 @@ dt {
   .map-key [role=status] { width: 100%; }
   .map-key { font-size: 12px; column-gap: 12px; }
 }
+#more { display: block; margin: 32px auto; }
+.parts { display: grid; gap: 8px; font-size: 14px; margin: 18px 0; }
+.parts h2 { margin: 0; font-size: 16px; }
+.detail h1, .caption strong { overflow-wrap: anywhere; }

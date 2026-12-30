@@ -28,7 +28,7 @@ just exteriors Q074-0171
 just preview --parcel Q074-0171
 ```
 
-Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Local exterior builds are separate from the downloadable release catalog.
+Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Each exterior is published as its own downloadable scene. Use [Scenes](https://assets.mandatoryfun.org/?type=Scenes) for parcel previews and the [registry guide](web/README.md) for local builds and deployment. Run `just build` followed by `just serve` to exercise the site and CDN together.
 
 ## Inspect a model or walk a parcel
 

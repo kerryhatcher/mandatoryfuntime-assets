@@ -56,7 +56,6 @@ sizes = {}
 for path in (
     sorted(p for p in release.glob("*.glb") if not p.stem.endswith("-shared"))
     + sorted(release.glob("*scene.json"))
-    + [release / "intersection.json"]
 ):
     positions, colors = [], []
     bounds = []
@@ -94,7 +93,9 @@ for path in (
     xyz -= (xyz.max(0) + xyz.min(0)) / 2
     xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
     xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
-    size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
+    size = 384
+    if path.stem.endswith("scene"):
+        size = 640 if sites[json.loads(path.read_text())["parcel"]].get("module") else 1440
     fb = ctx.simple_framebuffer((size * 2, size * 2), components=4)
     fb.use()
     fb.clear()

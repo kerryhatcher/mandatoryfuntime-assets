@@ -1,6 +1,7 @@
 ---
 import Layout from "../components/Layout.astro";
-import { mapParcels } from "../map-data";
+import { catalog } from "../data";
+import { mapFilename, mapParcels } from "../map-data";
 import "leaflet/dist/leaflet.css";
 const parcels = mapParcels();
 const boundaries = parcels.filter((p) => p.geometry).length;
@@ -33,7 +34,11 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       <span class="extent">Model extent ({parcels.length - boundaries})</span>
       <span role="status"></span>
     </div>
-    <div id="map" data-layers={JSON.stringify(parcels)}></div>
+    <div
+      id="map"
+      data-index={catalog.base + mapFilename(parcels)}
+      data-local={import.meta.env.DEV ? JSON.stringify(parcels) : undefined}
+    ></div>
     <p>
       Zoom in to see outlines. Dashed boxes show the area covered by a model and
       can overlap. County parcel boundaries come from Macon-Bibb County
@@ -49,204 +54,218 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
   const url = new URL(location.href);
   const params = url.searchParams;
   if (params.has("embed")) document.body.classList.add("embed");
-  const parcels: Parcel[] = JSON.parse(
-    document.querySelector<HTMLElement>("#map")!.dataset.layers!,
-  );
-  const map = L.map("map", {
-    maxZoom: 23,
-    zoomSnap: 0.1,
-    fadeAnimation: false,
-    attributionControl: false,
-  });
-  L.control.scale({ imperial: false }).addTo(map);
-  const group = L.layerGroup();
-  const dots = L.layerGroup();
-  function showGeometry() {
-    const overview = map.getZoom() < 16 && dots.getLayers().length > 1;
-    (overview ? group : dots).remove();
-    (overview ? dots : group).addTo(map);
-  }
-  map.on("zoomend", showGeometry);
-
-  const place = document.querySelector<HTMLSelectElement>("#place")!;
-  const layer = document.querySelector<HTMLSelectElement>("#layer")!;
-  const query = document.querySelector<HTMLInputElement>("#query")!;
+  const container = document.querySelector<HTMLElement>("#map")!;
   const status = document.querySelector<HTMLElement>(".map-key [role=status]")!;
-  const normalize = (value: string) =>
-    value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  const search = parcels.map((p) => ({
-    p,
-    text: [p.title, p.address, p.id, ...p.aliases].map(normalize).join(" "),
-  }));
-  let matches = parcels;
-
-  function filter(selected = "") {
-    const terms = query.value.trim().split(/\s+/).map(normalize);
-    matches = search
-      .filter(({ text }) => terms.every((t) => text.includes(t)))
-      .map(({ p }) => p);
-    place.replaceChildren(
-      new Option(query.value ? "All matches" : "All parcels", ""),
-    );
-    for (const p of matches)
-      place.add(new Option(p.title + " · " + p.id.split("/").pop(), p.id));
-    place.value = matches.some((p) => p.id === selected) ? selected : "";
-    place.disabled = !matches.length;
-    refresh();
+  async function load() {
+    status.textContent = "Loading parcels…";
+    if (container.dataset.local) return JSON.parse(container.dataset.local);
+    const response = await fetch(container.dataset.index!);
+    if (!response.ok) throw Error(response.statusText);
+    return response.json();
   }
+  load()
+    .then(start)
+    .catch(() => {
+      container.textContent = "Map unavailable. Reload to try again.";
+      status.textContent = "Parcel data unavailable";
+    });
 
-  function label(text: string) {
-    const el = document.createElement("span");
-    el.textContent = text;
-    return el;
-  }
-  function popup(p: Parcel) {
-    const box = document.createElement("div");
-    box.className = "parcel-popup";
-    const link = document.createElement("a");
-    link.href = p.href;
-    link.target = "_top";
-    link.textContent = p.preview
-      ? "View scene and article ↗"
-      : "Read parcel article ↗";
-    const title = document.createElement("strong");
-    title.textContent = p.title;
-    box.append(title);
-    if (!p.title.includes(p.address)) box.append(label(p.address));
-    box.append(
-      label(
-        p.id.split("/").pop() +
-          " · " +
-          (p.geometry ? "County GIS boundary" : "Model extent"),
-      ),
-      link,
-    );
-    return box;
-  }
-
-  let session = 0;
-  async function refresh() {
-    const ticket = ++session;
-    const sites = matches.filter((p) => !place.value || p.id === place.value);
-    for (const option of layer.options) {
-      option.disabled =
-        option.value !== "parcel" &&
-        !sites.some((p) => p.overlays[option.value]);
+  function start(parcels: Parcel[]) {
+    const map = L.map("map", {
+      maxZoom: 23,
+      zoomSnap: 0.1,
+      fadeAnimation: false,
+      attributionControl: false,
+    });
+    L.control.scale({ imperial: false }).addTo(map);
+    const group = L.layerGroup();
+    const dots = L.layerGroup();
+    function showGeometry() {
+      const overview = map.getZoom() < 16 && dots.getLayers().length > 1;
+      (overview ? group : dots).remove();
+      (overview ? dots : group).addTo(map);
     }
-    if (!layer.value || layer.selectedOptions[0].disabled)
-      layer.value = "parcel";
-    const key = layer.value;
-    for (const [k, v] of [
-      ["parcel", place.value],
-      ["layer", key === "parcel" ? "" : key],
-      ["q", query.value],
-    ]) {
-      if (v) params.set(k, v);
-      else params.delete(k);
+    map.on("zoomend", showGeometry);
+
+    const place = document.querySelector<HTMLSelectElement>("#place")!;
+    const layer = document.querySelector<HTMLSelectElement>("#layer")!;
+    const query = document.querySelector<HTMLInputElement>("#query")!;
+    const normalize = (value: string) =>
+      value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const search = parcels.map((p) => ({
+      p,
+      text: [p.title, p.address, p.id, ...p.aliases].map(normalize).join(" "),
+    }));
+    let matches = parcels;
+
+    function filter(selected = "") {
+      const terms = query.value.trim().split(/\s+/).map(normalize);
+      matches = search
+        .filter(({ text }) => terms.every((t) => text.includes(t)))
+        .map(({ p }) => p);
+      place.replaceChildren(
+        new Option(query.value ? "All matches" : "All parcels", ""),
+      );
+      for (const p of matches)
+        place.add(new Option(p.title + " · " + p.id.split("/").pop(), p.id));
+      place.value = matches.some((p) => p.id === selected) ? selected : "";
+      place.disabled = !matches.length;
+      refresh();
     }
-    history.replaceState(null, "", url);
-    group.clearLayers();
-    dots.clearLayers();
-    if (!sites.length) {
-      status.textContent = "No matches. Try another name or ID.";
-      if (!map.getZoom()) {
-        const all = L.latLngBounds([]);
-        for (const {
-          bounds: [w, s, e, n],
-        } of parcels)
-          all.extend([s, w]).extend([n, e]);
-        map.fitBounds(all);
+
+    function label(text: string) {
+      const el = document.createElement("span");
+      el.textContent = text;
+      return el;
+    }
+    function popup(p: Parcel) {
+      const box = document.createElement("div");
+      box.className = "parcel-popup";
+      const link = document.createElement("a");
+      link.href = p.href;
+      link.target = "_top";
+      link.textContent = p.preview
+        ? "View scene and article ↗"
+        : "Read parcel article ↗";
+      const title = document.createElement("strong");
+      title.textContent = p.title;
+      box.append(title);
+      if (!p.title.includes(p.address)) box.append(label(p.address));
+      box.append(
+        label(
+          p.id.split("/").pop() +
+            " · " +
+            (p.geometry ? "County GIS boundary" : "Model extent"),
+        ),
+        link,
+      );
+      return box;
+    }
+
+    let session = 0;
+    async function refresh() {
+      const ticket = ++session;
+      const sites = matches.filter((p) => !place.value || p.id === place.value);
+      for (const option of layer.options) {
+        option.disabled =
+          option.value !== "parcel" &&
+          !sites.some((p) => p.overlays[option.value]);
       }
-      return;
-    }
-    // Draw county features last so they stay clickable in dense areas.
-    const visible =
-      key === "parcel"
-        ? sites.sort((a, b) => Number(!!a.geometry) - Number(!!b.geometry))
-        : sites.filter((p) => p.overlays[key]);
-    const bounds = L.latLngBounds([]);
-    let single;
-    for (const p of visible) {
-      const [w, s, e, n] = p.bounds;
-      const color = p.geometry ? "#175744" : "#b74413";
-      const outline = p.geometry
-        ? L.geoJSON(p.geometry, {
-            style: { color, weight: 2, fillOpacity: 0.23 },
-          })
-        : L.rectangle(
-            [
-              [s, w],
-              [n, e],
-            ],
-            { color, weight: 1.5, dashArray: "5 4", fillOpacity: 0.14 },
-          );
-      outline.addTo(group);
-      bounds.extend(outline.getBounds());
-      outline.bindPopup(() => popup(p));
-      outline.bindTooltip(() => label(p.title));
-      if (key === "parcel") {
-        L.circleMarker(outline.getBounds().getCenter(), {
-          radius: p.geometry ? 6 : 3,
-          color,
-          weight: 1,
-          fillOpacity: 0.85,
-        })
-          .bindTooltip(() => label(p.title))
-          .bindPopup(() => popup(p))
-          .addTo(dots);
-        if (visible.length === 1) single = outline;
+      if (!layer.value || layer.selectedOptions[0].disabled)
+        layer.value = "parcel";
+      const key = layer.value;
+      for (const [k, v] of [
+        ["parcel", place.value],
+        ["layer", key === "parcel" ? "" : key],
+        ["q", query.value],
+      ]) {
+        if (v) params.set(k, v);
+        else params.delete(k);
       }
-    }
-    map.fitBounds(bounds, { padding: [24, 24], animate: false });
-    showGeometry();
-    if (key === "parcel") {
-      status.textContent =
-        visible.length + (visible.length === 1 ? " parcel" : " parcels");
-      if (!params.has("embed")) single?.openPopup();
-      return;
-    }
-    status.textContent = "Loading…";
-    let count = 0;
-    try {
+      history.replaceState(null, "", url);
+      group.clearLayers();
+      dots.clearLayers();
+      if (!sites.length) {
+        status.textContent = "No matches. Try another name or ID.";
+        if (!map.getZoom()) {
+          const all = L.latLngBounds([]);
+          for (const {
+            bounds: [w, s, e, n],
+          } of parcels)
+            all.extend([s, w]).extend([n, e]);
+          map.fitBounds(all);
+        }
+        return;
+      }
+      // Draw county features last so they stay clickable in dense areas.
+      const visible =
+        key === "parcel"
+          ? sites.sort((a, b) => Number(!!a.geometry) - Number(!!b.geometry))
+          : sites.filter((p) => p.overlays[key]);
+      const bounds = L.latLngBounds([]);
+      let single;
       for (const p of visible) {
-        const res = await fetch("/layers/" + p.overlays[key]);
-        if (!res.ok) throw Error(res.statusText);
-        const data = await res.json();
-        if (ticket !== session) return;
-        count += data.features.length;
-        const overlay = L.geoJSON(data, {
-          style: { color: "#c05025", weight: 1.5 },
-          pointToLayer: (_, latlng) =>
-            L.circleMarker(latlng, {
-              radius: 4,
-              color: "#bc4316",
-              fillOpacity: 0.8,
-            }),
-          onEachFeature: (f, l) =>
-            l.bindTooltip(label(String(f.id ?? f.properties.asset_id))),
-        }).addTo(group);
-        if (overlay.getBounds().isValid()) bounds.extend(overlay.getBounds());
+        const [w, s, e, n] = p.bounds;
+        const color = p.geometry ? "#175744" : "#b74413";
+        const outline = p.geometry
+          ? L.geoJSON(p.geometry, {
+              style: { color, weight: 2, fillOpacity: 0.23 },
+            })
+          : L.rectangle(
+              [
+                [s, w],
+                [n, e],
+              ],
+              { color, weight: 1.5, dashArray: "5 4", fillOpacity: 0.14 },
+            );
+        outline.addTo(group);
+        bounds.extend(outline.getBounds());
+        outline.bindPopup(() => popup(p));
+        outline.bindTooltip(() => label(p.title));
+        if (key === "parcel") {
+          L.circleMarker(outline.getBounds().getCenter(), {
+            radius: p.geometry ? 6 : 3,
+            color,
+            weight: 1,
+            fillOpacity: 0.85,
+          })
+            .bindTooltip(() => label(p.title))
+            .bindPopup(() => popup(p))
+            .addTo(dots);
+          if (visible.length === 1) single = outline;
+        }
       }
-      map.fitBounds(bounds, { padding: [22, 22], animate: false });
-      status.textContent =
-        count +
-        " features across " +
-        visible.length +
-        (visible.length === 1 ? " parcel" : " parcels");
-    } catch {
-      if (ticket === session)
+      map.fitBounds(bounds, { padding: [24, 24], animate: false });
+      showGeometry();
+      if (key === "parcel") {
         status.textContent =
-          "Layer unavailable. Choose another layer or reset the map.";
+          visible.length + (visible.length === 1 ? " parcel" : " parcels");
+        if (!params.has("embed")) single?.openPopup();
+        return;
+      }
+      status.textContent = "Loading…";
+      let count = 0;
+      try {
+        for (const p of visible) {
+          const res = await fetch(p.overlays[key]);
+          if (!res.ok) throw Error(res.statusText);
+          const data = await res.json();
+          if (ticket !== session) return;
+          count += data.features.length;
+          const overlay = L.geoJSON(data, {
+            style: { color: "#c05025", weight: 1.5 },
+            pointToLayer: (_, latlng) =>
+              L.circleMarker(latlng, {
+                radius: 4,
+                color: "#bc4316",
+                fillOpacity: 0.8,
+              }),
+            onEachFeature: (f, l) =>
+              l.bindTooltip(label(String(f.id ?? f.properties.asset_id))),
+          }).addTo(group);
+          if (overlay.getBounds().isValid()) bounds.extend(overlay.getBounds());
+        }
+        map.fitBounds(bounds, { padding: [22, 22], animate: false });
+        status.textContent =
+          count +
+          " features across " +
+          visible.length +
+          (visible.length === 1 ? " parcel" : " parcels");
+      } catch {
+        if (ticket === session)
+          status.textContent =
+            "Layer unavailable. Choose another layer or reset the map.";
+      }
     }
+    query.oninput = () => filter();
+    place.onchange = layer.onchange = () => refresh();
+    document.querySelector("#reset")!.addEventListener("click", () => {
+      query.value = "";
+      layer.value = "parcel";
+      filter();
+    });
+    query.value = params.get("q") ?? "";
+    layer.value = params.get("layer") ?? "parcel";
+    filter(params.get("parcel") ?? "");
   }
-  query.oninput = () => filter();
-  place.onchange = layer.onchange = () => refresh();
-  document.querySelector("#reset")!.addEventListener("click", () => {
-    query.value = "";
-    layer.value = "parcel";
-    filter();
-  });
-  query.value = params.get("q") ?? "";
-  layer.value = params.get("layer") ?? "parcel";
-  filter(params.get("parcel") ?? "");
 </script>

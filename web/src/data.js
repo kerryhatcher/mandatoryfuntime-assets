@@ -3,14 +3,12 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 export const catalog = json("release/catalog.json");
 export const sites = Object.values(catalog.parcels);
 export const sizes = json("public/thumbs/sizes.json");
-export const locationName = (s) => s.name.split(",")[0];
+export const locationName = (s) => s.name.replace(/, Macon, Georgia$/, "");
 export const formatBytes = (n) =>
   n >= 1048576
     ? (n / 1048576).toFixed(1) + " MB"
     : Math.max(1, Math.round(n / 1024)) + " KB";
 export const files = readdirSync("release");
-export const geo = (s, id) =>
-  json("release/" + s.file_prefix + id + ".geojson");
 const first = [
   "bench-01",
   "tree-01",
@@ -21,7 +19,6 @@ const first = [
   "fountain",
   "Q073-0606-usps",
   "scene",
-  "intersection",
   "Q073-0248-scene",
   "Q073-0606-scene",
   "stone-house",
@@ -32,7 +29,6 @@ const first = [
 ];
 const names = {
   scene: "Full scene",
-  intersection: "College Street intersection",
   library: "Washington Memorial Library",
   usps: "College Street Post Office",
   "sculpture-bear": "Bear sculpture",
@@ -45,7 +41,12 @@ const names = {
 export const items = sites
   .flatMap((site) =>
     Object.entries(site.assets)
-      .filter(([, a]) => !a.runtime_only && !a.url.endsWith("wiki.md"))
+      .filter(
+        ([id, a]) =>
+          id !== "intersection" &&
+          !a.runtime_only &&
+          !a.url.endsWith("wiki.md"),
+      )
       .map(([id, a]) => {
         const file = a.url.split("/").pop(),
           slug = file.slice(0, file.lastIndexOf("."));
@@ -57,7 +58,7 @@ export const items = sites
         const kind =
           a.group === "gis"
             ? "GIS"
-            : id === "scene" || id === "intersection"
+            : id === "scene"
               ? "Scenes"
               : a.format === "glb"
                 ? "Models"
@@ -73,7 +74,11 @@ export const items = sites
           file,
           kind,
           href: "/assets/" + slug + "/",
-          rank: first.includes(slug) ? first.indexOf(slug) : 999,
+          rank: first.includes(slug)
+            ? first.indexOf(slug)
+            : id === "scene"
+              ? 100
+              : 999,
         };
       }),
   )

@@ -42,6 +42,7 @@ import { items, sites, locationName, formatBytes } from "../data";
     {items.map((a, i) => (
       <a
         class="card"
+        hidden={i >= 48}
         href={a.href}
         data-site={a.site.id}
         data-kind={a.kind}
@@ -78,12 +79,18 @@ import { items, sites, locationName, formatBytes } from "../data";
         <div class="caption">
           <strong>{a.name}</strong>
           <span>
-            {locationName(a.site)} <em>{formatBytes(a.bytes)}</em>
+            {a.id === "scene"
+              ? a.site.id.split("/").pop()
+              : locationName(a.site)}{" "}
+            <em>{formatBytes(a.bytes)}</em>
           </span>
         </div>
       </a>
     ))}
   </div>
+  <button id="more" hidden>
+    Show more
+  </button>
   <p id="empty" hidden>
     No assets match those filters. <button>Clear filters</button>
   </p>
@@ -96,18 +103,25 @@ import { items, sites, locationName, formatBytes } from "../data";
   const params = new URLSearchParams(location.search);
   input.value = params.get("q") || "";
   select.value = params.get("parcel") || "";
-  function filter(kind) {
+  const more = document.querySelector<HTMLButtonElement>("#more")!;
+  let limit = 48;
+  function filter(kind, extend = false) {
+    limit = extend ? limit + 48 : 48;
     const words = input.value.toLowerCase().trim().split(/\s+/);
     let count = 0;
     for (const b of buttons)
       b.setAttribute("aria-pressed", String(b.textContent === kind));
     for (const c of cards) {
-      c.hidden =
+      const excluded =
         (kind !== "All" && c.dataset.kind !== kind) ||
         (select.value && select.value !== c.dataset.site) ||
         !words.every((w) => c.dataset.text.includes(w));
-      if (!c.hidden) count++;
+      if (!excluded) count++;
+      c.hidden = excluded || count > limit;
     }
+    more.hidden = count <= limit;
+    if (!more.hidden)
+      more.textContent = "Show " + Math.min(48, count - limit) + " more";
     document.querySelector("#count").textContent = String(count);
     document.querySelector("#empty").hidden = !!count;
     const p = new URLSearchParams();
@@ -124,6 +138,12 @@ import { items, sites, locationName, formatBytes } from "../data";
     filter(
       buttons.find((b) => b.getAttribute("aria-pressed") === "true")
         .textContent,
+    );
+  more.onclick = () =>
+    filter(
+      buttons.find((b) => b.getAttribute("aria-pressed") === "true")
+        .textContent,
+      true,
     );
   input.oninput = select.onchange = update;
   buttons.forEach((b) => (b.onclick = () => filter(b.textContent)));

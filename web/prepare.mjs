@@ -1,11 +1,16 @@
 import { prepareWiki } from "./wiki.mjs";
-import { mkdirSync, copyFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  copyFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 prepareWiki();
-for (const dir of ["layers", "swatches", "api/v1"])
+rmSync("public/layers", { recursive: true, force: true });
+for (const dir of ["swatches", "api/v1"])
   mkdirSync("public/" + dir, { recursive: true });
 for (const file of readdirSync("release")) {
-  if (file.endsWith(".geojson"))
-    copyFileSync("release/" + file, "public/layers/" + file);
   if (file.endsWith(".png") && !/^[0-9a-f]{64}\./.test(file))
     copyFileSync("release/" + file, "public/swatches/" + file);
 }
