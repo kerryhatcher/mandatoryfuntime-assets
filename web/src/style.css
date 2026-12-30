@@ -493,6 +493,15 @@ dt {
     14px "Manrope Variable",
     sans-serif;
 }
+#map .parcel-map-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #344238;
+  text-shadow: 0 1px 2px white, 0 -1px 2px white, 1px 0 2px white, -1px 0 2px white;
+}
 #map.rendered-map {
   background: #e3e6dd;
 }

@@ -58,6 +58,7 @@ const layers = sites.map((s) => ({
   const map = L.map("map", {
     maxZoom: 23,
     minZoom: 14,
+    zoomSnap: 0.25,
   });
   L.control.scale({ imperial: false }).addTo(map);
   const streetMode = L.layerGroup();
@@ -167,6 +168,7 @@ const layers = sites.map((s) => ({
         outline.bindTooltip(s.name, {
           permanent: !place.value,
           direction: "center",
+          className: "parcel-map-label",
         });
         count += s.parcel.features.length;
       } else {
