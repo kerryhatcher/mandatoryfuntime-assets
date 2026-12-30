@@ -295,3 +295,41 @@ async fn runtime_pins_verified_textures_beside_the_model() {
         Err(Error::Offline)
     ));
 }
+
+#[tokio::test]
+async fn appearance_uses_exact_parcels_and_only_optional_members() {
+    let root = tempfile::tempdir().unwrap();
+    let mut data: serde_json::Value = serde_json::from_slice(&server("bridge")).unwrap();
+    let parcel = &mut data["parcels"][PARK];
+    parcel["parcel_ids"] = json!(["alias"]);
+    let assets = &mut parcel["assets"];
+    assets["signage"] = assets["bridge-01"].clone();
+    assets["names"] = assets["bridge-01"].clone();
+    let client = AssetClient::open(&serde_json::to_vec(&data).unwrap(), root.path()).unwrap();
+    assert!(
+        client
+            .fetch_appearance("us/ga/bibb/alias", "signage")
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        client
+            .fetch_appearance(PARK, "artwork")
+            .await
+            .unwrap()
+            .is_none()
+    );
+    for key in ["scene", "bridge-01", "names"] {
+        assert!(matches!(
+            client.fetch_appearance(PARK, key).await,
+            Err(Error::Invalid)
+        ));
+    }
+    let file = client
+        .fetch_appearance(PARK, "signage")
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(std::fs::read(file.path()).unwrap(), b"bridge");
+}

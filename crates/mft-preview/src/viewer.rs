@@ -1346,7 +1346,12 @@ pub fn run(
     let native_frame = true;
     let window = WindowBuilder::new()
         .with_decorations(native_frame)
-        .with_title("MFT  /  Asset preview")
+        .with_title(
+            files
+                .first()
+                .and_then(|f| f.layout.display_name.as_deref())
+                .unwrap_or("MFT  /  Asset preview"),
+        )
         .with_min_inner_size(winit::dpi::LogicalSize::new(680, 360))
         .with_inner_size(winit::dpi::LogicalSize::new(1152, 720))
         .build(&events)?;

@@ -1,6 +1,7 @@
 ci:
     just terrain-check
     uv run --project tools --locked python -m unittest discover -s web
+    uv run --project tools --locked python -m unittest discover -s tools/exteriors
     uv run --project tools --locked python -m unittest discover -s tools/roads
     uv run --project tools --locked python -m unittest discover -s tools/railroads
     cargo fmt --all --check

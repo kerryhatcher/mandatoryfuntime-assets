@@ -232,6 +232,38 @@ impl AssetClient {
             .ok_or_else(|| Error::Missing(format!("{parcel}/{id}")))
     }
 
+    /// Look up one optional file in a separate appearance catalog. Only exact parcel
+    /// IDs are eligible. Missing layers allow the caller to use the public member.
+    /// # Errors
+    /// Returns an error for other asset kinds, mismatched formats or failed downloads.
+    pub async fn fetch_appearance(
+        &self,
+        parcel: &str,
+        layer: &str,
+    ) -> Result<Option<Asset>, Error> {
+        let format = match layer {
+            "artwork" | "signage" => "glb",
+            "names" => "json",
+            _ => return Err(Error::Invalid),
+        };
+        let Some(entry) = self
+            .catalog
+            .parcels
+            .get(parcel)
+            .and_then(|p| p.assets.get(layer))
+        else {
+            return Ok(None);
+        };
+        if entry.format != format
+            || !entry.dependencies.is_empty()
+            || !entry.interiors.is_empty()
+            || entry.runtime.is_some()
+        {
+            return Err(Error::Invalid);
+        }
+        self.fetch(parcel, layer).await.map(Some)
+    }
+
     /// Discover optional interiors without downloading any files.
     /// Older catalogs and assets without interiors return an empty slice.
     /// # Errors

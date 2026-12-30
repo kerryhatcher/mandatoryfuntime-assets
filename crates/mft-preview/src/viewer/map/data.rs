@@ -110,7 +110,14 @@ pub(super) fn places(root: &Path) -> Result<Vec<Place>> {
             index.display()
         );
         let text = fs::read_to_string(dir.join("wiki.md"))?.replace("\r\n", "\n");
-        let (article, _) = wiki::parse(&text, &id)?;
+        let (mut article, _) = wiki::parse(&text, &id)?;
+        // Never issue hundreds of requests just to open the picker.
+        if let mode @ crate::appearance::Appearance::Directory(_) = crate::appearance::active()
+            && let Some(names) = mode.names(&id)
+        {
+            article.title = names.name;
+            article.address = names.address;
+        }
         let search = [id.as_str(), &article.title, &article.address]
             .into_iter()
             .chain(article.aliases.iter().map(String::as_str))
