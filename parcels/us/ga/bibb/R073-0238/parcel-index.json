@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0238",
+    "name": "Otis Redding Museum \u2014 333 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -36.0,
+      47.0
+    ],
+    "address": "333 Cotton Ave",
+    "module": "otis_redding_museum",
+    "parcel_ids": [
+      "R073-0238"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62905792489039,
+    32.83749939593774,
+    -83.62870215614642,
+    32.83776101410072
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.4539680480957031,
+        -2.752000093460083,
+        -0.16857528686523438
+      ]
+    }
+  ]
+}
