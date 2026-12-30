@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/P074-0387",
+    "name": "1147 Adams St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -1300.0,
+      1334.0
+    ],
+    "address": "1147 Adams St",
+    "module": "adams_st_1147",
+    "parcel_ids": [
+      "P074-0387"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.648204799414,
+    32.8345657771957,
+    -83.64755282819858,
+    32.83502569076129
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -4.095458984375,
+        28.556726455688477,
+        -0.2283935546875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.044677734375,
+        27.65618896484375,
+        0.4000244140625
+      ]
+    }
+  ]
+}
