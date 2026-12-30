@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/R073-0247",
+  "name": "Washington Lofts \u2014 582 Mulberry St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    53.0,
+    8.0
+  ],
+  "address": "582 Mulberry St",
+  "module": "washington_lofts",
+  "parcel_ids": [
+    "R073-0247"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
