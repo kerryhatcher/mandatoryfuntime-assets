@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-walnut-street-parking",
+    "name": "Walnut Street Parking \u2014 Walnut Street Parking, Walnut Street at Seventh Street, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      780.0,
+      -278.0
+    ],
+    "address": "Walnut Street Parking, Walnut Street at Seventh Street",
+    "module": "walnut_street_parking",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62110287037271,
+    32.834683792225945,
+    -83.6184157466736,
+    32.83680428154289
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        4.95001220703125,
+        -14.549498558044434,
+        -1.84173583984375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.5,
+        -14.279999732971191,
+        -0.100006103515625
+      ]
+    }
+  ]
+}
