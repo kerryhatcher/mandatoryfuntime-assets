@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/P082-0044",
+  "name": "1286 Linden Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1339.0,
+    1524.0
+  ],
+  "address": "1286 Linden Ave",
+  "module": "linden_ave_1286",
+  "parcel_ids": [
+    "P082-0044"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
