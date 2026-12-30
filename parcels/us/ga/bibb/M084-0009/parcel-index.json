@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/M084-0009",
+    "name": "Fire Station No. 8, 3611 Mercer University Drive, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -4103.0,
+      5134.0
+    ],
+    "address": "Fire Station No. 8, 3611 Mercer University Drive",
+    "module": "fire_station_8",
+    "parcel_ids": [
+      "M084-0009"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.69632273276498,
+    32.821175663213396,
+    -83.69540677498922,
+    32.821974118981615
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.05859375,
+        9.285797119140625,
+        -6.27587890625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.26025390625,
+        8.63591480255127,
+        -0.1748046875
+      ]
+    }
+  ]
+}
