@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/Q074-0171",
+    "name": "First Presbyterian Church \u2014 682 Mulberry St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -114.0,
+      26.0
+    ],
+    "address": "682 Mulberry St",
+    "module": "first_presbyterian_church",
+    "parcel_ids": [
+      "Q074-0171"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62994686245963,
+    32.837757988554834,
+    -83.62892757794276,
+    32.838624498384526
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        1.2600021362304688,
+        -3.751999855041504,
+        0.4250011444091797
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.100006103515625,
+        -2.2129998207092285,
+        0.20000076293945312
+      ]
+    }
+  ]
+}
