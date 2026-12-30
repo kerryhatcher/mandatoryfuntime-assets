@@ -2,8 +2,6 @@
 
 use super::*;
 
-type Box = ([f32; 4], [f32; 2], Ink);
-
 /// Large leaves on stems round one place.
 pub fn leaves(s: &mut Scene, p: Vec3, size: f32, inks: [Mat; 2], count: usize) {
     for i in 0..count {
