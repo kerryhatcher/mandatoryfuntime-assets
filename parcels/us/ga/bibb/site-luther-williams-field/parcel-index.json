@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-luther-williams-field",
+    "name": "Luther Williams Field \u2014 225 Willie Smokie Glover Dr, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      1635.0,
+      6.0
+    ],
+    "address": "225 Willie Smokie Glover Dr",
+    "module": "luther_williams_field",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.61530085325948,
+    32.828187303052744,
+    -83.61286204839034,
+    32.83018602515344
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.085693359375,
+        -17.50200080871582,
+        -0.1392059326171875
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.300048828125,
+        -16.90999984741211,
+        -0.40000152587890625
+      ]
+    }
+  ]
+}
