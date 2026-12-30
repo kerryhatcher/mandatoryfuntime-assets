@@ -49,7 +49,9 @@ def ends(line):
 
 
 def fractions(line):
-    distances = list(accumulate((math.dist(a, b) for a, b in pairwise(line)), initial=0))
+    distances = list(
+        accumulate((math.dist(a, b) for a, b in pairwise(line)), initial=0)
+    )
     return [d / distances[-1] for d in distances]
 
 
@@ -81,7 +83,9 @@ def sections(data):
             line = points(list(map(float, rest)), 3)
             tracks[ends(line)].append(line)
         elif kind == "deck":
-            shifts[tuple(map(float, rest[:4]))].append(points(list(map(float, rest[4:])), 2))
+            shifts[tuple(map(float, rest[:4]))].append(
+                points(list(map(float, rest[4:])), 2)
+            )
         elif kind == "lifted":
             lifted.add(tuple(map(float, rest)))
     current = None
@@ -91,7 +95,7 @@ def sections(data):
             current = None
             if fields[1] == "rail":
                 line = points(list(map(float, fields[4:])), 3)
-                current = dict(width=float(fields[2]), xyz=line, piers=[])
+                current = {"width": float(fields[2]), "xyz": line, "piers": []}
                 bridges[ends(line)].append(current)
         elif fields[0] == "pier" and current is not None:
             current["piers"].append(list(map(float, fields[1:])))
@@ -100,20 +104,26 @@ def sections(data):
     # each join in both sections so either side builds independently.
     for number, key in TRACKS.items():
         line = one(tracks, key)
-        groups = groupby(pairwise(line), lambda ab: math.floor((ab[0][2] + ab[1][2]) / 500))
-        for suffix, (band, pairs) in zip(("-north", "", "-approach"), groups, strict=True):
+        groups = groupby(
+            pairwise(line), lambda ab: math.floor((ab[0][2] + ab[1][2]) / 500)
+        )
+        for suffix, (band, pairs) in zip(
+            ("-north", "", "-approach"), groups, strict=True
+        ):
             pairs = list(pairs)
             piece = [pairs[0][0]] + [b for _, b in pairs]
-            yield f"terminal-{number}{suffix}", key, dict(
-                xyz=piece, passage=band == 0 and number <= 5
+            yield (
+                f"terminal-{number}{suffix}",
+                key,
+                {"xyz": piece, "passage": band == 0 and number <= 5},
             )
     for number, key in SOUTH.items():
-        yield f"terminal-{number}-south", key, dict(xyz=one(tracks, key))
+        yield f"terminal-{number}-south", key, {"xyz": one(tracks, key)}
     for name, key in [
         ("walnut-branch", (631.76, -197.9, 640.61, -128)),
         ("walnut-link", (641.81, -179.01, 643.88, -191.84)),
     ]:
-        yield name, key, dict(xyz=one(tracks, key))
+        yield name, key, {"xyz": one(tracks, key)}
     for name, key in DECKS.items():
         if key in lifted:
             raise ValueError(f"Removed bridge {key}")
@@ -134,20 +144,29 @@ def stage(out, data=DATA):
         x, z = [round((a + b) / 2, 3) for a, b in zip(line[0][::2], line[-1][::2])]
         tile = f"rails-x{math.floor(x / 1000)}-z{math.floor(z / 1000)}"
         kind = "deck" if "width" in recipe else "ground"
-        assets[module] = dict(
-            name=name.replace("-", " ").title(), tile=tile, kind=kind,
-            origin_game_xz=[x, z], source_ends_xz=key,
-        )
+        assets[module] = {
+            "name": name.replace("-", " ").title(),
+            "tile": tile,
+            "kind": kind,
+            "origin_game_xz": [x, z],
+            "source_ends_xz": key,
+        }
         tiles[tile].append(json.dumps([module, recipe], separators=(",", ":")))
     (out / "network").mkdir(parents=True)
     for tile, lines in tiles.items():
-        (out / "network" / (tile + ".jsonl")).write_text("\n".join(sorted(lines)) + "\n")
-    index = dict(
-        schema="mft-railroads/1", game_commit=COMMIT, tile_size_m=1000,
-        sources={f:sha256((data / f).read_bytes()).hexdigest()
-                 for f in ("bridges.txt", "track-fixes.txt")},
-        assets=assets,
-    )
+        (out / "network" / (tile + ".jsonl")).write_text(
+            "\n".join(sorted(lines)) + "\n"
+        )
+    index = {
+        "schema": "mft-railroads/1",
+        "game_commit": COMMIT,
+        "tile_size_m": 1000,
+        "sources": {
+            f: sha256((data / f).read_bytes()).hexdigest()
+            for f in ("bridges.txt", "track-fixes.txt")
+        },
+        "assets": assets,
+    }
     (out / "network.json").write_text(json.dumps(index, indent=2) + "\n")
 
 
