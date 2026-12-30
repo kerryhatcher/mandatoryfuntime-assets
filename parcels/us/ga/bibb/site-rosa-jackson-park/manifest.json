@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-rosa-jackson-park",
+  "name": "Rosa Jackson Park \u2014 Rosa Jackson Park, 1121 Maynard Street, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    60.0,
+    -2793.0
+  ],
+  "address": "Rosa Jackson Park, 1121 Maynard Street",
+  "module": "rosa_jackson_park",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
