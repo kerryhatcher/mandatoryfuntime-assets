@@ -11,6 +11,7 @@ import trimesh
 import shapely as sh
 from PIL import Image
 from pyproj import Transformer
+from tiles import build_tiles
 
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
@@ -341,7 +342,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.local_dir:
         local_previews(args.local_dir)
+        additional = json.loads((satellite_dir / "local-index.json").read_text())
+        if additional:
+            build_tiles(local=True)
     elif args.map_only:
         release_map_previews(args.first)
+        build_tiles()
     else:
         release_previews()
+        build_tiles()
