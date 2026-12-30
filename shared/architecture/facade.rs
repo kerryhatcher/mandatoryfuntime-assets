@@ -1,7 +1,7 @@
 //! Parts of the brick shop buildings of downtown: a wall with arched openings, sash windows, the caps over them,
 //! cornices with brackets, and shop fronts. All are drawn on a `Face`: `u` to its right, `y` up, and `d` out of it.
 
-use super::parcels::st_joseph_church::shapes::{
+use super::shapes::{
     Ink::{self, C, M},
     *,
 };

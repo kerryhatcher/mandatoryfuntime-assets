@@ -10,12 +10,12 @@ use super::{
     home::{Home, On},
     house::leaf,
     kit::Model,
-    parcels::st_joseph_church::shapes::{
+    park::Park,
+    shapes::{
         Face,
         Ink::{self, C, M},
         arch, band, bar, poly, sheet3, slab,
     },
-    park::Park,
 };
 use crate::city::{Mat, Scene};
 

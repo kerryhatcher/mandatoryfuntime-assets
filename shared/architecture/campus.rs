@@ -7,7 +7,7 @@ use crate::types::*;
 
 use super::{
     kit::wound,
-    parcels::st_joseph_church::shapes::{
+    shapes::{
         Ink::{self, C, M},
         *,
     },

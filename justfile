@@ -2,6 +2,7 @@ ci:
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
     cargo test --workspace --locked
+    cargo test --locked --manifest-path tools/exteriors/rust/Cargo.toml
     cargo test --workspace --locked --all-features
     RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --all-features
 
@@ -23,7 +24,7 @@ export:
 
 [positional-arguments]
 exteriors *ids:
-    uv run --project tools --locked python tools/exteriors/recipes.py "$@"
+    uv run --project tools --locked python tools/exteriors/export.py "$@"
 
 [positional-arguments]
 preview *args:

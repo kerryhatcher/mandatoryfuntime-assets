@@ -13,11 +13,11 @@ use super::{
     house,
     kit::wound,
     outdoors,
-    parcels::st_joseph_church::shapes::{
+    runs::Dice,
+    shapes::{
         Ink::{self, C},
         *,
     },
-    runs::Dice,
 };
 use crate::{city::Scene, map};
 

@@ -2,13 +2,24 @@
 use crate::types::*;
 use std::collections::HashMap;
 pub mod layers;
-use std::{f32::consts::PI, sync::{LazyLock, OnceLock}};
+use std::{
+    f32::consts::PI,
+    sync::{LazyLock, OnceLock},
+};
 
-use crate::{batch::{Batch, contains, cut_to_grid, edges, outward, triangulate}, fronts::{self, Street, StreetFront, Top, Windows}, map::{self, Kind, MAP, MapBuilding}, GROUND_Y};
+use crate::{
+    GROUND_Y,
+    batch::{Batch, contains, cut_to_grid, edges, outward, triangulate},
+    fronts::{self, Street, StreetFront, Top, Windows},
+    map::{self, Kind, MAP, MapBuilding},
+};
 
 #[path = "world/mod.rs"]
 pub mod world;
-use world::{outlines::*, parcels::{self, mule_barn_and_florist::CORNER_END}};
+use world::{
+    outlines::*,
+    parcels::{self, mule_barn_and_florist::CORNER_END},
+};
 
 /// Corners of an outline, as `[x, z]` in metres, with a positive shoelace area.
 pub type Outline = &'static [[f32; 2]];
@@ -36,33 +47,122 @@ fn faces_plaza(out: Vec3) -> bool {
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Mat {
-    Lawn, Dirt, Water, Steel, FreshLeaf, OrangeLeaf, RedLeaf, DarkLeaf, Bark,
-    Concrete, Asphalt, Paver, RedPaver, Mulch, WhitePaint, YellowPaint,
-    RedBrick, TanBrick, Cream, Charcoal, Stone, TowerWall, Trim, Roof, Slate,
-    Terracotta, Navy, Copper, Cobble, Green, Orange, Yellow,
-    Glass, LitGlass, SignGlow, Metal, Purple, RedCloth, DarkCloth,
-    Buff, Maroon, Lemon, GreyBrick, Olive,
-    PaleBlue, PaintGrey, Ivy, Sage, Rose, Gold, Coral, Plum, Teal, BlueCloth,
-    OrangeBrick, Putty, Stucco, Shingle, BrownShingle, OakFloor, Pine, Butter, Sunny, ClearGlass,
-    WhiteCar, SilverCar, BlueCar, BlackCar, Rubber, TailLight, RedLight, GreenLight,
+    Lawn,
+    Dirt,
+    Water,
+    Steel,
+    FreshLeaf,
+    OrangeLeaf,
+    RedLeaf,
+    DarkLeaf,
+    Bark,
+    Concrete,
+    Asphalt,
+    Paver,
+    RedPaver,
+    Mulch,
+    WhitePaint,
+    YellowPaint,
+    RedBrick,
+    TanBrick,
+    Cream,
+    Charcoal,
+    Stone,
+    TowerWall,
+    Trim,
+    Roof,
+    Slate,
+    Terracotta,
+    Navy,
+    Copper,
+    Cobble,
+    Green,
+    Orange,
+    Yellow,
+    Glass,
+    LitGlass,
+    SignGlow,
+    Metal,
+    Purple,
+    RedCloth,
+    DarkCloth,
+    Buff,
+    Maroon,
+    Lemon,
+    GreyBrick,
+    Olive,
+    PaleBlue,
+    PaintGrey,
+    Ivy,
+    Sage,
+    Rose,
+    Gold,
+    Coral,
+    Plum,
+    Teal,
+    BlueCloth,
+    OrangeBrick,
+    Putty,
+    Stucco,
+    Shingle,
+    BrownShingle,
+    OakFloor,
+    Pine,
+    Butter,
+    Sunny,
+    ClearGlass,
+    WhiteCar,
+    SilverCar,
+    BlueCar,
+    BlackCar,
+    Rubber,
+    TailLight,
+    RedLight,
+    GreenLight,
     /// The heads of street lamps, and of nothing else, so that they can go on and off by themselves.
-    LampWhite, LampOrange, LampGas,
+    LampWhite,
+    LampOrange,
+    LampGas,
     /// As `SignGlow` and as `LitGlass`, for lamps in the open: on posts in yards, parks and car parks. A lantern at a door stays lit.
-    LampPale, LampWarm,
+    LampPale,
+    LampWarm,
     /// As `LitGlass`, for the windows of a house as one sees them from the street, and as `SignGlow`, for signs outside. They go on and off with the
     /// day. What is in a room is a lamp and stays lit, so it is never one of these.
-    LitWindow, LitSign,
+    LitWindow,
+    LitSign,
     /// White, to be tinted with any colour: see `world/art.rs`.
     Paint,
     /// From photos, with relief: see `surfaces.rs`.
-    RealPaving, RealRubble, RealRock, RealBark, RealGrass, RealLitter, RealLeaves, RealConcrete, RealWater, RealFall, RealWalk, RealGranite,
+    RealPaving,
+    RealRubble,
+    RealRock,
+    RealBark,
+    RealGrass,
+    RealLitter,
+    RealLeaves,
+    RealConcrete,
+    RealWater,
+    RealFall,
+    RealWalk,
+    RealGranite,
 }
 
 impl Mat {
     /// A surface or paint by its name in `world/streets`.
     pub fn paving(name: &str) -> Option<Self> {
         use Mat::*;
-        let known = [Asphalt, Concrete, RedPaver, Terracotta, Lawn, Mulch, Water, Green, WhitePaint, YellowPaint];
+        let known = [
+            Asphalt,
+            Concrete,
+            RedPaver,
+            Terracotta,
+            Lawn,
+            Mulch,
+            Water,
+            Green,
+            WhitePaint,
+            YellowPaint,
+        ];
         known.into_iter().find(|mat| format!("{mat:?}") == name)
     }
 
@@ -283,9 +383,19 @@ pub fn foot_of_part(part: &MapBuilding) -> f32 {
         .map(|b| (b, average_ground(&b.outline) + b.height))
         .filter(|(_, roof)| *roof < top)
         .collect();
-    let roof_at = |p: Vec2| below.iter().filter(|(b, _)| contains(&b.outline, p)).map(|(_, roof)| *roof).reduce(f32::max);
+    let roof_at = |p: Vec2| {
+        below
+            .iter()
+            .filter(|(b, _)| contains(&b.outline, p))
+            .map(|(_, roof)| *roof)
+            .reduce(f32::max)
+    };
     // The sheet of a roof lies 2 cm below the top of its walls.
-    under_walls(&part.outline).into_iter().filter_map(roof_at).reduce(f32::min).map_or(floor + part.rise, |roof| roof - 0.02)
+    under_walls(&part.outline)
+        .into_iter()
+        .filter_map(roof_at)
+        .reduce(f32::min)
+        .map_or(floor + part.rise, |roof| roof - 0.02)
 }
 
 /// Places just inside the walls of an outline, 2 metres apart at most.
@@ -319,17 +429,16 @@ struct PerTile<T>(LazyLock<Vec<OnceLock<T>>>);
 
 impl<T> PerTile<T> {
     const fn new() -> Self {
-        Self(LazyLock::new(|| (0..4 * map::TILES * map::TILES).map(|_| OnceLock::new()).collect()))
+        Self(LazyLock::new(|| {
+            (0..4 * map::TILES * map::TILES).map(|_| OnceLock::new()).collect()
+        }))
     }
 
     /// None is off the map.
     fn get(&self, tile: IVec2, make: impl FnOnce() -> T) -> Option<&T> {
         let at = tile + map::TILES;
         let inside = at.cmpge(IVec2::ZERO).all() && at.cmplt(IVec2::splat(2 * map::TILES)).all();
-        let make = || {
-
-            make()
-        };
+        let make = || make();
         inside.then(|| self.0[(at.y * 2 * map::TILES + at.x) as usize].get_or_init(make))
     }
 }
@@ -342,9 +451,7 @@ pub(crate) struct Near<T> {
     squares: HashMap<IVec2, Vec<u32>>,
 }
 
-impl<T> Near<T> {
-
-}
+impl<T> Near<T> {}
 
 /// All of them, with their boxes.
 impl<'a, T> IntoIterator for &'a Near<T> {
@@ -357,14 +464,18 @@ impl<'a, T> IntoIterator for &'a Near<T> {
 }
 /// A number from 0 to 1 that is always the same for a place.
 pub fn chance(at: IVec2, salt: u32) -> f32 {
-    let mut n = (at.x as u32).wrapping_mul(0x9E37_79B1) ^ (at.y as u32).wrapping_mul(0x85EB_CA77) ^ salt.wrapping_mul(0xC2B2_AE3D);
+    let mut n = (at.x as u32).wrapping_mul(0x9E37_79B1)
+        ^ (at.y as u32).wrapping_mul(0x85EB_CA77)
+        ^ salt.wrapping_mul(0xC2B2_AE3D);
     n = (n ^ (n >> 15)).wrapping_mul(0x2C1B_3C6D);
     n = (n ^ (n >> 12)).wrapping_mul(0x297A_2D39);
     ((n ^ (n >> 15)) >> 8) as f32 / (1u32 << 24) as f32
 }
 
 fn bounds(outline: &[[f32; 2]]) -> [f32; 4] {
-    outline.iter().fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])])
+    outline.iter().fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |b, p| {
+        [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])]
+    })
 }
 
 fn overlap(a: [f32; 4], b: [f32; 4]) -> bool {
@@ -409,9 +520,13 @@ fn near_box(b: &[f32; 4], p: Vec2, margin: f32) -> bool {
     p.x > b[0] - margin && p.x < b[2] + margin && p.y > b[1] - margin && p.y < b[3] + margin
 }
 
+type Batches = HashMap<(IVec2, Mat), Batch>;
+
 #[derive(Default)]
 pub struct Scene {
-    batches: HashMap<(IVec2, Mat), Batch>,
+    batches: Batches,
+    model: Option<&'static str>,
+    instances: Vec<(String, &'static str, Batches)>,
     chunk: IVec2,
     seed: u32,
     /// Whether everything goes into one tile's batches, wherever it is.
@@ -431,8 +546,20 @@ impl Scene {
         }
     }
 
-    pub(crate) fn mat(&mut self, mat: Mat) -> &mut Batch {
+    pub(crate) fn shared_model(&mut self, model: &'static str) {
+        assert!(self.model.replace(model).is_none(), "one model per instance");
+    }
 
+    /// Give each placement its own local pivot, model ID and selectable node.
+    fn instance(&mut self, family: &str, draw: impl FnOnce(&mut Scene)) {
+        let mut object = Scene::default();
+        draw(&mut object);
+        let model = object.model.expect("shared model ID");
+        let id = format!("{family}-{:02}", self.instances.len() + 1);
+        self.instances.push((id, model, object.batches));
+    }
+
+    pub(crate) fn mat(&mut self, mat: Mat) -> &mut Batch {
         self.batches.entry((self.chunk, mat)).or_default()
     }
 
@@ -450,10 +577,20 @@ impl Scene {
         let fine = self.fine;
         let batch = self.mat(mat);
         let mut known = HashMap::default();
-        let cellars: Vec<_> = world::cellars().iter().filter(|(cellar, _)| finest(fine, cellar[0]) && overlap(bounds(cellar), bounds(outline))).collect();
+        let cellars: Vec<_> = world::cellars()
+            .iter()
+            .filter(|(cellar, _)| finest(fine, cellar[0]) && overlap(bounds(cellar), bounds(outline)))
+            .collect();
         for corners in triangulate(outline) {
             // Clockwise on the plan is upwards.
-            let mut lay_flat = |piece: &[Vec2]| batch.shared_fan(&mut known, piece.iter().rev().copied(), |p| (Vec3::new(p.x, map::ground_as(p, fine), p.y) + lift, map::ground_normal(p)));
+            let mut lay_flat = |piece: &[Vec2]| {
+                batch.shared_fan(&mut known, piece.iter().rev().copied(), |p| {
+                    (
+                        Vec3::new(p.x, map::ground_as(p, fine), p.y) + lift,
+                        map::ground_normal(p),
+                    )
+                })
+            };
             let mut lay = |piece: &[Vec2]| {
                 let mut pieces = vec![piece.to_vec()];
                 for (cellar, _) in &cellars {
@@ -475,7 +612,11 @@ impl Scene {
     }
 
     fn map_building(&mut self, b: &MapBuilding, wall: Mat) {
-        let known = if b.kind == Kind::Tower { None } else { fronts::of(&b.outline).first().copied() };
+        let known = if b.kind == Kind::Tower {
+            None
+        } else {
+            fronts::of(&b.outline).first().copied()
+        };
         let slates = known.map_or(Mat::Slate, |front| front.roof.mat());
         self.building(&Building {
             outline: &b.outline,
@@ -483,7 +624,11 @@ impl Scene {
             storeys: known.map_or((b.height / 3.5).round().max(1.0) as u32, |front| front.storeys),
             wall,
             front: None,
-            start: if b.kind == Kind::Tower { (foot_of_part(b) - average_ground(&b.outline)).max(0.01) } else { 0.0 },
+            start: if b.kind == Kind::Tower {
+                (foot_of_part(b) - average_ground(&b.outline)).max(0.01)
+            } else {
+                0.0
+            },
         });
         let middle = corners_middle(&b.outline);
         let top = self.floor + b.height;
@@ -493,7 +638,11 @@ impl Scene {
             Kind::Hipped => hipped_roof(self.mat(slates), &b.outline, top, b.rise),
             Kind::Church => {
                 ridge_roof(self.mat(Mat::Slate), &b.outline, top, b.rise);
-                self.mat(Mat::Stone).block(middle + Vec3::Y * (top + 7.0 - b.height / 2.0), Vec3::X, Vec3::new(5.0, b.height + 14.0, 5.0));
+                self.mat(Mat::Stone).block(
+                    middle + Vec3::Y * (top + 7.0 - b.height / 2.0),
+                    Vec3::X,
+                    Vec3::new(5.0, b.height + 14.0, 5.0),
+                );
                 self.spire(middle + Vec3::Y * (top + 7.0), 5.0, 15.0);
             }
             // The City Auditorium's great copper dome.
@@ -505,7 +654,10 @@ impl Scene {
         self.floor = b.floor();
         let top = self.floor + b.height;
         // The walls go down into the ground, however it slopes.
-        let foot = edges(b.outline).map(|(a, _)| map::ground(Vec2::new(a.x, a.z))).fold(self.floor, f32::min) - 1.0;
+        let foot = edges(b.outline)
+            .map(|(a, _)| map::ground(Vec2::new(a.x, a.z)))
+            .fold(self.floor, f32::min)
+            - 1.0;
         let foot = if b.start > 0.0 { self.floor + b.start } else { foot };
         // A part that stands on a roof has no windows in the walls below that, which are another building's.
         let lowest = if b.start > 0.0 { foot + 1.2 } else { f32::NEG_INFINITY };
@@ -514,8 +666,16 @@ impl Scene {
         self.mat(Mat::Roof).sheet(b.outline, top - 0.02, true);
 
         let detailed = Vec2::from(b.outline[0]).distance(map::CENTRE) < DETAIL_RADIUS;
-        let storey = if corner { (b.height - UPSTAIRS) / 2.0 } else { b.height / b.storeys as f32 };
-        let known = if b.start > 0.0 { Vec::new() } else { fronts::of(b.outline) };
+        let storey = if corner {
+            (b.height - UPSTAIRS) / 2.0
+        } else {
+            b.height / b.storeys as f32
+        };
+        let known = if b.start > 0.0 {
+            Vec::new()
+        } else {
+            fronts::of(b.outline)
+        };
         for (a, z) in edges(b.outline) {
             let (length, out) = (a.distance(z), outward(a, z));
             // Right, as seen from the street.
@@ -528,13 +688,31 @@ impl Scene {
             // start where they come out above the neighbour's roof.
             let lab_front = b.outline == AWNING_SHOP && faces_plaza(out);
             let shared = [TAVERN, AWNING_SHOP, MUSEUM].contains(&b.outline) && hidden > self.floor;
-            let bottom = if lab_front { LAB_TOP } else if shared { hidden.min(top) } else { foot };
-            self.mat(b.wall).quad([a + Vec3::Y * bottom, z + Vec3::Y * bottom, z + Vec3::Y * top, a + Vec3::Y * top], out);
+            let bottom = if lab_front {
+                LAB_TOP
+            } else if shared {
+                hidden.min(top)
+            } else {
+                foot
+            };
+            self.mat(b.wall).quad(
+                [
+                    a + Vec3::Y * bottom,
+                    z + Vec3::Y * bottom,
+                    z + Vec3::Y * top,
+                    a + Vec3::Y * top,
+                ],
+                out,
+            );
             if hidden >= top || length < 1.0 {
                 continue;
             }
             if detailed || length > 6.0 {
-                self.mat(Mat::Trim).block(middle + out * 0.1 + Vec3::Y * (top - 0.2), right, Vec3::new(length + 0.2, 0.45, 0.34));
+                self.mat(Mat::Trim).block(
+                    middle + out * 0.1 + Vec3::Y * (top - 0.2),
+                    right,
+                    Vec3::new(length + 0.2, 0.45, 0.34),
+                );
             }
 
             if let Some(front) = b.front.as_ref().filter(|front| (front.faces)(out) && length > 5.0) {
@@ -577,7 +755,12 @@ impl Scene {
                     let y = self.floor + storey * (floor as f32 + 0.55);
                     // The florist has its own ground floor.
                     let at_street = floor < 1 && corner && out.z < -0.9;
-                    if at_street || y < earth + 1.0 || y < lowest || y < hidden + 1.2 || y + if detailed { 1.1 } else { 0.7 } > top - 0.3 {
+                    if at_street
+                        || y < earth + 1.0
+                        || y < lowest
+                        || y < hidden + 1.2
+                        || y + if detailed { 1.1 } else { 0.7 } > top - 0.3
+                    {
                         continue;
                     }
                     let at = middle + along + Vec3::Y * y;
@@ -593,24 +776,41 @@ impl Scene {
 
     /// A window for buildings away from the plaza: two flat faces, close to the wall.
     fn flat_window(&mut self, at: Vec3, right: Vec3, out: Vec3) {
-        let glass = if self.random() < 0.3 { Mat::LitWindow } else { Mat::Glass };
+        let glass = if self.random() < 0.3 {
+            Mat::LitWindow
+        } else {
+            Mat::Glass
+        };
         for (mat, width, height, gap) in [(Mat::Trim, 1.3, 1.5, 0.03), (glass, 1.05, 1.25, 0.05)] {
             let (u, v, at) = (right * width / 2.0, Vec3::Y * height / 2.0, at + out * gap);
-            self.mat(mat).quad([at - u - v, at + u - v, at + u + v, at - u + v], out);
+            self.mat(mat)
+                .quad([at - u - v, at + u - v, at + u + v, at - u + v], out);
         }
     }
 
     /// A sash window in a surround of `trim`, with a stone sill. Some are lit. Wide windows
     /// are divided by an upright. Gives its glass.
     fn window(&mut self, at: Vec3, right: Vec3, out: Vec3, width: f32, height: f32, trim: Mat) -> Mat {
-        let glass = if self.random() < 0.3 { Mat::LitWindow } else { Mat::Glass };
-        self.mat(trim).block(at + out * 0.02, right, Vec3::new(width + 0.24, height + 0.24, 0.08));
-        self.mat(glass).block(at + out * 0.05, right, Vec3::new(width, height, 0.06));
-        self.mat(trim).block(at + out * 0.07, right, Vec3::new(width, 0.07, 0.06));
+        let glass = if self.random() < 0.3 {
+            Mat::LitWindow
+        } else {
+            Mat::Glass
+        };
+        self.mat(trim)
+            .block(at + out * 0.02, right, Vec3::new(width + 0.24, height + 0.24, 0.08));
+        self.mat(glass)
+            .block(at + out * 0.05, right, Vec3::new(width, height, 0.06));
+        self.mat(trim)
+            .block(at + out * 0.07, right, Vec3::new(width, 0.07, 0.06));
         if width > 1.5 {
-            self.mat(Mat::Metal).block(at + out * 0.07, right, Vec3::new(0.12, height, 0.07));
+            self.mat(Mat::Metal)
+                .block(at + out * 0.07, right, Vec3::new(0.12, height, 0.07));
         }
-        self.mat(Mat::Trim).block(at + out * 0.08 - Vec3::Y * (height / 2.0 + 0.16), right, Vec3::new(width + 0.45, 0.13, 0.2));
+        self.mat(Mat::Trim).block(
+            at + out * 0.08 - Vec3::Y * (height / 2.0 + 0.16),
+            right,
+            Vec3::new(width + 0.45, 0.13, 0.2),
+        );
         glass
     }
 
@@ -619,20 +819,34 @@ impl Scene {
         let upstairs = self.floor - GROUND_Y + UPSTAIRS;
         let up = |y: f32| Vec3::Y * (upstairs + y);
         let tall = 2.0 * storey - 0.6;
-        self.mat(Mat::Navy).block(at + out * 0.4 + up(tall / 2.0), right, Vec3::new(2.1, tall, 0.8));
+        self.mat(Mat::Navy)
+            .block(at + out * 0.4 + up(tall / 2.0), right, Vec3::new(2.1, tall, 0.8));
         for floor in 0..2 {
             let middle = at + up(storey * (floor as f32 + 0.48));
             for side in [-0.5, 0.5] {
-                let glass = if self.random() < 0.4 { Mat::LitWindow } else { Mat::Glass };
-                self.mat(glass).block(middle + out * 0.8 + right * side, right, Vec3::new(0.82, 2.0, 0.05));
-                self.mat(glass).block(middle + out * 0.42 + right * side * 2.1, right, Vec3::new(0.05, 2.0, 0.5));
-                self.mat(Mat::Trim).block(middle + out * 0.83 + right * side, right, Vec3::new(0.82, 0.05, 0.04));
+                let glass = if self.random() < 0.4 {
+                    Mat::LitWindow
+                } else {
+                    Mat::Glass
+                };
+                self.mat(glass)
+                    .block(middle + out * 0.8 + right * side, right, Vec3::new(0.82, 2.0, 0.05));
+                self.mat(glass).block(
+                    middle + out * 0.42 + right * side * 2.1,
+                    right,
+                    Vec3::new(0.05, 2.0, 0.5),
+                );
+                self.mat(Mat::Trim)
+                    .block(middle + out * 0.83 + right * side, right, Vec3::new(0.82, 0.05, 0.04));
             }
             // A pale line under each row of windows.
-            self.mat(Mat::Trim).block(middle + out * 0.42 - Vec3::Y * 1.16, right, Vec3::new(2.2, 0.07, 0.88));
+            self.mat(Mat::Trim)
+                .block(middle + out * 0.42 - Vec3::Y * 1.16, right, Vec3::new(2.2, 0.07, 0.88));
         }
-        self.mat(Mat::Navy).block(at + out * 0.45 + up(tall + 0.1), right, Vec3::new(2.4, 0.3, 1.1));
-        self.mat(Mat::Trim).block(at + out * 0.45 + up(tall + 0.28), right, Vec3::new(2.5, 0.07, 1.2));
+        self.mat(Mat::Navy)
+            .block(at + out * 0.45 + up(tall + 0.1), right, Vec3::new(2.4, 0.3, 1.1));
+        self.mat(Mat::Trim)
+            .block(at + out * 0.45 + up(tall + 0.28), right, Vec3::new(2.5, 0.07, 1.2));
     }
 
     /// The street side of a building: its facing, upper windows, parapet and shopfront.
@@ -640,9 +854,17 @@ impl Scene {
         let floor = self.floor;
         let up = |y: f32| Vec3::Y * (floor + y);
         let along = |share: f32| right * (share - 0.5) * length;
-        let storey = if b.outline == CORNER { 3.4 } else { b.height / b.storeys as f32 };
+        let storey = if b.outline == CORNER {
+            3.4
+        } else {
+            b.height / b.storeys as f32
+        };
         if b.outline != CORNER && b.height > 3.4 {
-            self.mat(front.mat).block(middle + out * 0.02 + up((b.height + 3.3) / 2.0), right, Vec3::new(length, b.height - 3.3, 0.1));
+            self.mat(front.mat).block(
+                middle + out * 0.02 + up((b.height + 3.3) / 2.0),
+                right,
+                Vec3::new(length, b.height - 3.3, 0.1),
+            );
         }
         match front.upper {
             Upper::Bays(count) => {
@@ -666,10 +888,15 @@ impl Scene {
                             self.half_round(glass, head + out * 0.085, right, out, width / 2.0);
                         } else if width > 1.5 {
                             for x in [-0.55, 0.0, 0.55] {
-                                self.mat(Mat::Trim).block(over + right * x * width + out * 0.03, right, Vec3::new(0.26, 0.42, 0.12));
+                                self.mat(Mat::Trim).block(
+                                    over + right * x * width + out * 0.03,
+                                    right,
+                                    Vec3::new(0.26, 0.42, 0.12),
+                                );
                             }
                         } else {
-                            self.mat(front.trim).block(over - Vec3::Y * 0.06, right, Vec3::new(width + 0.3, 0.2, 0.12));
+                            self.mat(front.trim)
+                                .block(over - Vec3::Y * 0.06, right, Vec3::new(width + 0.3, 0.2, 0.12));
                         }
                     }
                 }
@@ -681,7 +908,11 @@ impl Scene {
                 for &(share, width) in windows {
                     let at = middle + along(share) + out * 0.07 + up(y);
                     self.window(at, right, out, width, height, front.trim);
-                    self.mat(Mat::Olive).block(at + out * 0.1 + Vec3::Y * height * 0.28, right, Vec3::new(width, height * 0.42, 0.08));
+                    self.mat(Mat::Olive).block(
+                        at + out * 0.1 + Vec3::Y * height * 0.28,
+                        right,
+                        Vec3::new(width, height * 0.42, 0.08),
+                    );
                 }
             }
         }
@@ -689,10 +920,19 @@ impl Scene {
         for &(from, to, rise) in front.parapet {
             let at = middle + along((from + to) / 2.0) - out * 0.12;
             let width = (to - from) * length;
-            self.mat(front.mat).block(at + up(b.height + rise / 2.0), right, Vec3::new(width, rise, 0.36));
-            self.mat(Mat::Stone).block(at + up(b.height + rise + 0.05), right, Vec3::new(width + 0.1, 0.12, 0.46));
+            self.mat(front.mat)
+                .block(at + up(b.height + rise / 2.0), right, Vec3::new(width, rise, 0.36));
+            self.mat(Mat::Stone).block(
+                at + up(b.height + rise + 0.05),
+                right,
+                Vec3::new(width + 0.1, 0.12, 0.46),
+            );
         }
-        let line = |scene: &mut Self, y: f32| scene.mat(Mat::Trim).block(middle + out * 0.1 + up(y), right, Vec3::new(length, 0.12, 0.12));
+        let line = |scene: &mut Self, y: f32| {
+            scene
+                .mat(Mat::Trim)
+                .block(middle + out * 0.1 + up(y), right, Vec3::new(length, 0.12, 0.12))
+        };
         // Evenly spaced places along the front, about `gap` apart.
         let spaced = |gap: f32| {
             let count = (length / gap).round().max(1.0);
@@ -711,22 +951,58 @@ impl Scene {
                 }
             }
             Crown::Cornice => {
-                self.mat(Mat::Trim).block(middle + out * 0.4 + up(b.height - 0.35), right, Vec3::new(length + 0.7, 0.35, 0.9));
-                self.mat(Mat::Trim).block(middle + out * 0.2 + up(b.height - 0.65), right, Vec3::new(length + 0.3, 0.12, 0.4));
+                self.mat(Mat::Trim).block(
+                    middle + out * 0.4 + up(b.height - 0.35),
+                    right,
+                    Vec3::new(length + 0.7, 0.35, 0.9),
+                );
+                self.mat(Mat::Trim).block(
+                    middle + out * 0.2 + up(b.height - 0.65),
+                    right,
+                    Vec3::new(length + 0.3, 0.12, 0.4),
+                );
                 for x in spaced(0.45) {
-                    self.mat(Mat::Trim).block(middle + x + out * 0.3 + up(b.height - 0.56), right, Vec3::new(0.2, 0.14, 0.5));
+                    self.mat(Mat::Trim).block(
+                        middle + x + out * 0.3 + up(b.height - 0.56),
+                        right,
+                        Vec3::new(0.2, 0.14, 0.5),
+                    );
                 }
             }
             Crown::Corbels => {
-                self.mat(front.mat).block(middle + out * 0.14 + up(b.height - 0.7), right, Vec3::new(length, 0.2, 0.24));
+                self.mat(front.mat).block(
+                    middle + out * 0.14 + up(b.height - 0.7),
+                    right,
+                    Vec3::new(length, 0.2, 0.24),
+                );
                 for x in spaced(0.55) {
-                    self.mat(front.mat).block(middle + x + out * 0.12 + up(b.height - 1.02), right, Vec3::new(0.24, 0.44, 0.18));
+                    self.mat(front.mat).block(
+                        middle + x + out * 0.12 + up(b.height - 1.02),
+                        right,
+                        Vec3::new(0.24, 0.44, 0.18),
+                    );
                 }
             }
             Crown::Gable(mat) => {
                 self.gable(mat, middle - out * 0.1 + up(b.height), right, out, length, 2.0, 0.4);
-                self.gable(Mat::Trim, middle + out * 0.12 + up(b.height + 0.35), right, out, length * 0.62, 1.2, 0.04);
-                self.gable(mat, middle + out * 0.15 + up(b.height + 0.5), right, out, length * 0.5, 0.9, 0.04);
+                self.gable(
+                    Mat::Trim,
+                    middle + out * 0.12 + up(b.height + 0.35),
+                    right,
+                    out,
+                    length * 0.62,
+                    1.2,
+                    0.04,
+                );
+                self.gable(
+                    mat,
+                    middle + out * 0.15 + up(b.height + 0.5),
+                    right,
+                    out,
+                    length * 0.5,
+                    0.9,
+                    0.04,
+                );
             }
         }
         self.street_level(front, middle, right, out, length);
@@ -753,19 +1029,35 @@ impl Scene {
         let mut each_unit = |parts: &[(f32, f32, Opening)]| {
             for i in 0..units {
                 let place = |share: f32| (i as f32 + share) / units as f32;
-                street.extend(parts.iter().map(|&(from, to, opening)| (place(from), place(to), opening)));
+                street.extend(
+                    parts
+                        .iter()
+                        .map(|&(from, to, opening)| (place(from), place(to), opening)),
+                );
             }
         };
         match f.street {
-            Street::Shop => each_unit(&[(0.06, 0.40, Opening::Window), (0.42, 0.58, Opening::Door), (0.60, 0.94, Opening::Window)]),
+            Street::Shop => each_unit(&[
+                (0.06, 0.40, Opening::Window),
+                (0.42, 0.58, Opening::Door),
+                (0.60, 0.94, Opening::Window),
+            ]),
             Street::Awning(cloth) => each_unit(&[(0.05, 0.95, Opening::Awning(cloth))]),
-            Street::Arches => each_unit(&[(0.06, 0.32, Opening::Arch), (0.37, 0.63, Opening::Arch), (0.68, 0.94, Opening::Arch)]),
+            Street::Arches => each_unit(&[
+                (0.06, 0.32, Opening::Arch),
+                (0.37, 0.63, Opening::Arch),
+                (0.68, 0.94, Opening::Arch),
+            ]),
             Street::Garage => each_unit(&[(0.06, 0.94, Opening::Garage)]),
             Street::Shutters => each_unit(&[(0.05, 0.95, Opening::Shutter)]),
             Street::Door | Street::Porch(_) | Street::Portico => {
                 let places = ((length / 3.0).round() as u32).max(3) | 1;
                 for (i, share) in shares(places).into_iter().enumerate() {
-                    let (half, opening) = if i as u32 == places / 2 { (0.65f32, Opening::Door) } else { (0.5, Opening::Sash(f.trim)) };
+                    let (half, opening) = if i as u32 == places / 2 {
+                        (0.65f32, Opening::Door)
+                    } else {
+                        (0.5, Opening::Sash(f.trim))
+                    };
                     let half = half.min(length / places as f32 * 0.4) / length;
                     street.push((share - half, share + half, opening));
                 }
@@ -785,8 +1077,32 @@ impl Scene {
             Top::Corbels => Crown::Corbels,
             Top::Gable => Crown::Gable(f.wall),
         };
-        let front = Front { faces: |_| true, mat: f.wall, base: f.base, trim: f.trim, sign: "", upper, parapet: &[], crown, street: &street };
-        self.front(&front, middle, right, out, length, &Building { outline: &[], height, storeys: f.storeys, wall: f.wall, front: None, start: 0.0 });
+        let front = Front {
+            faces: |_| true,
+            mat: f.wall,
+            base: f.base,
+            trim: f.trim,
+            sign: "",
+            upper,
+            parapet: &[],
+            crown,
+            street: &street,
+        };
+        self.front(
+            &front,
+            middle,
+            right,
+            out,
+            length,
+            &Building {
+                outline: &[],
+                height,
+                storeys: f.storeys,
+                wall: f.wall,
+                front: None,
+                start: 0.0,
+            },
+        );
 
         // The upper windows that are not one by one in a wall.
         let face = middle + floor + out * 0.1;
@@ -794,10 +1110,15 @@ impl Scene {
             Windows::Strips if rows > 0 => {
                 for share in &windows {
                     let at = face + right * (share - 0.5) * length + up(3.7 + (height - 4.9) / 2.0);
-                    self.mat(Mat::Glass).block(at, right, Vec3::new((each * 0.4).min(1.1), height - 4.9, 0.06));
+                    self.mat(Mat::Glass)
+                        .block(at, right, Vec3::new((each * 0.4).min(1.1), height - 4.9, 0.06));
                     for row in 0..rows {
                         let y = level * (row as f32 + 1.0 - rows as f32 / 2.0) - 0.3;
-                        self.mat(f.wall).block(at + up(y) + out * 0.02, right, Vec3::new((each * 0.4).min(1.1), 0.5, 0.06));
+                        self.mat(f.wall).block(
+                            at + up(y) + out * 0.02,
+                            right,
+                            Vec3::new((each * 0.4).min(1.1), 0.5, 0.06),
+                        );
                     }
                 }
             }
@@ -805,15 +1126,27 @@ impl Scene {
                 let open = f.windows == Windows::Decks;
                 for row in 0..rows {
                     let at = face + up(3.3 + level * (row as f32 + 0.55));
-                    self.mat(if open { Mat::Metal } else { Mat::Glass }).block(at, right, Vec3::new(length - 0.6, level * 0.45, 0.06));
+                    self.mat(if open { Mat::Metal } else { Mat::Glass }).block(
+                        at,
+                        right,
+                        Vec3::new(length - 0.6, level * 0.45, 0.06),
+                    );
                     let posts = (length / if open { 6.0 } else { 2.0 }).round().max(1.0);
                     for i in 0..=posts as usize {
                         let x = right * (i as f32 / posts - 0.5) * (length - 0.6);
                         let wide = if open { 0.5 } else { 0.08 };
-                        self.mat(if open { f.wall } else { Mat::Steel }).block(at + x + out * 0.03, right, Vec3::new(wide, level * 0.45, 0.08));
+                        self.mat(if open { f.wall } else { Mat::Steel }).block(
+                            at + x + out * 0.03,
+                            right,
+                            Vec3::new(wide, level * 0.45, 0.08),
+                        );
                         if !open && self.random() < 0.3 && (i as f32) < posts {
                             let pane = at + x + right * (length - 0.6) / posts / 2.0 + out * 0.02;
-                            self.mat(Mat::LitWindow).block(pane, right, Vec3::new((length - 0.6) / posts - 0.1, level * 0.45, 0.05));
+                            self.mat(Mat::LitWindow).block(
+                                pane,
+                                right,
+                                Vec3::new((length - 0.6) / posts - 0.1, level * 0.45, 0.05),
+                            );
                         }
                     }
                 }
@@ -822,12 +1155,25 @@ impl Scene {
                 for (share, row) in windows.iter().flat_map(|&share| (0..rows).map(move |row| (share, row))) {
                     let wide = (each * 0.7).min(2.6);
                     let at = face + right * (share - 0.5) * length + up(3.3 + level * (row as f32 + 0.45));
-                    self.mat(f.trim).block(at + out * 0.35, right, Vec3::new(wide, level * 0.75, 0.8));
+                    self.mat(f.trim)
+                        .block(at + out * 0.35, right, Vec3::new(wide, level * 0.75, 0.8));
                     for x in [-0.25, 0.25] {
-                        let glass = if self.random() < 0.4 { Mat::LitWindow } else { Mat::Glass };
-                        self.mat(glass).block(at + right * x * wide + out * 0.76, right, Vec3::new(wide * 0.4, level * 0.5, 0.05));
+                        let glass = if self.random() < 0.4 {
+                            Mat::LitWindow
+                        } else {
+                            Mat::Glass
+                        };
+                        self.mat(glass).block(
+                            at + right * x * wide + out * 0.76,
+                            right,
+                            Vec3::new(wide * 0.4, level * 0.5, 0.05),
+                        );
                     }
-                    self.mat(f.wall).block(at + out * 0.38 + up(level * 0.42), right, Vec3::new(wide + 0.2, 0.25, 1.0));
+                    self.mat(f.wall).block(
+                        at + out * 0.38 + up(level * 0.42),
+                        right,
+                        Vec3::new(wide + 0.2, 0.25, 1.0),
+                    );
                 }
             }
             _ => {}
@@ -842,24 +1188,36 @@ impl Scene {
         if let Some((deep, high, gallery)) = porch {
             let whole = length.min(26.0);
             let mid = middle + floor + out * deep / 2.0;
-            self.mat(f.base).block(mid - up(0.4), right, Vec3::new(whole, 1.1, deep));
-            self.mat(Mat::Trim).block(mid + up(high), right, Vec3::new(whole + 0.4, 0.4, deep + 0.4));
+            self.mat(f.base)
+                .block(mid - up(0.4), right, Vec3::new(whole, 1.1, deep));
+            self.mat(Mat::Trim)
+                .block(mid + up(high), right, Vec3::new(whole + 0.4, 0.4, deep + 0.4));
             if gallery {
-                self.mat(Mat::Trim).block(mid + up(3.3), right, Vec3::new(whole, 0.25, deep));
+                self.mat(Mat::Trim)
+                    .block(mid + up(3.3), right, Vec3::new(whole, 0.25, deep));
             }
             let thick = if f.street == Street::Portico { 0.6 } else { 0.24 };
-            let columns = (whole / if f.street == Street::Portico { 3.4 } else { 2.7 }).round().max(1.0) as usize;
+            let columns = (whole / if f.street == Street::Portico { 3.4 } else { 2.7 })
+                .round()
+                .max(1.0) as usize;
             for i in 0..=columns {
                 let x = right * (i as f32 / columns as f32 - 0.5) * (whole - thick);
                 let at = mid + x + out * (deep / 2.0 - thick / 2.0);
-                self.mat(Mat::Trim).block(at + up(high / 2.0), right, Vec3::new(thick, high, thick));
+                self.mat(Mat::Trim)
+                    .block(at + up(high / 2.0), right, Vec3::new(thick, high, thick));
             }
             // The rails stop short of the steps in the middle.
-            for (y, side) in [0.15, 3.4].into_iter().take(if gallery { 2 } else { 1 }).flat_map(|y| [(y, -1.0), (y, 1.0)]) {
+            for (y, side) in [0.15, 3.4]
+                .into_iter()
+                .take(if gallery { 2 } else { 1 })
+                .flat_map(|y| [(y, -1.0), (y, 1.0)])
+            {
                 let rail = mid + right * side * (whole / 4.0 + 0.4) + out * (deep / 2.0 - 0.1) + up(y + 0.75);
                 if f.street != Street::Portico {
-                    self.mat(Mat::Trim).block(rail, right, Vec3::new(whole / 2.0 - 0.8, 0.08, 0.08));
-                    self.mat(Mat::Trim).block(rail - up(0.55), right, Vec3::new(whole / 2.0 - 0.8, 0.06, 0.06));
+                    self.mat(Mat::Trim)
+                        .block(rail, right, Vec3::new(whole / 2.0 - 0.8, 0.08, 0.08));
+                    self.mat(Mat::Trim)
+                        .block(rail - up(0.55), right, Vec3::new(whole / 2.0 - 0.8, 0.06, 0.06));
                 }
             }
         }
@@ -874,7 +1232,8 @@ impl Scene {
         // It goes on down, in case the street slopes away.
         let mut piece = |from: f32, to: f32, y0: f32| {
             let at = middle + right * ((from + to) / 2.0 - 0.5) * length + out * 0.03 + up((y0 + 3.3) / 2.0);
-            self.mat(front.base).block(at, right, Vec3::new((to - from) * length, 3.3 - y0, 0.12));
+            self.mat(front.base)
+                .block(at, right, Vec3::new((to - from) * length, 3.3 - y0, 0.12));
         };
         let mut done = 0.0;
         for &(from, to, opening) in front.street {
@@ -885,7 +1244,8 @@ impl Scene {
             }
         }
         piece(done, 1.0, -1.5);
-        self.mat(Mat::Trim).block(middle + out * 0.1 + up(3.3), right, Vec3::new(length, 0.16, 0.2));
+        self.mat(Mat::Trim)
+            .block(middle + out * 0.1 + up(3.3), right, Vec3::new(length, 0.16, 0.2));
         for &(from, to, opening) in front.street {
             if let Opening::Gap(_) = opening {
                 continue;
@@ -896,47 +1256,77 @@ impl Scene {
                 self.window(at + up(1.7), right, out, width, 1.7, trim);
                 continue;
             }
-            let tall = if opening == Opening::Arch { 3.1 - width / 2.0 } else { 2.55 };
-            self.mat(Mat::Metal).block(at + up(tall / 2.0), right, Vec3::new(width, tall, 0.06));
+            let tall = if opening == Opening::Arch {
+                3.1 - width / 2.0
+            } else {
+                2.55
+            };
+            self.mat(Mat::Metal)
+                .block(at + up(tall / 2.0), right, Vec3::new(width, tall, 0.06));
             match opening {
                 Opening::Gap(_) | Opening::Sash(_) | Opening::Garage => {}
                 Opening::Shutter => {
-                    self.mat(Mat::Stone).block(at + out * 0.03 + up(1.25), right, Vec3::new(width - 0.2, 2.3, 0.05));
+                    self.mat(Mat::Stone)
+                        .block(at + out * 0.03 + up(1.25), right, Vec3::new(width - 0.2, 2.3, 0.05));
                 }
                 Opening::Arch => {
                     self.half_round(Mat::Metal, at + out * 0.03 + up(tall), right, out, width / 2.0);
-                    self.mat(Mat::LitWindow).block(at + out * 0.03 + up(tall / 2.0 + 0.1), right, Vec3::new(width - 0.4, tall - 0.5, 0.04));
+                    self.mat(Mat::LitWindow).block(
+                        at + out * 0.03 + up(tall / 2.0 + 0.1),
+                        right,
+                        Vec3::new(width - 0.4, tall - 0.5, 0.04),
+                    );
                 }
                 Opening::Window | Opening::Awning(_) => {
                     let panes = (width / 1.6).round().max(1.0);
                     for i in 0..panes as usize {
                         let x = right * ((i as f32 + 0.5) / panes - 0.5) * width;
-                        self.mat(Mat::LitWindow).block(at + x + out * 0.03 + up(1.35), right, Vec3::new(width / panes - 0.1, 1.7, 0.04));
+                        self.mat(Mat::LitWindow).block(
+                            at + x + out * 0.03 + up(1.35),
+                            right,
+                            Vec3::new(width / panes - 0.1, 1.7, 0.04),
+                        );
                     }
                 }
                 Opening::Door | Opening::HoodedDoor => {
-                    self.mat(Mat::LitWindow).block(at + out * 0.03 + up(1.45), right, Vec3::new((width - 0.3).min(1.0), 1.7, 0.04));
-                    self.mat(Mat::Yellow).block(at + out * 0.06 + right * 0.4 + up(1.05), right, Vec3::new(0.04, 0.25, 0.05));
+                    self.mat(Mat::LitWindow).block(
+                        at + out * 0.03 + up(1.45),
+                        right,
+                        Vec3::new((width - 0.3).min(1.0), 1.7, 0.04),
+                    );
+                    self.mat(Mat::Yellow).block(
+                        at + out * 0.06 + right * 0.4 + up(1.05),
+                        right,
+                        Vec3::new(0.04, 0.25, 0.05),
+                    );
                 }
             }
             if opening == Opening::HoodedDoor {
-                self.mat(Mat::Trim).block(at + out * 0.5 + up(2.8), right, Vec3::new(width + 0.8, 0.18, 1.1));
-                self.mat(Mat::Trim).block(at + out * 0.45 + up(3.0), right, Vec3::new(width * 0.6, 0.3, 0.9));
+                self.mat(Mat::Trim)
+                    .block(at + out * 0.5 + up(2.8), right, Vec3::new(width + 0.8, 0.18, 1.1));
+                self.mat(Mat::Trim)
+                    .block(at + out * 0.45 + up(3.0), right, Vec3::new(width * 0.6, 0.3, 0.9));
             }
             if let Opening::Awning(cloth) = opening {
                 let wide = right * width / 2.0;
                 let (wall, lip) = (at + up(2.75), at + out * 1.2 + up(2.05));
                 let normal = (out * 0.7 + Vec3::Y * 1.2).normalize();
                 for n in [normal, -normal] {
-                    self.mat(cloth).quad([wall - wide, wall + wide, lip + wide, lip - wide], n);
+                    self.mat(cloth)
+                        .quad([wall - wide, wall + wide, lip + wide, lip - wide], n);
                 }
-                self.mat(cloth).block(lip - Vec3::Y * 0.1, right, Vec3::new(width, 0.2, 0.03));
+                self.mat(cloth)
+                    .block(lip - Vec3::Y * 0.1, right, Vec3::new(width, 0.2, 0.03));
             }
         }
         if !front.sign.is_empty() {
             let pixel = 0.05;
             let board = middle + out * 0.16 + up(2.95);
-            self.mat(Mat::Charcoal).block(board, right, Vec3::new(front.sign.len() as f32 * 6.0 * pixel + 0.3, 0.5, 0.1));
+            self.mat(Mat::Charcoal).block(
+                board,
+                right,
+                Vec3::new(front.sign.len() as f32 * 6.0 * pixel + 0.3, 0.5, 0.1),
+            );
             self.text(front.sign, board + out * 0.07, right, out, pixel);
         }
     }
@@ -961,13 +1351,22 @@ impl Scene {
         }
         for (foot, lean) in [(left, -right), (end, right)] {
             let normal = (lean * rise + Vec3::Y * width / 2.0).normalize();
-            self.mat(mat).quad([foot - thick, foot + thick, tip + thick, tip - thick], normal);
+            self.mat(mat)
+                .quad([foot - thick, foot + thick, tip + thick, tip - thick], normal);
         }
     }
 
     /// A copper dome with a lantern on top, from stacked rings.
     fn dome(&mut self, centre: Vec3, radius: f32) {
-        let ring = |share: f32, turn: f32| centre + Quat::from_rotation_y(turn) * Vec3::new(radius * (share * PI / 2.0).cos(), radius * (share * PI / 2.0).sin(), 0.0);
+        let ring = |share: f32, turn: f32| {
+            centre
+                + Quat::from_rotation_y(turn)
+                    * Vec3::new(
+                        radius * (share * PI / 2.0).cos(),
+                        radius * (share * PI / 2.0).sin(),
+                        0.0,
+                    )
+        };
         for level in 0..6 {
             for side in 0..20 {
                 let (t0, t1) = (side as f32 * PI / 10.0, (side + 1) as f32 * PI / 10.0);
@@ -977,15 +1376,18 @@ impl Scene {
                 self.mat(Mat::Copper).quad(corners, normal);
             }
         }
-        self.mat(Mat::Trim).block(centre + Vec3::Y * (radius + 1.0), Vec3::X, Vec3::new(1.6, 2.4, 1.6));
-        self.mat(Mat::Copper).block(centre + Vec3::Y * (radius + 2.5), Vec3::X, Vec3::new(1.9, 0.6, 1.9));
+        self.mat(Mat::Trim)
+            .block(centre + Vec3::Y * (radius + 1.0), Vec3::X, Vec3::new(1.6, 2.4, 1.6));
+        self.mat(Mat::Copper)
+            .block(centre + Vec3::Y * (radius + 2.5), Vec3::X, Vec3::new(1.9, 0.6, 1.9));
     }
 
     /// A four-sided pointed spire standing on `base`.
     fn spire(&mut self, base: Vec3, width: f32, height: f32) {
         let tip = base + Vec3::Y * height;
         for i in 0..4 {
-            let corner = |i: usize| base + Quat::from_rotation_y(i as f32 * PI / 2.0 + PI / 4.0) * Vec3::X * width * 0.71;
+            let corner =
+                |i: usize| base + Quat::from_rotation_y(i as f32 * PI / 2.0 + PI / 4.0) * Vec3::X * width * 0.71;
             let (a, b) = (corner(i), corner(i + 1));
             let normal = ((a + b) / 2.0 - base + Vec3::Y * width * 0.1).normalize();
             self.mat(Mat::Copper).triangle([a, b, tip], normal);
@@ -1011,7 +1413,8 @@ impl Scene {
                     let x = start + i as f32 * 6.0 + column as f32 + 0.5;
                     let centre = at + right * x * pixel + up * (3.0 - row as f32) * pixel;
                     let (u, v) = (right * pixel / 2.0, up * pixel / 2.0);
-                    self.mat(mat).quad([centre - u - v, centre + u - v, centre + u + v, centre - u + v], out);
+                    self.mat(mat)
+                        .quad([centre - u - v, centre + u - v, centre + u + v, centre - u + v], out);
                 }
             }
         }
@@ -1024,25 +1427,52 @@ impl Scene {
 
     /// A car on any floor. `up` is square to it.
     fn car_on(&mut self, base: Vec3, up: Vec3, heading: f32) {
-        let paint = [Mat::WhiteCar, Mat::SilverCar, Mat::BlackCar, Mat::BlueCar, Mat::WhiteCar][(self.random() * 5.0) as usize % 5];
-        let ahead = (Quat::from_rotation_y(heading.to_radians()) * Vec3::Z).reject_from_normalized(up).normalize();
+        let paint = [
+            Mat::WhiteCar,
+            Mat::SilverCar,
+            Mat::BlackCar,
+            Mat::BlueCar,
+            Mat::WhiteCar,
+        ][(self.random() * 5.0) as usize % 5];
+        let ahead = (Quat::from_rotation_y(heading.to_radians()) * Vec3::Z)
+            .reject_from_normalized(up)
+            .normalize();
         let side = ahead.cross(up);
-        self.mat(paint).tilted_block(base + up * 0.58, ahead, up, Vec3::new(4.4, 0.55, 1.8));
-        self.mat(Mat::Glass).tilted_block(base - ahead * 0.25 + up * 1.08, ahead, up, Vec3::new(2.3, 0.48, 1.55));
-        self.mat(paint).tilted_block(base - ahead * 0.25 + up * 1.35, ahead, up, Vec3::new(1.9, 0.07, 1.5));
+        self.mat(paint)
+            .tilted_block(base + up * 0.58, ahead, up, Vec3::new(4.4, 0.55, 1.8));
+        self.mat(Mat::Glass)
+            .tilted_block(base - ahead * 0.25 + up * 1.08, ahead, up, Vec3::new(2.3, 0.48, 1.55));
+        self.mat(paint)
+            .tilted_block(base - ahead * 0.25 + up * 1.35, ahead, up, Vec3::new(1.9, 0.07, 1.5));
         for (x, z) in [(1.35, 0.8), (1.35, -0.8), (-1.35, 0.8), (-1.35, -0.8)] {
-            self.mat(Mat::Rubber).tilted_block(base + ahead * x + side * z + up * 0.32, ahead, up, Vec3::new(0.62, 0.62, 0.24));
+            self.mat(Mat::Rubber).tilted_block(
+                base + ahead * x + side * z + up * 0.32,
+                ahead,
+                up,
+                Vec3::new(0.62, 0.62, 0.24),
+            );
         }
         for z in [-0.65, 0.65] {
-            self.mat(Mat::Trim).tilted_block(base + ahead * 2.2 + side * z + up * 0.65, ahead, up, Vec3::new(0.04, 0.16, 0.35));
-            self.mat(Mat::TailLight).tilted_block(base - ahead * 2.2 + side * z + up * 0.65, ahead, up, Vec3::new(0.04, 0.16, 0.35));
+            self.mat(Mat::Trim).tilted_block(
+                base + ahead * 2.2 + side * z + up * 0.65,
+                ahead,
+                up,
+                Vec3::new(0.04, 0.16, 0.35),
+            );
+            self.mat(Mat::TailLight).tilted_block(
+                base - ahead * 2.2 + side * z + up * 0.65,
+                ahead,
+                up,
+                Vec3::new(0.04, 0.16, 0.35),
+            );
         }
     }
 
     /// A box that fills a rectangle on the plan, given by its lowest and highest x and z, between two heights.
     fn fill(&mut self, mat: Mat, [x0, z0, x1, z1]: [f32; 4], y0: f32, y1: f32) {
         let middle = Vec3::new(x0 + x1, y0 + y1, z0 + z1) / 2.0;
-        self.mat(mat).block(middle, Vec3::X, Vec3::new(x1 - x0, y1 - y0, z1 - z0));
+        self.mat(mat)
+            .block(middle, Vec3::X, Vec3::new(x1 - x0, y1 - y0, z1 - z0));
     }
 
     /// The part of a level surface that is in `tile`, on the ground.
@@ -1064,24 +1494,35 @@ impl Scene {
         let base = on_ground(at);
         let road = map::toward_road(at.into());
         let (to_road, along) = (Vec3::new(road.x, 0.0, road.y), Vec3::new(-road.y, 0.0, road.x));
-        self.mat(Mat::Yellow).block(base + Vec3::Y * 0.35, along, Vec3::new(0.24, 0.7, 0.24));
-        self.mat(Mat::Yellow).block(base + Vec3::Y * 0.6, along, Vec3::new(0.44, 0.13, 0.13));
-        self.mat(Mat::Yellow).block(base + to_road * 0.14 + Vec3::Y * 0.45, along, Vec3::new(0.18, 0.18, 0.1));
-        self.mat(Mat::Trim).block(base + Vec3::Y * 0.74, along, Vec3::new(0.18, 0.1, 0.18));
+        self.mat(Mat::Yellow)
+            .block(base + Vec3::Y * 0.35, along, Vec3::new(0.24, 0.7, 0.24));
+        self.mat(Mat::Yellow)
+            .block(base + Vec3::Y * 0.6, along, Vec3::new(0.44, 0.13, 0.13));
+        self.mat(Mat::Yellow).block(
+            base + to_road * 0.14 + Vec3::Y * 0.45,
+            along,
+            Vec3::new(0.18, 0.18, 0.1),
+        );
+        self.mat(Mat::Trim)
+            .block(base + Vec3::Y * 0.74, along, Vec3::new(0.18, 0.1, 0.18));
         if !works {
-            self.mat(Mat::DarkCloth).block(base + Vec3::Y * 0.66, along, Vec3::new(0.52, 0.42, 0.4));
+            self.mat(Mat::DarkCloth)
+                .block(base + Vec3::Y * 0.66, along, Vec3::new(0.52, 0.42, 0.4));
         }
     }
 
     /// A street lamp: one of the county's, or a guess, which is a black post with a glowing head.
     fn lamp(&mut self, [x, z]: [f32; 2]) {
         let base = on_ground([x, z]);
-        self.mat(Mat::Metal).block(base + Vec3::Y * 2.1, Vec3::X, Vec3::new(0.12, 4.2, 0.12));
-        self.mat(Mat::Metal).block(base + Vec3::Y * 0.3, Vec3::X, Vec3::new(0.3, 0.6, 0.3));
-        self.mat(Mat::LampWhite).block(base + Vec3::Y * 4.4, Vec3::X, Vec3::new(0.34, 0.45, 0.34));
-        self.mat(Mat::Metal).block(base + Vec3::Y * 4.67, Vec3::X, Vec3::new(0.44, 0.08, 0.44));
+        self.mat(Mat::Metal)
+            .block(base + Vec3::Y * 2.1, Vec3::X, Vec3::new(0.12, 4.2, 0.12));
+        self.mat(Mat::Metal)
+            .block(base + Vec3::Y * 0.3, Vec3::X, Vec3::new(0.3, 0.6, 0.3));
+        self.mat(Mat::LampWhite)
+            .block(base + Vec3::Y * 4.4, Vec3::X, Vec3::new(0.34, 0.45, 0.34));
+        self.mat(Mat::Metal)
+            .block(base + Vec3::Y * 4.67, Vec3::X, Vec3::new(0.44, 0.08, 0.44));
     }
-
 }
 
 /// The average of an outline's corners.
@@ -1093,11 +1534,15 @@ pub fn corners_middle(outline: &[[f32; 2]]) -> Vec3 {
 /// tools/osm_to_city.py has checked that every wall can see both ends of the ridge.
 pub fn ridge_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) {
     let middle = corners_middle(outline);
-    let (a, b) = edges(outline).max_by(|(a, b), (c, d)| a.distance(*b).total_cmp(&c.distance(*d))).unwrap();
+    let (a, b) = edges(outline)
+        .max_by(|(a, b), (c, d)| a.distance(*b).total_cmp(&c.distance(*d)))
+        .unwrap();
     let along = (b - a).normalize();
     let across = along.cross(Vec3::Y);
     let spread = |way: Vec3| {
-        let (low, high) = edges(outline).map(|(p, _)| (p - middle).dot(way)).fold((f32::MAX, f32::MIN), |(l, h), v| (l.min(v), h.max(v)));
+        let (low, high) = edges(outline)
+            .map(|(p, _)| (p - middle).dot(way))
+            .fold((f32::MAX, f32::MIN), |(l, h), v| (l.min(v), h.max(v)));
         high - low
     };
     let half = ((spread(along) - spread(across)) / 2.0).max(0.0);
@@ -1120,7 +1565,11 @@ pub fn ridge_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) 
 
 /// A roof that slopes up from every wall at the same angle, whatever the building's shape.
 fn hipped_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) {
-    let inwards = |p: Vec2| edges(outline).map(|(a, b)| map::distance_to_line(p, a.xz(), b.xz())).fold(f32::MAX, f32::min);
+    let inwards = |p: Vec2| {
+        edges(outline)
+            .map(|(a, b)| map::distance_to_line(p, a.xz(), b.xz()))
+            .fold(f32::MAX, f32::min)
+    };
     let mut pieces: Vec<Vec<(Vec2, f32)>> = Vec::new();
     for corners in triangulate(outline) {
         cut_to_grid(corners.map(|i| outline[i].into()), 1.25, |piece| {
@@ -1129,9 +1578,14 @@ fn hipped_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) {
     }
     let deepest = pieces.iter().flatten().fold(0.1, |deepest: f32, p| deepest.max(p.1));
     for piece in pieces {
-        let corners: Vec<Vec3> = piece.iter().map(|&(p, deep)| Vec3::new(p.x, top + rise * deep / deepest, p.y)).collect();
+        let corners: Vec<Vec3> = piece
+            .iter()
+            .map(|&(p, deep)| Vec3::new(p.x, top + rise * deep / deepest, p.y))
+            .collect();
         // The direction of the whole piece, however thin some of its corners are.
-        let turn: Vec3 = (1..corners.len() - 1).map(|i| (corners[i] - corners[0]).cross(corners[i + 1] - corners[0])).sum();
+        let turn: Vec3 = (1..corners.len() - 1)
+            .map(|i| (corners[i] - corners[0]).cross(corners[i + 1] - corners[0]))
+            .sum();
         let normal = turn.normalize_or(Vec3::Y);
         batch.fan(corners.into_iter().map(|at| (at, normal)));
     }
@@ -1149,22 +1603,33 @@ pub enum Part {
 
 /// An empty scene for a part of a tile.
 fn for_tile(tile: IVec2, part: Part) -> Scene {
-
-    Scene { seed: (chance(tile, 77) * 1e9) as u32, one_tile: true, fine: part != Part::Ground, ..default() }
+    Scene {
+        seed: (chance(tile, 77) * 1e9) as u32,
+        one_tile: true,
+        fine: part != Part::Ground,
+        ..default()
+    }
 }
 
 /// The box, outline and top of every building in a tile.
 pub fn tops(tile: IVec2) -> &'static [([f32; 4], &'static [[f32; 2]], f32)] {
-
     static TOPS: PerTile<Vec<([f32; 4], &'static [[f32; 2]], f32)>> = PerTile::new();
     let make = || {
         let by_hand = world::buildings().filter(|b| map::tile_of(b.outline[0].into()) == tile);
         let by_hand = by_hand.map(|b| (bounds(b.outline), b.outline, b.floor() + b.height));
         let height = |b: &MapBuilding| b.height + if b.kind == Kind::Tower { 0.0 } else { b.rise };
         let buildings = &MAP.tile(tile).buildings;
-        let plain = buildings.iter().filter(|b| !world::is_replaced(b)).map(|b| (bounds(&b.outline), b.outline.as_slice(), average_ground(&b.outline) + height(b)));
+        let plain = buildings.iter().filter(|b| !world::is_replaced(b)).map(|b| {
+            (
+                bounds(&b.outline),
+                b.outline.as_slice(),
+                average_ground(&b.outline) + height(b),
+            )
+        });
         // This is worked out once and kept, so nothing is lost by never freeing the outlines.
-        let parts = world::details_in(tile).flat_map(|detail| (detail.tops)().leak().iter()).map(|(outline, top)| (bounds(outline), outline.as_slice(), *top));
+        let parts = world::details_in(tile)
+            .flat_map(|detail| (detail.tops)().leak().iter())
+            .map(|(outline, top)| (bounds(outline), outline.as_slice(), *top));
         by_hand.chain(plain).chain(parts).collect()
     };
     TOPS.get(tile, make).map_or(&[], Vec::as_slice)
@@ -1172,7 +1637,6 @@ pub fn tops(tile: IVec2) -> &'static [([f32; 4], &'static [[f32; 2]], f32)] {
 
 /// The height of the top of the nearby building at `p`. With none, it is far below ground.
 fn neighbour_height(own: &[[f32; 2]], p: Vec2) -> f32 {
-
     map::around(map::tile_of(p))
         .flat_map(tops)
         .filter(|(area, outline, _)| near_box(area, p, 0.0) && *outline != own && contains(outline, p))
@@ -1188,7 +1652,10 @@ fn heading(a: Vec2, b: Vec2) -> f32 {
 fn offset(points: &[[f32; 2]], aside: f32) -> Vec<[f32; 2]> {
     (0..points.len())
         .map(|i| {
-            let (before, after) = (Vec2::from(points[i.saturating_sub(1)]), Vec2::from(points[(i + 1).min(points.len() - 1)]));
+            let (before, after) = (
+                Vec2::from(points[i.saturating_sub(1)]),
+                Vec2::from(points[(i + 1).min(points.len() - 1)]),
+            );
             (Vec2::from(points[i]) + (after - before).normalize_or_zero().perp() * aside).into()
         })
         .collect()

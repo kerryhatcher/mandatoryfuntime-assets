@@ -8,7 +8,7 @@ use super::{
     facade::{Gap, brickwork},
     kit::Model,
     parcel::Door,
-    parcels::st_joseph_church::shapes::{
+    shapes::{
         Ink::{self, C, M},
         *,
     },

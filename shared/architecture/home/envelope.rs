@@ -272,7 +272,7 @@ impl Home {
             .map(|e| {
                 let [floor, _] = i.storeys[e.level];
                 let side = |n: Option<usize>| match n {
-                    Some(n) => Side {
+                    Some(_) => Side {
                         wall: self.coat.wall,
                         trim: i.trim,
                         kind: runs::Kind::Plain,

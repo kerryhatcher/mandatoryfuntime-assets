@@ -15,11 +15,11 @@ use super::{
     kit::{Model, wound},
     outdoors::{self, up},
     parcel::*,
-    parcels::st_joseph_church::shapes::{
+    runs::{darker, spans},
+    shapes::{
         Ink::{self, C, M},
         *,
     },
-    runs::{darker, spans},
     yard,
 };
 use crate::{

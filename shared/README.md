@@ -34,6 +34,10 @@ shared/
     └── trees.rs       broadleaf, palm, bare, sapling
 ```
 
+## Exterior generators
+
+The [standalone exterior exporter](../tools/exteriors/README.md) imports reusable building generators from [architecture](architecture/) and open space generators from [landscape](landscape/). Each parcel supplies its dimensions and placements. These modules assemble larger structures and do not require catalog entries for individual wall segments. Cataloged objects such as slatted benches use the same model IDs and recipes in both exporters.
+
 ## Use an existing model
 
 Search the catalog first. In the parcel recipe, choose a unique local group name and call the variant. This example places a lamp at `at`, a position in game XZ metres inside the parcel's ground grid.

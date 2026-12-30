@@ -2,7 +2,7 @@
 
 use super::facade::{Gap, Sash, brickwork, glazed, sill};
 use super::house::Site;
-use super::parcels::st_joseph_church::shapes::{Ink, slab};
+use super::shapes::{Ink, slab};
 use crate::city::Scene;
 
 /// A doorway that stands back from the pavement: from and to along the street, the same at its doors, and how deep.

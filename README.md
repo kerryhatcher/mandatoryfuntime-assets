@@ -21,14 +21,14 @@ Kerry Hatcher’s personal photos included in these assets and textures derived 
 
 ## Preview a local exterior
 
-Build a single [exterior parcel](tools/exteriors/README.md) from its checked-in mesh sources, then open it by ID.
+Build a single [exterior parcel](tools/exteriors/README.md) from its parcel-local Rust recipe, then open it by ID.
 
 ```sh
 just exteriors Q074-0171
 just preview --parcel Q074-0171
 ```
 
-Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Local exterior snapshots are separate from the downloadable release catalog.
+Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Local exterior builds are separate from the downloadable release catalog.
 
 ## Inspect a model or walk a parcel
 
@@ -62,7 +62,7 @@ On Linux with Wayland, drag the top info bar to move between monitors. Press H t
 
 Press **F3** to browse parcels and assets. Type a place, parcel ID, asset or node such as `Macon bench` or `stream.water`. Select a row and click **Load**, double-click the row, or press Enter. **Whole parcel** opens the complete scene. Loading a new selection frames it and updates the active feedback and MCP context.
 
-The viewer watches loaded manifests and their selected GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change runs the full park export via uv in the background, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
+The viewer watches loaded manifests and their selected GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change rebuilds the active exterior parcels or the park intersection via uv, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
 
 | Control | Action |
 | --- | --- |

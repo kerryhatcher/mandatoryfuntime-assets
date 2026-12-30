@@ -21,8 +21,5 @@ pub struct Point {
     pub normal: Vec3,
 }
 
-/// A flat convex piece of the skin.
-pub type Piece = Vec<Point>;
-
 /// A convex outline that is laid on the skin.
 pub struct Patch<S>(pub View, pub Vec<[f32; 2]>, pub S);

@@ -8,7 +8,7 @@ use glam::{Vec2, Vec3};
 use super::{
     kit::{Frame, Model},
     outdoors::{post_plan, steps},
-    parcels::st_joseph_church::shapes::{
+    shapes::{
         Ink::{self, C, M},
         *,
     },

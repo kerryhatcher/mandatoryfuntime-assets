@@ -1,5 +1,5 @@
 //! St. Joseph Catholic Church, 830 Poplar Street: the brick basilica of 1889 to 1903 with its two spires and the
-//! dome over the crossing, the nave inside, and the grounds round it on the block down to High Street.
+//! dome over the crossing, and the grounds round it on the block down to High Street.
 //!
 //! Places are the block's own: x runs along Mulberry Street and -z up 2nd Street. The front faces -z, to Poplar
 //! Street, so that a visitor facing the altar has +x, the New Street side, on the left. Heights on the walls are
@@ -8,7 +8,7 @@
 mod glass;
 mod grounds;
 mod outside;
-pub mod shapes;
+pub use crate::city::world::shapes;
 
 use shapes::Ink;
 

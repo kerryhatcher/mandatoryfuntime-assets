@@ -4,43 +4,63 @@
 //! These are part of `city.rs`, so they can use its materials and its ways of drawing.
 
 pub mod art;
+#[path = "../../../../../shared/architecture/campus.rs"]
 pub mod campus;
+#[path = "../../../../../shared/architecture/shapes.rs"]
+pub mod shapes;
 
+#[path = "../../../../../shared/architecture/facade.rs"]
 pub mod facade;
 
+#[path = "../../../../../shared/architecture/home/mod.rs"]
 pub mod home;
 
+#[path = "../../../../../shared/landscape/graves.rs"]
 pub mod graves;
+#[path = "../../../../../shared/architecture/house.rs"]
 pub mod house;
 
+#[path = "../../../../../shared/architecture/kit.rs"]
 pub mod kit;
+#[path = "../../../../../shared/architecture/masonry.rs"]
 pub mod masonry;
 
-pub mod furniture;
-pub mod lot;
-pub mod outdoors;
-pub mod poplar_parks;
-pub mod outlines;
+#[path = "../../../../../shared/architecture/firehouse.rs"]
 pub mod firehouse;
-pub mod park;
+pub mod furniture;
+#[path = "../../../../../shared/landscape/lot.rs"]
+pub mod lot;
+#[path = "../../../../../shared/landscape/outdoors.rs"]
+pub mod outdoors;
+pub mod outlines;
 pub mod parcel;
+#[path = "../../../../../shared/landscape/park.rs"]
+pub mod park;
+pub mod poplar_parks;
 // Measured lengths such as 3.14 m and 6.28 m are no circles.
 #[allow(clippy::approx_constant)]
 pub mod parcels;
 pub mod pavements;
 pub mod roadbeds;
-pub mod trackbeds;
+#[path = "../../../../../shared/architecture/row.rs"]
 pub mod row;
+#[path = "../../../../../shared/architecture/runs.rs"]
 pub mod runs;
+#[path = "../../../../../shared/architecture/skin.rs"]
 pub mod skin;
+pub mod trackbeds;
 
+#[path = "../../../../../shared/landscape/yard.rs"]
 pub mod yard;
 use std::sync::LazyLock;
 
 use glam::{IVec2, Vec2};
 
 use super::{Building, bounds};
-use crate::{batch::{contains, triangulate}, map::{self, Kind, MAP, MapBuilding}};
+use crate::{
+    batch::{contains, triangulate},
+    map::{self, Kind, MAP, MapBuilding},
+};
 use parcel::{Detail, StreetFront};
 
 /// Apply the site grading rules in survey order. Road and rail beds precede local corrections.
@@ -122,10 +142,8 @@ pub fn details_in(tile: IVec2) -> impl Iterator<Item = &'static Detail> {
 
 /// The rooms below the ground: the outline and floor of each.
 pub fn cellars() -> &'static [(Vec<[f32; 2]>, f32)] {
-    static CELLARS: LazyLock<Vec<(Vec<[f32; 2]>, f32)>> = LazyLock::new(|| {
-
-        details().flat_map(|detail| (detail.cellars)()).collect()
-    });
+    static CELLARS: LazyLock<Vec<(Vec<[f32; 2]>, f32)>> =
+        LazyLock::new(|| details().flat_map(|detail| (detail.cellars)()).collect());
     &CELLARS
 }
 
@@ -133,7 +151,12 @@ pub fn cellars() -> &'static [(Vec<[f32; 2]>, f32)] {
 /// see `is_replaced`.
 pub fn detail_of(building: &MapBuilding) -> Option<&'static Detail> {
     let area = bounds(&building.outline);
-    details().find(|detail| !detail.open_ground && building.kind != Kind::Tower && in_box(&area, detail.at) && contains(&building.outline, detail.at))
+    details().find(|detail| {
+        !detail.open_ground
+            && building.kind != Kind::Tower
+            && in_box(&area, detail.at)
+            && contains(&building.outline, detail.at)
+    })
 }
 
 /// Whether a place is in a box. It is asked before `contains`, which takes longer.
@@ -144,12 +167,20 @@ fn in_box(&[x0, z0, x1, z1]: &[f32; 4], p: Vec2) -> bool {
 /// Whether a building on the map is one of the further ones that a model of several buildings takes the place of.
 fn is_also_replaced(building: &MapBuilding) -> bool {
     let area = bounds(&building.outline);
-    building.kind != Kind::Tower && parcels::ALL.iter().flat_map(|parcel| parcel.also).any(|&at| in_box(&area, at) && contains(&building.outline, at))
+    building.kind != Kind::Tower
+        && parcels::ALL
+            .iter()
+            .flat_map(|parcel| parcel.also)
+            .any(|&at| in_box(&area, at) && contains(&building.outline, at))
 }
 
 /// The buildings on the map that a model takes the place of.
 fn replaced() -> impl Iterator<Item = &'static MapBuilding> {
-    static REPLACED: LazyLock<Vec<&MapBuilding>> = LazyLock::new(|| MAP.buildings().filter(|b| detail_of(b).is_some() || is_also_replaced(b)).collect());
+    static REPLACED: LazyLock<Vec<&MapBuilding>> = LazyLock::new(|| {
+        MAP.buildings()
+            .filter(|b| detail_of(b).is_some() || is_also_replaced(b))
+            .collect()
+    });
     REPLACED.iter().copied()
 }
 
@@ -167,5 +198,8 @@ fn goes_with(tower: &MapBuilding, building: &MapBuilding) -> bool {
 /// Whether a model takes the place of a building on the map, or of the one under it. A building drawn by hand
 /// takes the place of the map's building that it stands on.
 pub fn is_replaced(building: &MapBuilding) -> bool {
-    detail_of(building).is_some() || is_also_replaced(building) || replaced().any(|b| goes_with(building, b)) || buildings().any(|b| contains(b.outline, place_inside(&building.outline)))
+    detail_of(building).is_some()
+        || is_also_replaced(building)
+        || replaced().any(|b| goes_with(building, b))
+        || buildings().any(|b| contains(b.outline, place_inside(&building.outline)))
 }
