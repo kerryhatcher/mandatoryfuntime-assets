@@ -11,12 +11,8 @@ const BEAR: Vec2 = vec2(-827.7, 427.8);
 /// The ends of the pink bench.
 const WAVE: [Vec2; 2] = [vec2(-837.7, 412.8), vec2(-836.1, 414.05)];
 const BEE: Vec2 = vec2(-838.7, 408.0);
-/// The red wall: along the long stair, then along the pavement.
-const RED: [Vec2; 3] = [
-    vec2(-780.72, 416.0),
-    vec2(-780.72, 422.6),
-    vec2(-776.4, 422.9),
-];
+/// The straight red wall along the long stair to the pavement.
+const RED: [Vec2; 2] = [vec2(-780.2, 415.5), vec2(-778.16, 423.0)];
 
 /// The outer edge of each painted part of the avenue.
 const ISLANDS: [&[[f32; 2]]; 2] = [
@@ -237,27 +233,16 @@ pub fn build(m: &mut Model) {
     m.edge(WAVE[0], WAVE[1], 0.6, wave - 0.2, wave + 0.75);
 
     m.group("red-wall");
-    for w in RED.windows(2) {
-        let along_stair = w[0].x == w[1].x;
-        let ground = map::ground(w[0]).min(map::ground(w[1]));
-        let top = if along_stair {
-            map::ground(RED[1]) + 0.75
-        } else {
-            map::ground(w[1]) + 0.75
-        };
-        m.solid(
-            Mat::Terracotta,
-            Model::band(w[0], w[1], 0.3),
-            ground - 0.8,
-            top,
-        );
-        m.show(
-            Mat::RedBrick,
-            Model::band(w[0], w[1] + (w[1] - w[0]).normalize() * 0.06, 0.38),
-            top,
-            top + 0.1,
-        );
-    }
+    let (a, b) = (RED[0], RED[1]);
+    let ground = map::ground(a).min(map::ground(b));
+    let top = map::ground(b) + 0.75;
+    m.solid(Mat::Terracotta, Model::band(a, b, 0.3), ground - 0.8, top);
+    m.show(
+        Mat::RedBrick,
+        Model::band(a, b + (b - a).normalize() * 0.06, 0.38),
+        top,
+        top + 0.1,
+    );
 }
 
 pub fn draw(s: &mut Scene) {
@@ -407,13 +392,15 @@ fn bee(s: &mut Scene) {
 
 /// WASHINGTON PARK in a band of red steel on the wall, with a fan of pale panes at its east end.
 fn sign(s: &mut Scene) {
-    let (a, b) = (RED[1], RED[2]);
+    let (a, b) = (RED[0], RED[1]);
     let right = (b - a).normalize();
     let out = Vec3::new(-right.y, 0.0, right.x);
     let level = Vec3::new(right.x, 0.0, right.y);
-    let top = map::ground(b) + 0.86;
-    let place =
-        |u: f32, y: f32, forward: f32| Vec3::new(a.x, top + y, a.y) + level * u + out * forward;
+    let top = map::ground(b) + 0.85;
+    let start = a.distance(b) - 4.35;
+    let place = |u: f32, y: f32, forward: f32| {
+        Vec3::new(a.x, top + y, a.y) + level * (start + u) + out * forward
+    };
     s.tinted(0x9C1F38, |batch| {
         batch.block(place(1.65, 0.14, 0.0), level, Vec3::new(2.9, 0.28, 0.05))
     });

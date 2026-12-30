@@ -32,9 +32,10 @@ pub const TO_STAIR: &[Vec2] = &[
 ];
 const BETWEEN: &[Vec2] = &[
     vec2(-785.35, 403.1),
-    vec2(-784.4, 407.0),
-    vec2(-782.45, 413.2),
+    vec2(-783.8, 407.8),
+    vec2(-781.82, 413.45),
 ];
+pub const TOP_LANDING: &[Vec2] = &[vec2(-779.82, 420.75), vec2(-779.21, 423.0)];
 const WIDE: f32 = 2.7;
 
 /// The pump house: its walls, the height of its roof, and of the ground before its door.
@@ -130,6 +131,7 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
     );
     s.lay_real(tile, Mat::RealConcrete, PLAIN, TO_STAIR, 1.5, 2);
     s.lay_real(tile, Mat::RealConcrete, PLAIN, BETWEEN, 1.5, 2);
+    s.lay_real(tile, Mat::RealConcrete, PLAIN, TOP_LANDING, 1.72, 2);
 }
 
 pub fn draw(s: &mut Scene) {

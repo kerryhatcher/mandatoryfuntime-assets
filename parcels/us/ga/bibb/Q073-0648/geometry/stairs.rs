@@ -132,7 +132,7 @@ pub const WALLS: &[Rubble] = &[
 /// The long stair at the east end, along the wall of 1083 Washington: feet and heads. The ground gives the heights.
 pub const LONG: [(Vec2, Vec2); 2] = [
     (vec2(-786.4, 399.6), vec2(-785.4, 403.0)),
-    (vec2(-782.4, 413.3), vec2(-781.65, 420.6)),
+    (vec2(-781.78, 413.55), vec2(-779.78, 420.88)),
 ];
 
 pub fn build(m: &mut Model) {
