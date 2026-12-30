@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R081-0027",
+    "name": "400 Poplar St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      339.0,
+      368.0
+    ],
+    "address": "400 Poplar St",
+    "module": "poplar_st_400",
+    "parcel_ids": [
+      "R081-0027"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62785687051586,
+    32.833103774633116,
+    -83.62736518021221,
+    32.83351827500319
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.17498779296875,
+        -6.0,
+        -0.899993896484375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        -0.45001220703125,
+        -5.1620001792907715,
+        12.79998779296875
+      ]
+    }
+  ]
+}
