@@ -21,6 +21,7 @@ recipes! {
     mule_barn_and_florist => "../../../../../parcels/us/ga/bibb/R073-0241/geometry/mod.rs",
     j_reids_tavern => "../../../../../parcels/us/ga/bibb/R073-0240/geometry/mod.rs",
     awning_shop => "../../../../../parcels/us/ga/bibb/R073-0239/geometry/mod.rs",
+    otis_redding_museum => "../../../../../parcels/us/ga/bibb/R073-0238/geometry/mod.rs",
     the_vault => "../../../../../parcels/us/ga/bibb/R073-0234/geometry/mod.rs",
     highland_hills_grounds => "../../../../../parcels/us/ga/bibb/site-highland-hills-grounds/geometry/mod.rs",
     st_joseph_church => "../../../../../parcels/us/ga/bibb/Q074-0489/geometry/mod.rs",
