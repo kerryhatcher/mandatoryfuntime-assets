@@ -418,3 +418,31 @@ pub fn draw(s: &mut Scene) {
         }
     }
 }
+
+#[test]
+fn both_scoreboard_columns_face_the_courts() {
+    let mut scene = Scene {
+        appearance: Some(Box::default()),
+        ..Scene::default()
+    };
+    draw(&mut scene);
+    let (a, b) = (Vec2::from(BOARD.0), Vec2::from(BOARD.1));
+    let long = (b - a).normalize();
+    let mut counts = [0; 2];
+    for &[x, y, z] in scene
+        .appearance
+        .unwrap()
+        .signage
+        .values()
+        .flat_map(|batch| &batch.positions)
+    {
+        if y > BOARD.2[1] {
+            continue;
+        }
+        let p = Vec2::new(x, z) - a;
+        assert!((0.0..=a.distance(b)).contains(&p.dot(long)));
+        assert!((0.10..0.17).contains(&p.dot(-long.perp())));
+        counts[usize::from(p.dot(long) > a.distance(b) * 0.5)] += 1;
+    }
+    assert!(counts[0] > 0 && counts[0] == counts[1]);
+}

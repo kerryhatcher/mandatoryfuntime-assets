@@ -73,7 +73,7 @@ impl Scene {
         self.underpass_shell();
     }
 
-    /// A patchwork of bright triangles over a wall, `wide` by `tall` from `low`.
+    /// Hills and river on the wall, scaled to the painted panel.
     fn river_hills(&mut self, face: Face, (left, wide): (f32, f32), (low, tall): (f32, f32)) {
         let steps = (wide * 2.0).ceil() as usize;
         let edge = |i: usize| {

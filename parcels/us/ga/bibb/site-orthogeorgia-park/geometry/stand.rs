@@ -319,3 +319,19 @@ pub fn tops() -> Vec<(Vec<[f32; 2]>, f32)> {
         .flat_map(|(d, y)| round(d, end).into_iter().map(move |piece| (piece, y)))
         .collect()
 }
+
+#[test]
+fn both_dugout_caps_end_inside_the_brickwork() {
+    for side in [-1., 1.] {
+        let mut model = Model::default();
+        dugout(&mut model, side);
+        for (w, thick) in [(13.77, 0.14), (13.76, 0.19)] {
+            let plan = wound(Model::band(
+                arm(side, CUT + 0.12, w),
+                arm(side, end(side) - 0.15, w),
+                thick,
+            ));
+            assert!(model.parts.iter().any(|part| part.plan == plan));
+        }
+    }
+}

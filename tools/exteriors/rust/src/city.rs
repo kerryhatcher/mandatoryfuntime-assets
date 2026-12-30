@@ -1767,3 +1767,30 @@ fn repeated_grid_edges_do_not_multiply_cellar_fragments() {
     assert!(pieces.iter().all(|p| has_area(p)));
     assert!(has_area(&[Vec2::ZERO, Vec2::X, Vec2::Y * 1e-8]));
 }
+
+#[test]
+fn long_storefront_board_clears_the_hooded_door() {
+    let front = Front {
+        faces: |_| true,
+        mat: Mat::Concrete,
+        base: Mat::Concrete,
+        trim: Mat::Trim,
+        sign: "A LONG STORE NAME",
+        upper: Upper::Plain,
+        parapet: &[],
+        crown: Crown::None,
+        street: &[(0.75, 0.9, Opening::HoodedDoor)],
+    };
+    let mut s = Scene {
+        appearance: Some(Box::default()),
+        ..Scene::default()
+    };
+    s.street_level(&front, Vec3::ZERO, Vec3::X, Vec3::Z, 8.);
+    let layer = s.appearance.unwrap().signage;
+    let edge = layer
+        .values()
+        .flat_map(|batch| &batch.positions)
+        .map(|p| p[0].abs())
+        .fold(0_f32, f32::max);
+    assert!((edge - 1.5).abs() < 0.001);
+}

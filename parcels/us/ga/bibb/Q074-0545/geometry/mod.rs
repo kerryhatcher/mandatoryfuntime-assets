@@ -1,4 +1,4 @@
-//! H&H Restaurant, 807 Forsyth Street, with the mural on its parking lot side and the dining room inside, and
+//! Biscuit & Banjo Restaurant, 807 Forsyth Street, with the mural on its parking lot side and the dining room inside, and
 //! the two-storey buildings that it shares a roof line with.
 //!
 //! Places in the restaurant are given as `d`, metres back from the front wall along the mural, and `s`, metres
@@ -27,7 +27,7 @@ pub static PARCEL: Parcel = Parcel {
             from: "USGS lidar survey, 2018 (roofs at 7 and 8.5 m)",
         },
         Evidence {
-            what: "The mural, redrawn by eye",
+            what: "Position and size of the painted wall. The public mural is original artwork.",
             known: Known::Seen,
             from: "Photos of the mural by Steven Teller Arts, goroundmedia.com, 2022",
         },

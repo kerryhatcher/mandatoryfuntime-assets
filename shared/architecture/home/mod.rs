@@ -2001,3 +2001,22 @@ fn long_labels_fit_the_board() {
     assert!(sign.pixel() * (sign.text.len() * 6 - 1) as f32 <= 1.901);
     assert!(sign.pixel() * 7. <= 0.18);
 }
+
+#[test]
+fn shed_closes_the_high_wall_without_lowering_the_soffit() {
+    let mut s = Scene::default();
+    Home::EMPTY.draw_roof(
+        &mut s,
+        [0., 0., 4., 6.],
+        3.,
+        0.5,
+        Crown::Shed(On::Back(6.), 4.),
+        M(Mat::Concrete),
+    );
+    let wall = &s.mat(Mat::Concrete).positions;
+    assert!(wall.iter().any(|p| p[1] > 3.9));
+    assert!(wall.iter().any(|p| p[1] < 3.));
+    let trim = &s.mat(Mat::Trim).positions;
+    assert!(trim.iter().any(|p| (p[1] - 2.936).abs() < 0.001));
+    assert!(trim.iter().all(|p| p[1] > 2.93));
+}

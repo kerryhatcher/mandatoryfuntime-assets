@@ -29,7 +29,7 @@ pub fn draw(s: &mut Scene) {
         },
     );
     slab(s, SHADE, f, [0.0, WIDE], [4.95, 5.08], [0.0, 0.07]);
-    // The board of the sign, with a diamond on it.
+    // Two lines of text on the board.
     slab(s, BLACK, f, [2.35, 4.6], [5.15, 6.3], [0.0, 0.06]);
 
     s.letters(
