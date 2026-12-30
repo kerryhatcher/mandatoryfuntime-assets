@@ -571,6 +571,14 @@ impl Scene {
         self.instances.push((id, model, object.batches));
     }
 
+    /// Register a complete object drawn by an exterior-only recipe.
+    fn place(&mut self, family: &'static str, model: &'static str, draw: impl FnOnce(&mut Scene)) {
+        self.instance(family, |s| {
+            s.shared_model(model);
+            draw(s);
+        });
+    }
+
     pub(crate) fn mat(&mut self, mat: Mat) -> &mut Batch {
         self.batches.entry((self.chunk, mat)).or_default()
     }

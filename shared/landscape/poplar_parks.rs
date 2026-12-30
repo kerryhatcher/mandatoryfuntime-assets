@@ -159,44 +159,52 @@ pub fn bollards(x: f32) -> impl Iterator<Item = Vec2> {
 
 /// A black bollard with three rings.
 pub(in crate::city) fn bollard(s: &mut Scene, at: Vec2) {
-    let batch = s.mat(Mat::Metal);
-    batch.block(up(at, 0.5), Vec3::X, Vec3::new(0.16, 1.0, 0.16));
-    batch.block(up(at, 1.04), Vec3::X, Vec3::new(0.2, 0.1, 0.2));
-    for y in [0.62, 0.74, 0.86] {
-        batch.block(up(at, y), Vec3::X, Vec3::new(0.27, 0.05, 0.27));
-    }
+    s.place("bollard", "furniture/bollards/ringed", |s| {
+        let batch = s.mat(Mat::Metal);
+        batch.block(up(at, 0.5), Vec3::X, Vec3::new(0.16, 1.0, 0.16));
+        batch.block(up(at, 1.04), Vec3::X, Vec3::new(0.2, 0.1, 0.2));
+        for y in [0.62, 0.74, 0.86] {
+            batch.block(up(at, y), Vec3::X, Vec3::new(0.27, 0.05, 0.27));
+        }
+    });
 }
 
 /// A tall black street lamp with an arm to each side of the kerb that it stands on.
 pub(in crate::city) fn mast(s: &mut Scene, at: Vec2) {
-    beam(s, Mat::Metal, up(at, 0.0), up(at, 8.2), 0.18);
-    for way in [-1.0, 1.0] {
-        let head = up(at + vec2(0.0, way * 1.7), 8.6);
-        beam(s, Mat::Metal, up(at, 7.9), head, 0.09);
-        s.mat(Mat::Metal).block(head, Vec3::X, Vec3::new(0.3, 0.14, 0.62));
-        s.mat(Mat::LampWhite)
-            .block(head - Vec3::Y * 0.09, Vec3::X, Vec3::new(0.2, 0.05, 0.4));
-    }
+    s.place("twin-mast", "lighting/masts/twin", |s| {
+        beam(s, Mat::Metal, up(at, 0.0), up(at, 8.2), 0.18);
+        for way in [-1.0, 1.0] {
+            let head = up(at + vec2(0.0, way * 1.7), 8.6);
+            beam(s, Mat::Metal, up(at, 7.9), head, 0.09);
+            s.mat(Mat::Metal).block(head, Vec3::X, Vec3::new(0.3, 0.14, 0.62));
+            s.mat(Mat::LampWhite)
+                .block(head - Vec3::Y * 0.09, Vec3::X, Vec3::new(0.2, 0.05, 0.4));
+        }
+    });
 }
 
 /// A brown litter bin with a domed lid.
 pub(in crate::city) fn bin(s: &mut Scene, at: Vec2) {
-    drum(s, BIN, at, 0.34, [0.0, 0.95]);
-    drum(s, BIN, at, 0.38, [0.95, 1.05]);
-    drum(s, BIN, at, 0.24, [1.05, 1.2]);
+    s.place("litter-bin", "utilities/bins/domed", |s| {
+        drum(s, BIN, at, 0.34, [0.0, 0.95]);
+        drum(s, BIN, at, 0.38, [0.95, 1.05]);
+        drum(s, BIN, at, 0.24, [1.05, 1.2]);
+    });
 }
 
 /// A narrow upright tree in an iron grate, as stand round the pavilions.
 pub(in crate::city) fn column_tree(s: &mut Scene, at: Vec2, tall: f32) {
-    let outline = round(at, 0.9, 14);
-    let grate = map::ground(at) + 0.12;
-    s.tinted(RUST, |b| b.sheet(&outline, grate, true));
-    s.mat(Mat::Bark).block(up(at, 1.3), Vec3::X, Vec3::new(0.18, 2.6, 0.18));
-    for (i, wide) in [0.75, 0.95, 1.0, 0.85, 0.62, 0.38].into_iter().enumerate() {
-        let y = 2.2 + (tall - 2.6) * i as f32 / 5.0;
-        s.mat(Mat::DarkLeaf)
-            .tuft(up(at, y), Vec3::new(wide, (tall - 2.6) / 5.0, wide));
-    }
+    s.place("column-tree", "vegetation/trees/column", |s| {
+        let outline = round(at, 0.9, 14);
+        let grate = map::ground(at) + 0.12;
+        s.tinted(RUST, |b| b.sheet(&outline, grate, true));
+        s.mat(Mat::Bark).block(up(at, 1.3), Vec3::X, Vec3::new(0.18, 2.6, 0.18));
+        for (i, wide) in [0.75, 0.95, 1.0, 0.85, 0.62, 0.38].into_iter().enumerate() {
+            let y = 2.2 + (tall - 2.6) * i as f32 / 5.0;
+            s.mat(Mat::DarkLeaf)
+                .tuft(up(at, y), Vec3::new(wide, (tall - 2.6) / 5.0, wide));
+        }
+    });
 }
 
 pub(in crate::city) fn benches(s: &mut Scene, benches: &[([f32; 2], [f32; 2])]) {
@@ -207,21 +215,23 @@ pub(in crate::city) fn benches(s: &mut Scene, benches: &[([f32; 2], [f32; 2])]) 
 
 /// A small round cafe table with two folding chairs.
 pub(in crate::city) fn cafe_table(s: &mut Scene, at: Vec2) {
-    s.mat(Mat::Metal)
-        .block(up(at, 0.36), Vec3::X, Vec3::new(0.06, 0.72, 0.06));
-    drum(s, 0x2B2D2E, at, 0.33, [0.72, 0.75]);
-    for way in [-0.62, 0.62] {
-        let seat = at + vec2(0.0, way);
+    s.place("cafe-table", "furniture/tables/cafe", |s| {
         s.mat(Mat::Metal)
-            .block(up(seat, 0.22), Vec3::X, Vec3::new(0.36, 0.44, 0.04));
-        s.mat(Mat::Pine)
-            .block(up(seat, 0.46), Vec3::X, Vec3::new(0.4, 0.04, 0.4));
-        s.mat(Mat::Pine).block(
-            up(seat + vec2(0.0, way.signum() * 0.2), 0.8),
-            Vec3::X,
-            Vec3::new(0.4, 0.14, 0.04),
-        );
-    }
+            .block(up(at, 0.36), Vec3::X, Vec3::new(0.06, 0.72, 0.06));
+        drum(s, 0x2B2D2E, at, 0.33, [0.72, 0.75]);
+        for way in [-0.62, 0.62] {
+            let seat = at + vec2(0.0, way);
+            s.mat(Mat::Metal)
+                .block(up(seat, 0.22), Vec3::X, Vec3::new(0.36, 0.44, 0.04));
+            s.mat(Mat::Pine)
+                .block(up(seat, 0.46), Vec3::X, Vec3::new(0.4, 0.04, 0.4));
+            s.mat(Mat::Pine).block(
+                up(seat + vec2(0.0, way.signum() * 0.2), 0.8),
+                Vec3::X,
+                Vec3::new(0.4, 0.14, 0.04),
+            );
+        }
+    });
 }
 
 /// Strokes of a few capital letters on a grid 2 wide and 4 high, from the top left.

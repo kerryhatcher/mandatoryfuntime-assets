@@ -323,4 +323,32 @@ mod tests {
         }
         assert!(scene.batches.is_empty());
     }
+
+    #[test]
+    fn mixed_families_keep_bench_ids_and_car_paint_sequence() {
+        let mut s = Scene::default();
+        let mut reference = Scene::default();
+        let up = vec3(0.1, 1., 0.2).normalize();
+        for i in 0..3 {
+            let at = vec2(i as f32 * 6., 0.);
+            world::outdoors::bench(&mut s, at, Vec2::Y, Mat::Metal);
+            world::outdoors::shrub(&mut s, at, 0.6, Mat::DarkLeaf);
+            let base = vec3(at.x, 10., at.y);
+            s.car_on(base, up, 30.);
+            reference.random();
+            assert_eq!(s.seed, reference.seed);
+            assert_eq!(s.instances[i * 3].0, format!("bench-{:02}", i + 1));
+            let (id, model, batches) = &s.instances[i * 3 + 2];
+            assert_eq!(id, &format!("car-{:02}", i + 1));
+            assert_eq!(*model, "transport/cars/passenger");
+            assert_eq!(batches.values().map(|b| b.indices.len()).sum::<usize>(), 132 * 3);
+            let low = batches
+                .values()
+                .flat_map(|b| &b.positions)
+                .map(|p| (Vec3::from(*p) - base).dot(up))
+                .fold(f32::MAX, f32::min);
+            assert!((low - 0.01).abs() < 0.0001);
+        }
+        assert!(s.batches.is_empty());
+    }
 }
