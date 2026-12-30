@@ -417,6 +417,7 @@ recipes! {
     ocmulgee_dunlap_house => "../../../../../parcels/us/ga/bibb/site-ocmulgee-dunlap-house/geometry/mod.rs",
     ocmulgee_footbridge => "../../../../../parcels/us/ga/bibb/site-ocmulgee-footbridge/geometry/mod.rs",
     ocmulgee_funeral_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-funeral-mound/geometry/mod.rs",
+    ocmulgee_trenches => "../../../../../parcels/us/ga/bibb/site-ocmulgee-trenches/geometry/mod.rs",
     ocmulgee_southeast_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-southeast-mound/geometry/mod.rs",
     ocmulgee_mcdougal_mound => "../../../../../parcels/us/ga/bibb/site-ocmulgee-mcdougal-mound/geometry/mod.rs",
     ocmulgee_lamar_mounds => "../../../../../parcels/us/ga/bibb/site-ocmulgee-lamar-mounds/geometry/mod.rs",
