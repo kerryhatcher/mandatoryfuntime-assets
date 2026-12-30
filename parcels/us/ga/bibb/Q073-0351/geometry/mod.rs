@@ -159,12 +159,11 @@ const FOOT: f32 = 30.6;
 const FLOOR: f32 = 34.3;
 /// The floor and the ceiling of the office under the kitchen. The floor is just above the ground at its door.
 const OFFICE: f32 = 31.8;
-const OFFICE_CEILING: f32 = FLOOR - 0.32;
-const CEILING: f32 = 37.6;
+
 const UPSTAIRS: f32 = 37.9;
 const UPPER_CEILING: f32 = 40.9;
 const EAVES: f32 = 41.3;
-const KITCHEN_CEILING: f32 = 37.2;
+
 const KITCHEN_EAVES: f32 = 37.5;
 const FRONT_PORCH: f32 = 34.15;
 const BACK_PORCH: f32 = 34.2;
@@ -175,15 +174,6 @@ const PORCH_TOP: f32 = 37.3;
 const OUTER: f32 = 0.2;
 const INNER: f32 = 0.14;
 
-/// The stairs. The first flight runs back along the wall of the foyer to a landing in the corner of the dining room,
-/// over a closet. The second turns left there, and runs over the dining room to the hall upstairs.
-const STAIRS: [f32; 4] = [OUTER, 3.5, 1.3, 7.0];
-
-const SECOND: [f32; 4] = [1.3, 7.0, 2.7, 8.2];
-const RISE: f32 = (UPSTAIRS - FLOOR) / 20.0;
-const TURN_Y: f32 = FLOOR + 14.0 * RISE;
-/// The stairwell, open from the foyer to the ceiling upstairs, starts at this `v`, where the front bedrooms end.
-const WELL: f32 = 5.3;
 /// The front porch, and the middles of its columns.
 const PORCH: [f32; 4] = [0.0, -3.1, 10.2, 0.4];
 const COLUMNS: [f32; 4] = [0.3, 3.45, 6.75, 9.9];
@@ -201,71 +191,12 @@ const CHIMNEYS: [([f32; 4], f32); 3] = [
     ([-0.45, 9.85, 0.1, 10.75], 43.7),
     ([1.25, 20.3, 1.95, 20.9], 39.9),
 ];
-const FIREPLACES: [[f32; 4]; 2] = [[6.4, 11.6, 7.9, 12.13], [9.6, 3.0, 10.05, 4.4]];
-/// The kitchen: the counter in three parts, the fridge, and the tall cupboard in front of the chimney.
-const COUNTERS: [[f32; 4]; 3] = [
-    [OUTER, 16.47, 0.82, 20.2],
-    [0.82, 16.47, 1.75, 17.09],
-    [0.82, 19.58, 1.2, 20.2],
-];
-const FRIDGE: [f32; 4] = [1.75, 16.47, 2.72, 17.2];
-const CUPBOARD: [f32; 4] = [1.2, 19.58, 2.05, 20.2];
-const KITCHEN_TABLE: [f32; 4] = [3.05, 18.0, 3.85, 19.25];
-/// In the foyer: the piano under the small window, and the bench with its end against the stairs.
-const PIANO: [f32; 4] = [2.75, 0.45, 4.2, 1.07];
-const BENCH: [f32; 4] = [1.42, 4.3, 2.55, 4.8];
-const DINING_TABLE: [f32; 4] = [1.4, 9.3, 2.4, 11.3];
-const WASHERS: [f32; 4] = [7.2, 12.75, 7.9, 14.15];
-/// The bathroom is under old stairs that nobody can use now. Their landing is over the toilet, behind a low wall, and
-/// their second flight rises from there to the door. The first flight climbs beside it, behind a door of its own,
-/// and below that flight and its half of the landing is a pantry.
-const UNDER_LANDING: [f32; 4] = [OUTER, 12.27, 1.25, 13.53];
-const OLD_LANDING: f32 = FLOOR + 1.75;
-const BATHROOM_CEILING: f32 = FLOOR + 2.6;
-/// Where the slope under the second flight meets that ceiling.
-const SLOPE_END: f32 = 2.35;
-/// What is left of the first flight. Its lowest steps are gone, so it starts at the sill of its door.
-const OLD_FLIGHT: [f32; 4] = [0.9, 13.67, 2.05, 14.43];
-const OLD_SILL: f32 = 0.74;
-/// The narrow door to the pantry under the old stairs: the middle of its hinges, its width and height.
-const NOOK_DOOR: ([f32; 2], f32, f32) = ([1.21, 13.49], 0.34, 1.5);
-const TOILET: [f32; 4] = [0.35, 12.45, 1.05, 12.9];
-const CABINET: [f32; 4] = [1.7, 13.13, 2.35, 13.53];
-/// The pantry's shelves, and the counter under its window.
-const SHELVES: [f32; 4] = [OUTER, 16.0, 1.6, 16.33];
-const PANTRY_COUNTER: [f32; 4] = [OUTER, 14.57, 0.6, 16.0];
+
 /// The brick pier under the corner of the back porch.
 const PIER: [f32; 4] = [5.7, 17.75, 6.2, 18.25];
 
-/// Upstairs: the chimney breast, and the furniture with its height.
-const BREAST: [f32; 4] = [9.6, 3.0, 10.05, 4.1];
-const BED: [f32; 4] = [0.42, 2.7, 2.45, 4.1];
-const WORKTABLE: [f32; 4] = [0.7, 4.6, 2.2, 5.18];
-const DRESSER: [f32; 4] = [1.75, 0.4, 2.7, 0.88];
-const LOFT: [f32; 4] = [5.4, 0.42, 7.4, 1.42];
-const LOFT_STEPS: [f32; 4] = [7.4, 0.42, 7.85, 1.42];
-const OAK_BED: [f32; 4] = [7.95, 4.2, 9.95, 5.18];
-const FILES: [f32; 4] = [2.82, 5.42, 3.28, 6.05];
-const TUB: [f32; 4] = [0.28, 9.85, 1.03, 11.5];
-const RACK: [f32; 4] = [0.9, 9.0, 1.8, 9.46];
-
 /// The office: how far it reaches, the desk and the bookcase.
 const OFFICE_PLAN: [f32; 4] = [0.1, 16.4, 4.0, 20.3];
-const DESK: [f32; 4] = [OUTER + 0.02, 17.3, 0.95, 19.1];
-const BOOKCASE: [f32; 4] = [0.6, 19.86, 2.4, 20.18];
-
-/// The floors of each storey, as rectangles that meet.
-const DOWN: [[f32; 4]; 3] = [
-    [0.05, 0.25, 10.15, 12.15],
-    [0.05, 12.15, 8.05, 14.55],
-    [0.05, 14.55, 4.05, 20.35],
-];
-const UP: [[f32; 4]; 4] = [
-    [0.05, 0.25, 10.15, WELL],
-    [SECOND[2], WELL, 10.15, 8.2],
-    [0.05, 8.2, 10.15, 12.15],
-    [0.05, 12.15, 8.05, 14.55],
-];
 
 /// An opening in a wall. `at` is its middle, along the wall. Its foot and top are above the floor.
 #[derive(Clone, Copy)]
@@ -351,33 +282,6 @@ const fn shut(gap: Gap) -> Gap {
     }
 }
 
-const fn pair(at: f32, width: f32, ids: [&'static str; 2], label: &'static str, into: f32) -> Gap {
-    Gap {
-        at,
-        width,
-        sill: 0.0,
-        head: 2.1,
-        door: Some(Leaf {
-            id: ids[0],
-            label,
-            into,
-            open: true,
-            pair: Some(ids[1]),
-            high: false,
-        }),
-    }
-}
-
-const fn passage(at: f32, width: f32, head: f32) -> Gap {
-    Gap {
-        at,
-        width,
-        sill: 0.0,
-        head,
-        door: None,
-    }
-}
-
 const fn outside(from: [f32; 2], to: [f32; 2], out: [f32; 2], upper: bool, gaps: &'static [Gap]) -> Run {
     let (low, high, floor) = if upper {
         (UPSTAIRS, EAVES, UPSTAIRS)
@@ -403,23 +307,6 @@ const fn kitchen(from: [f32; 2], to: [f32; 2], out: [f32; 2], gaps: &'static [Ga
         high: KITCHEN_EAVES,
         floor: FLOOR,
         out: Some(out),
-        gaps,
-    }
-}
-
-const fn inside(from: [f32; 2], to: [f32; 2], upper: bool, gaps: &'static [Gap]) -> Run {
-    let (floor, high) = if upper {
-        (UPSTAIRS, UPPER_CEILING)
-    } else {
-        (FLOOR, CEILING)
-    };
-    Run {
-        from,
-        to,
-        low: floor,
-        high,
-        floor,
-        out: None,
         gaps,
     }
 }
@@ -457,118 +344,8 @@ const OFFICE_DOOR: Gap = Gap {
         high: false,
     }),
 };
-const OLD_STAIRS_DOOR: Gap = Gap {
-    at: 14.03,
-    width: 0.7,
-    sill: OLD_SILL,
-    head: OLD_SILL + 2.05,
-    door: Some(Leaf {
-        id: "659-old-stairs",
-        label: "Door to the old stairs",
-        into: 1.0,
-        open: true,
-        pair: None,
-        high: true,
-    }),
-};
-const KITCHEN_DOOR: Gap = Gap {
-    at: 3.25,
-    width: 0.9,
-    sill: 0.0,
-    head: 2.1,
-    door: Some(Leaf {
-        id: "659-kitchen",
-        label: "Door to the kitchen",
-        into: 1.0,
-        open: true,
-        pair: None,
-        high: true,
-    }),
-};
 
-const UPPER_BATHROOM_DOOR: Gap = Gap {
-    at: 10.9,
-    width: 0.85,
-    sill: 0.0,
-    head: 2.1,
-    door: Some(Leaf {
-        id: "659-bathroom",
-        label: "Door to the bathroom",
-        into: -1.0,
-        open: true,
-        pair: None,
-        high: true,
-    }),
-};
-
-/// A wall upstairs that runs askew.
-struct Slant {
-    from: [f32; 2],
-    to: [f32; 2],
-    /// The paint on the side towards higher `u` and `v`, or towards the hall, and on the other.
-    sides: [Mat; 2],
-    /// A door in its middle, which opens away from the first side: its names, and whether it hangs at the far end.
-    door: Option<(&'static str, &'static str, bool)>,
-}
-
-/// Round the lobby at the front end of the hall, which is a square turned by 45 degrees, and the end of the closets.
-const SLANTS: [Slant; 4] = [
-    Slant {
-        from: [3.4, 5.3],
-        to: [4.4, 4.3],
-        sides: [Mat::Butter, Mat::Butter],
-        door: Some(("659-small-bedroom", "Door to the small bedroom", true)),
-    },
-    Slant {
-        from: [4.4, 4.3],
-        to: [5.4, 5.3],
-        sides: [Mat::Butter, Mat::Sunny],
-        door: Some(("659-front-bedroom", "Door to the front bedroom", false)),
-    },
-    Slant {
-        from: [4.4, 6.3],
-        to: [5.4, 5.3],
-        sides: [Mat::Putty, Mat::Butter],
-        door: None,
-    },
-    Slant {
-        from: [4.4, 4.3],
-        to: [5.1, 3.6],
-        sides: [Mat::Sunny, Mat::Trim],
-        door: None,
-    },
-];
-const SLANT_DOOR: f32 = 0.84;
-
-impl Slant {
-    fn length(&self) -> f32 {
-        Vec2::from(self.from).distance(self.to.into())
-    }
-
-    /// The direction along it, and the one out of its first side.
-    fn axes(&self) -> (Vec2, Vec2) {
-        let along = (Vec2::from(self.to) - Vec2::from(self.from)).normalize();
-        (along, along.perp())
-    }
-
-    fn at(&self, along: f32, out: f32) -> [f32; 2] {
-        let (a, o) = self.axes();
-        (Vec2::from(self.from) + a * along + o * out).into()
-    }
-
-    /// Its parts round the door: from and to along it, and how far they are above the floor.
-    fn pieces(&self) -> Vec<(f32, f32, f32, f32)> {
-        let (length, high) = (self.length(), UPPER_CEILING - UPSTAIRS);
-        let (a, b) = ((length - SLANT_DOOR) / 2.0, (length + SLANT_DOOR) / 2.0);
-        if self.door.is_some() {
-            vec![(0.0, a, 0.0, high), (a, b, 2.1, high), (b, length, 0.0, high)]
-        } else {
-            vec![(0.0, length, 0.0, high)]
-        }
-    }
-}
-
-static RUNS: [Run; 39] = [
+static RUNS: &[Run] = &[
     // Outside, on the ground floor.
     outside(
         [0.0, 0.2],
@@ -630,111 +407,6 @@ static RUNS: [Run; 39] = [
         ],
     ),
     kitchen([0.0, 20.4], [4.1, 20.4], YARD_SIDE, &[]),
-    // Between the rooms there. The stairs have their own wall, from the landing to where the second one starts.
-    inside(
-        [4.4, 0.35],
-        [4.4, 7.0],
-        false,
-        &[shut(pair(
-            2.7,
-            1.5,
-            ["659-foyer-front-room", "659-foyer-front-room-2"],
-            "Double door between the foyer and the front room",
-            1.0,
-        ))],
-    ),
-    inside(
-        [2.7, 7.0],
-        [10.05, 7.0],
-        false,
-        &[
-            pair(
-                3.5,
-                1.2,
-                ["659-foyer-dining-room", "659-foyer-dining-room-2"],
-                "Double door between the foyer and the dining room",
-                -1.0,
-            ),
-            shut(pair(
-                7.2,
-                1.8,
-                ["659-front-room-living-room", "659-front-room-living-room-2"],
-                "Double door between the front room and the living room",
-                -1.0,
-            )),
-        ],
-    ),
-    inside(
-        [4.4, 7.0],
-        [4.4, 12.2],
-        false,
-        &[door(
-            10.7,
-            "659-dining-room-living-room",
-            "Door between the dining room and the living room",
-            1.0,
-        )],
-    ),
-    inside([0.15, 8.2], [1.3, 8.2], false, &[]),
-    inside(
-        [0.15, 12.2],
-        [8.05, 12.2],
-        false,
-        &[
-            door(3.55, "659-hallway", "Door to the hallway", 1.0),
-            shut(door(
-                5.5,
-                "659-living-room-laundry",
-                "Door between the living room and the laundry",
-                1.0,
-            )),
-        ],
-    ),
-    inside(
-        [2.75, 12.2],
-        [2.75, 13.67],
-        false,
-        &[Gap {
-            width: 0.8,
-            ..door(
-                12.88,
-                "659-downstairs-bathroom",
-                "Door to the downstairs bathroom",
-                -1.0,
-            )
-        }],
-    ),
-    // Between the bathroom and the old stairs, whose second flight goes over it.
-    Run {
-        from: [1.2, 13.6],
-        to: [2.1, 13.6],
-        low: FLOOR,
-        high: BATHROOM_CEILING,
-        floor: FLOOR,
-        out: None,
-        gaps: &[],
-    },
-    inside([2.1, 13.6], [2.75, 13.6], false, &[]),
-    inside([2.1, 13.6], [2.1, 14.5], false, &[OLD_STAIRS_DOOR]),
-    inside([4.1, 12.2], [4.1, 14.45], false, &[passage(13.0, 0.9, 2.1)]),
-    inside([0.15, 14.5], [4.1, 14.5], false, &[passage(3.03, 1.86, 2.85)]),
-    inside(
-        [1.7, 14.5],
-        [1.7, 16.4],
-        false,
-        &[door(15.65, "659-pantry", "Door to the pantry", 1.0)],
-    ),
-    inside([0.15, 16.4], [3.95, 16.4], false, &[KITCHEN_DOOR]),
-    // The inner wall of the office.
-    Run {
-        from: [0.15, 16.4],
-        to: [3.95, 16.4],
-        low: FOOT,
-        high: OFFICE_CEILING,
-        floor: OFFICE,
-        out: None,
-        gaps: &[],
-    },
     // Outside, upstairs. The wide window at the back is boarded up.
     outside(
         [0.0, 0.2],
@@ -770,168 +442,7 @@ static RUNS: [Run; 39] = [
     ),
     outside([8.1, 12.2], [8.1, 14.6], TO_669, true, &[window(13.4, 0.75, 1.1, 2.4)]),
     outside([0.0, 14.6], [8.1, 14.6], YARD_SIDE, true, &[]),
-    // Between the rooms there: the front bedrooms with their closets, the third one, and the rooms beside the hall.
-    inside([0.15, WELL], [3.4, WELL], true, &[]),
-    inside(
-        [5.4, WELL],
-        [10.05, WELL],
-        true,
-        &[shut(door(
-            6.15,
-            "659-bedroom-bedroom",
-            "Door between two bedrooms",
-            1.0,
-        ))],
-    ),
-    inside(
-        [4.4, 0.35],
-        [4.4, 4.3],
-        true,
-        &[Gap {
-            width: 0.75,
-            ..door(1.2, "659-small-bedroom-closet", "Door to the closet", -1.0)
-        }],
-    ),
-    inside(
-        [5.1, 0.35],
-        [5.1, 3.6],
-        true,
-        &[Gap {
-            width: 0.7,
-            ..door(3.02, "659-front-bedroom-closet", "Door to the closet", 1.0)
-        }],
-    ),
-    inside([4.45, 2.1], [5.05, 2.1], true, &[]),
-    inside(
-        [4.4, 6.3],
-        [4.4, 12.2],
-        true,
-        &[shut(door(7.7, "659-third-bedroom", "Door to the third bedroom", 1.0))],
-    ),
-    inside([0.15, 8.2], [2.85, 8.2], true, &[]),
-    inside(
-        [2.85, 8.2],
-        [2.85, 12.2],
-        true,
-        &[
-            shut(door(8.95, "659-upstairs-closet", "Door to the closet", 1.0)),
-            UPPER_BATHROOM_DOOR,
-        ],
-    ),
-    inside([0.15, 9.55], [2.85, 9.55], true, &[]),
-    inside(
-        [0.15, 12.2],
-        [8.05, 12.2],
-        true,
-        &[shut(door(3.62, "659-old-porch", "Door to the old back porch", 1.0))],
-    ),
 ];
-
-/// How a room looks. `low` is the paint of the lower part of its walls, and how high that goes.
-struct Room {
-    plan: [f32; 4],
-    walls: Mat,
-    low: Option<(Mat, f32)>,
-    boards: bool,
-    ceiling: f32,
-}
-
-const fn room(plan: [f32; 4], walls: Mat) -> Room {
-    Room {
-        plan,
-        walls,
-        low: None,
-        boards: false,
-        ceiling: CEILING,
-    }
-}
-
-/// The rooms of the ground floor, out to the middle of their walls. The first that has a place wins.
-static ROOMS: [Room; 14] = [
-    // The green corner of the dining room, below the stairs.
-    room([0.0, 8.2, 1.4, 8.5], Mat::Olive),
-    room([0.0, 7.0, 1.3, 8.2], Mat::Putty),
-    Room {
-        low: Some((Mat::Trim, 0.95)),
-        ..room([0.0, 0.0, 4.4, 7.0], Mat::Putty)
-    },
-    room([4.4, 0.0, 10.2, 7.0], Mat::Putty),
-    room([0.0, 7.0, 4.4, 12.2], Mat::TanBrick),
-    room([4.4, 7.0, 10.2, 12.2], Mat::Butter),
-    Room {
-        ceiling: BATHROOM_CEILING,
-        ..room([0.0, 12.2, 2.75, 13.6], Mat::Putty)
-    },
-    Room {
-        boards: true,
-        ..room([0.0, 13.6, 2.1, 14.5], Mat::Stone)
-    },
-    Room {
-        boards: true,
-        ..room([2.1, 13.6, 2.75, 14.5], Mat::Trim)
-    },
-    Room {
-        boards: true,
-        ..room([2.75, 12.2, 4.1, 14.5], Mat::Trim)
-    },
-    room([4.1, 12.2, 8.1, 14.6], Mat::Slate),
-    Room {
-        boards: true,
-        ceiling: KITCHEN_CEILING,
-        ..room([1.7, 14.5, 4.1, 16.4], Mat::Trim)
-    },
-    Room {
-        ceiling: KITCHEN_CEILING,
-        ..room([0.0, 14.5, 1.7, 16.4], Mat::Trim)
-    },
-    Room {
-        ceiling: KITCHEN_CEILING,
-        ..room([0.0, 16.4, 4.1, 20.4], Mat::Butter)
-    },
-];
-/// The rooms upstairs. The last is the hall with the stairwell.
-static UPPER_ROOMS: [Room; 8] = [
-    upper([0.0, 0.0, 4.4, WELL], Mat::Butter),
-    upper([4.4, 0.0, 5.1, 3.6], Mat::Trim),
-    upper([4.4, 0.0, 10.2, WELL], Mat::Sunny),
-    upper([4.4, WELL, 10.2, 12.2], Mat::Putty),
-    upper([0.0, 8.2, 2.85, 9.55], Mat::Trim),
-    Room {
-        low: Some((Mat::Trim, 1.2)),
-        ..upper([0.0, 9.55, 2.85, 12.2], Mat::PaleBlue)
-    },
-    Room {
-        boards: true,
-        ..upper([0.0, 12.2, 8.1, 14.6], Mat::Stone)
-    },
-    upper([0.0, WELL, 4.4, 12.2], Mat::Butter),
-];
-
-const fn upper(plan: [f32; 4], walls: Mat) -> Room {
-    Room {
-        ceiling: UPPER_CEILING,
-        ..room(plan, walls)
-    }
-}
-
-static OFFICE_ROOM: Room = Room {
-    ceiling: OFFICE_CEILING,
-    ..room(OFFICE_PLAN, Mat::Putty)
-};
-
-/// The room at a place on the storey with this floor, as seen from a wall.
-fn room_at([u, v]: [f32; 2], run: &Run, floor: f32) -> &'static Room {
-    let has = |room: &&Room| u > room.plan[0] && v > room.plan[1] && u < room.plan[2] && v < room.plan[3];
-    // Only the wall below the stairs is green, and not the outside wall that it meets.
-    let skip = if run.is_across() { 0 } else { 1 };
-    if floor > FLOOR {
-        UPPER_ROOMS.iter().find(has).unwrap_or(&UPPER_ROOMS[7])
-    } else if floor < FLOOR {
-        &OFFICE_ROOM
-    } else {
-        ROOMS.iter().skip(skip).find(has).unwrap_or(&ROOMS[3])
-    }
-}
 
 fn runs() -> impl Iterator<Item = &'static Run> {
     RUNS.iter()
@@ -1011,16 +522,6 @@ fn post(u: f32, v: f32, width: f32) -> [f32; 4] {
     [u - half, v - half, u + half, v + half]
 }
 
-/// The height of the second flight at `u`.
-fn on_second(u: f32) -> f32 {
-    TURN_Y + (UPSTAIRS - TURN_Y) * (u - SECOND[0]) / (SECOND[2] - SECOND[0])
-}
-
-/// The height of stairs at `v`.
-fn on_stairs(plan: [f32; 4], (y0, y1): (f32, f32), v: f32) -> f32 {
-    y0 + (y1 - y0) * (v - plan[1]) / (plan[3] - plan[1])
-}
-
 fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
     vec![(outline(OFFICE_PLAN), OFFICE)]
 }
@@ -1062,87 +563,9 @@ fn doors() -> Vec<Door> {
             None => hang(leaf.id, s0, 1.0, gap.width),
         }
     }
-    // This one is too narrow for a player, who can only look in.
-    let ([u, v], width, height) = NOOK_DOOR;
-    doors.push(Door {
-        id: "659-under-stairs-pantry",
-        label: "Narrow door to the pantry under the old stairs",
-        hinge: spot(u, v, FLOOR + 0.01),
-        along: way([0.0, -1.0]),
-        into: way([1.0, 0.0]),
-        width,
-        height: height - 0.02,
-        mat: Mat::Trim,
-        panes: 0,
-        open: false,
-    });
-    for (slant, (id, label, far)) in SLANTS.iter().filter_map(|slant| Some((slant, slant.door?))) {
-        let (along, out) = slant.axes();
-        let side = if far { 1.0 } else { -1.0 };
-        let [u, v] = slant.at((slant.length() + side * SLANT_DOOR) / 2.0, 0.0);
-        doors.push(Door {
-            id,
-            label,
-            hinge: spot(u, v, UPSTAIRS + 0.01),
-            along: way((along * -side).into()),
-            into: way((-out).into()),
-            width: SLANT_DOOR,
-            height: 2.07,
-            mat: Mat::Trim,
-            panes: 0,
-            open: true,
-        });
-    }
     doors
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum Lamp {
-    Plain,
-    /// A ceiling fan with lamps below it.
-    Fan,
-    Chandelier,
-}
-
-/// The place of each lamp on its ceiling, its kind, and how far below it shines.
-fn lamps() -> Vec<(Vec3, Lamp, f32)> {
-    use Lamp::*;
-    let down = [
-        ([2.6, 2.6], Chandelier, 1.05),
-        ([7.2, 3.4], Plain, 0.1),
-        ([1.9, 10.3], Fan, 0.95),
-        ([7.2, 9.6], Fan, 0.95),
-        ([3.42, 13.2], Plain, 0.5),
-        ([2.45, 12.85], Plain, CEILING - BATHROOM_CEILING + 0.03),
-        ([6.0, 13.4], Plain, 0.1),
-    ];
-    let wing = [
-        ([2.1, 18.4], Fan, 0.6),
-        ([2.9, 15.4], Plain, 0.1),
-        ([0.9, 15.4], Plain, 0.1),
-    ];
-    let office = (spot(2.0, 18.3, OFFICE_CEILING), Plain, 0.05);
-    let up = [
-        ([2.3, 2.8], Fan, 0.8),
-        ([7.4, 2.8], Fan, 0.8),
-        ([1.6, 6.4], Chandelier, 1.3),
-        ([3.6, 7.4], Plain, 0.1),
-        ([3.62, 11.2], Chandelier, 0.7),
-        ([1.5, 8.9], Plain, 0.1),
-        ([1.9, 10.9], Plain, 0.3),
-        ([7.2, 9.0], Plain, 0.1),
-        ([4.0, 13.4], Plain, 0.1),
-    ];
-    let on = |ceiling: f32| move |([u, v], lamp, drop): ([f32; 2], Lamp, f32)| (spot(u, v, ceiling), lamp, drop);
-    down.into_iter()
-        .map(on(CEILING))
-        .chain(wing.into_iter().map(on(KITCHEN_CEILING)))
-        .chain(up.into_iter().map(on(UPPER_CEILING)))
-        .chain([office])
-        .collect()
-}
-
-/// The lanterns on the walls of the porches.
 const LANTERNS: [([f32; 2], f32); 2] = [([2.5, 0.08], 36.05), ([4.22, 16.6], 36.2)];
 
 /// The trees on the lot and in front of it: the middle, height, and radius of the crown.

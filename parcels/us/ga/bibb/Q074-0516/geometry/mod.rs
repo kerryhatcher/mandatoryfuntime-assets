@@ -6,7 +6,6 @@
 //! through, with the furniture that photos show, and so can plain rooms upstairs. Sources are in
 //! `docs/research/sidney-lanier-cottage.md`.
 
-mod furniture;
 mod grounds;
 mod house;
 mod rooms;

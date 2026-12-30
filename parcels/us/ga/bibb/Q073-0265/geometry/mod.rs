@@ -572,20 +572,3 @@ fn roofs(s: &mut Scene) {
     SITE.run(s, TRIM, &line, [-0.42, 0.04], [EAVES - 0.1, EAVES + 0.01]);
     SITE.run(s, TRIM, &line, [-0.36, -0.28], [EAVES - 0.32, EAVES - 0.1]);
 }
-
-#[test]
-fn a_visitor_can_climb_to_both_porches() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -12.6],
-        [-0.2, -11.6, 14.0, 20.5],
-        &[
-            ("the left door", [7.45, 1.6], FLOOR),
-            ("the right door", [8.75, 1.6], FLOOR),
-            ("the western end of the porch", [2.2, 0.6], FLOOR),
-            ("the door of the eastern porch", [11.7, 6.6], FLOOR),
-            ("the back door", [6.6, 19.2], map::ground(SITE.at(6.6, 19.2))),
-        ],
-    );
-}

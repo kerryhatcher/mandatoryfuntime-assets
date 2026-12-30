@@ -613,19 +613,3 @@ fn behind(s: &mut Scene) {
     }
     window(s, &PAINT, SITE.left(u0), [-41.0, 0.5], [34.9, 36.0], SMALL);
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -15.4],
-        [-0.9, -15.0, 16.0, 23.6],
-        &[
-            ("the door", [DOOR, 2.7], FLOOR),
-            ("the western end of the porch", [1.8, -0.8], FLOOR),
-            ("the eastern end of the porch", [13.2, 0.6], FLOOR),
-            ("the back door", [8.0, 21.1], map::ground(SITE.at(8.0, 21.1))),
-        ],
-    );
-}

@@ -48,6 +48,153 @@
         26.017366409301758,
         0.0999755859375
       ]
+    },
+    {
+      "id": "bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-01.glb",
+      "xyz_m": [
+        -0.607421875,
+        31.99900245666504,
+        -52.0
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-02.glb",
+      "xyz_m": [
+        4.20751953125,
+        31.89699363708496,
+        -30.0
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-03.glb",
+      "xyz_m": [
+        -49.0,
+        30.446996688842773,
+        1.592529296875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-04",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-04.glb",
+      "xyz_m": [
+        -83.0,
+        30.259000778198242,
+        6.8076171875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-05",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-05.glb",
+      "xyz_m": [
+        41.0,
+        31.830995559692383,
+        5.407470703125
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-06",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-06.glb",
+      "xyz_m": [
+        25.2059326171875,
+        31.560998916625977,
+        31.99560546875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-07",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-07.glb",
+      "xyz_m": [
+        -32.3931884765625,
+        30.48499870300293,
+        -49.403076171875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-08",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-08.glb",
+      "xyz_m": [
+        73.192626953125,
+        30.5310001373291,
+        72.00146484375
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-09",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-09.glb",
+      "xyz_m": [
+        97.007568359375,
+        30.44099998474121,
+        63.4000244140625
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-10",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-10.glb",
+      "xyz_m": [
+        85.0,
+        30.33900260925293,
+        94.20751953125
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-11",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-11.glb",
+      "xyz_m": [
+        48.40380859375,
+        33.497005462646484,
+        -83.8065185546875
+      ],
+      "model": "furniture/benches/slatted"
+    },
+    {
+      "id": "bench-12",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-12.glb",
+      "xyz_m": [
+        -61.994140625,
+        32.20900344848633,
+        82.395263671875
+      ],
+      "model": "furniture/benches/slatted"
     }
-  ]
+  ],
+  "shared_models": {
+    "furniture/benches/slatted": "Slatted bench with iron legs"
+  }
 }

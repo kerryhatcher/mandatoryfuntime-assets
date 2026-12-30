@@ -1,8 +1,17 @@
 import { readFile, readdir } from "node:fs/promises";
 import { validateBytes } from "gltf-validator";
 
-const dist = new URL("../../dist/", import.meta.url);
-for (const name of (await readdir(dist)).filter(file => file.endsWith(".glb"))) {
+const roads = process.argv.includes("--roads");
+const root = roads ? "../../target/game/poplar/" : process.argv.includes("--registry") ? "../../web/release/" : "../../dist/";
+const dist = new URL(root, import.meta.url);
+let files;
+if (roads) {
+  const route = JSON.parse(await readFile(new URL("scene.json", dist), "utf8"));
+  files = route.members.map(({ parcel, node }) => `${parcel.split("/").at(-1)}/${node}.glb`);
+} else {
+  files = (await readdir(dist)).filter(file => file.endsWith(".glb"));
+}
+for (const name of files) {
   const bytes = await readFile(new URL(name, dist));
   const { issues } = await validateBytes(bytes, {
     externalResourceFunction: async (uri) => {

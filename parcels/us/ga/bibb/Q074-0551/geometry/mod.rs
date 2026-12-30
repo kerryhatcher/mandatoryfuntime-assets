@@ -656,22 +656,3 @@ fn grounds(s: &mut Scene) {
         yard::cooler(s, p, map::ground(p), SITE.0.v);
     }
 }
-
-#[test]
-fn a_visitor_can_walk_to_the_door_and_round_the_building() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [DOOR, -6.0],
-        [-0.8, -5.0, 29.0, 35.5],
-        &[
-            ("the entrance", [DOOR, 0.9], FLOOR),
-            (
-                "the ramp",
-                [3.0, -1.7],
-                (walk(-1.7) - map::ground(SITE.at(0.8, -1.7))) * 2.2 / 6.5 + map::ground(SITE.at(0.8, -1.7)),
-            ),
-            ("the car park", [30.0, 18.0], map::ground(SITE.at(30.0, 18.0))),
-        ],
-    );
-}

@@ -701,6 +701,3 @@ fn crown(s: &mut Scene) {
         }
     }
 }
-
-/// A row of pictures: the first place, the step to the next, the way they face, how many, and their floor.
-type Hung = ([f32; 2], [f32; 2], [f32; 2], usize, f32);

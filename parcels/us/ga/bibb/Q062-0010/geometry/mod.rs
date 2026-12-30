@@ -7,7 +7,6 @@
 //! lab's floor, 103.0 m above sea level. Sources are in `docs/research/ellamae-league-house.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 

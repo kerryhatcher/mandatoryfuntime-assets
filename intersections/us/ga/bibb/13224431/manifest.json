@@ -1,0 +1,27 @@
+{
+  "id": "us/ga/bibb/intersections/13224431",
+  "kind": "intersection",
+  "module": "intersection-13224431",
+  "name": "Broadway / Poplar St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    370.93,
+    328.69
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tnid": 13224431,
+  "point_game_xz": [
+    370.926,
+    328.689
+  ],
+  "streets": [
+    "Broadway",
+    "Poplar St"
+  ],
+  "incident_tlids": [
+    81062968,
+    81082120,
+    81084197
+  ]
+}

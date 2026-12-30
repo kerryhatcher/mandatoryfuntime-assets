@@ -1,0 +1,36 @@
+{
+  "id": "us/ga/bibb/roads/81062792",
+  "kind": "road",
+  "module": "road-81062792",
+  "name": "Poplar St · Cotton Ave to New Street Ln",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -221.85,
+    327.75
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062792,
+  "tnidf": 13218905,
+  "tnidt": 13218900,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -203.973,
+      329.707
+    ],
+    [
+      -220.71,
+      327.339
+    ],
+    [
+      -239.819,
+      326.798
+    ]
+  ],
+  "osm_way_ids": [
+    151298236,
+    327711292
+  ]
+}

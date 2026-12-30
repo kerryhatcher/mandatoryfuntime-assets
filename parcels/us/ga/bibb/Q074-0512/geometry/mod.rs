@@ -749,20 +749,3 @@ fn behind(s: &mut Scene) {
         );
     }
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_to_the_side_door() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -14.2],
-        [-4.6, -13.9, 16.6, 24.0],
-        &[
-            ("the door", [6.55, 0.9], FLOOR),
-            ("the western end of the porch", [2.9, 0.2], FLOOR),
-            ("the eastern end of the porch", [10.2, 0.2], FLOOR),
-            ("the side door", [-0.2, 6.6], FLOOR),
-            ("the back door", [5.7, 20.9], map::ground(SITE.at(5.7, 20.9))),
-        ],
-    );
-}

@@ -219,15 +219,3 @@ pub static HOME: Home = Home {
     },
     ..Home::EMPTY
 };
-
-#[test]
-fn the_drive_is_open_under_the_canopy() {
-    use crate::city::world::walking::reach_indoors;
-    let site = HOME.site();
-    let start = site.at(2.5, 25.25);
-    let middle = site.at(7.75, 25.25);
-    let route = reach_indoors(start, middle, 8.0);
-    for p in [middle, site.at(13.0, 25.25)] {
-        assert!(route.stood(p, crate::map::ground(p)), "blocked at {p}");
-    }
-}

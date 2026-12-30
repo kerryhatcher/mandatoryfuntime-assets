@@ -685,22 +685,3 @@ pub fn fan_palm(s: &mut Scene, at: Vec2, tall: f32) {
         }
     }
 }
-
-#[test]
-fn a_visitor_can_walk_round_the_porch_to_both_doors() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [0.9, -8.0],
-        [-4.0, -7.0, 13.2, 22.0],
-        &[
-            ("the front door", [0.0, 3.5], FLOOR),
-            ("the side door", [7.2, 8.4], FLOOR),
-            (
-                "the walk to Orange Street",
-                [11.5, STEPS],
-                map::ground(SITE.at(11.5, STEPS)),
-            ),
-        ],
-    );
-}

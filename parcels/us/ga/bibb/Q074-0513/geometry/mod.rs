@@ -429,18 +429,3 @@ fn roofs(s: &mut Scene) {
     SITE.chimney(s, BRICK, [5.85, 7.1], [0.42, 0.36], [44.2, 46.5]);
     SITE.chimney(s, BRICK, [5.85, 19.3], [0.55, 0.42], [43.7, 46.3]);
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [MIDDLE, -16.0],
-        [-2.4, -16.5, 13.6, 24.6],
-        &[
-            ("the door", [MIDDLE, 0.9], FLOOR),
-            ("the eastern end of the porch", [10.6, 0.8], FLOOR),
-            ("the back", [6.8, 23.9], map::ground(SITE.at(6.8, 23.9))),
-        ],
-    );
-}

@@ -1,5 +1,8 @@
+mod map;
 mod marks;
 mod photos;
+#[cfg(target_os = "linux")]
+mod software;
 use crate::navigation::{Command, Request, Route};
 use crate::{
     Source,
@@ -7,7 +10,7 @@ use crate::{
     models::{Item, Surface},
     watch::{self, Update},
 };
-use mft_movement::{Controller, Input, Vec2 as Motion, Vec3 as Point};
+use mft_movement::{Controller, FlightDirection, Input, Mode, Vec2 as Motion, Vec3 as Point};
 use std::{
     collections::HashSet,
     sync::mpsc,
@@ -32,6 +35,14 @@ use winit::{
 const VERTICAL_FOV: f32 = 55.;
 const NEAR: f32 = 0.01;
 const FAR: f32 = 5000.;
+
+// Opposing keys still count as manual input and cancel an active route.
+fn flight_axis(keys: &HashSet<Key>, mode: Mode) -> Option<i8> {
+    let flying = mode == Mode::Flying;
+    let rise = keys.contains(&Key::Space) || (flying && keys.contains(&Key::E));
+    let descend = keys.contains(&Key::C) || (flying && keys.contains(&Key::Q));
+    (rise || descend).then_some(i8::from(rise) - i8::from(descend))
+}
 
 #[derive(Clone, Copy)]
 struct Visibility {
@@ -81,7 +92,12 @@ impl World {
             log::warn!("Using glTF fallback materials: {err:#}");
             None
         });
-        let mut bounds = Bounds::EMPTY;
+        // The picker opens before any mesh exists. Keep the idle grid origin finite.
+        let mut bounds = if items.is_empty() {
+            Bounds::new_with_positions(&[vec3(0., 0., 0.)])
+        } else {
+            Bounds::EMPTY
+        };
         let mut models = Vec::new();
         let mut parts: Vec<Vec<Part>> = Vec::new();
         for item in &mut items {
@@ -189,6 +205,7 @@ struct View {
     saving: Option<crate::feedback::Pending>,
     diagnostics: crate::diagnostics::Recorder,
     draft: Option<crate::feedback::Draft>,
+    picker: Option<map::Picker>,
     browser: Option<Panel>,
     load: Option<Selection>,
     logs: Option<crate::session::LogPanel>,
@@ -216,8 +233,8 @@ fn vector(v: Point) -> Vec3 {
 }
 
 impl View {
-    fn new(world: &World, custom_frame: bool, context: serde_json::Value) -> Self {
-        let mut view = Self {
+    fn new(custom_frame: bool, context: serde_json::Value) -> Self {
+        Self {
             route: None,
             player: Controller::new(Point::ZERO),
             context,
@@ -230,6 +247,7 @@ impl View {
             saving: None,
             diagnostics: crate::diagnostics::Recorder::new(),
             draft: None,
+            picker: None,
             browser: None,
             load: None,
             logs: None,
@@ -247,9 +265,31 @@ impl View {
             photos: photos::Photos::default(),
             delta: Motion::ZERO,
             cursor: None,
-        };
-        view.frame(world, None);
-        view
+        }
+    }
+
+    fn open_panel(&mut self, key: Key, world: &World) {
+        self.marks.finish();
+        self.press_at = None;
+        self.cancel_route("opened panel");
+        self.delta = Motion::ZERO;
+        self.keys.clear();
+        self.dragging = false;
+        self.scroll = 0.;
+        if key == Key::P {
+            self.pending = self.saving.is_none();
+        } else if key == Key::F4 {
+            self.photos.start(&self.context, world);
+        } else if key == Key::F2 {
+            match map::Picker::new(std::path::Path::new(".")) {
+                Ok(picker) => self.picker = Some(picker),
+                Err(e) => log::warn!("Cannot open parcel map: {e:#}"),
+            }
+        } else if key == Key::F3 {
+            self.browser = Some(Panel::default());
+        } else {
+            self.logs = Some(crate::session::LogPanel::default());
+        }
     }
 
     fn panel_event(&mut self, event: &WindowEvent, control: &mut ControlFlow) -> bool {
@@ -296,12 +336,16 @@ impl View {
                 }
             }
         } else {
-            self.marks.finish();
-            if let Some(pos) = self.press_at.take() {
-                self.marks.begin(pos, false, false);
-            }
-            self.dragging = false;
+            self.release_left();
         }
+    }
+
+    fn release_left(&mut self) {
+        self.marks.finish();
+        if let Some(pos) = self.press_at.take() {
+            self.marks.begin(pos, false, false);
+        }
+        self.dragging = false;
     }
 
     fn cursor_moved(&mut self, pos: Motion) {
@@ -318,6 +362,15 @@ impl View {
         {
             self.delta += pos - last;
         }
+    }
+
+    fn accepts_update(&self) -> bool {
+        // Picking a new scene replaces pending surface picks. The map suspends
+        // 3D drawing, so an unfinished stroke cannot drain while it is open.
+        if let Some(picker) = &self.picker {
+            return picker.loading;
+        }
+        !self.pending && !self.photos.open && !self.marks.busy() && self.draft.is_none()
     }
 
     fn update_world(
@@ -342,6 +395,7 @@ impl View {
                 self.press_at = None;
                 *world = next;
                 if let Some(context) = context {
+                    self.picker = None;
                     self.photos = photos::Photos::default();
                     self.visibility.exteriors = true;
                     self.context = context;
@@ -352,6 +406,19 @@ impl View {
             }
             Err(err) => {
                 log::error!("Load failed: {err:#}");
+                if let Some(picker) = &mut self.picker {
+                    picker.loading = false;
+                    picker.error = Some(format!(
+                        "Could not open parcel. See the terminal for details. {}",
+                        err.to_string()
+                            .lines()
+                            .next()
+                            .unwrap_or_default()
+                            .chars()
+                            .take(96)
+                            .collect::<String>()
+                    ));
+                }
                 *status = "Load failed · keeping previous model · L for logs".into();
             }
         }
@@ -418,6 +485,7 @@ impl View {
     }
 
     fn agent_request(&mut self, world: &World, cmd: Command) -> anyhow::Result<serde_json::Value> {
+        anyhow::ensure!(self.picker.is_none(), "Pick a parcel first");
         let offset = match world.items.as_slice() {
             [item] => point(item.shift),
             _ => Point::ZERO,
@@ -462,6 +530,7 @@ impl View {
             || self.marks.busy()
             || self.scroll != 0.
             || self.delta != Motion::ZERO
+            || flight_axis(&self.keys, self.player.mode()).is_some()
             || self.keys.iter().any(|k| {
                 matches!(
                     k,
@@ -469,8 +538,6 @@ impl View {
                         | Key::A
                         | Key::S
                         | Key::D
-                        | Key::Space
-                        | Key::C
                         | Key::Left
                         | Key::Right
                         | Key::Up
@@ -494,16 +561,12 @@ impl View {
         true
     }
 
-    fn update(&mut self, world: &World, dt: f32) -> (Vec3, Vec3) {
-        if self.advance_route(world, dt) {
-            let eye = self.player.eye();
-            return (vector(eye), vector(eye + self.player.direction()));
-        }
+    fn movement_input(&mut self) -> (Input, FlightDirection) {
         let down = |key| f32::from(u8::from(self.keys.contains(&key)));
         let input = Input {
             forward: down(Key::W) - down(Key::S),
             right: down(Key::D) - down(Key::A),
-            up: down(Key::Space) - down(Key::C),
+            up: f32::from(flight_axis(&self.keys, self.player.mode()).unwrap_or_default()),
             fast: self.keys.contains(&Key::LShift) || self.keys.contains(&Key::RShift),
             turn: Motion::new(
                 down(Key::Left) - down(Key::Right),
@@ -511,17 +574,40 @@ impl View {
             ),
             mouse: std::mem::take(&mut self.delta),
         };
+        // Holding the button to steer with W/S is a grab even before
+        // crossing the drag threshold. Releasing it must not select a mesh.
+        if self.player.mode() == Mode::Flying
+            && input.forward != 0.
+            && self.press_at.take().is_some()
+        {
+            self.dragging = true;
+        }
+        let flight = if self.dragging {
+            FlightDirection::Aim
+        } else {
+            FlightDirection::Level
+        };
+        (input, flight)
+    }
+
+    fn update(&mut self, world: &World, dt: f32) -> (Vec3, Vec3) {
+        if self.advance_route(world, dt) {
+            let eye = self.player.eye();
+            return (vector(eye), vector(eye + self.player.direction()));
+        }
+        let (input, flight) = self.movement_input();
         let only = self.only();
-        let clearance = if self.player.mode() == mft_movement::Mode::Flying {
+        let clearance = if self.player.mode() == Mode::Flying {
             self.player.settings.eye_height - 0.04
         } else {
             0.
         };
         let ground = |x, z| world.floor(x, z, only) - clearance;
-        self.player.step(input, dt, ground);
+        self.player
+            .step_with_flight_direction(input, dt, flight, ground);
         let dir = self.player.direction();
         if self.scroll != 0. {
-            let stride = if self.player.mode() == mft_movement::Mode::Flying {
+            let stride = if self.player.mode() == Mode::Flying {
                 dir
             } else {
                 (dir * Point::new(1., 0., 1.)).normalize_or_zero()
@@ -580,6 +666,10 @@ impl View {
             .is_some_and(thread::JoinHandle::is_finished)
         {
             self.finish_save(status);
+        }
+        if let Some(picker) = &mut self.picker {
+            picker.draw(frame, gui, self.custom_frame, &mut self.load);
+            return;
         }
         world.textures(self.textures);
         let (eye, target) = if self.pending
@@ -771,7 +861,7 @@ impl View {
             || self.browser.is_some()
             || self.photos.open
             || !self.keys.is_empty()
-            || self.player.mode() == mft_movement::Mode::Landing;
+            || self.player.mode() == Mode::Landing;
         Duration::from_millis(if active {
             12
         } else if world.water_motion && self.textures && self.visibility.water {
@@ -885,7 +975,11 @@ impl View {
             self.resize_offset = Some(Motion::new(right, bottom));
             return true;
         }
-        if !self.hud || y > 108. {
+        if self
+            .picker
+            .as_ref()
+            .map_or(!self.hud || y > 108., |_| y > 58.)
+        {
             return false;
         }
         match right {
@@ -927,7 +1021,7 @@ impl View {
             String::new()
         };
         format!(
-            "1 Textures {}   2 Water {}   {}F3 Search   F4 Photos   Tab Next   I Solo   Home Frame   G Grid   R Reload   H HUD   L Logs",
+            "1 Textures {}   2 Water {}   {}F2 Map   F3 Search   F4 Photos   Tab Next   I Solo   Home Frame   G Grid   R Reload   H HUD   L Logs",
             on(self.textures),
             on(self.visibility.water),
             layers
@@ -1012,7 +1106,7 @@ impl View {
             8.,
             bg,
         );
-        let hint = "WASD move    Shift faster    F twice land / fly    Space rise    C descend    Hold left to look    Esc cancel    P Feedback";
+        let hint = "W/S level · Hold left to aim    A/D strafe    Shift faster    F twice land / fly    E/Space rise    Q/C descend    Esc cancel    P Feedback";
         painter.text(
             pos2(35., bottom - 40.),
             Align2::LEFT_CENTER,
@@ -1036,6 +1130,52 @@ impl View {
     }
 }
 
+#[allow(clippy::cast_possible_truncation)]
+fn picker_event(
+    view: &mut View,
+    world: &World,
+    window: &Window,
+    key_event: &WindowEvent,
+    control: &mut ControlFlow,
+) {
+    if let Some(picker) = &view.picker {
+        match key_event {
+            WindowEvent::CloseRequested => *control = ControlFlow::Exit,
+            WindowEvent::KeyboardInput { input, .. }
+                if input.state == State::Pressed
+                    && input.virtual_keycode == Some(Key::Escape)
+                    && !picker.loading =>
+            {
+                if world.items.is_empty() {
+                    *control = ControlFlow::Exit;
+                } else {
+                    view.picker = None;
+                }
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                let pos = Motion::new(position.x as f32, position.y as f32);
+                if let Some(offset) = view.resize_offset {
+                    View::resize_to_cursor(window, pos, offset);
+                }
+                view.cursor = Some(pos);
+            }
+            WindowEvent::MouseInput {
+                button: MouseButton::Left,
+                state: State::Pressed,
+                ..
+            } => {
+                view.handle_frame(window, control);
+            }
+            WindowEvent::MouseInput {
+                state: State::Released,
+                ..
+            }
+            | WindowEvent::Focused(false) => view.resize_offset = None,
+            _ => {}
+        }
+    }
+}
+
 #[expect(
     clippy::cast_possible_truncation,
     reason = "winit supplies mouse distances as f64 while the movement controller uses f32"
@@ -1050,6 +1190,10 @@ fn event(
     reload: &mpsc::Sender<watch::Request>,
 ) {
     if view.panel_event(key_event, control) {
+        return;
+    }
+    if view.picker.is_some() {
+        picker_event(view, world, window, key_event, control);
         return;
     }
     match key_event {
@@ -1093,23 +1237,8 @@ fn event(
                             view.resize_offset = None;
                             view.delta = Motion::ZERO;
                         }
-                        Key::P | Key::L | Key::F3 | Key::F4 => {
-                            view.marks.finish();
-                            view.press_at = None;
-                            view.cancel_route("opened panel");
-                            view.delta = Motion::ZERO;
-                            view.keys.clear();
-                            view.dragging = false;
-                            view.scroll = 0.;
-                            if key == Key::P {
-                                view.pending = view.saving.is_none();
-                            } else if key == Key::F4 {
-                                view.photos.start(&view.context, world);
-                            } else if key == Key::F3 {
-                                view.browser = Some(Panel::default());
-                            } else {
-                                view.logs = Some(crate::session::LogPanel::default());
-                            }
+                        Key::P | Key::L | Key::F2 | Key::F3 | Key::F4 => {
+                            view.open_panel(key, world);
                         }
                         Key::Key3 | Key::Numpad3 => {
                             let _ = reload.send(watch::Request::Interiors);
@@ -1179,7 +1308,7 @@ fn resize(
 }
 
 fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
-    Ok(
+    let result =
         WindowedContext::from_winit_window(window, SurfaceSettings::default()).or_else(|_| {
             WindowedContext::from_winit_window(
                 window,
@@ -1188,8 +1317,12 @@ fn graphics(window: &Window) -> anyhow::Result<WindowedContext> {
                     ..Default::default()
                 },
             )
-        })?,
-    )
+        });
+    #[cfg(target_os = "linux")]
+    if let Err(error) = &result {
+        software::retry_on_oom(error)?;
+    }
+    Ok(result?)
 }
 
 pub fn run(
@@ -1199,6 +1332,10 @@ pub fn run(
     context: serde_json::Value,
     commands: mpsc::Receiver<Request>,
 ) -> anyhow::Result<()> {
+    let picker = args
+        .pick_parcel()
+        .then(|| map::Picker::new(std::path::Path::new(".")))
+        .transpose()?;
     let events = EventLoop::new();
     // winit 0.28's Wayland title bar commits the old buffer at the new scale.
     // Use the HUD as the drag handle on Wayland to avoid that protocol error.
@@ -1217,7 +1354,11 @@ pub fn run(
     let mut frames = FrameInputGenerator::from_winit_window(&window);
     let mut gui = GUI::new(&gl);
     let mut world = World::new(&gl, items)?;
-    let mut view = View::new(&world, !native_frame, context);
+    let mut view = View::new(!native_frame, context);
+    view.picker = picker;
+    if view.picker.is_none() {
+        view.frame(&world, None);
+    }
     let (reload, updates) = watch::start(files, args);
     let start = Instant::now();
 
@@ -1237,10 +1378,7 @@ pub fn run(
         match ev {
             Event::MainEventsCleared => window.request_redraw(),
             Event::RedrawRequested(_) => {
-                if !view.pending
-                    && !view.photos.open
-                    && !view.marks.busy()
-                    && view.draft.is_none()
+                if view.accepts_update()
                     && let Ok(update) = updates.try_recv()
                 {
                     view.update_world(update, &gl, &mut world, &mut status);
@@ -1285,6 +1423,96 @@ pub fn run(
             _ => {}
         }
     })
+}
+
+#[cfg(test)]
+mod flight_tests {
+    use super::{FlightDirection, HashSet, Key, Mode, Motion, Point, View, flight_axis};
+
+    fn fly(view: &mut View) -> Point {
+        let start = view.player.feet;
+        let (input, flight) = view.movement_input();
+        view.player
+            .step_with_flight_direction(input, 0.1, flight, |_, _| 0.);
+        view.player.feet - start
+    }
+
+    #[test]
+    fn holding_and_releasing_changes_travel_without_resetting_the_view() {
+        for (key, sign) in [(Key::W, 1.), (Key::S, -1.)] {
+            let mut view = View::new(false, serde_json::Value::Null);
+            view.player.set_flying(true);
+            view.player.feet = Point::Y * 100.;
+            view.player.yaw = 0.7;
+            view.player.pitch = -1.2;
+            view.keys.insert(key);
+
+            let aim = view.player.direction();
+            let heading = (aim * Point::new(1., 0., 1.)).normalize();
+            let level = fly(&mut view);
+            assert!(level.distance(heading * sign * 3.6) < 0.001);
+
+            view.press_at = Some(Motion::ZERO);
+            assert!(fly(&mut view).normalize().distance(aim * sign) < 0.001);
+            view.release_left();
+            assert!(!view.marks.busy());
+            let released = fly(&mut view);
+            assert!(released.y.abs() < 0.001);
+            assert!(released.normalize().distance(heading * sign) < 0.001);
+            assert_eq!(view.player.direction(), aim);
+        }
+    }
+
+    #[test]
+    fn drag_uses_updated_aim_and_level_flight_allows_explicit_climb() {
+        let mut view = View::new(false, serde_json::Value::Null);
+        view.player.set_flying(true);
+        view.player.feet = Point::Y * 30.;
+        view.keys.insert(Key::W);
+        view.press_at = Some(Motion::ZERO);
+        view.cursor_moved(Motion::new(100., -200.));
+        let motion = fly(&mut view);
+        assert!(motion.y > 0.);
+        assert!(motion.normalize().distance(view.player.direction()) < 0.001);
+        view.release_left();
+        assert!(fly(&mut view).y.abs() < 0.001);
+        view.keys.insert(Key::E);
+        assert!(fly(&mut view).y > 0.);
+    }
+
+    #[test]
+    fn ordinary_click_still_selects() {
+        let mut view = View::new(false, serde_json::Value::Null);
+        view.player.set_flying(true);
+        view.press_at = Some(Motion::ZERO);
+        assert_eq!(view.movement_input().1, FlightDirection::Level);
+        view.release_left();
+        assert!(view.marks.busy());
+    }
+
+    #[test]
+    fn flight_aliases_do_not_stack_and_opposites_cancel() {
+        let axis = |keys: &[Key]| flight_axis(&keys.iter().copied().collect(), Mode::Flying);
+        assert_eq!(axis(&[]), None);
+        for key in [Key::E, Key::Space] {
+            assert_eq!(axis(&[key]), Some(1));
+            for opposite in [Key::Q, Key::C] {
+                assert_eq!(axis(&[opposite]), Some(-1));
+                assert_eq!(axis(&[key, opposite]), Some(0));
+            }
+        }
+        assert_eq!(axis(&[Key::E, Key::Space]), Some(1));
+        assert_eq!(axis(&[Key::Q, Key::C]), Some(-1));
+    }
+
+    #[test]
+    fn q_and_e_leave_walking_and_landing_alone() {
+        for mode in [Mode::Walking, Mode::Landing] {
+            for key in [Key::Q, Key::E] {
+                assert_eq!(flight_axis(&HashSet::from([key]), mode), None);
+            }
+        }
+    }
 }
 
 #[cfg(test)]

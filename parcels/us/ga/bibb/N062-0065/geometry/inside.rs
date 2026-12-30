@@ -3,8 +3,6 @@
 
 use super::*;
 
-type Box = ([f32; 4], [f32; 2], Ink);
-
 /// Small light pebbles in a bed, so many in a square metre.
 pub fn pebbles(s: &mut Scene, [x0, y0, x1, y1]: [f32; 4], y: f32, thick: f32) {
     let ([u0, v0], [u1, v1]) = (on([x0, y0]), on([x1, y1]));

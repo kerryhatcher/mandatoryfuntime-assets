@@ -1,19 +1,40 @@
 ---
 import Layout from "../components/Layout.astro";
 import { existsSync, readFileSync } from "node:fs";
-import { mapParcels } from "../map-data";
+import { mapFilename, mapParcels } from "../map-data";
+import { catalog } from "../data";
 import "leaflet/dist/leaflet.css";
 const parcels = mapParcels({ local: import.meta.env.DEV });
-const useLocalTiles =
-  import.meta.env.DEV &&
-  parcels.some((p) => p.imagery?.image?.startsWith("/satellite/local-")) &&
-  existsSync("public/satellite-tiles-local/index.json");
-const tileRoot = useLocalTiles ? "/satellite-tiles-local" : "/satellite-tiles";
-const tilePath = "public" + tileRoot + "/index.json";
-const tileIndex = existsSync(tilePath)
-  ? JSON.parse(readFileSync(tilePath, "utf8"))
-  : { tileSize: 256, minZoom: 10, maxZoom: 20, levels: {} };
-const { tileSize, minZoom, maxZoom, levels } = tileIndex;
+const nativePath = "../target/map-tiles/tilejson.json";
+const native = existsSync(nativePath)
+  ? JSON.parse(readFileSync(nativePath, "utf8"))
+  : undefined;
+if (!import.meta.env.DEV && !native)
+  throw new Error("Run web/xyz_tiles.py to build standard satellite PNG tiles");
+const tileBase = native
+  ? catalog.base + "satellite-" + native.version + "/"
+  : "";
+let localTiles;
+if (import.meta.env.DEV) {
+  if (native) {
+    localTiles = { ...native, tiles: ["/__local-tiles/{z}/{x}/{y}.png"] };
+  } else {
+    const useLocalTiles =
+      parcels.some((p) => p.imagery?.image?.startsWith("/satellite/local-")) &&
+      existsSync("public/satellite-tiles-local/index.json");
+    const root = useLocalTiles ? "/satellite-tiles-local" : "/satellite-tiles";
+    const index = JSON.parse(
+      readFileSync("public" + root + "/index.json", "utf8"),
+    );
+    localTiles = {
+      root,
+      tileSize: index.tileSize,
+      minzoom: index.minZoom,
+      maxzoom: index.maxZoom,
+      levels: index.levels,
+    };
+  }
+}
 const boundaries = parcels.filter((p) => p.boundary).length;
 const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
 ---
@@ -47,14 +68,10 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
     </div>
     <div
       id="map"
-      data-layers={JSON.stringify(parcels)}
-      data-tiles={JSON.stringify({
-        root: tileRoot,
-        tileSize,
-        minZoom,
-        maxZoom,
-        levels,
-      })}
+      data-index={catalog.base + mapFilename(parcels)}
+      data-local={import.meta.env.DEV ? JSON.stringify(parcels) : undefined}
+      data-tilejson={tileBase + "tilejson.json"}
+      data-tiles-local={localTiles ? JSON.stringify(localTiles) : undefined}
     ></div>
     <p>
       County parcel boundaries come from Macon-Bibb County Government IT GIS.
@@ -71,322 +88,420 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
   const url = new URL(location.href);
   const params = url.searchParams;
   if (params.has("embed")) document.body.classList.add("embed");
-  const parcels: Parcel[] = JSON.parse(
-    document.querySelector<HTMLElement>("#map")!.dataset.layers!,
-  );
-  const map = L.map("map", {
-    maxZoom: 23,
-    zoomSnap: 0.1,
-    fadeAnimation: false,
-    attributionControl: false,
+  const container = document.querySelector<HTMLElement>("#map")!;
+  async function readJson(url: string) {
+    const response = await fetch(url);
+    if (!response.ok) throw Error(response.statusText);
+    return response.json();
+  }
+  async function load() {
+    const parcels = container.dataset.local
+      ? JSON.parse(container.dataset.local)
+      : await readJson(container.dataset.index!);
+    const tiles = container.dataset.tilesLocal
+      ? JSON.parse(container.dataset.tilesLocal)
+      : await readJson(container.dataset.tilejson!);
+    start(parcels, tiles);
+  }
+  load().catch(() => {
+    container.textContent = "Map unavailable. Reload to try again.";
   });
-  L.control.scale({ imperial: false }).addTo(map);
-  const streetMode = L.layerGroup();
-  map.createPane("cartography");
-  map.getPane("cartography")!.style.zIndex = "340";
-  map.getPane("cartography")!.style.pointerEvents = "none";
-  const mapStyle = {
-    ground: { color: "#d0d2c7", fillColor: "#e8ebdf", weight: 0.5 },
-    path: { color: "#c6c1b4", fillColor: "#fffdf8", weight: 0.7 },
-    water: { color: "#88b6d0", fillColor: "#a5d2e7", weight: 0.7 },
-    vegetation: { color: "#b0c9a0", fillColor: "#c0d8ae", weight: 0.5 },
-    building: { color: "#b7ada0", fillColor: "#d8d0c6", weight: 1 },
-  };
 
-  // Both vector modes share the same geographic features and the browser's
-  // SVG renderer. They use separate layer groups for independent styling.
-  const vectorCache = new Map<string, Promise<any>>();
-  function vectorData(site: Parcel) {
-    if (!site.streets) return Promise.resolve(undefined);
-    if (!vectorCache.has(site.id)) {
-      const request = fetch(site.streets)
-        .then((response) => {
-          if (!response.ok) throw Error(response.statusText);
-          return response.json();
-        })
-        .catch((error) => {
-          vectorCache.delete(site.id);
-          throw error;
-        });
-      vectorCache.set(site.id, request);
-    }
-    return vectorCache.get(site.id)!;
-  }
+  function start(parcels: Parcel[], tileIndex) {
+    const map = L.map("map", {
+      maxZoom: 23,
+      zoomSnap: 1,
+      fadeAnimation: false,
+      attributionControl: false,
+    });
+    L.control.scale({ imperial: false }).addTo(map);
+    const streetMode = L.layerGroup();
+    map.createPane("cartography");
+    map.getPane("cartography")!.style.zIndex = "340";
+    map.getPane("cartography")!.style.pointerEvents = "none";
+    const mapStyle = {
+      ground: { color: "#d0d2c7", fillColor: "#e8ebdf", weight: 0.5 },
+      path: { color: "#c6c1b4", fillColor: "#fffdf8", weight: 0.7 },
+      water: { color: "#88b6d0", fillColor: "#a5d2e7", weight: 0.7 },
+      vegetation: { color: "#b0c9a0", fillColor: "#c0d8ae", weight: 0.5 },
+      building: { color: "#b7ada0", fillColor: "#d8d0c6", weight: 1 },
+    };
 
-  async function streetData(site: Parcel) {
-    const group = L.layerGroup();
-    const vector = (data, style) =>
-      L.geoJSON(data, {
-        pane: "cartography",
-        interactive: false,
-        style: { ...style, fillOpacity: 1 },
-      }).addTo(group);
-    const data = await vectorData(site);
-    if (data) {
-      for (const kind of [
-        "ground",
-        "path",
-        "water",
-        "vegetation",
-        "building",
-      ]) {
-        vector(
-          {
-            type: "FeatureCollection",
-            features: data.features.filter((f) => f.properties.kind === kind),
-          },
-          mapStyle[kind],
-        );
+    // Both vector modes share the same geographic features and the browser's
+    // SVG renderer. They use separate layer groups for independent styling.
+    const vectorCache = new Map<string, Promise<any>>();
+    function vectorData(site: Parcel) {
+      if (!site.streets) return Promise.resolve(undefined);
+      if (!vectorCache.has(site.id)) {
+        const request = fetch(site.streets)
+          .then((response) => {
+            if (!response.ok) throw Error(response.statusText);
+            return response.json();
+          })
+          .catch((error) => {
+            vectorCache.delete(site.id);
+            throw error;
+          });
+        vectorCache.set(site.id, request);
       }
+      return vectorCache.get(site.id)!;
     }
-    if (site.buildings) vector(site.buildings, mapStyle.building);
-    return group;
-  }
 
-  const modelOutlines = L.layerGroup();
-  map.createPane("model-outlines");
-  map.getPane("model-outlines")!.style.zIndex = "410";
-  async function outlineData(site: Parcel) {
-    const group = L.layerGroup();
-    const data = await vectorData(site);
-    const add = (features) =>
-      L.geoJSON(features, {
-        pane: "model-outlines",
-        className: "model-outline",
-        style: { color: "#f4d98b", weight: 1.5, fillOpacity: 0 },
-        onEachFeature: (feature, item) => {
-          const asset = feature.properties?.asset_id;
-          item.bindTooltip(() =>
-            label(
-              asset
-                ? site.title + " · " + asset.replaceAll("-", " ")
-                : site.title,
-            ),
+    async function streetData(site: Parcel) {
+      const group = L.layerGroup();
+      const vector = (data, style) =>
+        L.geoJSON(data, {
+          pane: "cartography",
+          interactive: false,
+          style: { ...style, fillOpacity: 1 },
+        }).addTo(group);
+      const data = await vectorData(site);
+      if (data) {
+        for (const kind of [
+          "ground",
+          "path",
+          "water",
+          "vegetation",
+          "building",
+        ]) {
+          vector(
+            {
+              type: "FeatureCollection",
+              features: data.features.filter((f) => f.properties.kind === kind),
+            },
+            mapStyle[kind],
           );
-          item.bindPopup(() => popup(site));
-        },
-      }).addTo(group);
-    if (data)
-      add({
-        type: "FeatureCollection",
-        features: data.features.filter((f) => f.properties.kind !== "ground"),
-      });
-    if (site.buildings) add(site.buildings);
-    return group;
-  }
-
-  function viewportVectors(
-    layer: L.LayerGroup,
-    minimumZoom: number,
-    load: (site: Parcel) => Promise<L.LayerGroup>,
-  ) {
-    const active = new Map<string, L.LayerGroup>();
-    let session = 0;
-    return async () => {
-      const ticket = ++session;
-      if (!map.hasLayer(layer)) return;
-      const view = map.getBounds();
-      const visible = parcels.filter(
-        (p) =>
-          p.hasStreet &&
-          view.intersects(parcelBounds(p.bounds)) &&
-          map.getZoom() >= minimumZoom,
-      );
-      const ids = new Set(visible.map((p) => p.id));
-      for (const [id, item] of active) {
-        if (!ids.has(id)) {
-          layer.removeLayer(item);
-          active.delete(id);
         }
       }
-      const missing = visible.filter((p) => !active.has(p.id));
-      const results = await Promise.allSettled(missing.map(load));
-      if (ticket !== session || !map.hasLayer(layer)) return;
-      results.forEach((result, i) => {
-        if (result.status !== "fulfilled") return;
-        active.set(missing[i].id, result.value);
-        layer.addLayer(result.value);
-      });
-    };
-  }
-  const updateStreet = viewportVectors(streetMode, 14, streetData);
-  const updateOutlines = viewportVectors(modelOutlines, 17, outlineData);
+      if (site.buildings) vector(site.buildings, mapStyle.building);
+      return group;
+    }
 
-  const tileIndex = JSON.parse(
-    document.querySelector<HTMLElement>("#map")!.dataset.tiles!,
-  );
-  map.createPane("satellite");
-  map.getPane("satellite")!.style.zIndex = "350";
-  map.getPane("satellite")!.style.pointerEvents = "none";
-  const SparseSatellite = L.TileLayer.extend({
-    getTileUrl(coords) {
-      const fingerprint =
-        tileIndex.levels[coords.z]?.[coords.x + "/" + coords.y];
-      if (!fingerprint) return L.Util.emptyImageUrl;
-      return (
-        tileIndex.root +
-        "/" +
-        coords.z +
-        "/" +
-        coords.x +
-        "/" +
-        coords.y +
-        ".webp?v=" +
-        fingerprint
-      );
-    },
-  });
-  const baseSatellite = new SparseSatellite("", {
-    pane: "satellite",
-    tileSize: tileIndex.tileSize,
-    minNativeZoom: tileIndex.minZoom,
-    maxNativeZoom: tileIndex.maxZoom,
-    maxZoom: 23,
-    noWrap: true,
-    updateWhenIdle: true,
-    keepBuffer: 2,
-    attribution: "Mandatory Fun rendered geometry",
-  });
-  // Above the pregenerated pyramid's native resolution, render requested
-  // 256px tiles directly from the source meshes. The base layer remains
-  // beneath them while a tile is being drawn or if WebGL is unavailable.
-  map.createPane("satellite-detail");
-  map.getPane("satellite-detail")!.style.zIndex = "360";
-  map.getPane("satellite-detail")!.style.pointerEvents = "none";
-  const DetailSatellite = L.GridLayer.extend({
-    createTile(coords, done) {
-      const tile = document.createElement("canvas");
-      const size = this.getTileSize().x;
-      tile.width = tile.height =
-        size * Math.min(window.devicePixelRatio || 1, 2);
-      const northWest = map.unproject(
-        [coords.x * size, coords.y * size],
-        coords.z,
-      );
-      const southEast = map.unproject(
-        [(coords.x + 1) * size, (coords.y + 1) * size],
-        coords.z,
-      );
-      const extent = L.latLngBounds(northWest, southEast);
-      const candidates = parcels.filter(
-        (p) =>
-          p.imagery?.geo_transform &&
-          p.preview &&
-          extent.intersects(L.latLngBounds(p.imagery.bounds)),
-      );
-      if (!candidates.length) {
-        queueMicrotask(() => done(null, tile));
-        return tile;
-      }
-      import("../satellite-detail.js")
-        .then((module) => module.renderDetailTile(coords, candidates, tile))
-        .then(() => done(null, tile))
-        .catch(() => done(null, tile));
-      return tile;
-    },
-  });
-  const detailSatellite = new DetailSatellite({
-    pane: "satellite-detail",
-    minZoom: tileIndex.maxZoom + 1,
-    maxZoom: 23,
-    tileSize: tileIndex.tileSize,
-    noWrap: true,
-    updateWhenIdle: true,
-    keepBuffer: 1,
-  });
-  const satellite = L.layerGroup([baseSatellite, detailSatellite]);
-  const renderedMode = () => map.hasLayer(satellite);
-  function updateMode() {
-    const rendered = renderedMode();
-    document.querySelector("#map")!.classList.toggle("rendered-map", rendered);
-    if (rendered) params.set("view", "satellite");
-    else params.delete("view");
-    history.replaceState(null, "", url);
-  }
-  const boundaryGroup = L.layerGroup();
-  if (params.get("boundaries") !== "off") boundaryGroup.addTo(map);
-  if (params.get("outlines") === "on") modelOutlines.addTo(map);
-  L.control
-    .layers(
-      {
-        "Street map": streetMode,
-        "Satellite (rendered)": satellite,
-      },
-      {
-        "County parcel boundaries": boundaryGroup,
-        "Model outlines": modelOutlines,
-      },
-      { collapsed: false },
-    )
-    .addTo(map);
-  (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
-  map.on("baselayerchange", updateMode);
-  map.on("baselayerchange moveend", () => {
-    void updateStreet();
-    void updateOutlines();
-  });
-  map.on("overlayadd overlayremove", (event) => {
-    if (event.layer !== modelOutlines) return;
-    if (map.hasLayer(modelOutlines)) params.set("outlines", "on");
-    else params.delete("outlines");
-    history.replaceState(null, "", url);
-    void updateOutlines();
-  });
-  const group = L.layerGroup().addTo(map);
-  map.createPane("parcel-boundaries");
-  map.getPane("parcel-boundaries")!.style.zIndex = "390";
-  let boundaryCandidates: Parcel[] = [];
-  const boundaryCache = new Map<string, Promise<any>>();
-  let boundarySession = 0;
-  let boundaryKey = "";
-
-  function detailedScale() {
-    // Leaflet's metric scale rounds the distance covered by its 100px bar.
-    // A distance below 200m displays a 100m (or smaller) scale.
-    const y = map.getSize().y / 2;
-    return (
-      map.distance(
-        map.containerPointToLatLng([0, y]),
-        map.containerPointToLatLng([100, y]),
-      ) < 200
-    );
-  }
-  function parcelBounds([w, s, e, n]: number[]) {
-    return L.latLngBounds([s, w], [n, e]);
-  }
-  function boundaryData(p: Parcel) {
-    const url = p.boundary!.url;
-    if (!boundaryCache.has(url)) {
-      const request = fetch(url)
-        .then((response) => {
-          if (!response.ok) throw Error(response.statusText);
-          return response.json();
-        })
-        .catch((error) => {
-          boundaryCache.delete(url);
-          throw error;
+    const modelOutlines = L.layerGroup();
+    map.createPane("model-outlines");
+    map.getPane("model-outlines")!.style.zIndex = "410";
+    async function outlineData(site: Parcel) {
+      const group = L.layerGroup();
+      const data = await vectorData(site);
+      const add = (features) =>
+        L.geoJSON(features, {
+          pane: "model-outlines",
+          className: "model-outline",
+          style: { color: "#f4d98b", weight: 1.5, fillOpacity: 0 },
+          onEachFeature: (feature, item) => {
+            const asset = feature.properties?.asset_id;
+            item.bindTooltip(() =>
+              label(
+                asset
+                  ? site.title + " · " + asset.replaceAll("-", " ")
+                  : site.title,
+              ),
+            );
+            item.bindPopup(() => popup(site));
+          },
+        }).addTo(group);
+      if (data)
+        add({
+          type: "FeatureCollection",
+          features: data.features.filter((f) => f.properties.kind !== "ground"),
         });
-      boundaryCache.set(url, request);
+      if (site.buildings) add(site.buildings);
+      return group;
     }
-    return boundaryCache.get(url)!;
-  }
 
-  async function showGeometry(openSingle = false) {
-    const ticket = ++boundarySession;
-    const detailed = detailedScale();
-    if (!detailed) {
-      map.closePopup();
-      boundaryGroup.clearLayers();
-      boundaryKey = "";
-      if (layer.value === "parcel") group.remove();
-      else group.addTo(map);
-      return;
+    function viewportVectors(
+      layer: L.LayerGroup,
+      minimumZoom: number,
+      load: (site: Parcel) => Promise<L.LayerGroup>,
+    ) {
+      const active = new Map<string, L.LayerGroup>();
+      let session = 0;
+      return async () => {
+        const ticket = ++session;
+        if (!map.hasLayer(layer)) return;
+        const view = map.getBounds();
+        const visible = parcels.filter(
+          (p) =>
+            p.hasStreet &&
+            view.intersects(parcelBounds(p.bounds)) &&
+            map.getZoom() >= minimumZoom,
+        );
+        const ids = new Set(visible.map((p) => p.id));
+        for (const [id, item] of active) {
+          if (!ids.has(id)) {
+            layer.removeLayer(item);
+            active.delete(id);
+          }
+        }
+        const missing = visible.filter((p) => !active.has(p.id));
+        const results = await Promise.allSettled(missing.map(load));
+        if (ticket !== session || !map.hasLayer(layer)) return;
+        results.forEach((result, i) => {
+          if (result.status !== "fulfilled") return;
+          active.set(missing[i].id, result.value);
+          layer.addLayer(result.value);
+        });
+      };
     }
-    group.addTo(map);
-    if (!map.hasLayer(boundaryGroup)) {
-      boundaryGroup.clearLayers();
-      boundaryKey = "";
+    const updateStreet = viewportVectors(streetMode, 14, streetData);
+    const updateOutlines = viewportVectors(modelOutlines, 17, outlineData);
+
+    map.createPane("satellite");
+    map.getPane("satellite")!.style.zIndex = "350";
+    map.getPane("satellite")!.style.pointerEvents = "none";
+    const SparseSatellite = L.TileLayer.extend({
+      getTileUrl(coords) {
+        if (tileIndex.coverage) {
+          const runs = tileIndex.coverage[coords.z]?.[coords.x];
+          if (
+            !runs?.some(
+              ([first, last]) => coords.y >= first && coords.y <= last,
+            )
+          )
+            return L.Util.emptyImageUrl;
+          return L.Util.template(tileIndex.tiles[0], coords);
+        }
+        const fingerprint =
+          tileIndex.levels[coords.z]?.[coords.x + "/" + coords.y];
+        if (!fingerprint) return L.Util.emptyImageUrl;
+        return (
+          tileIndex.root +
+          "/" +
+          coords.z +
+          "/" +
+          coords.x +
+          "/" +
+          coords.y +
+          ".webp?v=" +
+          fingerprint
+        );
+      },
+    });
+    const baseSatellite = new SparseSatellite("", {
+      pane: "satellite",
+      tileSize: tileIndex.tileSize,
+      minNativeZoom: tileIndex.minzoom,
+      maxNativeZoom: tileIndex.maxzoom,
+      maxZoom: 23,
+      noWrap: true,
+      updateWhenIdle: true,
+      keepBuffer: 2,
+      attribution: "Mandatory Fun rendered geometry",
+    });
+    const satellite = L.layerGroup([baseSatellite]);
+    // Development only: while the full native pyramid is rendering, use the
+    // model meshes for sharp high-zoom preview tiles.
+    if (import.meta.env.DEV && tileIndex.maxzoom < 23) {
+      // Above the pregenerated pyramid's native resolution, render requested
+      // 256px tiles directly from the source meshes. The base layer remains
+      // beneath them while a tile is being drawn or if WebGL is unavailable.
+      map.createPane("satellite-detail");
+      map.getPane("satellite-detail")!.style.zIndex = "360";
+      map.getPane("satellite-detail")!.style.pointerEvents = "none";
+      const DetailSatellite = L.GridLayer.extend({
+        createTile(coords, done) {
+          const tile = document.createElement("canvas");
+          const size = this.getTileSize().x;
+          tile.width = tile.height =
+            size * Math.min(window.devicePixelRatio || 1, 2);
+          const northWest = map.unproject(
+            [coords.x * size, coords.y * size],
+            coords.z,
+          );
+          const southEast = map.unproject(
+            [(coords.x + 1) * size, (coords.y + 1) * size],
+            coords.z,
+          );
+          const extent = L.latLngBounds(northWest, southEast);
+          const candidates = parcels.filter(
+            (p) =>
+              p.imagery?.geo_transform &&
+              p.preview &&
+              extent.intersects(L.latLngBounds(p.imagery.bounds)),
+          );
+          if (!candidates.length) {
+            queueMicrotask(() => done(null, tile));
+            return tile;
+          }
+          import("../satellite-detail.js")
+            .then((module) => module.renderDetailTile(coords, candidates, tile))
+            .then(() => done(null, tile))
+            .catch(() => done(null, tile));
+          return tile;
+        },
+      });
+      const detailSatellite = new DetailSatellite({
+        pane: "satellite-detail",
+        minZoom: tileIndex.maxzoom + 1,
+        maxZoom: 23,
+        tileSize: tileIndex.tileSize,
+        noWrap: true,
+        updateWhenIdle: true,
+        keepBuffer: 1,
+      });
+      satellite.addLayer(detailSatellite);
+    }
+    const renderedMode = () => map.hasLayer(satellite);
+    function updateMode() {
+      const rendered = renderedMode();
+      document
+        .querySelector("#map")!
+        .classList.toggle("rendered-map", rendered);
+      if (rendered) params.set("view", "satellite");
+      else params.delete("view");
+      history.replaceState(null, "", url);
+    }
+    const boundaryGroup = L.layerGroup();
+    if (params.get("boundaries") !== "off") boundaryGroup.addTo(map);
+    if (params.get("outlines") === "on") modelOutlines.addTo(map);
+    L.control
+      .layers(
+        {
+          "Street map": streetMode,
+          "Satellite (rendered)": satellite,
+        },
+        {
+          "County parcel boundaries": boundaryGroup,
+          "Model outlines": modelOutlines,
+        },
+        { collapsed: false },
+      )
+      .addTo(map);
+    (params.get("view") === "satellite" ? satellite : streetMode).addTo(map);
+    map.on("baselayerchange", updateMode);
+    map.on("baselayerchange moveend", () => {
+      void updateStreet();
+      void updateOutlines();
+    });
+    map.on("overlayadd overlayremove", (event) => {
+      if (event.layer !== modelOutlines) return;
+      if (map.hasLayer(modelOutlines)) params.set("outlines", "on");
+      else params.delete("outlines");
+      history.replaceState(null, "", url);
+      void updateOutlines();
+    });
+    const group = L.layerGroup().addTo(map);
+    map.createPane("parcel-boundaries");
+    map.getPane("parcel-boundaries")!.style.zIndex = "390";
+    let boundaryCandidates: Parcel[] = [];
+    const boundaryCache = new Map<string, Promise<any>>();
+    let boundarySession = 0;
+    let boundaryKey = "";
+
+    function detailedScale() {
+      // Leaflet's metric scale rounds the distance covered by its 100px bar.
+      // A distance below 200m displays a 100m (or smaller) scale.
+      const y = map.getSize().y / 2;
+      return (
+        map.distance(
+          map.containerPointToLatLng([0, y]),
+          map.containerPointToLatLng([100, y]),
+        ) < 200
+      );
+    }
+    function parcelBounds([w, s, e, n]: number[]) {
+      return L.latLngBounds([s, w], [n, e]);
+    }
+    function boundaryData(p: Parcel) {
+      const url = p.boundary!.url;
+      if (!boundaryCache.has(url)) {
+        const request = fetch(url)
+          .then((response) => {
+            if (!response.ok) throw Error(response.statusText);
+            return response.json();
+          })
+          .catch((error) => {
+            boundaryCache.delete(url);
+            throw error;
+          });
+        boundaryCache.set(url, request);
+      }
+      return boundaryCache.get(url)!;
+    }
+
+    async function showGeometry(openSingle = false) {
+      const ticket = ++boundarySession;
+      const detailed = detailedScale();
+      if (!detailed) {
+        map.closePopup();
+        boundaryGroup.clearLayers();
+        boundaryKey = "";
+        if (layer.value === "parcel") group.remove();
+        else group.addTo(map);
+        return;
+      }
+      group.addTo(map);
+      if (!map.hasLayer(boundaryGroup)) {
+        boundaryGroup.clearLayers();
+        boundaryKey = "";
+        if (
+          openSingle &&
+          boundaryCandidates.length === 1 &&
+          !params.has("embed")
+        ) {
+          const p = boundaryCandidates[0];
+          map.openPopup(popup(p), parcelBounds(p.bounds).getCenter());
+        }
+        return;
+      }
+      const viewport = map.getBounds();
+      const candidates = boundaryCandidates
+        .filter(
+          (p) =>
+            p.boundary &&
+            (renderedMode() ? p.imagery : p.hasStreet) &&
+            viewport.intersects(parcelBounds(p.boundary.bounds)),
+        )
+        .sort(
+          (a, b) =>
+            Number(a.boundary!.match !== "parcel-id") -
+            Number(b.boundary!.match !== "parcel-id"),
+        );
+      const key = candidates.map((p) => p.id).join("|");
+      if (key !== boundaryKey) {
+        const results = await Promise.allSettled(candidates.map(boundaryData));
+        if (ticket !== boundarySession) return;
+        boundaryGroup.clearLayers();
+        const drawn = new Set<string>();
+        for (let i = 0; i < candidates.length; i++) {
+          const p = candidates[i];
+          const result = results[i];
+          if (result.status !== "fulfilled") continue;
+          for (const feature of result.value.features) {
+            const parcelNo = String(
+              feature.properties?.parcel_no ?? p.id,
+            ).replaceAll("-", "");
+            if (
+              (p.imagery?.coverage_verified ||
+                p.boundary?.match === "extent-overlap") &&
+              !p.imagery?.covered_county_ids?.includes(parcelNo)
+            )
+              continue;
+            const identifier =
+              parcelNo + ":" + JSON.stringify(feature.geometry);
+            if (drawn.has(identifier)) continue;
+            drawn.add(identifier);
+            L.geoJSON(feature, {
+              pane: "parcel-boundaries",
+              style: {
+                color: "#527863",
+                weight: 1.4,
+                fillColor: /park/i.test(p.title) ? "#dceacb" : "#eeebe5",
+                fillOpacity: renderedMode() ? 0 : 0.08,
+              },
+              onEachFeature: (_, item) =>
+                item
+                  .bindPopup(() => popup(p))
+                  .bindTooltip(() => label(p.title)),
+            }).addTo(boundaryGroup);
+          }
+        }
+        boundaryKey = results.every((result) => result.status === "fulfilled")
+          ? key
+          : "";
+      }
       if (
+        ticket === boundarySession &&
         openSingle &&
         boundaryCandidates.length === 1 &&
         !params.has("embed")
@@ -394,241 +509,180 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         const p = boundaryCandidates[0];
         map.openPopup(popup(p), parcelBounds(p.bounds).getCenter());
       }
-      return;
     }
-    const viewport = map.getBounds();
-    const candidates = boundaryCandidates
-      .filter(
-        (p) =>
-          p.boundary &&
-          (renderedMode() ? p.imagery : p.hasStreet) &&
-          viewport.intersects(parcelBounds(p.boundary.bounds)),
-      )
-      .sort(
-        (a, b) =>
-          Number(a.boundary!.match !== "parcel-id") -
-          Number(b.boundary!.match !== "parcel-id"),
+    map.on("moveend", () => void showGeometry());
+    map.on("baselayerchange", () => {
+      boundaryKey = "";
+      void showGeometry();
+    });
+    map.on("overlayadd overlayremove", (event) => {
+      if (event.layer !== boundaryGroup) return;
+      if (map.hasLayer(boundaryGroup)) params.delete("boundaries");
+      else params.set("boundaries", "off");
+      history.replaceState(null, "", url);
+      boundaryKey = "";
+      void showGeometry();
+    });
+
+    const place = document.querySelector<HTMLSelectElement>("#place")!;
+    const layer = document.querySelector<HTMLSelectElement>("#layer")!;
+    const query = document.querySelector<HTMLInputElement>("#query")!;
+    const status = document.querySelector<HTMLElement>(
+      ".map-key [role=status]",
+    )!;
+    const normalize = (value: string) =>
+      value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const search = parcels.map((p) => ({
+      p,
+      text: [p.title, p.address, p.id, ...p.aliases].map(normalize).join(" "),
+    }));
+    let matches = parcels;
+
+    function filter(selected = "") {
+      const terms = query.value.trim().split(/\s+/).map(normalize);
+      matches = search
+        .filter(({ text }) => terms.every((t) => text.includes(t)))
+        .map(({ p }) => p);
+      place.replaceChildren(
+        new Option(query.value ? "All matches" : "All parcels", ""),
       );
-    const key = candidates.map((p) => p.id).join("|");
-    if (key !== boundaryKey) {
-      const results = await Promise.allSettled(candidates.map(boundaryData));
-      if (ticket !== boundarySession) return;
+      for (const p of matches)
+        place.add(new Option(p.title + " · " + p.id.split("/").pop(), p.id));
+      place.value = matches.some((p) => p.id === selected) ? selected : "";
+      place.disabled = !matches.length;
+      refresh();
+    }
+
+    function label(text: string) {
+      const el = document.createElement("span");
+      el.textContent = text;
+      return el;
+    }
+    function popup(p: Parcel) {
+      const box = document.createElement("div");
+      box.className = "parcel-popup";
+      const link = document.createElement("a");
+      link.href = p.href;
+      link.target = "_top";
+      link.textContent = p.preview
+        ? "View scene and article ↗"
+        : "Read parcel article ↗";
+      const title = document.createElement("strong");
+      title.textContent = p.title;
+      box.append(title);
+      if (!p.title.includes(p.address)) box.append(label(p.address));
+      box.append(
+        label(
+          p.id.split("/").pop() +
+            " · " +
+            (p.boundary?.match === "extent-overlap"
+              ? "County GIS polygons near this site"
+              : p.boundary
+                ? "County GIS boundary"
+                : "Parcel location"),
+        ),
+        link,
+      );
+      return box;
+    }
+
+    let session = 0;
+    async function refresh() {
+      const ticket = ++session;
+      const sites = matches.filter((p) => !place.value || p.id === place.value);
+      for (const option of layer.options) {
+        option.disabled =
+          option.value !== "parcel" &&
+          !sites.some((p) => p.overlays[option.value]);
+      }
+      if (!layer.value || layer.selectedOptions[0].disabled)
+        layer.value = "parcel";
+      const key = layer.value;
+      for (const [k, v] of [
+        ["parcel", place.value],
+        ["layer", key === "parcel" ? "" : key],
+        ["q", query.value],
+      ]) {
+        if (v) params.set(k, v);
+        else params.delete(k);
+      }
+      history.replaceState(null, "", url);
+      group.clearLayers();
       boundaryGroup.clearLayers();
-      const drawn = new Set<string>();
-      for (let i = 0; i < candidates.length; i++) {
-        const p = candidates[i];
-        const result = results[i];
-        if (result.status !== "fulfilled") continue;
-        for (const feature of result.value.features) {
-          const parcelNo = String(
-            feature.properties?.parcel_no ?? p.id,
-          ).replaceAll("-", "");
-          if (
-            (p.imagery?.coverage_verified ||
-              p.boundary?.match === "extent-overlap") &&
-            !p.imagery?.covered_county_ids?.includes(parcelNo)
-          )
-            continue;
-          const identifier = parcelNo + ":" + JSON.stringify(feature.geometry);
-          if (drawn.has(identifier)) continue;
-          drawn.add(identifier);
-          L.geoJSON(feature, {
-            pane: "parcel-boundaries",
-            style: {
-              color: "#527863",
-              weight: 1.4,
-              fillColor: /park/i.test(p.title) ? "#dceacb" : "#eeebe5",
-              fillOpacity: renderedMode() ? 0 : 0.08,
-            },
-            onEachFeature: (_, item) =>
-              item.bindPopup(() => popup(p)).bindTooltip(() => label(p.title)),
-          }).addTo(boundaryGroup);
+      boundaryKey = "";
+      ++boundarySession;
+      boundaryCandidates = [];
+      if (!sites.length) {
+        status.textContent = "No matches. Try another name or ID.";
+        if (!map.getZoom()) {
+          const all = L.latLngBounds([]);
+          for (const {
+            bounds: [w, s, e, n],
+          } of parcels)
+            all.extend([s, w]).extend([n, e]);
+          map.fitBounds(all);
         }
+        return;
       }
-      boundaryKey = results.every((result) => result.status === "fulfilled")
-        ? key
-        : "";
-    }
-    if (
-      ticket === boundarySession &&
-      openSingle &&
-      boundaryCandidates.length === 1 &&
-      !params.has("embed")
-    ) {
-      const p = boundaryCandidates[0];
-      map.openPopup(popup(p), parcelBounds(p.bounds).getCenter());
-    }
-  }
-  map.on("moveend", () => void showGeometry());
-  map.on("baselayerchange", () => {
-    boundaryKey = "";
-    void showGeometry();
-  });
-  map.on("overlayadd overlayremove", (event) => {
-    if (event.layer !== boundaryGroup) return;
-    if (map.hasLayer(boundaryGroup)) params.delete("boundaries");
-    else params.set("boundaries", "off");
-    history.replaceState(null, "", url);
-    boundaryKey = "";
-    void showGeometry();
-  });
-
-  const place = document.querySelector<HTMLSelectElement>("#place")!;
-  const layer = document.querySelector<HTMLSelectElement>("#layer")!;
-  const query = document.querySelector<HTMLInputElement>("#query")!;
-  const status = document.querySelector<HTMLElement>(".map-key [role=status]")!;
-  const normalize = (value: string) =>
-    value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  const search = parcels.map((p) => ({
-    p,
-    text: [p.title, p.address, p.id, ...p.aliases].map(normalize).join(" "),
-  }));
-  let matches = parcels;
-
-  function filter(selected = "") {
-    const terms = query.value.trim().split(/\s+/).map(normalize);
-    matches = search
-      .filter(({ text }) => terms.every((t) => text.includes(t)))
-      .map(({ p }) => p);
-    place.replaceChildren(
-      new Option(query.value ? "All matches" : "All parcels", ""),
-    );
-    for (const p of matches)
-      place.add(new Option(p.title + " · " + p.id.split("/").pop(), p.id));
-    place.value = matches.some((p) => p.id === selected) ? selected : "";
-    place.disabled = !matches.length;
-    refresh();
-  }
-
-  function label(text: string) {
-    const el = document.createElement("span");
-    el.textContent = text;
-    return el;
-  }
-  function popup(p: Parcel) {
-    const box = document.createElement("div");
-    box.className = "parcel-popup";
-    const link = document.createElement("a");
-    link.href = p.href;
-    link.target = "_top";
-    link.textContent = p.preview
-      ? "View scene and article ↗"
-      : "Read parcel article ↗";
-    const title = document.createElement("strong");
-    title.textContent = p.title;
-    box.append(title);
-    if (!p.title.includes(p.address)) box.append(label(p.address));
-    box.append(
-      label(
-        p.id.split("/").pop() +
-          " · " +
-          (p.boundary?.match === "extent-overlap"
-            ? "County GIS polygons near this site"
-            : p.boundary
-              ? "County GIS boundary"
-              : "Parcel location"),
-      ),
-      link,
-    );
-    return box;
-  }
-
-  let session = 0;
-  async function refresh() {
-    const ticket = ++session;
-    const sites = matches.filter((p) => !place.value || p.id === place.value);
-    for (const option of layer.options) {
-      option.disabled =
-        option.value !== "parcel" &&
-        !sites.some((p) => p.overlays[option.value]);
-    }
-    if (!layer.value || layer.selectedOptions[0].disabled)
-      layer.value = "parcel";
-    const key = layer.value;
-    for (const [k, v] of [
-      ["parcel", place.value],
-      ["layer", key === "parcel" ? "" : key],
-      ["q", query.value],
-    ]) {
-      if (v) params.set(k, v);
-      else params.delete(k);
-    }
-    history.replaceState(null, "", url);
-    group.clearLayers();
-    boundaryGroup.clearLayers();
-    boundaryKey = "";
-    ++boundarySession;
-    boundaryCandidates = [];
-    if (!sites.length) {
-      status.textContent = "No matches. Try another name or ID.";
-      if (!map.getZoom()) {
-        const all = L.latLngBounds([]);
-        for (const {
-          bounds: [w, s, e, n],
-        } of parcels)
-          all.extend([s, w]).extend([n, e]);
-        map.fitBounds(all);
-      }
-      return;
-    }
-    const visible =
-      key === "parcel" ? sites : sites.filter((p) => p.overlays[key]);
-    boundaryCandidates = visible;
-    const bounds = L.latLngBounds([]);
-    for (const p of visible) bounds.extend(parcelBounds(p.bounds));
-    map.fitBounds(bounds, { padding: [24, 24], animate: false });
-    updateMode();
-    void updateStreet();
-    void updateOutlines();
-    if (key === "parcel") {
-      status.textContent =
-        visible.length + (visible.length === 1 ? " parcel" : " parcels");
-      await showGeometry(true);
-      return;
-    }
-    void showGeometry();
-    status.textContent = "Loading…";
-    let count = 0;
-    try {
-      for (const p of visible) {
-        const res = await fetch("/layers/" + p.overlays[key]);
-        if (!res.ok) throw Error(res.statusText);
-        const data = await res.json();
-        if (ticket !== session) return;
-        count += data.features.length;
-        const overlay = L.geoJSON(data, {
-          style: { color: "#c05025", weight: 1.5 },
-          pointToLayer: (_, latlng) =>
-            L.circleMarker(latlng, {
-              radius: 4,
-              color: "#bc4316",
-              fillOpacity: 0.8,
-            }),
-          onEachFeature: (f, l) =>
-            l.bindTooltip(label(String(f.id ?? f.properties.asset_id))),
-        }).addTo(group);
-        if (overlay.getBounds().isValid()) bounds.extend(overlay.getBounds());
-      }
-      map.fitBounds(bounds, { padding: [22, 22], animate: false });
-      status.textContent =
-        count +
-        " features across " +
-        visible.length +
-        (visible.length === 1 ? " parcel" : " parcels");
-    } catch {
-      if (ticket === session)
+      const visible =
+        key === "parcel" ? sites : sites.filter((p) => p.overlays[key]);
+      boundaryCandidates = visible;
+      const bounds = L.latLngBounds([]);
+      for (const p of visible) bounds.extend(parcelBounds(p.bounds));
+      map.fitBounds(bounds, { padding: [24, 24], animate: false });
+      updateMode();
+      void updateStreet();
+      void updateOutlines();
+      if (key === "parcel") {
         status.textContent =
-          "Layer unavailable. Choose another layer or reset the map.";
+          visible.length + (visible.length === 1 ? " parcel" : " parcels");
+        await showGeometry(true);
+        return;
+      }
+      void showGeometry();
+      status.textContent = "Loading…";
+      let count = 0;
+      try {
+        for (const p of visible) {
+          const res = await fetch(p.overlays[key]);
+          if (!res.ok) throw Error(res.statusText);
+          const data = await res.json();
+          if (ticket !== session) return;
+          count += data.features.length;
+          const overlay = L.geoJSON(data, {
+            style: { color: "#c05025", weight: 1.5 },
+            pointToLayer: (_, latlng) =>
+              L.circleMarker(latlng, {
+                radius: 4,
+                color: "#bc4316",
+                fillOpacity: 0.8,
+              }),
+            onEachFeature: (f, l) =>
+              l.bindTooltip(label(String(f.id ?? f.properties.asset_id))),
+          }).addTo(group);
+          if (overlay.getBounds().isValid()) bounds.extend(overlay.getBounds());
+        }
+        map.fitBounds(bounds, { padding: [22, 22], animate: false });
+        status.textContent =
+          count +
+          " features across " +
+          visible.length +
+          (visible.length === 1 ? " parcel" : " parcels");
+      } catch {
+        if (ticket === session)
+          status.textContent =
+            "Layer unavailable. Choose another layer or reset the map.";
+      }
     }
+    query.oninput = () => filter();
+    place.onchange = layer.onchange = () => refresh();
+    document.querySelector("#reset")!.addEventListener("click", () => {
+      query.value = "";
+      layer.value = "parcel";
+      filter();
+    });
+    query.value = params.get("q") ?? "";
+    layer.value = params.get("layer") ?? "parcel";
+    filter(params.get("parcel") ?? "");
   }
-  query.oninput = () => filter();
-  place.onchange = layer.onchange = () => refresh();
-  document.querySelector("#reset")!.addEventListener("click", () => {
-    query.value = "";
-    layer.value = "parcel";
-    filter();
-  });
-  query.value = params.get("q") ?? "";
-  layer.value = params.get("layer") ?? "parcel";
-  filter(params.get("parcel") ?? "");
 </script>

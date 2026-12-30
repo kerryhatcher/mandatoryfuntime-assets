@@ -9,7 +9,7 @@
 mod building;
 mod colored;
 mod concourse;
-mod interior;
+mod rods;
 mod mezzanine;
 mod north;
 mod plan;

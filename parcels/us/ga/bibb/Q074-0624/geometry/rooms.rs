@@ -5,8 +5,6 @@ use super::*;
 
 /// An opening in a wall: from and to along the map's axis, and how high its top is above the floor.
 pub type Way = (f32, f32, f32);
-/// A wall between rooms: from, to, and its openings. It runs along `u` or `v`, and openings are places on that axis.
-pub type Inner = ([f32; 2], [f32; 2], &'static [Way]);
 
 pub fn doors() -> Vec<Door> {
     vec![

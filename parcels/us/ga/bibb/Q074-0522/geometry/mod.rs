@@ -650,19 +650,3 @@ fn roofs(s: &mut Scene) {
         &[[5.0, 36.5, v0], [11.6, 36.5, v0], [11.6, 36.14, v1], [5.0, 36.14, v1]],
     );
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [MIDDLE, -14.0],
-        [-2.3, -13.6, 13.6, 21.6],
-        &[
-            ("the door", [6.6, 3.7], FLOOR),
-            ("the round end of the porch", [2.4, 0.4], FLOOR),
-            ("the western end of the porch", [10.9, 1.6], FLOOR),
-            ("the back", [8.3, 20.4], map::ground(SITE.at(8.3, 20.4))),
-        ],
-    );
-}

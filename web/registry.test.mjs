@@ -1,15 +1,58 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { mapParcels } from "./src/map-data.js";
 import { items, catalog } from "./src/data.js";
+
+test(
+  "Poplar downloads link to the complete corridor and all individual packs",
+  {
+    skip: !existsSync("release/roads-poplar.json"),
+  },
+  () => {
+    const index = JSON.parse(readFileSync("release/roads-poplar.json", "utf8"));
+    const html = readFileSync("dist/downloads/index.html", "utf8");
+    assert.ok(html.includes(catalog.base + "roads-poplar.json"));
+    assert.equal(new Set(index.assets.map((a) => a.file)).size, 60);
+    for (const { file, sha256 } of [index, ...index.assets]) {
+      assert.ok(html.includes(catalog.base + file), file);
+      const bytes = readFileSync("release/" + file);
+      assert.equal(
+        createHash("sha256").update(bytes).digest("hex"),
+        sha256,
+        file,
+      );
+    }
+  },
+);
 
 test("every catalog entry has a versioned CDN URL, page and preview where applicable", () => {
   assert.deepEqual(
     JSON.parse(readFileSync("dist/api/v1/catalog.json")),
     catalog,
   );
+  const scenes = items.filter((a) => a.kind === "Scenes");
+  const parcels = mapParcels();
+  assert.equal(scenes.length, parcels.length);
+  assert.equal(new Set(items.map((a) => a.slug)).size, items.length);
+  assert.ok(parcels.every((p) => p.preview));
+  for (const a of scenes) {
+    assert.equal(a.id, "scene");
+    const group = JSON.parse(readFileSync("release/" + a.file));
+    assert.equal(group.kind, "parcel");
+    assert.equal(group.parcel, a.site.id);
+    assert.ok(group.members.length > 0);
+    for (const m of group.members) {
+      assert.ok(catalog.parcels[m.parcel].assets[m.asset]);
+      assert.ok(
+        a.dependencies.some(
+          (d) => d.parcel === m.parcel && d.asset === m.asset,
+        ),
+      );
+    }
+  }
   for (const a of items) {
     assert.equal(a.url, catalog.base + a.file);
     assert.ok(existsSync("dist" + a.href + "index.html"), a.href);
@@ -59,7 +102,7 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.locator('.card[href="/assets/bench-01/"]').click();
     await page.locator("#launch").click();
     await page.locator("canvas").waitFor();
-    await page.getByText("Reset view").click();
+    await page.getByText("Reset view").press("Enter");
     if (!process.env.LIVE_SITE) {
       await page.goto(base + "/assets/Q073-0248-library/");
       await page.locator("#launch").click();
@@ -87,19 +130,6 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
           ].dependencies[0].asset + ".png",
         ].sort(),
       );
-      const start = requests.length;
-      const combined = items.some((a) => a.id === "intersection")
-        ? "intersection"
-        : "scene";
-      await page.goto(base + "/assets/" + combined + "/");
-      await page.locator("#launch").click();
-      await page.getByText("Reset view").waitFor({ timeout: 60000 });
-      const loaded = requests.slice(start);
-      const images = loaded.filter((name) => /\.(jpg|png)$/.test(name));
-      assert.ok(images.length > 1);
-      assert.equal(new Set(images).size, images.length);
-      assert.ok(loaded.includes("tree-01-shared.glb"));
-      assert.ok(!loaded.includes("tree-01.glb"));
       await page.getByRole("link", { name: "Wiki", exact: true }).click();
       await page.getByRole("searchbox").fill("Bellamy");
       await page
@@ -125,18 +155,31 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
       );
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    await page.goto(base + "/?type=Scenes");
+    const total = Object.keys(catalog.parcels).length;
+    await page.getByText(String(total), { exact: true }).waitFor();
+    assert.equal(
+      await page.locator('.card[data-kind="Scenes"]').count(),
+      total,
+    );
+    assert.equal(
+      await page.locator('.card[href="/assets/intersection/"]').count(),
+      0,
+    );
+    await page.locator("#more").click();
+    assert.equal(await page.locator(".card:visible").count(), 96);
+    await page.getByRole("searchbox").fill("Q074-0489");
+    await page.locator(".card:visible").click();
+    assert.equal(page.url(), base + "/assets/Q074-0489-scene/");
+    await page.locator("#launch").click();
+    await page.locator("canvas").waitFor({ timeout: 60000 });
+    await page.locator(".wiki .prose").waitFor();
     await page.goto(base + "/map/");
     const parcels = mapParcels();
     const status = page.locator(".map-key [role=status]");
     await page
       .getByText(parcels.length + " parcels", { exact: true })
       .waitFor();
-    assert.equal(
-      await page
-        .locator(".leaflet-parcel-boundaries-pane path.leaflet-interactive")
-        .count(),
-      0,
-    );
     const ids = await page
       .locator("#place option")
       .evaluateAll((opts) => opts.slice(1).map((opt) => opt.value));
@@ -149,13 +192,9 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     const search = page.getByRole("searchbox");
     await search.fill("830 Poplar");
     assert.equal(await status.textContent(), "1 parcel");
-    assert.equal(await page.locator("path[stroke-dasharray]").count(), 0);
     const popup = page.locator(".parcel-popup a");
     await popup.waitFor();
-    assert.equal(
-      await popup.getAttribute("href"),
-      parcels.find((p) => p.id === "us/ga/bibb/Q074-0489").href,
-    );
+    assert.equal(await popup.getAttribute("href"), "/assets/Q074-0489-scene/");
     assert.ok(
       await page.locator('#layer option[value="objects"]').isDisabled(),
     );

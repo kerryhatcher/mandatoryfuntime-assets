@@ -8,7 +8,6 @@ mod cottages;
 mod grounds;
 mod hall;
 mod house;
-mod rooms;
 
 use std::sync::LazyLock;
 

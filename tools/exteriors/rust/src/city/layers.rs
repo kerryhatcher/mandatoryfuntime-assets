@@ -217,57 +217,110 @@ pub fn extract() {
                 scene.map_building(b, known[0].wall);
             }
         }
+        let exterior = std::mem::take(&mut scene.batches);
+        if let Some(d) = parcel.detail {
+            for t in map::around(tile) {
+                (d.ground)(&mut scene, t);
+            }
+        }
+        let shared_models: std::collections::BTreeMap<_, _> =
+            scene.instances.iter().map(|(id, model, _)| (id, model)).collect();
         let tmp = out.join("writing.tmp");
         let mut file = std::io::BufWriter::new(std::fs::File::create(&tmp).unwrap());
         writeln!(
             file,
             "{}",
-            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address})
+            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models})
         )
         .unwrap();
-        for group in ["exterior", "grounds"] {
-            if group == "grounds" {
-                if let Some(d) = parcel.detail {
-                    for t in map::around(tile) {
-                        (d.ground)(&mut scene, t);
-                    }
-                }
-            }
-            let mut batches: Vec<_> = scene.batches.drain().collect();
-            batches.sort_by_key(|((_, m), _)| format!("{m:?}"));
-            for ((_, mat), batch) in batches {
-                if batch.is_empty() {
-                    continue;
-                }
-                let (rgb, _, _) = mat.look();
-                writeln!(
-                    file,
-                    "{}",
-                    json!([
-                        group,
-                        format!("{mat:?}"),
-                        rgb,
-                        batch.positions.len(),
-                        batch.indices.len(),
-                        batch.colours.len()
-                    ])
-                )
-                .unwrap();
-                for n in batch
-                    .positions
-                    .iter()
-                    .flatten()
-                    .chain(batch.normals.iter().flatten())
-                    .chain(batch.colours.iter().flatten())
-                {
-                    file.write_all(&n.to_le_bytes()).unwrap();
-                }
-                for n in batch.indices {
-                    file.write_all(&n.to_le_bytes()).unwrap();
-                }
-            }
-        }
+        let groups = [
+            ("exterior".to_string(), exterior),
+            ("grounds".to_string(), scene.batches),
+        ]
+        .into_iter()
+        .chain(scene.instances.into_iter().map(|(id, _, batches)| (id, batches)));
+        write_groups(&mut file, groups);
         file.flush().unwrap();
         std::fs::rename(tmp, path).unwrap();
+    }
+}
+
+pub(super) fn write_groups(mut file: impl std::io::Write, groups: impl IntoIterator<Item = (String, Batches)>) {
+    use serde_json::json;
+    for (group, batches) in groups {
+        let mut batches: Vec<_> = batches.into_iter().collect();
+        batches.sort_by_key(|((tile, m), _)| (format!("{m:?}"), tile.x, tile.y));
+        for ((_, mat), batch) in batches {
+            if batch.is_empty() {
+                continue;
+            }
+            let (rgb, _, _) = mat.look();
+            writeln!(
+                file,
+                "{}",
+                json!([
+                    group,
+                    format!("{mat:?}"),
+                    rgb,
+                    batch.positions.len(),
+                    batch.indices.len(),
+                    batch.colours.len()
+                ])
+            )
+            .unwrap();
+            for n in batch
+                .positions
+                .iter()
+                .flatten()
+                .chain(batch.normals.iter().flatten())
+                .chain(batch.colours.iter().flatten())
+            {
+                file.write_all(&n.to_le_bytes()).unwrap();
+            }
+            for n in batch.indices {
+                file.write_all(&n.to_le_bytes()).unwrap();
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doors_between_rooms_are_excluded() {
+        let mut scene = Scene::default();
+        scene.dark(&[[0., 0., 8., 8.]], 0.2, [0., 3.], Vec2::new);
+        let mut door = world::parcel::Door {
+            id: "test",
+            label: "Test",
+            hinge: Vec3::new(3., 0., 4.),
+            along: Vec2::X,
+            into: Vec2::Y,
+            width: 1.,
+            height: 2.,
+            mat: Mat::Trim,
+            panes: 0,
+            open: false,
+        };
+        assert!(!stays(&scene.dark, &door));
+        door.hinge.z = 0.;
+        assert!(stays(&scene.dark, &door));
+    }
+
+    #[test]
+    fn shared_placements_keep_distinct_nodes() {
+        let mut scene = Scene::default();
+        for x in [0., 8.] {
+            world::outdoors::bench(&mut scene, Vec2::new(x, 0.), Vec2::Y, Mat::Bark);
+        }
+        assert_eq!(scene.instances.len(), 2);
+        assert_ne!(scene.instances[0].0, scene.instances[1].0);
+        for (_, model, batches) in scene.instances {
+            assert_eq!(model, "furniture/benches/slatted");
+            assert!(!batches.is_empty());
+        }
+        assert!(scene.batches.is_empty());
     }
 }

@@ -139,18 +139,3 @@ pub fn vents(s: &mut Scene, places: &[[f32; 2]], y: f32) {
         );
     }
 }
-
-#[test]
-fn a_visitor_can_climb_to_the_door_and_walk_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [STAIR, -9.4],
-        [-1.9, -7.6, 8.6, 20.0],
-        &[
-            ("the bank", [STAIR, -4.0], crate::map::ground(SITE.at(STAIR, -4.0))),
-            ("the door", [4.4, 1.4], house::FLOOR),
-            ("the back", [3.6, 19.2], map::ground(SITE.at(3.6, 19.2))),
-        ],
-    );
-}

@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -43,6 +43,7 @@ jobs:
         run: |
           npm ci --prefix tools/validator --ignore-scripts --no-audit
           node tools/validator/check.mjs
+          node tools/validator/check.mjs --roads
       - name: Bundle native Linux preview on tags
         if: github.ref_type == 'tag'
         run: |
@@ -54,19 +55,17 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - name: Install Mesa for headless thumbnail rendering
+        run: |
+          # glcontext opens libEGL.so and libGL.so by their unversioned names.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl-dev libgl-dev libegl-mesa0 libgl1-mesa-dri
       - name: Render, build and exercise the registry
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          python3 web/release.py "${TAG:-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)}"
-          uv run --project tools --locked --with moderngl==5.12.0 python web/thumbs.py
-          cd web
-          npm ci --no-audit
-          npm run build
-          npm test
-          npm run deploy -- --dry-run
-          cd ..
+          just registry "${TAG:-v$(jq -r .version parcels/us/ga/bibb/Q073-0648/manifest.json)}"
           bash web/test-handoff.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.ref_type == 'tag'
@@ -108,7 +107,37 @@ jobs:
           sha256sum -c SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "College Street and Washington Avenue $TAG" --generate-notes ./* ../registry.tar.gz
+      - name: Choose deployment provider
+        id: provider
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "direct=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: steps.provider.outputs.direct == 'true'
+        with:
+          node-version: '24'
+      - name: Prepare verified CDN and site artifacts
+        if: steps.provider.outputs.direct == 'true'
+        working-directory: source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mv ../dist dist
+          mv ../registry web/dist
+          npm ci --prefix web --no-audit
+          python3 web/release.py "$TAG"
+      - name: Publish CDN before switching the static site
+        if: steps.provider.outputs.direct == 'true'
+        working-directory: source
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 web/manage.py deploy
       - name: Advance the Workers Builds production branch
+        if: steps.provider.outputs.direct != 'true'
         working-directory: source
         env:
           TAG: ${{ github.ref_name }}
@@ -121,3 +150,20 @@ jobs:
           git -C ../production add web
           git -C ../production commit -m "Deploy verified $TAG"
           git -C ../production push origin HEAD:refs/heads/deploy-assets
+      - name: Verify the live catalog and map
+        env:
+          DIRECT: ${{ steps.provider.outputs.direct }}
+        run: |
+          site=registry
+          if [[ "$DIRECT" == true ]]; then site=source/web/dist; fi
+          for _ in {1..90}; do
+            if curl -fsSL --max-time 20 https://assets.mandatoryfun.org/api/v1/catalog.json | cmp -s - "$site/api/v1/catalog.json" &&
+              curl -fsSL --max-time 20 https://assets.mandatoryfun.org/map/ |
+                PYTHONPATH=source/web python3 -c 'import sys, manage; sys.stdout.buffer.write(manage.normalize_map(sys.stdin.buffer.read()))' |
+                cmp -s - "$site/map/index.html"; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Production did not switch to this release. Check the Cloudflare build connection or API token."
+          exit 1

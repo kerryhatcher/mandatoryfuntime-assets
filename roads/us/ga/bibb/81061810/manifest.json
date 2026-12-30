@@ -1,0 +1,39 @@
+{
+  "id": "us/ga/bibb/roads/81061810",
+  "kind": "road",
+  "module": "road-81061810",
+  "name": "Washington Ave · Orange St to College St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -842.32,
+    441.5
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81061810,
+  "tnidf": 13218322,
+  "tnidt": 13218318,
+  "fullname": "Washington Ave",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -781.194,
+      432.353
+    ],
+    [
+      -796.702,
+      432.513
+    ],
+    [
+      -809.487,
+      433.593
+    ],
+    [
+      -902.947,
+      454.602
+    ]
+  ],
+  "osm_way_ids": [
+    9033511
+  ]
+}

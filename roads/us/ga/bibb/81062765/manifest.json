@@ -1,0 +1,31 @@
+{
+  "id": "us/ga/bibb/roads/81062765",
+  "kind": "road",
+  "module": "road-81062765",
+  "name": "Poplar St · New St to High Pl",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -361.47,
+    319.62
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062765,
+  "tnidf": 13218892,
+  "tnidt": 13218891,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -331.055,
+      324.02
+    ],
+    [
+      -391.888,
+      315.228
+    ]
+  ],
+  "osm_way_ids": [
+    9034488
+  ]
+}

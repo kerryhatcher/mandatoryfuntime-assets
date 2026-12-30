@@ -19,16 +19,30 @@ Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Re
 
 Kerry Hatcher’s personal photos included in these assets and textures derived from them are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [photography credits and sample attribution](https://github.com/kerryhatcher/mandatoryfuntime-assets/blob/HEAD/surfaces/PHOTOGRAPHY.md). Code and shaders remain under MIT. See each parcel’s attribution for model and GIS credits.
 
-## Preview a local exterior
+## Pick a parcel on the map
 
-Build a single [exterior parcel](tools/exteriors/README.md) from its checked-in mesh sources, then open it by ID.
+Run `just preview` in the assets checkout. The native picker starts in downtown Macon. It reads the same parcel indexes, wiki entries and county outlines as the website, with local OpenStreetMap roads for context. It needs no web server or map downloads.
+
+Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by name, address, alias or parcel ID. Click a marker or list row to select it, then press **Enter** or click **Open preview**. The previewer builds missing scenes on first use. **F2** opens the map again. **Esc** returns to the current scene or exits if no scene is open.
+
+## Preview a road or local exterior
+
+Preview the [Washington Avenue and Poplar Street corridor](roads/README.md) from Washington Memorial Library to Fifth Street. The first run builds 30 road segments and 30 junctions from this checkout. Use a TIGER edge or node ID to isolate one asset.
+
+```sh
+just preview --parcel poplar
+just preview --parcel poplar --node road-81061810
+just preview --parcel poplar --node intersection-13218318
+```
+
+Preview a local [exterior parcel](tools/exteriors/README.md) by ID. In this checkout, the previewer builds a missing pack from its Rust recipe on first use. To rebuild it explicitly, run `just exteriors` with the ID.
 
 ```sh
 just exteriors Q074-0171
 just preview --parcel Q074-0171
 ```
 
-Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Local exterior snapshots are separate from the downloadable release catalog.
+Run `just exteriors` to build all local exteriors. The full `just export` also builds the park intersection. Each exterior is published as its own downloadable scene. Use [Scenes](https://assets.mandatoryfun.org/?type=Scenes) for parcel previews and the [registry guide](web/README.md) for local builds and deployment. Run `just build` followed by `just serve` to exercise the site and CDN together.
 
 ## Inspect a model or walk a parcel
 
@@ -58,19 +72,23 @@ The library spans two tax parcels. Its single catalog entry under `us/ga/bibb/Q0
 
 You start in flight looking down at 35.3° from a 45° diagonal with a perspective camera. The top bar records the eye position in metres and the camera angles for screenshots. A single file uses its original GLB coordinates, including when inspecting a node. Lists use the shared preview coordinates. Yaw runs from 0° facing −Z to 90° facing −X. Positive pitch looks up. Both mouse axes use the game's normal directions.
 
+On Linux, if the graphics driver runs out of memory while opening the window, the preview retries once with Mesa software rendering when its EGL driver is installed. This can reduce the frame rate.
+
 On Linux with Wayland, drag the top info bar to move between monitors. Press H to restore the bar if hidden. Drag the right or bottom edge to resize or use the minimize, maximize and close buttons at the top right.
 
 Press **F3** to browse parcels and assets. Type a place, parcel ID, asset or node such as `Macon bench` or `stream.water`. Select a row and click **Load**, double-click the row, or press Enter. **Whole parcel** opens the complete scene. Loading a new selection frames it and updates the active feedback and MCP context.
 
-The viewer watches loaded manifests and their selected GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change runs the full park export via uv in the background, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
+The viewer watches loaded manifests and their selected GLBs. When running the checkout build against its own `target/game`, it also watches parcel inputs, Rust geometry and Python export code. Saving a change rebuilds the active exterior parcels or the park intersection via uv, refreshes SQLite and reloads the active models with the camera in place. Press Home to reframe. Failed builds keep the last good model visible. Press L for details and save the corrected source to retry. External packs and catalog downloads only watch GLBs.
 
 | Control | Action |
 | --- | --- |
 | Hold left mouse and drag, or use arrow keys | Look around. Release the button to stop turning. |
+| W / S in flight | Fly forward or backward at the same altitude. Hold the left mouse button to fly along your aim. Release it to fly level while keeping your view angle. |
 | Scroll | Move forward or backward |
 | WASD, Shift | Walk at 4 m/s or run at 8 m/s |
 | Tap F twice within 350 ms | Take off or land |
-| Space, C | Rise or descend in flight |
+| E or Space | Rise in flight |
+| Q or C | Descend in flight |
 | Tab, I | Focus the next asset, toggle isolation |
 | Home, G, H | Frame all assets, toggle the grid, toggle the overlay |
 | 1 | Switch the park between photo materials with animated water and its original solid palette. |
@@ -78,6 +96,7 @@ The viewer watches loaded manifests and their selected GLBs. When running the ch
 | 3 | Load or unload optional interiors in the selected building, parcel or intersection. |
 | 4 | Hide or show the exteriors of buildings with optional interiors. |
 | Ctrl+C | Quit from the terminal or the main viewport and finish any submitted save. |
+| F2 | Open the local parcel map in the assets checkout. |
 | F3 | Search and load a parcel or asset. Esc closes search. |
 | F4 | Browse nearby walk photos or adjust the placed photo |
 | Click, Shift-click | Select a whole object, add or remove another object |
@@ -211,6 +230,7 @@ Choose a [tagged release](https://github.com/kerryhatcher/mandatoryfuntime-asset
 | `intersection.json` | Group of three parcel manifests in park coordinates. Available as `intersection` in the park catalog entry. |
 | `Q073-0248-game.zip`, `Q073-0606-game.zip` | Library and USPS scenes, individual models, terrain and placement matrices. |
 | `Q073-0248-gis.zip`, `Q073-0606-gis.zip` | Each contains `site.gpkg`, GeoJSON layers and a game-height GeoTIFF. Footprints are unions of modeled roof projections. The individual roof polygons include their game Y values. |
+| `roads-poplar.zip`, `roads-poplar.json` | Whole street corridor and a download index for individual road and junction packs with SHA-256 hashes. |
 | `source.zip` | Rebuild the models and GIS layers from the extracted root with stable Rust installed using `uv run --project tools --locked python tools/export.py`. Results go to `target/game` and `target/gis`. |
 | `catalog.json` | Pin URLs, byte counts, hashes, version and geographic bounds with your game. |
 | `mft-assets-*.crate` | Packaged Rust source for the download client. |

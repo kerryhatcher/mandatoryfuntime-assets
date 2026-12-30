@@ -1,0 +1,26 @@
+name: Check Cloudflare deployment access
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read production Worker and bucket metadata
+        env:
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${ACCOUNT:?Missing CLOUDFLARE_ACCOUNT_ID}" "${TOKEN:?Missing CLOUDFLARE_API_TOKEN}"
+          for endpoint in workers/scripts/mandatoryfun-assets/settings 'r2/buckets/mandatoryfun-assets/objects?per_page=1'; do
+            echo "Checking $endpoint"
+            curl --fail --silent --show-error --retry 2 --max-time 30 \
+              -H "Authorization: Bearer $TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/$endpoint" |
+              jq -e '.success == true' >/dev/null
+          done

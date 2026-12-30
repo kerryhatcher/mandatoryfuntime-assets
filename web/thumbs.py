@@ -3,6 +3,8 @@
 import argparse
 import json
 import math
+import subprocess
+import sys
 from pathlib import Path
 
 import moderngl as gl
@@ -12,6 +14,7 @@ import shapely as sh
 from PIL import Image
 from pyproj import Transformer
 from tiles import build_tiles
+from thumbnail_buffers import render_rgba
 
 root = Path(__file__).resolve().parent
 out = root / "public/thumbs"
@@ -95,17 +98,12 @@ def scene_geometry(path, local=False):
 
 
 def render(xyz, colors, width, height):
-    fb = ctx.simple_framebuffer((width * 2, height * 2), components=4)
-    fb.use()
-    fb.clear()
-    buffer = ctx.buffer(np.column_stack((xyz, colors)).astype("f4"))
-    vao = ctx.simple_vertex_array(program, buffer, "position", "rgb")
-    vao.render()
-    img = Image.frombytes("RGBA", fb.size, fb.read(components=4)).transpose(
+    dimensions = (width * 2, height * 2)
+    vertices = np.column_stack((xyz, colors)).astype("f4")
+    pixels = render_rgba(ctx, program, vertices, dimensions)
+    img = Image.frombytes("RGBA", dimensions, pixels).transpose(
         Image.Transpose.FLIP_TOP_BOTTOM
     )
-    for resource in [vao, buffer, fb]:
-        resource.release()
     return img.resize((width, height), Image.Resampling.LANCZOS)
 
 
@@ -265,7 +263,11 @@ def release_previews():
         xyz -= (xyz.max(0) + xyz.min(0)) / 2
         xyz /= max(np.abs(xyz[:, :2]).max(), 0.001) * 1.10
         xyz[:, 2] *= -0.95 / max(abs(xyz[:, 2]).max(), 1)
-        size = 1440 if path.stem.endswith("scene") or path.stem == "intersection" else 384
+        size = 384
+        if path.stem.endswith("scene"):
+            size = 640 if sites[json.loads(path.read_text())["parcel"]].get("module") else 1440
+        elif path.stem == "intersection":
+            size = 1440
         render(xyz, colors, size, size).save(out / (path.stem + ".webp"), quality=92)
     (out / "sizes.json").write_text(json.dumps(sizes))
     (satellite_dir / "index.json").write_text(json.dumps(satellites))
@@ -360,7 +362,7 @@ if __name__ == "__main__":
             build_tiles(local=True)
     elif args.map_only:
         release_map_previews(args.first)
-        build_tiles()
+        subprocess.run([sys.executable, str(root / "xyz_tiles.py")], check=True)
     else:
         release_previews()
-        build_tiles()
+        subprocess.run([sys.executable, str(root / "xyz_tiles.py")], check=True)

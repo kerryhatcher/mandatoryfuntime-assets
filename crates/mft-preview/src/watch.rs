@@ -35,67 +35,186 @@ fn collect(path: &Path, stamps: &mut Stamps) {
     }
 }
 
-// Never execute a recipe from an imported pack. Only rebuild this checkout's export.
-fn checkout(files: &[Source]) -> Option<PathBuf> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()
-        .ok()?;
-    let game = root.join("target/game");
-    (root.join("tools/export.py").is_file()
-        && files.iter().any(|f| {
-            f.path.canonicalize().is_ok_and(|p| {
-                // Static exterior snapshots have a separate exporter.
-                p.parent().is_some_and(|dir| {
-                    dir == game
-                        || (dir.parent() == Some(&game) && dir.join("terrain.glb").is_file())
-                })
-            })
-        }))
-    .then_some(root)
+// Run only the exporters shipped with this checkout. An imported manifest
+// must never be able to select a script, recipe path or command-line option.
+#[derive(Default)]
+struct Checkout {
+    root: PathBuf,
+    park: bool,
+    roads: bool,
+    exteriors: std::collections::BTreeSet<String>,
 }
 
-fn inputs(root: Option<&Path>) -> Stamps {
-    let mut stamps = Stamps::new();
-    if let Some(root) = root {
-        for path in [
-            "parcels",
-            "shared",
-            "tools/export.py",
-            "tools/park.py",
-            "tools/shared.py",
-            "tools/objects.py",
-            "tools/materials.py",
-            "surfaces",
-            "tools/geometry/src",
-            "tools/geometry/Cargo.toml",
-            "tools/geometry/Cargo.lock",
-        ] {
-            collect(&root.join(path), &mut stamps);
+impl Checkout {
+    fn local() -> Option<Self> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .ok()?;
+        Some(Self {
+            root,
+            ..Self::default()
+        })
+    }
+
+    fn detect(files: &[Source]) -> Option<Self> {
+        let mut checkout = Self::local()?;
+        for file in files {
+            checkout.include(&file.path);
+        }
+        (checkout.park || checkout.roads || !checkout.exteriors.is_empty()).then_some(checkout)
+    }
+
+    fn include(&mut self, path: &Path) {
+        let Ok(path) = path.canonicalize() else {
+            return;
+        };
+        let Some(dir) = path.parent() else { return };
+        let game = self.root.join("target/game");
+        if dir.starts_with(game.join("poplar")) && self.root.join("tools/roads/export.py").is_file()
+        {
+            self.roads = true;
+            return;
+        }
+        if dir == game || (dir.parent() == Some(&game) && dir.join("terrain.glb").is_file()) {
+            self.park = self.root.join("tools/export.py").is_file();
+            return;
+        }
+        if dir.parent() != Some(&game) {
+            return;
+        }
+        let Some(id) = dir.file_name().and_then(|s| s.to_str()) else {
+            return;
+        };
+        self.include_exterior(id);
+    }
+
+    fn include_parcel(&mut self, id: &str) {
+        if matches!(id, "Q073-0648" | "Q073-0248" | "Q073-0606") {
+            self.park = self.root.join("tools/export.py").is_file();
+        } else {
+            self.include_exterior(id);
         }
     }
-    stamps
+
+    fn include_exterior(&mut self, id: &str) {
+        let pack = self.root.join("parcels/us/ga/bibb").join(id);
+        if !id.starts_with('-')
+            && self.root.join("tools/exteriors/export.py").is_file()
+            && pack.join("geometry/mod.rs").is_file()
+            && fs::read(pack.join("manifest.json"))
+                .ok()
+                .and_then(|data| serde_json::from_slice::<serde_json::Value>(&data).ok())
+                .is_some_and(|meta| meta["module"].is_string())
+        {
+            self.exteriors.insert(id.into());
+        }
+    }
+
+    fn inputs(&self) -> Stamps {
+        let mut stamps = Stamps::new();
+        let mut watch = |path: &str| collect(&self.root.join(path), &mut stamps);
+        watch("shared");
+        if self.park {
+            for path in [
+                "parcels",
+                "tools/export.py",
+                "tools/park.py",
+                "tools/shared.py",
+                "tools/objects.py",
+                "tools/materials.py",
+                "surfaces",
+                "tools/geometry/src",
+                "tools/geometry/Cargo.toml",
+                "tools/geometry/Cargo.lock",
+            ] {
+                watch(path);
+            }
+        }
+        if self.roads {
+            for path in ["roads", "intersections", "tools/roads/export.py"] {
+                watch(path);
+            }
+        }
+        if self.roads || !self.exteriors.is_empty() {
+            for path in [
+                "tools/exteriors/export.py",
+                "tools/exteriors/rust/Cargo.toml",
+                "tools/exteriors/rust/Cargo.lock",
+                "tools/exteriors/rust/build.rs",
+                "tools/exteriors/rust/src",
+                "tools/exteriors/rust/data",
+            ] {
+                watch(path);
+            }
+            if !self.park {
+                for id in &self.exteriors {
+                    watch(&format!("parcels/us/ga/bibb/{id}"));
+                }
+            }
+        }
+        stamps
+    }
+
+    fn export(&self) -> Result<()> {
+        let run = |script: &str, packs: &[&str]| -> Result<()> {
+            let output = Command::new("uv")
+                .args(["run", "--project", "tools", "--locked", "python", script])
+                .args(packs)
+                .current_dir(&self.root)
+                .output()?;
+            ensure!(
+                output.status.success(),
+                "Export failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            Ok(())
+        };
+        if self.park {
+            run("tools/export.py", &[])?;
+        }
+        if self.roads {
+            run("tools/roads/export.py", &[])?;
+        }
+        if !self.exteriors.is_empty() {
+            let ids: Vec<_> = self.exteriors.iter().map(String::as_str).collect();
+            run("tools/exteriors/export.py", &ids)?;
+        }
+        if self.park || !self.exteriors.is_empty() {
+            parcels::import(&store::root()?, &self.root.join("target/game"))?;
+        }
+        Ok(())
+    }
 }
 
-fn export(root: &Path) -> Result<()> {
-    let output = Command::new("uv")
-        .args([
-            "run",
-            "--project",
-            "tools",
-            "--locked",
-            "python",
-            "tools/export.py",
-        ])
-        .current_dir(root)
-        .output()?;
-    ensure!(
-        output.status.success(),
-        "Export failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    parcels::import(&store::root()?, &root.join("target/game"))?;
-    Ok(())
+/// On first preview, build a missing parcel or street corridor only in the source checkout.
+/// Resolve aliases against local manifests before passing the directory name to uv.
+pub fn build_missing(parcel: &str) -> Result<bool> {
+    let Some(mut checkout) = Checkout::local() else {
+        return Ok(false);
+    };
+    if std::env::current_dir()? != checkout.root {
+        return Ok(false);
+    }
+    if matches!(parcel, "poplar" | "us/ga/bibb/poplar")
+        && checkout.root.join("tools/roads/export.py").is_file()
+    {
+        checkout.roads = true;
+        checkout.export()?;
+        return Ok(true);
+    }
+    let packs = checkout.root.join("parcels/us/ga/bibb");
+    if packs.is_dir()
+        && let Some((pack, _)) = crate::find_site(&packs, parcel)?
+        && let Some(id) = pack.file_name().and_then(|name| name.to_str())
+    {
+        checkout.include_parcel(id);
+        if checkout.park || !checkout.exteriors.is_empty() {
+            checkout.export()?;
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub enum Request {
@@ -113,19 +232,19 @@ pub enum Update {
 struct Active {
     files: Vec<Source>,
     node: Option<String>,
-    root: Option<PathBuf>,
+    checkout: Option<Checkout>,
     sources: Stamps,
     models: Stamps,
 }
 
 impl Active {
     fn new(files: Vec<Source>, node: Option<String>) -> Self {
-        let root = checkout(&files);
-        let sources = inputs(root.as_deref());
+        let checkout = Checkout::detect(&files);
+        let sources = checkout.as_ref().map(Checkout::inputs).unwrap_or_default();
         let mut active = Self {
             files,
             node,
-            root,
+            checkout,
             sources,
             models: Stamps::new(),
         };
@@ -179,13 +298,17 @@ impl Active {
     }
 
     fn tick(&mut self, force: bool, tx: &mpsc::Sender<Update>) -> Result<Option<Update>> {
-        let current = inputs(self.root.as_deref());
+        let current = self
+            .checkout
+            .as_ref()
+            .map(Checkout::inputs)
+            .unwrap_or_default();
         let changed = current != self.sources;
-        if changed && let Some(root) = &self.root {
+        if changed && let Some(checkout) = &self.checkout {
             thread::sleep(Duration::from_millis(250));
-            self.sources = inputs(Some(root));
+            self.sources = checkout.inputs();
             tx.send(Update::Building).ok();
-            export(root)?;
+            checkout.export()?;
         }
         let stamps = self.stamps();
         if !changed && !force && stamps == self.models {
@@ -234,6 +357,28 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "requires just export"]
+    fn map_selection_loads_exported_scenes_and_replaces_watcher() -> Result<()> {
+        use clap::Parser;
+        let mut args = Args::parse_from(["preview"]);
+        args.dir = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/game"));
+        let mut active = Active::new(vec![], None);
+        for id in ["us/ga/bibb/Q073-0485", "us/ga/bibb/Q073-0248"] {
+            let update = active.select(&Selection::checkout_scene(id), &args)?;
+            let Update::Ready(items, Some(context)) = update else {
+                anyhow::bail!("expected a framed scene");
+            };
+            assert_eq!(context["parcel"], id);
+            assert_eq!(items.len(), 1);
+            assert!(items[0].count > 0);
+            assert!(active.node.is_none() && active.checkout.is_some());
+            assert_eq!(active.files[0].label, "scene");
+            assert!(active.files[0].layers.is_empty());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn detects_source_additions_and_removals_but_ignores_outputs() -> Result<()> {
         let temp = tempfile::tempdir()?;
         let root = temp.path();
@@ -241,16 +386,111 @@ mod tests {
         let shared = root.join("shared/vegetation");
         fs::create_dir_all(&dir)?;
         fs::create_dir_all(&shared)?;
-        let before = inputs(Some(root));
+        let checkout = Checkout {
+            root: root.into(),
+            park: true,
+            ..Checkout::default()
+        };
+        let before = checkout.inputs();
         fs::create_dir_all(root.join("target/game"))?;
         fs::write(root.join("target/game/scene.json"), [])?;
-        assert_eq!(inputs(Some(root)), before);
+        assert_eq!(checkout.inputs(), before);
         for recipe in [dir.join("planting.rs"), shared.join("trees.rs")] {
             fs::write(&recipe, "fn tree() {}")?;
-            assert_ne!(inputs(Some(root)), before);
+            assert_ne!(checkout.inputs(), before);
             fs::remove_file(recipe)?;
-            assert_eq!(inputs(Some(root)), before);
+            assert_eq!(checkout.inputs(), before);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn first_preview_of_any_park_site_uses_the_intersection_exporter() -> Result<()> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for id in ["Q073-0648", "Q073-0248", "Q073-0257", "Q073-0606"] {
+            let (path, _) = crate::find_site(&root.join("parcels/us/ga/bibb"), id)?.unwrap();
+            let mut checkout = Checkout {
+                root: root.clone(),
+                ..Checkout::default()
+            };
+            checkout.include_parcel(path.file_name().unwrap().to_str().unwrap());
+            assert!(checkout.park && checkout.exteriors.is_empty());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn road_scenes_watch_both_kinds_of_recipe_in_the_checkout_only() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let mut checkout = Checkout {
+            root: root.clone(),
+            ..Checkout::default()
+        };
+        for relative in [
+            "tools/roads/export.py",
+            "downloads/poplar/scene.json",
+            "target/game/poplar/81061810/scene.json",
+            "target/game/poplar/scene.json",
+        ] {
+            let file = root.join(relative);
+            fs::create_dir_all(file.parent().unwrap())?;
+            fs::write(file, [])?;
+        }
+        checkout.include(&root.join("downloads/poplar/scene.json"));
+        assert!(!checkout.roads);
+        for path in [
+            "target/game/poplar/81061810/scene.json",
+            "target/game/poplar/scene.json",
+        ] {
+            checkout.roads = false;
+            checkout.include(&root.join(path));
+            assert!(checkout.roads && !checkout.park && checkout.exteriors.is_empty());
+        }
+        for folder in ["roads", "intersections"] {
+            let before = checkout.inputs();
+            fs::create_dir_all(root.join(folder))?;
+            fs::write(root.join(folder).join("example.rs"), [])?;
+            assert_ne!(checkout.inputs(), before);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn only_local_exterior_sources_trigger_rebuilds() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let mut checkout = Checkout {
+            root: root.clone(),
+            ..Checkout::default()
+        };
+        for relative in [
+            "target/game/Q074-0171/scene.json",
+            "imports/Q074-0171/scene.json",
+            "tools/exteriors/export.py",
+            "parcels/us/ga/bibb/Q074-0171/geometry/mod.rs",
+        ] {
+            let path = root.join(relative);
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(path, [])?;
+        }
+        fs::write(
+            root.join("parcels/us/ga/bibb/Q074-0171/manifest.json"),
+            r#"{"module":"church"}"#,
+        )?;
+        checkout.include(&root.join("imports/Q074-0171/scene.json"));
+        assert!(checkout.exteriors.is_empty());
+        checkout.include(&root.join("target/game/Q074-0171/scene.json"));
+        assert!(!checkout.park);
+        assert!(checkout.exteriors.contains("Q074-0171"));
+        let before = checkout.inputs();
+        fs::write(root.join("target/game/Q074-0171/bench-01.glb"), [])?;
+        assert_eq!(checkout.inputs(), before);
+        fs::write(
+            root.join("parcels/us/ga/bibb/Q074-0171/geometry/tower.rs"),
+            [],
+        )?;
+        assert_ne!(checkout.inputs(), before);
         Ok(())
     }
 }

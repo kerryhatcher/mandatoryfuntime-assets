@@ -5,7 +5,6 @@
 //! 103.0 m above sea level. Sources are in `docs/research/mlk-blvd-520.md`.
 
 mod club;
-pub mod flats;
 mod outside;
 pub mod panels;
 mod pool;
@@ -152,19 +151,4 @@ fn firm(m: &mut Model, mat: Mat, plan: [f32; 4], [low, high]: [f32; 2]) {
 /// The same, but only seen.
 fn show(m: &mut Model, mat: Mat, plan: [f32; 4], [low, high]: [f32; 2]) {
     m.show(mat, SITE.plan(plan), low, high);
-}
-
-/// An inner wall from `a` to `b` on a frame, with openings from and to along it, and their heads.
-pub fn inner(
-    m: &mut Model,
-    frame: &Frame,
-    mat: Mat,
-    [a, b]: [[f32; 2]; 2],
-    thick: f32,
-    [low, high]: [f32; 2],
-    ways: &[[f32; 3]],
-) {
-    let from = if a[0] == b[0] { a[1] } else { a[0] };
-    let ways: Vec<_> = ways.iter().map(|w| [w[0] - from, w[1] - from, low, w[2]]).collect();
-    m.wall(mat, frame.at(a[0], a[1]), frame.at(b[0], b[1]), thick, low, high, &ways);
 }

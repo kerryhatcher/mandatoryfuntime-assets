@@ -34,8 +34,8 @@
       "asset": "exterior.glb",
       "xyz_m": [
         7.173583984375,
-        4.425595760345459,
-        -5.96484375
+        5.25,
+        -14.86474609375
       ]
     },
     {
@@ -48,6 +48,21 @@
         2.4617669582366943,
         0.2802734375
       ]
+    },
+    {
+      "id": "bench-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bench-01.glb",
+      "xyz_m": [
+        16.79248046875,
+        4.425595760345459,
+        38.800048828125
+      ],
+      "model": "furniture/benches/slatted"
     }
-  ]
+  ],
+  "shared_models": {
+    "furniture/benches/slatted": "Slatted bench with iron legs"
+  }
 }

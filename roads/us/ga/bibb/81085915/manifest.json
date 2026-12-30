@@ -1,0 +1,31 @@
+{
+  "id": "us/ga/bibb/roads/81085915",
+  "kind": "road",
+  "module": "road-81085915",
+  "name": "Poplar St · 3rd St to 2nd Street Ln",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    148.1,
+    307.7
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81085915,
+  "tnidf": 13225492,
+  "tnidt": 13225475,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      182.252,
+      307.669
+    ],
+    [
+      113.954,
+      307.74
+    ]
+  ],
+  "osm_way_ids": [
+    532092860
+  ]
+}

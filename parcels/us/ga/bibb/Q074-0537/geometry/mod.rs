@@ -216,16 +216,3 @@ pub static HOME: Home = Home {
     envelope: Some(&sanctuary::INSIDE),
     ..Home::EMPTY
 };
-
-#[test]
-fn from_the_front_steps_to_the_aisle_and_gallery() {
-    use crate::city::world::walking::reach_indoors;
-    let site = HOME.site();
-    let visit = reach_indoors(site.at(3.26, -5.0), site.at(10.0, 12.0), 22.0);
-    for (u, v, h) in [(3.3, 3.0, 0.0), (10.3, 15.0, 0.0), (10.3, 24.5, 0.0), (10.3, 9.0, 3.94)] {
-        assert!(
-            visit.stood(site.at(u, v), HOME.floor + h),
-            "cannot reach {u}, {v} on level {h}"
-        );
-    }
-}

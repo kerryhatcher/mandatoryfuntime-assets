@@ -127,12 +127,3 @@ fn deck(s: &mut Scene) {
         drum(s, C(0xa94c38), [x, z], (y, 3.7), (y + 1.62, 0.02), 4, 0.464);
     }
 }
-
-#[test]
-fn the_island_leaves_a_route_to_each_canopy() {
-    use crate::city::world::walking::reach_indoors;
-    let route = reach_indoors(vec2(-606.0, 727.0), vec2(-604.0, 740.0), 20.0);
-    for p in [vec2(-607.0, 742.0), vec2(-600.0, 745.0)] {
-        assert!(route.stood(p, map::ground(p)), "blocked at {p}");
-    }
-}

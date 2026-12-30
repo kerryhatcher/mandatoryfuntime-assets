@@ -1,0 +1,26 @@
+{
+  "id": "us/ga/bibb/intersections/13225475",
+  "kind": "intersection",
+  "module": "intersection-13225475",
+  "name": "2nd Street Ln / Poplar St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    113.95,
+    307.74
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tnid": 13225475,
+  "point_game_xz": [
+    113.954,
+    307.74
+  ],
+  "streets": [
+    "2nd Street Ln",
+    "Poplar St"
+  ],
+  "incident_tlids": [
+    81085784,
+    81085915
+  ]
+}

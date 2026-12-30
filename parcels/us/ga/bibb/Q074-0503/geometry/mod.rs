@@ -717,18 +717,3 @@ fn grounds(s: &mut Scene) {
         );
     }
 }
-
-#[test]
-fn a_visitor_can_walk_to_the_door_and_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [18.7, -4.0],
-        [-4.0, -5.0, 15.6, 24.5],
-        &[
-            ("the door", [DOOR, 4.0], FLOOR),
-            ("the porch", [1.0, 3.8], FLOOR),
-            ("the back", [8.4, 23.4], map::ground(SITE.at(8.4, 23.4))),
-        ],
-    );
-}

@@ -1,5 +1,5 @@
 //! Highland Hills Baptist Church, 1370 Briarcliff Road: the brick sanctuary of 1967 with its
-//! portico and steeple, inside too, and the wings round the courtyard behind it.
+//! portico and steeple, and the wings round the courtyard behind it.
 //!
 //! The plan is from OpenStreetMap and the county's aerial photo, the heights are from the
 //! county's lidar survey, and the doors, windows and trim are from photos. Places are given as
@@ -9,7 +9,6 @@
 
 mod building;
 mod equipment;
-mod furniture;
 mod grounds;
 mod layout;
 mod outside;

@@ -4,7 +4,6 @@
 //! Places are along the axes of `SITE`: `u` to the right along the front, and `v` in from it. Heights are above the
 //! lab's floor, 103.0 m above sea level. Sources are in `docs/research/washington-ave-939.md`.
 
-mod furniture;
 mod grounds;
 mod inside;
 mod outside;

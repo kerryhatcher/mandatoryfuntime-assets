@@ -6,7 +6,6 @@
 //! sea level. Sources are in `docs/research/collins-odom-strickland-house.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 

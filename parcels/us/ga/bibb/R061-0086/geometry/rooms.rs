@@ -1,48 +1,9 @@
-//! The rooms of the wings, on both floors: walls, floors, stairs, windows, doors and lamps.
-//!
-//! Places are `a` and `b` as in `layout`, and heights are above the upper floor, which is that of the sanctuary. The outer walls are
-//! those of the masses, which were measured. Where the walls between the rooms are is guessed: each room holds the places where the
-//! owner's photos of it were taken. What no photo shows stays shut.
-
+//! Wing footprints, entrances and boards.
 use super::{sanctuary::level, *};
-use crate::city::world::parcel::{Door, Wall};
+use crate::city::world::parcel::Door;
 
 /// The lower floor, which is level with the ground in the west.
 pub const LOWER: f32 = -3.58;
-
-pub(super) struct Room {
-    #[cfg_attr(not(test), allow(dead_code))]
-    name: &'static str,
-    /// From and to along `a` and `b`, between the middles of its walls.
-    plan: [f32; 4],
-    floor: f32,
-    /// The underside of its ceiling. Without one, the roof is seen.
-    ceiling: Option<f32>,
-    top: Mat,
-}
-
-/// The lower floor of the north-west wing, behind one wall with one door. What is in it is in `preschool`, which the public world does not
-/// have (#742).
-pub(super) const PRESCHOOL: [f32; 4] = [86.4, 108.35, 15.05, 32.15];
-
-/// A straight wall from one place to another: `[a, b, a, b]`.
-pub(super) type Line = [f32; 4];
-/// An opening: its middle along `a` or `b`, half its width, its foot and its top.
-pub(super) type Gap = [f32; 4];
-
-/// A wall between rooms: from where to where, the heights of the foot and the top, what is seen of it, and its openings.
-pub(super) type Partition = (Line, [f32; 2], Mat, &'static [Gap]);
-
-/// An outer wall: its face from where to where, the way out of it along `a` and `b`, its top, and its openings for doors.
-struct Outer {
-    face: Line,
-    out: [f32; 2],
-    top: f32,
-    doors: &'static [Gap],
-    /// The middles of the windows on the upper floor, and on the lower.
-    windows: &'static [f32],
-    low: &'static [f32],
-}
 
 const SOUTH: [f32; 2] = [1.0, 0.0];
 const WEST: [f32; 2] = [0.0, 1.0];
@@ -147,31 +108,4 @@ pub fn doors() -> Vec<Door> {
         open: false,
     });
     all
-}
-
-/// What is in the way for as long as `preschool` is not there: all its space, and the doorway to it.
-#[cfg_attr(not(test), expect(dead_code, reason = "the public world will use it (#744)"))]
-pub fn shut() -> Vec<Wall> {
-    let [a0, a1, b0, b1] = PRESCHOOL;
-    vec![Wall {
-        plan: outline([a0, a1, b0, b1]),
-        low: lift(LOWER),
-        high: lift(-0.3),
-    }]
-}
-
-/// The leaf in that doorway, and a dark sheet behind the windows, for as long as `preschool` is not there.
-#[cfg_attr(not(test), expect(dead_code, reason = "the public world will draw it (#744)"))]
-pub fn boards(s: &mut Scene) {
-    let [a0, a1, _, b1] = PRESCHOOL;
-    s.mat(Mat::Pine).block(
-        spot(a0, 23.7, level() - floor() + LOWER + 1.075),
-        flat(BACK),
-        Vec3::new(0.05, 2.15, 1.6),
-    );
-    s.mat(Mat::Charcoal).block(
-        spot((a0 + a1) / 2.0, b1 - 0.2, level() - floor() + LOWER + 1.35),
-        flat(BACK),
-        Vec3::new(a1 - a0, 2.7, 0.02),
-    );
 }

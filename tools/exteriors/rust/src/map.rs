@@ -1,7 +1,14 @@
 //! Elevation grids, footprint and street context for parcel models.
-use std::{sync::{LazyLock,OnceLock},collections::{HashMap,HashSet}};
+use crate::{
+    GROUND_Y,
+    city::{Mat, world},
+    junctions::Corner,
+};
 use glam::*;
-use crate::{junctions::Corner, city::{Mat, world}, GROUND_Y};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::{LazyLock, OnceLock},
+};
 
 /// The contents of the data files, listed by `build.rs`.
 mod parts {
@@ -75,9 +82,12 @@ impl Lanes {
     /// Reads them from three digits: against, along, middle.
     fn from_code(code: f32) -> Self {
         let code = code as u16;
-        Self { against: (code / 100) as u8, along: (code / 10 % 10) as u8, middle: code % 10 > 0 }
+        Self {
+            against: (code / 100) as u8,
+            along: (code / 10 % 10) as u8,
+            middle: code % 10 > 0,
+        }
     }
-
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -86,7 +96,9 @@ pub enum Line {
     Dashes,
     DoubleYellow,
     /// Solid yellow with yellow dashes beside it, on the side of the turning lane.
-    TurnLane { inside: f32 },
+    TurnLane {
+        inside: f32,
+    },
 }
 
 pub struct Road {
@@ -360,10 +372,10 @@ impl Map {
     }
 }
 
-pub static MAP:LazyLock<Map>=LazyLock::new(||{
- let mut map=parse(parts::MAP);
- correct_roads(&mut map,include_str!("../data/road-fixes.txt"));
- map
+pub static MAP: LazyLock<Map> = LazyLock::new(|| {
+    let mut map = parse(parts::MAP);
+    correct_roads(&mut map, include_str!("../data/road-fixes.txt"));
+    map
 });
 
 /// A stretch of road that was corrected: where it was, where it is, how wide it was and how much
@@ -373,11 +385,14 @@ type Refit = ([Vec2; 2], [Vec2; 2], f32, f32);
 /// Leads a road from one of its points to the next by the points between them. Its old line gets as many, as far along, so that both still go together.
 fn bend(old: &mut Vec<[f32; 2]>, new: &mut Vec<[f32; 2]>, ends: [[u32; 2]; 2], between: &[[f32; 2]]) {
     let bits = |p: [f32; 2]| p.map(f32::to_bits);
-    let found = old.windows(2).enumerate().find_map(|(k, pair)| match [bits(pair[0]), bits(pair[1])] {
-        way if way == ends => Some((k, false)),
-        [a, b] if [b, a] == ends => Some((k, true)),
-        _ => None,
-    });
+    let found = old
+        .windows(2)
+        .enumerate()
+        .find_map(|(k, pair)| match [bits(pair[0]), bits(pair[1])] {
+            way if way == ends => Some((k, false)),
+            [a, b] if [b, a] == ends => Some((k, true)),
+            _ => None,
+        });
     let Some((k, back)) = found else { return };
     let mut line: Vec<Vec2> = between.iter().map(|&p| p.into()).collect();
     if back {
@@ -385,9 +400,19 @@ fn bend(old: &mut Vec<[f32; 2]>, new: &mut Vec<[f32; 2]>, ends: [[u32; 2]; 2], b
     }
     let (first, last) = (Vec2::from(new[k]), Vec2::from(new[k + 1]));
     let mut far = 0.0;
-    let along: Vec<f32> = std::iter::once(&first).chain(&line).zip(line.iter().chain([&last])).map(|(a, b)| { far += a.distance(*b); far }).collect();
+    let along: Vec<f32> = std::iter::once(&first)
+        .chain(&line)
+        .zip(line.iter().chain([&last]))
+        .map(|(a, b)| {
+            far += a.distance(*b);
+            far
+        })
+        .collect();
     let (a, b) = (Vec2::from(old[k]), Vec2::from(old[k + 1]));
-    old.splice(k + 1..k + 1, along[..line.len()].iter().map(|s| a.lerp(b, s / far).into()));
+    old.splice(
+        k + 1..k + 1,
+        along[..line.len()].iter().map(|s| a.lerp(b, s / far).into()),
+    );
     new.splice(k + 1..k + 1, line.into_iter().map(Into::into));
 }
 
@@ -395,9 +420,14 @@ fn bend(old: &mut Vec<[f32; 2]>, new: &mut Vec<[f32; 2]>, ends: [[u32; 2]; 2], b
 /// takes the lamps and cars beside them along. See tools/road_fit.py.
 fn correct_roads(map: &mut Map, fixes: &str) {
     let bits = |p: [f32; 2]| [p[0].to_bits(), p[1].to_bits()];
-    let (mut widths, mut moves, mut unparked, mut gone, mut through) = (HashMap::new(), HashMap::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut widths, mut moves, mut unparked, mut gone, mut through) =
+        (HashMap::new(), HashMap::new(), Vec::new(), Vec::new(), Vec::new());
     for words in fixes.lines().map(|line| line.split_whitespace().collect::<Vec<_>>()) {
-        let number = |i: usize| words[i].parse::<f32>().unwrap_or_else(|_| panic!("bad road fix: {words:?}"));
+        let number = |i: usize| {
+            words[i]
+                .parse::<f32>()
+                .unwrap_or_else(|_| panic!("bad road fix: {words:?}"))
+        };
         match words.first() {
             Some(&"width") => {
                 widths.insert((bits([number(2), number(3)]), bits([number(4), number(5)])), number(1));
@@ -411,7 +441,10 @@ fn correct_roads(map: &mut Map, fixes: &str) {
             Some(&"gone") => gone.push([bits([number(1), number(2)]), bits([number(3), number(4)])]),
             // From one point of a road to the next, by points that were measured between them.
             Some(&"through") => {
-                let points: Vec<[f32; 2]> = (5..words.len()).step_by(2).map(|i| [number(i), number(i + 1)]).collect();
+                let points: Vec<[f32; 2]> = (5..words.len())
+                    .step_by(2)
+                    .map(|i| [number(i), number(i + 1)])
+                    .collect();
                 through.push(([bits([number(1), number(2)]), bits([number(3), number(4)])], points));
             }
             _ => {}
@@ -434,7 +467,10 @@ fn correct_roads(map: &mut Map, fixes: &str) {
                 bend(&mut old, &mut road.points, *ends, between);
             }
             let place = |end: [u32; 2]| old.iter().position(|&p| bits(p) == end);
-            let cut = gone.iter().find_map(|&[a, b]| Some((place(a)?, place(b)?))).map(|(a, b)| a.min(b)..a.max(b));
+            let cut = gone
+                .iter()
+                .find_map(|&[a, b]| Some((place(a)?, place(b)?)))
+                .map(|(a, b)| a.min(b)..a.max(b));
             if road.points != old || road.width != width {
                 for (k, (was, is)) in old.windows(2).zip(road.points.windows(2)).enumerate() {
                     if cut.as_ref().is_some_and(|cut| cut.contains(&k)) {
@@ -442,7 +478,10 @@ fn correct_roads(map: &mut Map, fixes: &str) {
                     }
                     let (was, is) = ([was[0].into(), was[1].into()], [is[0].into(), is[1].into()]);
                     let middle: Vec2 = (was[0] + was[1]) / 2.0;
-                    changed.entry(tile_of(middle)).or_default().push((was, is, width, width - road.width));
+                    changed
+                        .entry(tile_of(middle))
+                        .or_default()
+                        .push((was, is, width, width - road.width));
                 }
             }
             let Some(cut) = cut else {
@@ -450,8 +489,14 @@ fn correct_roads(map: &mut Map, fixes: &str) {
                 continue;
             };
             paper.push((old[cut.start..=cut.end].to_vec(), width));
-            for part in [&road.points[..=cut.start], &road.points[cut.end..]].into_iter().filter(|part| part.len() > 1) {
-                tile.roads.push(Road { points: part.to_vec(), ..road });
+            for part in [&road.points[..=cut.start], &road.points[cut.end..]]
+                .into_iter()
+                .filter(|part| part.len() > 1)
+            {
+                tile.roads.push(Road {
+                    points: part.to_vec(),
+                    ..road
+                });
             }
         }
     }
@@ -459,12 +504,15 @@ fn correct_roads(map: &mut Map, fixes: &str) {
     // What stood beside a road, or was parked on it, keeps its distance from the kerb.
     let carry = |p: [f32; 2]| {
         let p = Vec2::from(p);
-        let beside = around(tile_of(p)).filter_map(|tile| changed.get(&tile)).flatten().filter_map(|&(was, is, width, less)| {
-            let along = was[1] - was[0];
-            let t = (p - was[0]).dot(along) / along.length_squared().max(1e-6);
-            let aside = (p - was[0]).dot(along.perp().normalize_or_zero());
-            ((0.0..=1.0).contains(&t) && aside.abs() < width / 2.0 + 1.5).then_some((aside, t, is, less))
-        });
+        let beside = around(tile_of(p))
+            .filter_map(|tile| changed.get(&tile))
+            .flatten()
+            .filter_map(|&(was, is, width, less)| {
+                let along = was[1] - was[0];
+                let t = (p - was[0]).dot(along) / along.length_squared().max(1e-6);
+                let aside = (p - was[0]).dot(along.perp().normalize_or_zero());
+                ((0.0..=1.0).contains(&t) && aside.abs() < width / 2.0 + 1.5).then_some((aside, t, is, less))
+            });
         match beside.min_by(|a, b| a.0.abs().total_cmp(&b.0.abs())) {
             Some((aside, t, is, less)) => {
                 let aside = aside.signum() * (aside.abs() - less / 2.0).max(0.0);
@@ -477,8 +525,17 @@ fn correct_roads(map: &mut Map, fixes: &str) {
     let mut cars: Vec<([f32; 2], f32)> = Vec::new();
     for tile in map.tiles.values_mut() {
         lamps.extend(tile.lamps.drain(..).filter(|&p| there(p)).map(carry));
-        let parks = |[x, z]: [f32; 2]| !unparked.iter().any(|&[x0, z0, x1, z1]| (x0..=x1).contains(&x) && (z0..=z1).contains(&z));
-        cars.extend(tile.cars.drain(..).filter(|(at, _)| parks(*at) && there(*at)).map(|(at, heading)| (carry(at), heading)));
+        let parks = |[x, z]: [f32; 2]| {
+            !unparked
+                .iter()
+                .any(|&[x0, z0, x1, z1]| (x0..=x1).contains(&x) && (z0..=z1).contains(&z))
+        };
+        cars.extend(
+            tile.cars
+                .drain(..)
+                .filter(|(at, _)| parks(*at) && there(*at))
+                .map(|(at, heading)| (carry(at), heading)),
+        );
     }
     for at in lamps {
         map.tiles.entry(tile_of(at.into())).or_default().lamps.push(at);
@@ -522,14 +579,24 @@ impl Heights {
 static GROUND: LazyLock<[Heights; 3]> = LazyLock::new(|| {
     [parts::GROUND_1M, parts::GROUND_10M, parts::GROUND_100M].map(|parts| {
         let (step, first, size, heights) = join(parts, |b: [u8; 2]| GROUND_Y + i16::from_le_bytes(b) as f32 / 100.0);
-        Heights { step: step as f32, first, size, heights }
+        Heights {
+            step: step as f32,
+            first,
+            size,
+            heights,
+        }
     })
 });
 
 /// Puts a grid's parts together. Gives the metres between its points, its first column and row, its
 /// size, and what `read` makes of each point, row by row.
-fn join<T: Copy + Default, const N: usize>(parts: &[&[u8]], read: impl Fn([u8; N]) -> T) -> (i32, IVec2, IVec2, Vec<T>) {
-    let head = |part: &[u8]| -> [i32; 5] { std::array::from_fn(|i| i32::from_le_bytes(part[4 * i..4 * i + 4].try_into().unwrap())) };
+fn join<T: Copy + Default, const N: usize>(
+    parts: &[&[u8]],
+    read: impl Fn([u8; N]) -> T,
+) -> (i32, IVec2, IVec2, Vec<T>) {
+    let head = |part: &[u8]| -> [i32; 5] {
+        std::array::from_fn(|i| i32::from_le_bytes(part[4 * i..4 * i + 4].try_into().unwrap()))
+    };
     let (mut first, mut end) = (IVec2::MAX, IVec2::MIN);
     for [_, i, j, nx, nz] in parts.iter().map(|part| head(part)) {
         first = first.min(IVec2::new(i, j));
@@ -555,7 +622,9 @@ fn join<T: Copy + Default, const N: usize>(parts: &[&[u8]], read: impl Fn([u8; N
 /// Whether the square at column `i` and row `j` is downtown, and has a height every metre,
 /// or is in a patch that a model brings along, or lies along a measured track.
 pub fn is_fine(square: IVec2) -> bool {
-    is_downtown(square) || BESIDE_TRACKS.squares.contains_key(&square) || world::patches().any(|patch| patch.has(square))
+    is_downtown(square)
+        || BESIDE_TRACKS.squares.contains_key(&square)
+        || world::patches().any(|patch| patch.has(square))
 }
 
 fn is_downtown(square: IVec2) -> bool {
@@ -581,7 +650,10 @@ impl Patch {
     /// The first square, and the one after the last.
     fn squares(&self) -> (IVec2, IVec2) {
         let first = self.first / STEPS;
-        (first, first + (IVec2::new(self.wide, self.heights.len() as i32 / self.wide) - 1) / STEPS)
+        (
+            first,
+            first + (IVec2::new(self.wide, self.heights.len() as i32 / self.wide) - 1) / STEPS,
+        )
     }
 
     fn has(&self, square: IVec2) -> bool {
@@ -591,8 +663,14 @@ impl Patch {
 
     /// The height at a column and row in metres, which nothing but the inside of the patch has.
     fn get(&self, i: i32, j: i32) -> Option<f32> {
-        let (at, end) = (IVec2::new(i, j) - self.first, IVec2::new(self.wide, self.heights.len() as i32 / self.wide) - 1);
-        (at.cmpgt(IVec2::ZERO).all() && at.cmplt(end).all()).then(|| self.heights[(at.y * self.wide + at.x) as usize]).filter(|&height| height != i16::MIN).map(|height| height as f32 / 100.0)
+        let (at, end) = (
+            IVec2::new(i, j) - self.first,
+            IVec2::new(self.wide, self.heights.len() as i32 / self.wide) - 1,
+        );
+        (at.cmpgt(IVec2::ZERO).all() && at.cmplt(end).all())
+            .then(|| self.heights[(at.y * self.wide + at.x) as usize])
+            .filter(|&height| height != i16::MIN)
+            .map(|height| height as f32 / 100.0)
     }
 }
 
@@ -614,11 +692,24 @@ static BESIDE_TRACKS: LazyLock<BesideTracks> = LazyLock::new(|| {
     let number = |bytes: &[u8], at: usize| i16::from_le_bytes([bytes[2 * at], bytes[2 * at + 1]]);
     // Each square is its column, its row and its heights.
     let long = 2 * (2 + (STEPS * STEPS) as usize);
-    let squares: HashMap<IVec2, Beside> = parts::GROUND_TRACKS.iter().flat_map(|part| part.chunks_exact(long)).map(|square| {
-        (IVec2::new(number(square, 0) as i32, number(square, 1) as i32), Beside { surveyed: &square[4..], levelled: OnceLock::new() })
-    }).collect();
+    let squares: HashMap<IVec2, Beside> = parts::GROUND_TRACKS
+        .iter()
+        .flat_map(|part| part.chunks_exact(long))
+        .map(|square| {
+            (
+                IVec2::new(number(square, 0) as i32, number(square, 1) as i32),
+                Beside {
+                    surveyed: &square[4..],
+                    levelled: OnceLock::new(),
+                },
+            )
+        })
+        .collect();
     let across = (TILE / CELL) as i32;
-    let tiles = squares.keys().map(|square| square.div_euclid(IVec2::splat(across))).collect();
+    let tiles = squares
+        .keys()
+        .map(|square| square.div_euclid(IVec2::splat(across)))
+        .collect();
     BesideTracks { squares, tiles }
 });
 
@@ -641,10 +732,15 @@ impl BesideTracks {
             }
         }
         let land = &self.squares[&square];
-        let levelled = land.levelled.get_or_init(|| std::array::from_fn(|n| {
-            let at = square * STEPS + IVec2::new(n as i32 % STEPS, n as i32 / STEPS);
-            world::levelled(at.as_vec2() * FINE, GROUND_Y + i16::from_le_bytes([land.surveyed[2 * n], land.surveyed[2 * n + 1]]) as f32 / 100.0)
-        }));
+        let levelled = land.levelled.get_or_init(|| {
+            std::array::from_fn(|n| {
+                let at = square * STEPS + IVec2::new(n as i32 % STEPS, n as i32 / STEPS);
+                world::levelled(
+                    at.as_vec2() * FINE,
+                    GROUND_Y + i16::from_le_bytes([land.surveyed[2 * n], land.surveyed[2 * n + 1]]) as f32 / 100.0,
+                )
+            })
+        });
         Some(levelled[(within.y * STEPS + within.x) as usize])
     }
 }
@@ -664,7 +760,10 @@ fn in_square([first, right, down, last]: [f32; 4], u: f32, v: f32) -> f32 {
 fn grid_height(i: i32, j: i32) -> f32 {
     GROUND[0].get(i * STEPS, j * STEPS).unwrap_or_else(|| {
         let rough = |i: i32, j: i32| GROUND[1].nearest(i, j);
-        let (a, b) = (IVec2::new(i.div_euclid(2), j.div_euclid(2)), IVec2::new((i + 1).div_euclid(2), (j + 1).div_euclid(2)));
+        let (a, b) = (
+            IVec2::new(i.div_euclid(2), j.div_euclid(2)),
+            IVec2::new((i + 1).div_euclid(2), (j + 1).div_euclid(2)),
+        );
         (rough(a.x, a.y) + rough(b.x, a.y) + rough(a.x, b.y) + rough(b.x, b.y)) / 4.0
     })
 }
@@ -688,7 +787,12 @@ impl Corners {
     fn new(height: fn(i32, i32) -> f32, from: IVec2, to: IVec2) -> Self {
         let first = from.div_euclid(IVec2::splat(Self::SIDE));
         let size = to.div_euclid(IVec2::splat(Self::SIDE)) + 1 - first;
-        Self { height, first, size, blocks: (0..size.x * size.y).map(|_| OnceLock::new()).collect() }
+        Self {
+            height,
+            first,
+            size,
+            blocks: (0..size.x * size.y).map(|_| OnceLock::new()).collect(),
+        }
     }
 
     fn get(&self, i: i32, j: i32) -> f32 {
@@ -699,8 +803,11 @@ impl Corners {
             return (self.height)(i, j);
         }
         let start = block * Self::SIDE;
-        let heights = self.blocks[(at.y * self.size.x + at.x) as usize]
-            .get_or_init(|| (0..Self::SIDE * Self::SIDE).map(|n| (self.height)(start.x + n % Self::SIDE, start.y + n / Self::SIDE)).collect());
+        let heights = self.blocks[(at.y * self.size.x + at.x) as usize].get_or_init(|| {
+            (0..Self::SIDE * Self::SIDE)
+                .map(|n| (self.height)(start.x + n % Self::SIDE, start.y + n / Self::SIDE))
+                .collect()
+        });
         let within = corner - start;
         heights[(within.y * Self::SIDE + within.x) as usize]
     }
@@ -718,7 +825,8 @@ static PLAIN_CORNERS: LazyLock<Corners> = LazyLock::new(|| {
     let far = (TILES as f32 * TILE / CELL) as i32;
     Corners::new(plain_corner, IVec2::splat(-far), IVec2::splat(far))
 });
-static FINE_CORNERS: LazyLock<Corners> = LazyLock::new(|| Corners::new(fine_corner, GROUND[0].first, GROUND[0].first + GROUND[0].size));
+static FINE_CORNERS: LazyLock<Corners> =
+    LazyLock::new(|| Corners::new(fine_corner, GROUND[0].first, GROUND[0].first + GROUND[0].size));
 
 /// The height of the ground.
 pub fn ground(p: Vec2) -> f32 {
@@ -728,20 +836,31 @@ pub fn ground(p: Vec2) -> f32 {
 /// The height of the ground as it is drawn: in its small steps, or in plain squares, for a tile
 /// some way off.
 pub fn ground_as(p: Vec2, fine: bool) -> f32 {
-
     let around = |p: Vec2, step: f32, height: &dyn Fn(i32, i32) -> f32| {
         let (at, corner) = (p / step, (p / step).floor());
         let (i, j) = (corner.x as i32, corner.y as i32);
-        in_square([height(i, j), height(i + 1, j), height(i, j + 1), height(i + 1, j + 1)], at.x - corner.x, at.y - corner.y)
+        in_square(
+            [height(i, j), height(i + 1, j), height(i, j + 1), height(i + 1, j + 1)],
+            at.x - corner.x,
+            at.y - corner.y,
+        )
     };
     let plain = |p: Vec2| around(p, CELL, &|i, j| PLAIN_CORNERS.get(i, j));
     let square = (p / CELL).floor().as_ivec2();
     if fine && is_downtown(square) {
         around(p, FINE, &|i, j| FINE_CORNERS.get(i, j))
     } else if fine && let Some(patch) = world::patches().find(|patch| patch.has(square)) {
-        around(p, FINE, &|i, j| patch.get(i, j).unwrap_or_else(|| plain(Vec2::new(i as f32, j as f32) * FINE)))
+        around(p, FINE, &|i, j| {
+            patch
+                .get(i, j)
+                .unwrap_or_else(|| plain(Vec2::new(i as f32, j as f32) * FINE))
+        })
     } else if fine && BESIDE_TRACKS.squares.contains_key(&square) {
-        around(p, FINE, &|i, j| BESIDE_TRACKS.get(i, j).unwrap_or_else(|| plain(Vec2::new(i as f32, j as f32) * FINE)))
+        around(p, FINE, &|i, j| {
+            BESIDE_TRACKS
+                .get(i, j)
+                .unwrap_or_else(|| plain(Vec2::new(i as f32, j as f32) * FINE))
+        })
     } else {
         plain(p)
     }
@@ -749,13 +868,19 @@ pub fn ground_as(p: Vec2, fine: bool) -> f32 {
 
 /// The side of a square of the canopy.
 pub fn ground_normal(p: Vec2) -> Vec3 {
-    let reach = if is_fine((p / CELL).floor().as_ivec2()) { FINE } else { CELL };
+    let reach = if is_fine((p / CELL).floor().as_ivec2()) {
+        FINE
+    } else {
+        CELL
+    };
     let slope = |step: Vec2| (ground(p - step) - ground(p + step)) / (2.0 * reach);
     Vec3::new(slope(Vec2::X * reach), 1.0, slope(Vec2::Y * reach)).normalize()
 }
 
 fn round_outline(map: &mut Map, outline: Vec<[f32; 2]>) -> (&mut Tile, Vec<[f32; 2]>) {
-    let (low, high) = outline.iter().fold((Vec2::MAX, Vec2::MIN), |(l, h), &p| (l.min(p.into()), h.max(p.into())));
+    let (low, high) = outline
+        .iter()
+        .fold((Vec2::MAX, Vec2::MIN), |(l, h), &p| (l.min(p.into()), h.max(p.into())));
     (map.tiles.entry(tile_of((low + high) / 2.0)).or_default(), outline)
 }
 
@@ -769,10 +894,23 @@ fn in_tile(map: &mut Map, points: Vec<[f32; 2]>) -> (&mut Tile, Vec<[f32; 2]>) {
 
 fn parse(texts: &[&str]) -> Map {
     let mut map = Map::default();
-    for (text, line) in texts.iter().flat_map(|text| text.lines().map(move |line| (text, line))).filter(|(_, line)| !line.starts_with('#')) {
+    for (text, line) in texts
+        .iter()
+        .flat_map(|text| text.lines().map(move |line| (text, line)))
+        .filter(|(_, line)| !line.starts_with('#'))
+    {
         let words: Vec<&str> = line.split(' ').collect();
-        let number = |i: usize| words[i].parse::<f32>().unwrap_or_else(|_| panic!("bad number in: {line}"));
-        let points = |from: usize| (from..words.len() - 1).step_by(2).map(|i| [number(i), number(i + 1)]).collect::<Vec<_>>();
+        let number = |i: usize| {
+            words[i]
+                .parse::<f32>()
+                .unwrap_or_else(|_| panic!("bad number in: {line}"))
+        };
+        let points = |from: usize| {
+            (from..words.len() - 1)
+                .step_by(2)
+                .map(|i| [number(i), number(i + 1)])
+                .collect::<Vec<_>>()
+        };
         match words[0] {
             "building" => {
                 let mut plan = points(4);
@@ -786,7 +924,12 @@ fn parse(texts: &[&str]) -> Map {
                     "dome" => Kind::Dome,
                     _ => Kind::Flat,
                 };
-                tile.buildings.push(MapBuilding { outline, height: number(1), rise: number(2), kind });
+                tile.buildings.push(MapBuilding {
+                    outline,
+                    height: number(1),
+                    rise: number(2),
+                    kind,
+                });
             }
             "area" => {
                 let ground = match words[1] {
@@ -804,13 +947,23 @@ fn parse(texts: &[&str]) -> Map {
             }
             "road" => {
                 let (tile, points) = in_tile(&mut map, points(4));
-                tile.roads.push(Road { width: number(1), lanes: Lanes::from_code(number(2)), sidewalks: number(3) > 0.0, points });
+                tile.roads.push(Road {
+                    width: number(1),
+                    lanes: Lanes::from_code(number(2)),
+                    sidewalks: number(3) > 0.0,
+                    points,
+                });
             }
             // tools/ground.py gives these their heights, in a file of their own.
             "bridge" if text.starts_with("# Macon") => {}
             "bridge" => {
-                let line: Vec<Vec3> = (4..words.len() - 2).step_by(3).map(|i| Vec3::new(number(i), number(i + 1) + GROUND_Y, number(i + 2))).collect();
-                let (low, high) = line.iter().fold((Vec2::MAX, Vec2::MIN), |(l, h), p| (l.min(p.xz()), h.max(p.xz())));
+                let line: Vec<Vec3> = (4..words.len() - 2)
+                    .step_by(3)
+                    .map(|i| Vec3::new(number(i), number(i + 1) + GROUND_Y, number(i + 2)))
+                    .collect();
+                let (low, high) = line
+                    .iter()
+                    .fold((Vec2::MAX, Vec2::MIN), |(l, h), p| (l.min(p.xz()), h.max(p.xz())));
                 let deck = match words[1] {
                     "road" => Deck::Road,
                     "path" => Deck::Path,
@@ -818,7 +971,13 @@ fn parse(texts: &[&str]) -> Map {
                     _ => Deck::Bare,
                 };
                 let width = number(2);
-                map.bridges.push(Bridge { deck, width, lanes: Lanes::from_code(number(3)), line, bounds: [low - width, high + width] });
+                map.bridges.push(Bridge {
+                    deck,
+                    width,
+                    lanes: Lanes::from_code(number(3)),
+                    line,
+                    bounds: [low - width, high + width],
+                });
             }
             "pier" => map.piers.push(Pier {
                 width: number(1),
@@ -862,7 +1021,10 @@ fn parse(texts: &[&str]) -> Map {
             }
             "hydrant" => {
                 let (tile, points) = in_tile(&mut map, points(2));
-                tile.hydrants.push(Hydrant { at: points[0], works: number(1) > 0.0 });
+                tile.hydrants.push(Hydrant {
+                    at: points[0],
+                    works: number(1) > 0.0,
+                });
             }
             "tower" => {
                 // Filed where the mast stands: what follows its place is where its wires come down.
@@ -882,7 +1044,16 @@ fn parse(texts: &[&str]) -> Map {
                     "none" => Light::Unlit,
                     _ => Light::Unknown,
                 };
-                tile.towers.push(Tower { at: points[0], kind, seen: words[2] == "seen", height: number(3), light, painted: words[6] == "paint", anchors: held.first_chunk::<3>().copied(), yard: false });
+                tile.towers.push(Tower {
+                    at: points[0],
+                    kind,
+                    seen: words[2] == "seen",
+                    height: number(3),
+                    light,
+                    painted: words[6] == "paint",
+                    anchors: held.first_chunk::<3>().copied(),
+                    yard: false,
+                });
             }
             "support" => {
                 let (tile, points) = in_tile(&mut map, points(6));
@@ -892,19 +1063,32 @@ fn parse(texts: &[&str]) -> Map {
                     "three" => Pylon::Three,
                     _ => Pylon::Pole,
                 };
-                tile.supports.push(Support { at: points[0], kind, heading: number(3), height: number(4) });
+                tile.supports.push(Support {
+                    at: points[0],
+                    kind,
+                    heading: number(3),
+                    height: number(4),
+                });
             }
             // A span belongs to the tile of its middle, and is not cut.
             "span" => {
                 let ends = [[number(2), number(3)], [number(4), number(5)]];
                 let (tile, _) = round_outline(&mut map, ends.to_vec());
-                tile.spans.push(Span { ends, low: number(6), clear: number(8) });
+                tile.spans.push(Span {
+                    ends,
+                    low: number(6),
+                    clear: number(8),
+                });
             }
             // add_power cuts these up.
             "substation" => {}
             "tree" => {
                 let (tile, points) = in_tile(&mut map, points(3));
-                tile.trees.push(Tree { at: points[0], radius: number(1), height: number(2) });
+                tile.trees.push(Tree {
+                    at: points[0],
+                    radius: number(1),
+                    height: number(2),
+                });
             }
             other => panic!("unknown map line: {other}"),
         }
@@ -920,7 +1104,9 @@ pub fn distance_to_line(p: Vec2, a: Vec2, b: Vec2) -> f32 {
 
 /// Whether any of the points of a line, drawn `width` wide, cover `p`.
 pub fn over(p: Vec2, points: &[[f32; 2]], width: f32) -> bool {
-    points.windows(2).any(|pair| distance_to_line(p, pair[0].into(), pair[1].into()) < width / 2.0)
+    points
+        .windows(2)
+        .any(|pair| distance_to_line(p, pair[0].into(), pair[1].into()) < width / 2.0)
 }
 
 /// Whether a road, path or railway passes within `margin` of `p`.
@@ -930,23 +1116,38 @@ pub fn on_way(p: Vec2, margin: f32) -> bool {
 
 fn way_on(map: &Map, p: Vec2, margin: f32) -> bool {
     around(tile_of(p)).map(|tile| map.tile(tile)).any(|tile| {
-        tile.roads.iter().any(|road| over(p, &road.points, road.width + 2.0 * margin))
-            || tile.paths.iter().any(|(width, points)| over(p, points, width + 2.0 * margin))
+        tile.roads
+            .iter()
+            .any(|road| over(p, &road.points, road.width + 2.0 * margin))
+            || tile
+                .paths
+                .iter()
+                .any(|(width, points)| over(p, points, width + 2.0 * margin))
             || tile.rails.iter().any(|points| over(p, points, 3.0 + 2.0 * margin))
     })
 }
 
 pub fn toward_road(p: Vec2) -> Vec2 {
     let tiles = || around(tile_of(p)).map(|tile| MAP.tile(tile));
-    let kerbs = tiles().flat_map(|tile| &tile.surfaces).filter(|(mat, ..)| *mat == Mat::Asphalt).map(|(.., outline)| outline.iter().chain(outline.first()).copied().collect::<Vec<_>>());
-    let lines = tiles().flat_map(|tile| &tile.roads).map(|road| road.points.clone()).chain(kerbs);
+    let kerbs = tiles()
+        .flat_map(|tile| &tile.surfaces)
+        .filter(|(mat, ..)| *mat == Mat::Asphalt)
+        .map(|(.., outline)| outline.iter().chain(outline.first()).copied().collect::<Vec<_>>());
+    let lines = tiles()
+        .flat_map(|tile| &tile.roads)
+        .map(|road| road.points.clone())
+        .chain(kerbs);
     let nearest = |line: Vec<[f32; 2]>| {
         let point = |pair: &[[f32; 2]]| {
             let (a, b) = (Vec2::from(pair[0]), Vec2::from(pair[1]));
             a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-6)).clamp(0.0, 1.0)
         };
-        line.windows(2).map(point).min_by(|a, b| p.distance_squared(*a).total_cmp(&p.distance_squared(*b)))
+        line.windows(2)
+            .map(point)
+            .min_by(|a, b| p.distance_squared(*a).total_cmp(&p.distance_squared(*b)))
     };
-    let road = lines.filter_map(nearest).min_by(|a, b| p.distance_squared(*a).total_cmp(&p.distance_squared(*b)));
+    let road = lines
+        .filter_map(nearest)
+        .min_by(|a, b| p.distance_squared(*a).total_cmp(&p.distance_squared(*b)));
     road.and_then(|road| (road - p).try_normalize()).unwrap_or(Vec2::X)
 }

@@ -1,12 +1,9 @@
 //! 690 Poplar Street: the Newman Building of 1891 at the corner of First Street, three storeys of brick with a turret.
 //!
 //! Its own axes have `u` to the west along Poplar Street, from number 686 to the corner, and `v` in from the street to the
-//! south, along First Street. Heights are above the lab's floor, 103.0 m above sea level. Every floor and the
-//! basement can be walked, and stand empty as in the survey of 2017. Sources are in `docs/research/poplar-st-690.md`.
+//! south, along First Street. Heights are above the lab's floor, 103.0 m above sea level. The shell follows the
+//! survey of 2017. Sources are in `docs/research/poplar-st-690.md`.
 
-mod cellar;
-mod floors;
-mod shops;
 mod street;
 
 mod walls;
@@ -20,7 +17,7 @@ use super::st_joseph_church::shapes::{
     *,
 };
 use crate::city::{
-    world::{facade::*, house::Site, kit::Model, outdoors, parcel::*},
+    world::{facade::*, house::Site, parcel::*},
     *,
 };
 
@@ -84,10 +81,10 @@ static DETAIL: Detail = Detail {
     },
 
     contents: |s| {
-        MODEL.draw(s);
+
         walls::draw(s);
         street::draw(s);
-        shops::draw(s);
+
     },
     ground: |_, _| {},
 };
@@ -102,11 +99,9 @@ const BASE: f32 = 4.21;
 /// The floors, from the street up. The shop in the east lies lower.
 const FIRST: f32 = 6.95;
 const EASTERN: f32 = 6.3;
-const SECOND: f32 = 11.8;
-const THIRD: f32 = 16.4;
+
 const CEILING: f32 = 20.6;
-/// How thick a floor is.
-const DEEP: f32 = 0.3;
+
 /// The walls of the light well in the east, and the whole outline.
 const WELL: [[f32; 2]; 4] = [[0.0, 19.5], [2.98, 21.94], [2.98, 23.88], [0.0, 26.2]];
 
@@ -145,48 +140,3 @@ fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
 }
 
 static SITE: LazyLock<Site> = LazyLock::new(|| Site::new(-117.9, 353.6, 180.0));
-
-static MODEL: LazyLock<Model> = LazyLock::new(|| {
-    let mut m = Model::default();
-    for door in street::doors() {
-        m.stops(&door, false);
-    }
-    shops::build(&mut m);
-    floors::build(&mut m);
-    m
-});
-
-/// A thin wall across the building at `v`, or along it at `u`, from and to, with doorways that are `tall`.
-enum Line {
-    At(f32),
-    Along(f32),
-}
-
-fn partition(m: &mut Model, line: Line, [from, to]: [f32; 2], [low, high]: [f32; 2], tall: f32, ways: &[[f32; 2]]) {
-    let (a, b) = match line {
-        Line::At(v) => (SITE.at(from, v), SITE.at(to, v)),
-        Line::Along(u) => (SITE.at(u, from), SITE.at(u, to)),
-    };
-    let ways: Vec<_> = ways
-        .iter()
-        .map(|w| [w[0] - from, w[1] - from, low - 1.0, low + tall])
-        .collect();
-    m.wall(Mat::Trim, a, b, 0.12, low - 0.02, high + 0.02, &ways);
-}
-
-/// A flight of wooden steps that people can also walk under, `wide` across.
-fn flight(m: &mut Model, foot: [f32; 2], head: [f32; 2], wide: f32, [low, high]: [f32; 2]) {
-    let (foot, head) = (SITE.at(foot[0], foot[1]), SITE.at(head[0], head[1]));
-    m.ramp(foot, head, wide, low, high, 0.05, Mat::Pine, Mat::Pine);
-    let count = ((high - low) / 0.18).round() as usize;
-    let level = |i: usize| low + (high - low) * i as f32 / count as f32;
-    for i in 0..count {
-        let at = |i: usize| foot.lerp(head, i as f32 / count as f32);
-        m.show(
-            Mat::Pine,
-            Model::band(at(i), at(i + 1), wide),
-            (level(i) - 0.16).max(low - 0.02),
-            level(i + 1),
-        );
-    }
-}

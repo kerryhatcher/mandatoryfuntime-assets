@@ -1,0 +1,39 @@
+{
+  "id": "us/ga/bibb/roads/81062867",
+  "kind": "road",
+  "module": "road-81062867",
+  "name": "Poplar St · 2nd Street Ln to 2nd St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    66.34,
+    344.82
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062867,
+  "tnidf": 13218937,
+  "tnidt": 13218928,
+  "fullname": "Poplar St",
+  "mtfcc": "S1400",
+  "centerline_game_xz": [
+    [
+      111.437,
+      344.811
+    ],
+    [
+      99.806,
+      344.931
+    ],
+    [
+      33.242,
+      344.857
+    ],
+    [
+      21.272,
+      343.857
+    ]
+  ],
+  "osm_way_ids": [
+    532092863
+  ]
+}

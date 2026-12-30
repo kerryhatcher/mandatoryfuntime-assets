@@ -1,0 +1,33 @@
+{
+  "id": "us/ga/bibb/roads/81062780",
+  "kind": "road",
+  "module": "road-81062780",
+  "name": "Poplar St · New Street Ln to New St",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    -285.44,
+    325.41
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062780,
+  "tnidf": 13218900,
+  "tnidt": 13218892,
+  "fullname": "Poplar St",
+  "mtfcc": "S1200",
+  "centerline_game_xz": [
+    [
+      -239.819,
+      326.798
+    ],
+    [
+      -331.055,
+      324.02
+    ]
+  ],
+  "osm_way_ids": [
+    532092869,
+    151298236,
+    327711292
+  ]
+}

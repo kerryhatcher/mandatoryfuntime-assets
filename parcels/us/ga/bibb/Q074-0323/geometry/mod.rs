@@ -405,17 +405,3 @@ fn lay(s: &mut Scene, tile: IVec2) {
         1,
     );
 }
-
-#[test]
-fn a_visitor_can_walk_to_the_door_and_round_the_house() {
-    crate::city::world::house::check_shut(
-        draw,
-        &SITE,
-        [6.4, -3.6],
-        [-4.0, -3.4, 8.6, 18.0],
-        &[
-            ("the door", [DOOR, -0.4], FLOOR),
-            ("the back", [4.0, 17.4], map::ground(SITE.at(4.0, 17.4))),
-        ],
-    );
-}

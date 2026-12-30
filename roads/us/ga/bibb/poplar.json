@@ -1,0 +1,1544 @@
+{
+  "id": "poplar",
+  "start": 13218318,
+  "end": 13219001,
+  "origin_game_xz": [
+    -180,
+    370
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "sources": {
+    "tl_2025_13021_edges.zip": "0979995170dadff0be3759a35d2825c12dc6479edf5cdd34a0dcf59593734bf0",
+    "highway.json": "948fa248724613106d22a425e8a167181244565eca256792dbf734a4f0b246cf"
+  },
+  "edges": [
+    81061810,
+    81061829,
+    81061874,
+    81062762,
+    81062763,
+    81062765,
+    81062780,
+    81062792,
+    81062794,
+    81062830,
+    81062834,
+    81062867,
+    81062871,
+    81062956,
+    81062968,
+    81062969,
+    81082116,
+    81082120,
+    81082525,
+    81084192,
+    81084193,
+    81084197,
+    81085782,
+    81085784,
+    81085785,
+    81085786,
+    81085834,
+    81085915,
+    81085924,
+    81085925
+  ],
+  "nodes": [
+    13218318,
+    13218322,
+    13218333,
+    13218361,
+    13218890,
+    13218891,
+    13218892,
+    13218900,
+    13218905,
+    13218906,
+    13218926,
+    13218928,
+    13218937,
+    13218948,
+    13218992,
+    13218994,
+    13219000,
+    13219001,
+    13224427,
+    13224431,
+    13224653,
+    13224654,
+    13225452,
+    13225453,
+    13225475,
+    13225492,
+    13225494,
+    13225495,
+    13225496,
+    13226223
+  ],
+  "osm_base": "2026-12-25T23:51:49Z",
+  "osm_ways": {
+    "9033511": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Washington Avenue",
+        "sidewalk:both": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Washington",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "Ave",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        66419836,
+        66419837,
+        66419839,
+        14247131415,
+        66419841,
+        66419843,
+        1828034680,
+        11075091184,
+        11075091188,
+        66419856,
+        66419858,
+        66419861,
+        66419863,
+        66413155,
+        66419865,
+        66419868,
+        7207672894,
+        14254538482,
+        14254538492,
+        66362970
+      ],
+      "centerline_game_xz": [
+        [
+          -432.261,
+          310.644
+        ],
+        [
+          -444.723,
+          310.404
+        ],
+        [
+          -462.182,
+          312.5
+        ],
+        [
+          -471.082,
+          314.679
+        ],
+        [
+          -474.406,
+          315.495
+        ],
+        [
+          -504.04,
+          329.678
+        ],
+        [
+          -515.308,
+          334.866
+        ],
+        [
+          -627.007,
+          388.586
+        ],
+        [
+          -639.878,
+          394.78
+        ],
+        [
+          -667.972,
+          408.287
+        ],
+        [
+          -688.549,
+          415.194
+        ],
+        [
+          -755.793,
+          429.633
+        ],
+        [
+          -768.701,
+          431.345
+        ],
+        [
+          -781.194,
+          432.353
+        ],
+        [
+          -796.702,
+          432.513
+        ],
+        [
+          -809.487,
+          433.593
+        ],
+        [
+          -826.834,
+          437.49
+        ],
+        [
+          -886.849,
+          450.983
+        ],
+        [
+          -892.315,
+          452.21
+        ],
+        [
+          -904.512,
+          456.548
+        ]
+      ]
+    },
+    "9034488": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "sidewalk:both": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        66376490,
+        9652281547,
+        14247131496,
+        66402481,
+        66424811,
+        66419836
+      ],
+      "centerline_game_xz": [
+        [
+          -331.827,
+          326.804
+        ],
+        [
+          -338.917,
+          327.446
+        ],
+        [
+          -341.522,
+          327.192
+        ],
+        [
+          -389.374,
+          316.418
+        ],
+        [
+          -415.564,
+          310.861
+        ],
+        [
+          -432.261,
+          310.644
+        ]
+      ]
+    },
+    "9034490": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        66369122,
+        14247726777,
+        12046921413,
+        14247745395,
+        12060132877,
+        66424820,
+        12060107555,
+        12046921391,
+        12060107551,
+        12060107554,
+        12547750681,
+        14466143482,
+        12547750658,
+        66424822,
+        14466143455,
+        14466143448,
+        14466143435,
+        14466143467,
+        12547750669,
+        12547750653,
+        14466143440,
+        12547336784
+      ],
+      "centerline_game_xz": [
+        [
+          364.014,
+          314.903
+        ],
+        [
+          359.085,
+          309.455
+        ],
+        [
+          357.714,
+          309.466
+        ],
+        [
+          356.436,
+          309.478
+        ],
+        [
+          352.466,
+          309.516
+        ],
+        [
+          341.252,
+          309.626
+        ],
+        [
+          339.185,
+          309.642
+        ],
+        [
+          335.903,
+          309.68
+        ],
+        [
+          330.359,
+          309.67
+        ],
+        [
+          316.028,
+          309.645
+        ],
+        [
+          311.28,
+          309.639
+        ],
+        [
+          299.366,
+          309.621
+        ],
+        [
+          290.077,
+          309.611
+        ],
+        [
+          287.947,
+          309.604
+        ],
+        [
+          284.635,
+          309.582
+        ],
+        [
+          283.609,
+          309.578
+        ],
+        [
+          271.636,
+          309.492
+        ],
+        [
+          265.119,
+          309.454
+        ],
+        [
+          247.517,
+          309.337
+        ],
+        [
+          242.871,
+          309.313
+        ],
+        [
+          229.284,
+          309.221
+        ],
+        [
+          225.994,
+          309.197
+        ]
+      ]
+    },
+    "151298236": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        66318107,
+        14247131493,
+        2783653262
+      ],
+      "centerline_game_xz": [
+        [
+          -259.88,
+          328.871
+        ],
+        [
+          -249.13,
+          330.318
+        ],
+        [
+          -211.528,
+          334.045
+        ]
+      ]
+    },
+    "151299762": {
+      "tags": {
+        "highway": "residential",
+        "lanes": "2",
+        "name": "Poplar Street",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        66386214,
+        12545051729,
+        12545051737,
+        66424770,
+        2521028834
+      ],
+      "centerline_game_xz": [
+        [
+          550.721,
+          327.928
+        ],
+        [
+          541.734,
+          328.002
+        ],
+        [
+          538.864,
+          328.182
+        ],
+        [
+          491.793,
+          328.156
+        ],
+        [
+          473.581,
+          327.875
+        ]
+      ]
+    },
+    "282407476": {
+      "tags": {
+        "highway": "residential",
+        "lanes": "2",
+        "name": "Poplar Street",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "traffic_signals:direction": "forward"
+      },
+      "node_ids": [
+        2521028834,
+        66421722,
+        66424774,
+        12545074744,
+        66369128
+      ],
+      "centerline_game_xz": [
+        [
+          473.581,
+          327.875
+        ],
+        [
+          442.766,
+          327.576
+        ],
+        [
+          389.404,
+          328.167
+        ],
+        [
+          385.86,
+          328.433
+        ],
+        [
+          377.021,
+          328.279
+        ]
+      ]
+    },
+    "327711291": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "sidewalk:both": "separate",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        14434855938,
+        12547477901,
+        66424786,
+        14247726792,
+        14466143474,
+        14466143441,
+        14466143436,
+        66364335,
+        14466143437,
+        14507038537,
+        14507038527,
+        14507038536,
+        14507038526,
+        14507038529,
+        12046942170
+      ],
+      "centerline_game_xz": [
+        [
+          208.38,
+          341.382
+        ],
+        [
+          220.743,
+          342.755
+        ],
+        [
+          222.286,
+          342.922
+        ],
+        [
+          223.601,
+          342.978
+        ],
+        [
+          226.326,
+          342.901
+        ],
+        [
+          276.94,
+          342.935
+        ],
+        [
+          286.596,
+          342.928
+        ],
+        [
+          288.238,
+          342.943
+        ],
+        [
+          289.823,
+          342.943
+        ],
+        [
+          292.344,
+          343.08
+        ],
+        [
+          301.581,
+          342.936
+        ],
+        [
+          305.261,
+          342.941
+        ],
+        [
+          307.406,
+          342.937
+        ],
+        [
+          317.405,
+          342.768
+        ],
+        [
+          333.465,
+          342.881
+        ]
+      ]
+    },
+    "327711292": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        3345160510,
+        3345160511,
+        14247183641,
+        66318107
+      ],
+      "centerline_game_xz": [
+        [
+          -209.811,
+          323.886
+        ],
+        [
+          -215.635,
+          323.952
+        ],
+        [
+          -219.026,
+          324.286
+        ],
+        [
+          -259.88,
+          328.871
+        ]
+      ]
+    },
+    "375715905": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes": "left;through|right"
+      },
+      "node_ids": [
+        2783653260,
+        66424828,
+        3345160505,
+        3345160506,
+        14247183553,
+        14247183535,
+        66329022
+      ],
+      "centerline_game_xz": [
+        [
+          -106.982,
+          308.864
+        ],
+        [
+          -127.003,
+          314.054
+        ],
+        [
+          -130.14,
+          315.229
+        ],
+        [
+          -134.623,
+          316.9
+        ],
+        [
+          -137.595,
+          317.275
+        ],
+        [
+          -139.45,
+          317.413
+        ],
+        [
+          -151.462,
+          323.185
+        ]
+      ]
+    },
+    "532092852": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        66369128,
+        66369122
+      ],
+      "centerline_game_xz": [
+        [
+          377.021,
+          328.279
+        ],
+        [
+          364.014,
+          314.903
+        ]
+      ]
+    },
+    "532092853": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "1",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        1810470465,
+        66369128
+      ],
+      "centerline_game_xz": [
+        [
+          364.372,
+          338.251
+        ],
+        [
+          377.021,
+          328.279
+        ]
+      ]
+    },
+    "532092856": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "turn:lanes": "left;through|right"
+      },
+      "node_ids": [
+        12046942170,
+        66424782,
+        14247726753,
+        12547750680,
+        14247745368,
+        1810470465
+      ],
+      "centerline_game_xz": [
+        [
+          333.465,
+          342.881
+        ],
+        [
+          354.374,
+          343.078
+        ],
+        [
+          356.232,
+          342.993
+        ],
+        [
+          357.592,
+          342.935
+        ],
+        [
+          359.072,
+          342.739
+        ],
+        [
+          364.372,
+          338.251
+        ]
+      ]
+    },
+    "532092859": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "sidewalk:both": "separate",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes": "left;through|through;right"
+      },
+      "node_ids": [
+        12547336784,
+        14247745328,
+        12046983172,
+        12547477921,
+        14434855933
+      ],
+      "centerline_game_xz": [
+        [
+          225.994,
+          309.197
+        ],
+        [
+          223.839,
+          309.14
+        ],
+        [
+          222.258,
+          309.354
+        ],
+        [
+          220.896,
+          309.249
+        ],
+        [
+          208.349,
+          310.486
+        ]
+      ]
+    },
+    "532092860": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        14434855945,
+        12547477928,
+        12046983219,
+        14247807079,
+        14466143489,
+        14466143445,
+        12056374340,
+        12047013682,
+        14507653611,
+        14502619075,
+        14502619060,
+        5164108866
+      ],
+      "centerline_game_xz": [
+        [
+          183.067,
+          310.52
+        ],
+        [
+          169.92,
+          309.433
+        ],
+        [
+          168.353,
+          309.297
+        ],
+        [
+          167.157,
+          309.36
+        ],
+        [
+          165.817,
+          309.349
+        ],
+        [
+          115.1,
+          309.17
+        ],
+        [
+          112.396,
+          309.164
+        ],
+        [
+          103.784,
+          309.216
+        ],
+        [
+          101.094,
+          309.214
+        ],
+        [
+          45.795,
+          309.183
+        ],
+        [
+          38.593,
+          309.184
+        ],
+        [
+          35.421,
+          309.116
+        ]
+      ]
+    },
+    "532092863": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        66348795,
+        66424797,
+        12056374580,
+        14502619076,
+        14507653638,
+        14466143458,
+        66343099,
+        14466143462,
+        14466143466,
+        66424791
+      ],
+      "centerline_game_xz": [
+        [
+          20.229,
+          343.184
+        ],
+        [
+          33.558,
+          343.092
+        ],
+        [
+          35.192,
+          343.194
+        ],
+        [
+          36.8,
+          343.096
+        ],
+        [
+          90.705,
+          342.622
+        ],
+        [
+          101.781,
+          342.529
+        ],
+        [
+          103.834,
+          342.509
+        ],
+        [
+          105.555,
+          342.522
+        ],
+        [
+          107.168,
+          342.529
+        ],
+        [
+          149.178,
+          342.772
+        ]
+      ]
+    },
+    "532092864": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "turn:lanes": "left;through|through;right"
+      },
+      "node_ids": [
+        5164108865,
+        8301945484,
+        5164108867,
+        14502619041,
+        12056374587,
+        14502619078,
+        66348795
+      ],
+      "centerline_game_xz": [
+        [
+          -22.132,
+          342.578
+        ],
+        [
+          -5.36,
+          342.401
+        ],
+        [
+          1.937,
+          342.565
+        ],
+        [
+          3.182,
+          342.604
+        ],
+        [
+          5.309,
+          342.558
+        ],
+        [
+          6.759,
+          342.546
+        ],
+        [
+          20.229,
+          343.184
+        ]
+      ]
+    },
+    "532092865": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201"
+      },
+      "node_ids": [
+        66329023,
+        14247183599,
+        2783653259,
+        3345160500,
+        66424800,
+        14502616578,
+        2783653258,
+        14510783259,
+        14502616544,
+        12056596434,
+        12056596432,
+        12056596444,
+        5164108865
+      ],
+      "centerline_game_xz": [
+        [
+          -151.223,
+          333.897
+        ],
+        [
+          -138.372,
+          335.794
+        ],
+        [
+          -132.765,
+          336.713
+        ],
+        [
+          -128.997,
+          337.745
+        ],
+        [
+          -116.108,
+          341.29
+        ],
+        [
+          -111.705,
+          342.019
+        ],
+        [
+          -105.852,
+          342.994
+        ],
+        [
+          -79.87,
+          342.653
+        ],
+        [
+          -75.533,
+          342.598
+        ],
+        [
+          -73.055,
+          342.561
+        ],
+        [
+          -62.025,
+          342.419
+        ],
+        [
+          -59.133,
+          342.495
+        ],
+        [
+          -22.132,
+          342.578
+        ]
+      ]
+    },
+    "532092866": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no"
+      },
+      "node_ids": [
+        66348793,
+        14502619051,
+        12056330634,
+        14502619055,
+        14510783268,
+        12057365278,
+        66408837,
+        12056596450,
+        14510783261,
+        14510783272,
+        2783653260
+      ],
+      "centerline_game_xz": [
+        [
+          19.83,
+          309.418
+        ],
+        [
+          6.735,
+          309.098
+        ],
+        [
+          5.152,
+          309.069
+        ],
+        [
+          3.578,
+          309.02
+        ],
+        [
+          1.349,
+          309.261
+        ],
+        [
+          -32.702,
+          308.886
+        ],
+        [
+          -49.85,
+          309.276
+        ],
+        [
+          -61.626,
+          308.806
+        ],
+        [
+          -65.012,
+          308.81
+        ],
+        [
+          -98.603,
+          308.856
+        ],
+        [
+          -106.982,
+          308.864
+        ]
+      ]
+    },
+    "532092867": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes": "left;through|through;right"
+      },
+      "node_ids": [
+        5164108866,
+        14502619053,
+        66348793
+      ],
+      "centerline_game_xz": [
+        [
+          35.421,
+          309.116
+        ],
+        [
+          33.337,
+          309.158
+        ],
+        [
+          19.83,
+          309.418
+        ]
+      ]
+    },
+    "532092869": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "3",
+        "lanes:backward": "1",
+        "lanes:forward": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes:forward": "left|through;right"
+      },
+      "node_ids": [
+        66318107,
+        14247131444,
+        14247131513,
+        14250900770,
+        9652281541,
+        66376490
+      ],
+      "centerline_game_xz": [
+        [
+          -259.88,
+          328.871
+        ],
+        [
+          -277.36,
+          328.408
+        ],
+        [
+          -293.076,
+          328.132
+        ],
+        [
+          -321.334,
+          326.732
+        ],
+        [
+          -323.418,
+          327.047
+        ],
+        [
+          -331.827,
+          326.804
+        ]
+      ]
+    },
+    "532092871": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "turn:lanes": "left|through;right"
+      },
+      "node_ids": [
+        2783653262,
+        3345160507,
+        14247183563,
+        66329023
+      ],
+      "centerline_game_xz": [
+        [
+          -211.528,
+          334.045
+        ],
+        [
+          -165.623,
+          333.935
+        ],
+        [
+          -162.4,
+          333.912
+        ],
+        [
+          -151.223,
+          333.897
+        ]
+      ]
+    },
+    "532092872": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "sidewalk:left": "no",
+        "sidewalk:right": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes": "left|"
+      },
+      "node_ids": [
+        66329022,
+        14247183606,
+        8993854158,
+        3345160510
+      ],
+      "centerline_game_xz": [
+        [
+          -151.462,
+          323.185
+        ],
+        [
+          -162.262,
+          323.312
+        ],
+        [
+          -199.752,
+          323.769
+        ],
+        [
+          -209.811,
+          323.886
+        ]
+      ]
+    },
+    "1301689386": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "3",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "sidewalk:left": "no",
+        "sidewalk:right": "separate",
+        "surface": "asphalt",
+        "tiger:cfcc": "A21",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_base_1": "State Route 19",
+        "tiger:name_base_2": "United States Highway 41 (Bus)",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "turn:lanes": "left|none|none"
+      },
+      "node_ids": [
+        14434855933,
+        12547336788,
+        66320272,
+        14434855945
+      ],
+      "centerline_game_xz": [
+        [
+          208.349,
+          310.486
+        ],
+        [
+          204.103,
+          310.653
+        ],
+        [
+          186.788,
+          310.727
+        ],
+        [
+          183.067,
+          310.52
+        ]
+      ]
+    },
+    "1301689387": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "2",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "turn:lanes": "left;through|through;right"
+      },
+      "node_ids": [
+        66424791,
+        14466143477,
+        12547336785,
+        14247807115,
+        12046983271,
+        12046959236,
+        14434855934
+      ],
+      "centerline_game_xz": [
+        [
+          149.178,
+          342.772
+        ],
+        [
+          162.568,
+          342.814
+        ],
+        [
+          165.401,
+          342.824
+        ],
+        [
+          166.986,
+          342.906
+        ],
+        [
+          168.692,
+          343.01
+        ],
+        [
+          170.0,
+          342.895
+        ],
+        [
+          183.729,
+          341.769
+        ]
+      ]
+    },
+    "1301689388": {
+      "tags": {
+        "highway": "tertiary",
+        "lanes": "3",
+        "maxspeed": "25 mph",
+        "name": "Poplar Street",
+        "oneway": "yes",
+        "sidewalk:left": "no",
+        "sidewalk:right": "separate",
+        "surface": "asphalt",
+        "tiger:cfcc": "A41",
+        "tiger:county": "Bibb, GA",
+        "tiger:name_base": "Poplar",
+        "tiger:name_type": "St",
+        "tiger:reviewed": "no",
+        "tiger:zip_left": "31201",
+        "tiger:zip_right": "31201",
+        "turn:lanes": "left|none|none"
+      },
+      "node_ids": [
+        14434855934,
+        12547336789,
+        66320345,
+        14434855938
+      ],
+      "centerline_game_xz": [
+        [
+          183.729,
+          341.769
+        ],
+        [
+          187.925,
+          341.42
+        ],
+        [
+          203.838,
+          341.134
+        ],
+        [
+          208.38,
+          341.382
+        ]
+      ]
+    }
+  }
+}

@@ -6,7 +6,6 @@
 //! 103.0 m above sea level. Sources are in `docs/research/munroe-goolsby-house.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 

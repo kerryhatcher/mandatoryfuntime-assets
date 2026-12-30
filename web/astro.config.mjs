@@ -1,10 +1,11 @@
 import { defineConfig } from "astro/config";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, statSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 
 const types = {
   ".glb": "model/gltf-binary",
   ".json": "application/json",
+  ".geojson": "application/geo+json",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
@@ -12,6 +13,7 @@ const types = {
 
 export default defineConfig({
   vite: {
+    server: { fs: { allow: [resolve(".."), realpathSync("node_modules")] } },
     plugins: [
       {
         name: "local-release-assets",

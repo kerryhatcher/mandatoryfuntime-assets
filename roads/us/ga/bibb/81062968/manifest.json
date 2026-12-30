@@ -1,0 +1,35 @@
+{
+  "id": "us/ga/bibb/roads/81062968",
+  "kind": "road",
+  "module": "road-81062968",
+  "name": "Poplar St · Broadway Ln to Broadway",
+  "version": "0.1.0",
+  "origin_game_xz": [
+    412.48,
+    327.61
+  ],
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, USGS, U.S. Census Bureau TIGER/Line 2025, © OpenStreetMap contributors (ODbL 1.0)",
+  "tlid": 81062968,
+  "tnidf": 13219000,
+  "tnidt": 13224431,
+  "fullname": "Poplar St",
+  "mtfcc": "S1400",
+  "centerline_game_xz": [
+    [
+      454.076,
+      327.698
+    ],
+    [
+      392.203,
+      327.275
+    ],
+    [
+      370.926,
+      328.689
+    ]
+  ],
+  "osm_way_ids": [
+    282407476
+  ]
+}

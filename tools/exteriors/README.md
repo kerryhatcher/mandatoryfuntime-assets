@@ -1,6 +1,6 @@
 # Macon exterior parcels
 
-From the repository root, build and inspect a parcel with Rust and uv installed.
+From the repository root, build and inspect a parcel with Rust and uv installed. The previewer builds a missing local exterior automatically. Use the first command to rebuild an existing pack.
 
 ```sh
 just exteriors Q074-0171
@@ -14,11 +14,17 @@ Pass several IDs to build them together or omit the IDs to build all local exter
 
 Start in the parcel's `geometry/mod.rs`. The module defines the site, evidence, measurements and drawing instructions. Its `PARCEL` can describe a house, a custom model, street fronts or open ground. The module name in `manifest.json` matches the entry in `rust/src/world/parcels.rs`. Keep the manifest ID, address and parcel numbers in sync. Sites without a recorded number use a stable `site-` key.
 
-Shared Rust code in `rust/src/world` draws walls, roofs, planting and other repeated features. The crate includes local map, pavement and elevation data for fitting the models to their surroundings. Grading rules run in the order in `world/mod.rs`. Some recipes reuse helpers from other parcels. Compiling the registry together lets shared street fronts use the same building footprint. A building can therefore appear in more than one frontage pack. No game checkout or Bevy installation is required.
+[Shared architecture](../../shared/architecture/) builds walls, roofs and façades. [Shared landscape code](../../shared/landscape/) builds parks and grounds. Slatted benches use [the same recipe as Washington Park](../../shared/furniture/benches.rs). Each gets its own node, placement and searchable model ID. The crate includes local map, pavement and elevation data for fitting the models to their surroundings. Grading rules run in the order in `world/mod.rs`. Some recipes reuse helpers from other parcels. Compiling the registry together lets shared street fronts use the same building footprint. A building can therefore appear in more than one frontage pack. No game checkout or Bevy installation is required.
 
 The generator emits exterior and grounds batches, including window backing and closed doors. Some shells need floor outlines to locate the outside edges and openings. There is no separate room layer. Opaque vertex colours approximate glass and shader effects. Model bounds are not survey boundaries.
 
 The Python exporter converts each batch group into a GLB, checks the node and triangle count after loading it, and writes the scene, placement, manifest and index under `target/game/<ID>/`. Copy the generated `parcel-index.json` back beside the source manifest when changing the bounds or pivots.
+
+## Verification
+
+`cargo test --locked --manifest-path tools/exteriors/rust/Cargo.toml` checks the registry against the manifests, door filtering and shared placements. Run `just exteriors` to exercise the mesh exporter for every recipe. Generated GLBs stay under `target/`.
+
+For a new parcel, register its module in `rust/src/world/parcels.rs`, add its manifest, build it and copy its generated index into the parcel directory. Run `python3 tools/exteriors/wiki.py ID` to create the first wiki page. This command refuses to overwrite existing notes.
 
 ## Sources
 

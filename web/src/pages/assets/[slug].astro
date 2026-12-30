@@ -128,6 +128,16 @@ const layers = (a.interiors ?? []).map((link) => {
         Download {a.kind === "Scenes" ? "manifest" : a.format.toUpperCase()} ·{" "}
         {formatBytes(a.bytes)} ↓
       </a>
+      {wiki && a.site.module && (
+        <div class="parts">
+          <h2>Scene files</h2>
+          {a.dependencies.map(({ asset }) => (
+            <a href={a.site.assets[asset].url} download>
+              {asset}.glb · {formatBytes(a.site.assets[asset].bytes)} ↓
+            </a>
+          ))}
+        </div>
+      )}
       {layers.map((layer) => (
         <div class="interior" data-layer={JSON.stringify(layer)}>
           <strong>{layer.title}</strong>
@@ -147,7 +157,7 @@ const layers = (a.interiors ?? []).map((link) => {
         {[
           ["Parcel", a.site.id],
           ["Asset ID", a.id],
-          ["Version", catalog.release],
+          ["Version", a.site.version],
           ...(dims ? [["X × Y × Z", dims.join(" × ") + " m"]] : []),
           ["SHA-256", a.sha256],
         ].map(([k, v]) => (
