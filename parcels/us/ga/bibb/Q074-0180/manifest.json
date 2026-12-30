@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0180",
+  "name": "311 First St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -179.0,
+    13.0
+  ],
+  "address": "311 First St",
+  "module": "first_st_311",
+  "parcel_ids": [
+    "Q074-0180"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
