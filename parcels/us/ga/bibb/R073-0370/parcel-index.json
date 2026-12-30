@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0370",
+    "name": "478 Poplar St, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      255.0,
+      367.0
+    ],
+    "address": "478 Poplar St",
+    "module": "poplar_st_478",
+    "parcel_ids": [
+      "R073-0370"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62872037865507,
+    32.8334666770608,
+    -83.62795487090187,
+    32.83404068875012
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.339996337890625,
+        -5.800000190734863,
+        0.422515869140625
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        4.79998779296875,
+        -5.084592819213867,
+        11.9000244140625
+      ]
+    }
+  ]
+}
