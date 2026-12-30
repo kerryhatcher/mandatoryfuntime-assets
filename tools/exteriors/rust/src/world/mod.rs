@@ -1,0 +1,126 @@
+//! Real places: a folder for each parcel, for the plaza, and for the streets between them. What is here was
+//! modelled from photos, surveys and records. Everything else in the city is drawn from the map in `data/`.
+//!
+//! These are part of `city.rs`, so they can use its materials and its ways of drawing.
+
+pub mod art;
+pub mod campus;
+
+pub mod facade;
+
+pub mod home;
+
+pub mod graves;
+pub mod house;
+
+pub mod kit;
+pub mod masonry;
+
+pub mod furniture;
+pub mod lot;
+pub mod outdoors;
+pub mod poplar_parks;
+pub mod outlines;
+
+
+pub mod parcel;
+// Measured lengths such as 3.14 m and 6.28 m are no circles.
+#[allow(clippy::approx_constant)]
+pub mod parcels;
+pub mod pavements;
+pub mod roadbeds;
+pub mod trackbeds;
+pub mod row;
+pub mod runs;
+pub mod skin;
+
+pub mod yard;
+use std::sync::LazyLock;
+
+use glam::{IVec2, Vec2};
+
+use super::{Building, bounds};
+use crate::{batch::{contains, triangulate}, map::{self, Kind, MAP, MapBuilding}};
+use parcel::{Detail, StreetFront};
+
+/// Apply the site grading rules in survey order. Road and rail beds precede local corrections.
+pub fn levelled(p: Vec2, natural: f32) -> f32 {
+    let natural = pavements::level(p, natural);
+    let natural = trackbeds::level(p, natural);
+    let natural = roadbeds::level(p, natural);
+    natural
+}
+
+pub fn patches() -> impl Iterator<Item = &'static map::Patch> {
+    static PATCHED: &[&map::Patch] = &[
+    ];
+    PATCHED.iter().copied()
+}
+
+pub(in crate::city) fn buildings() -> impl Iterator<Item = &'static Building<'static>> {
+    parcels::ALL.iter().flat_map(|parcel| parcel.buildings.iter().copied())
+}
+
+/// The street fronts seen in the county's photos.
+pub fn fronts() -> impl Iterator<Item = &'static StreetFront> {
+    parcels::ALL.iter().flat_map(|parcel| parcel.fronts)
+}
+pub fn details() -> impl Iterator<Item = &'static Detail> {
+    parcels::ALL.iter().filter_map(|parcel| parcel.detail)
+}
+
+/// The models whose home is a tile: those of the buildings in it, and those on open ground there.
+pub fn details_in(tile: IVec2) -> impl Iterator<Item = &'static Detail> {
+    let built = MAP.tile(tile).buildings.iter().filter_map(detail_of);
+    built.chain(details().filter(move |detail| detail.open_ground && map::tile_of(detail.at) == tile))
+}
+
+/// The rooms below the ground: the outline and floor of each.
+pub fn cellars() -> &'static [(Vec<[f32; 2]>, f32)] {
+    static CELLARS: LazyLock<Vec<(Vec<[f32; 2]>, f32)>> = LazyLock::new(|| {
+
+        details().flat_map(|detail| (detail.cellars)()).collect()
+    });
+    &CELLARS
+}
+
+/// The model that takes the place of a building on the map, if there is one. A tower has none of its own:
+/// see `is_replaced`.
+pub fn detail_of(building: &MapBuilding) -> Option<&'static Detail> {
+    let area = bounds(&building.outline);
+    details().find(|detail| !detail.open_ground && building.kind != Kind::Tower && in_box(&area, detail.at) && contains(&building.outline, detail.at))
+}
+
+/// Whether a place is in a box. It is asked before `contains`, which takes longer.
+fn in_box(&[x0, z0, x1, z1]: &[f32; 4], p: Vec2) -> bool {
+    p.x >= x0 && p.x <= x1 && p.y >= z0 && p.y <= z1
+}
+
+/// Whether a building on the map is one of the further ones that a model of several buildings takes the place of.
+fn is_also_replaced(building: &MapBuilding) -> bool {
+    let area = bounds(&building.outline);
+    building.kind != Kind::Tower && parcels::ALL.iter().flat_map(|parcel| parcel.also).any(|&at| in_box(&area, at) && contains(&building.outline, at))
+}
+
+/// The buildings on the map that a model takes the place of.
+fn replaced() -> impl Iterator<Item = &'static MapBuilding> {
+    static REPLACED: LazyLock<Vec<&MapBuilding>> = LazyLock::new(|| MAP.buildings().filter(|b| detail_of(b).is_some() || is_also_replaced(b)).collect());
+    REPLACED.iter().copied()
+}
+
+/// A place that is surely inside an outline, whatever its shape.
+fn place_inside(outline: &[[f32; 2]]) -> Vec2 {
+    let [a, b, c] = triangulate(outline)[0].map(|i| Vec2::from(outline[i]));
+    (a + b + c) / 3.0
+}
+
+/// Whether `tower` stands on `building`. The map has the raised parts of a large roof as buildings of their own.
+fn goes_with(tower: &MapBuilding, building: &MapBuilding) -> bool {
+    tower.kind == Kind::Tower && contains(&building.outline, place_inside(&tower.outline))
+}
+
+/// Whether a model takes the place of a building on the map, or of the one under it. A building drawn by hand
+/// takes the place of the map's building that it stands on.
+pub fn is_replaced(building: &MapBuilding) -> bool {
+    detail_of(building).is_some() || is_also_replaced(building) || replaced().any(|b| goes_with(building, b)) || buildings().any(|b| contains(b.outline, place_inside(&building.outline)))
+}

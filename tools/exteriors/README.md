@@ -1,23 +1,25 @@
 # Macon exterior parcels
 
-From the repository root, rebuild a single parcel and inspect its group with the group-aware previewer.
+From the repository root, build and inspect a parcel with Rust and uv installed.
 
 ```sh
-uv run --project tools --locked python tools/exteriors/export.py site-christ-episcopal-church
-cargo run --locked -p mft-preview -- --check target/game/site-christ-episcopal-church/scene.json
+just exteriors Q074-0171
+just preview --check --parcel Q074-0171
+just preview --parcel Q074-0171
 ```
 
-Omit the ID to build all converted parcels. Each source directory includes a manifest, a schema 1 index, and one or both of `exterior.npz` and `grounds.npz`. Each NumPy archive contains positions in metres relative to the indexed pivot, unit normals, linear RGBA bytes and triangle indices. The exporter builds independent GLBs and a group with their placements. It reads each GLB back and checks the node and triangle count.
+Pass several IDs to build them together or omit the IDs to build all local exterior packs. The park, library and post office use the separate intersection recipes built by `just export`.
 
-These are static mesh snapshots. They retain the game's exterior batches, closed outer doors, window backing and modelled paving. Shader effects and transparency are approximated with opaque vertex colours. No room layers, collision data, generic terrain or county survey polygons are included. Bounds enclose the meshes. A shared map building can appear in multiple frontage parcels. Sites with no recorded number use a stable `site-` key. The park, library and post office (including its garage) have separate recipes.
+## Editing the shape
 
-## Refresh from game source
+Start in the parcel's `geometry/mod.rs`. The module defines the site, evidence, measurements and drawing instructions. Its `PARCEL` can describe a house, a custom model, street fronts or open ground. The module name in `manifest.json` matches the entry in `rust/src/world/parcels.rs`. Keep the manifest ID, address and parcel numbers in sync. Sites without a recorded number use a stable `site-` key.
 
-```sh
-python3 tools/exteriors/snapshot.py ../mandatoryfuntime
-uv run --project tools --locked python tools/exteriors/convert.py MODULE
-```
+Shared Rust code in `rust/src/world` draws walls, roofs, planting and other repeated features. The crate includes local map, pavement and elevation data for fitting the models to their surroundings. Grading rules run in the order in `world/mod.rs`. Some recipes reuse helpers from other parcels. Compiling the registry together lets shared street fronts use the same building footprint. A building can therefore appear in more than one frontage pack. No game checkout or Bevy installation is required.
 
-Use the module listed in the manifest. Snapshot compiles the pinned MIT game in a disposable checkout under `target/import` using its normal native build dependencies. It resumes by skipping existing captures in `target/import/raw`. Move a capture aside before refreshing it. Conversion deliberately requires an absent destination so move the old source folder aside before comparing revisions. Neither step modifies the game checkout.
+The generator emits exterior and grounds batches, including window backing and closed doors. Some shells need floor outlines to locate the outside edges and openings. There is no separate room layer. Opaque vertex colours approximate glass and shader effects. Model bounds are not survey boundaries.
 
-Source models by Kerry Hatcher, [Mandatory Fun Time](https://github.com/kerryhatcher/mandatoryfuntime), MIT. See the pinned module for survey evidence and inferred details. Map data includes Macon-Bibb County GIS and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+The Python exporter converts each batch group into a GLB, checks the node and triangle count after loading it, and writes the scene, placement, manifest and index under `target/game/<ID>/`. Copy the generated `parcel-index.json` back beside the source manifest when changing the bounds or pivots.
+
+## Sources
+
+Adapted from Kerry Hatcher's [Mandatory Fun Time](https://github.com/kerryhatcher/mandatoryfuntime/tree/4efa1650847b3f1777ecf293fd1416aa99fdca5e) (MIT). See the individual recipes for measurements and inferences. Map inputs include Macon-Bibb County GIS and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
