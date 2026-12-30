@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/R073-0236",
+    "name": "351-355 Cotton Ave, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      -50.0,
+      73.0
+    ],
+    "address": "351-355 Cotton Ave",
+    "module": "cotton_ave_351_355",
+    "parcel_ids": [
+      "R073-0236"
+    ],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.62933100766362,
+    32.837392361572114,
+    -83.6290079324198,
+    32.83763494081899
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        -0.0843048095703125,
+        -2.1689999103546143,
+        0.07187652587890625
+      ]
+    }
+  ]
+}
