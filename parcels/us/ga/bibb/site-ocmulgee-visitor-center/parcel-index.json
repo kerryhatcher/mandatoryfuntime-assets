@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-ocmulgee-visitor-center",
+    "name": "Ocmulgee Visitor Center \u2014 Ocmulgee Mounds visitor center, 1207 Emery Highway, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      1549.0,
+      -1755.0
+    ],
+    "address": "Ocmulgee Mounds visitor center, 1207 Emery Highway",
+    "module": "ocmulgee_visitor_center",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.60463888885313,
+    32.841911095195314,
+    -83.60316774624296,
+    32.84321287973325
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        7.173583984375,
+        4.425595760345459,
+        -5.96484375
+      ]
+    },
+    {
+      "id": "grounds",
+      "kind": "grounds",
+      "parent": "scene",
+      "asset": "grounds.glb",
+      "xyz_m": [
+        0.10009765625,
+        2.4617669582366943,
+        0.2802734375
+      ]
+    }
+  ]
+}
