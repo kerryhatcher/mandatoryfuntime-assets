@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q073-0518",
+  "name": "1156 Appleton Ave, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -839.0,
+    1064.0
+  ],
+  "address": "1156 Appleton Ave",
+  "module": "appleton_ave_1156",
+  "parcel_ids": [
+    "Q073-0518"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
