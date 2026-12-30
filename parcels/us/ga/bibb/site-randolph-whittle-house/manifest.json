@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-randolph-whittle-house",
+  "name": "Randolph Whittle House \u2014 1231 Jefferson Ter, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1018.0,
+    269.0
+  ],
+  "address": "1231 Jefferson Ter",
+  "module": "randolph_whittle_house",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
