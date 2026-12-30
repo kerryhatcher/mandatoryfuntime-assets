@@ -1,0 +1,15 @@
+{
+  "id": "us/ga/bibb/site-mercer-practice-fields",
+  "name": "Mercer Practice Fields \u2014 Sand courts and practice field, Mercer University, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -1184.0,
+    2247.0
+  ],
+  "address": "Sand courts and practice field, Mercer University",
+  "module": "mercer_practice_fields",
+  "parcel_ids": [],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
