@@ -6,7 +6,6 @@
 //! `docs/research/lustron-house.md`.
 
 mod grounds;
-mod inside;
 mod plan;
 mod roofs;
 
