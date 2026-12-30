@@ -1,0 +1,17 @@
+{
+  "id": "us/ga/bibb/Q074-0256",
+  "name": "468 Orange St, Macon, Georgia",
+  "version": "0.1.0",
+  "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+  "origin_game_xz": [
+    -782.0,
+    290.0
+  ],
+  "address": "468 Orange St",
+  "module": "orange_st_468",
+  "parcel_ids": [
+    "Q074-0256"
+  ],
+  "boundary": "Model extent only, not a surveyed parcel boundary",
+  "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+}
