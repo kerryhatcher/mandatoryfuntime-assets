@@ -1,0 +1,135 @@
+//! 1054 Walnut Street: a low house of 1910 under a dark hip roof.
+//!
+//! Sources are in `notes/walnut-street.md` in the research cache.
+
+use glam::Vec2;
+
+use super::st_joseph_church::shapes::Ink::C;
+use crate::city::{
+    Mat,
+    world::{home::*, parcel::*},
+};
+
+pub static PARCEL: Parcel = Parcel {
+    numbers: &["Q072-0196"],
+    address: "1054 Walnut St",
+    evidence: &[
+        Evidence {
+            what: "Plan, eaves, ridges and chimneys of all parts, walks and trees",
+            known: Known::Measured,
+            from: "Lidar survey GA_Central_5_2018 and the county aerial photo of 2025",
+        },
+        Evidence {
+            what: "No photo of the walls was found: colours, windows, doors and porch posts are drawn like those of other houses of that time in the area",
+            known: Known::Guess,
+            from: "",
+        },
+        Evidence {
+            what: "The insides are left out: no plan or photo was found",
+            known: Known::Guess,
+            from: "",
+        },
+    ],
+    detail: Some(&DETAIL),
+    ..Parcel::EMPTY
+};
+
+crate::home_detail!(Vec2::new(-855.1, -183.4));
+
+pub static HOME: Home = Home {
+    at: [-850.49, -192.26, -180.0],
+    floor: 29.20,
+    coat: Coat {
+        wall: C(0xcfd4cb),
+        boards: Some(0.14),
+        base: C(0x7a4335),
+        trim: C(0xf0ede4),
+        shutter: C(0x2a302e),
+        roof: C(0x4e5155),
+        door: C(0x3a2a22),
+    },
+    parts: &[Part::new([0.1, 2.91, 9.72, 17.49], 3.1, 0.35, Crown::Hip(5.6))],
+    walls: &[
+        (
+            On::Front(2.91),
+            &[
+                hole(Kind::Glazed, &[6.6], 0.48, [0.0, 2.15]),
+                sash(&[1.7, 4.91, 8.12], 0.46, [0.65, 2.55]),
+            ],
+        ),
+        (
+            On::Back(17.49),
+            &[
+                hole(Kind::Glazed, &[4.91], 0.45, [0.0, 2.1]),
+                sash(&[1.7, 8.12], 0.46, [0.65, 2.55]),
+            ],
+        ),
+        (
+            On::Left(0.1),
+            &[sash(&[4.37, 7.28, 10.2, 13.12, 16.03], 0.46, [0.65, 2.55])],
+        ),
+        (
+            On::Right(9.72),
+            &[sash(&[4.37, 7.28, 10.2, 13.12, 16.03], 0.46, [0.65, 2.55])],
+        ),
+    ],
+    porches: &[
+        Porch {
+            deck: [0.1, 0.46, 9.72, 2.91],
+            y: [-0.06, 2.65],
+            beam: 0.35,
+            over: 0.35,
+            roof: Crown::Shed(On::Back(0.0), 3.5),
+            post: Post::Square(0.14),
+            posts: &[
+                [0.4, 0.76],
+                [3.41, 0.76],
+                [5.55, 0.76],
+                [7.65, 0.76],
+                [9.42, 0.76],
+                [0.4, 2.81],
+                [9.42, 2.81],
+            ],
+            rails: &[
+                &[[0.6, 0.76], [3.21, 0.76]],
+                &[[3.61, 0.76], [5.35, 0.76]],
+                &[[7.85, 0.76], [9.22, 0.76]],
+                &[[0.4, 0.96], [0.4, 2.61]],
+                &[[9.42, 0.96], [9.42, 2.61]],
+            ],
+            steps: &[([6.6, 0.46], On::Front(0.0), 1.8, Mat::Concrete)],
+            floor: Mat::PaintGrey,
+            ..Porch::EMPTY
+        },
+        Porch {
+            deck: [4.11, 17.49, 5.71, 18.59],
+            y: [-0.06, 2.4],
+            beam: 0.4,
+            over: 0.25,
+            roof: Crown::Bare,
+            steps: &[([4.91, 18.59], On::Back(0.0), 1.4, Mat::Concrete)],
+            floor: Mat::Concrete,
+            ..Porch::EMPTY
+        },
+    ],
+    stacks: &[Stack {
+        at: [4.5, 5.9],
+        half: [0.5, 0.4],
+        top: 6.3,
+        ink: C(0x8a4a38),
+    }],
+    yard: Yard {
+        paths: &[(Mat::Concrete, &[[6.6, -1.04], [6.6, -12.94]], 1.4)],
+        trees: &[[-851.5, -171.0, 6.0, 16.1], [-852.0, -199.5, 7.0, 11.7]],
+        lot: &[
+            [-849.6, -205.3],
+            [-863.3, -205.7],
+            [-863.1, -198.1],
+            [-862.9, -159.6],
+            [-851.1, -159.3],
+            [-850.6, -180.5],
+        ],
+        ..Yard::EMPTY
+    },
+    ..Home::EMPTY
+};
