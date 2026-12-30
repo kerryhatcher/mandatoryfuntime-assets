@@ -10,7 +10,7 @@ license = "MIT"
 [dependencies]
 anyhow = "1"
 pollster = "0.4"
-pyo3 = { version = "0.27", features = ["extension-module", "abi3-py312", "anyhow"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py312", "anyhow"] }
 wgpu = { version = "=25.0.2", default-features = false, features = ["vulkan", "wgsl"] }
 
 [profile.dev]

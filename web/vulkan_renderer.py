@@ -15,6 +15,7 @@ def native():
         [
             "cargo",
             "build",
+            "--release",
             "--locked",
             "--manifest-path",
             str(manifest),
