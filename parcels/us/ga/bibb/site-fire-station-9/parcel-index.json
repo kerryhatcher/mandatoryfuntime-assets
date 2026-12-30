@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "parcel": {
+    "id": "us/ga/bibb/site-fire-station-9",
+    "name": "2303 Shurling Dr, Macon, Georgia",
+    "version": "0.1.0",
+    "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
+    "origin_game_xz": [
+      1607.0,
+      -4916.0
+    ],
+    "address": "2303 Shurling Dr",
+    "module": "fire_station_9",
+    "parcel_ids": [],
+    "boundary": "Model extent only, not a surveyed parcel boundary",
+    "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
+  },
+  "bounds": [
+    -83.5839987327388,
+    32.86527854624112,
+    -83.58355465863823,
+    32.86565321400998
+  ],
+  "nodes": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "asset": "scene.json"
+    },
+    {
+      "id": "exterior",
+      "kind": "exterior",
+      "parent": "scene",
+      "asset": "exterior.glb",
+      "xyz_m": [
+        0.300048828125,
+        26.1728458404541,
+        0.23291015625
+      ]
+    }
+  ]
+}
