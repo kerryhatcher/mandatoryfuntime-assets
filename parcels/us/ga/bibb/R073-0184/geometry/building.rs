@@ -505,7 +505,7 @@ fn tower_details(s: &mut Scene) {
     for (right, out) in sides() {
         s.letters(
             Mat::RedCloth,
-            "FICKLING & CO.",
+            "RIVER RAFTER REALTY",
             centre + out * (HALF + 0.08) + Vec3::Y * 59.1,
             right,
             out,

@@ -19,7 +19,7 @@ const BENCHES: [([f32; 2], f32); 3] = [([1.65, 3.2], 2.16), ([3.6, 5.05], 2.215)
 pub fn door() -> Door {
     Door {
         id: "poplar_616_shusters",
-        label: "Shuster's",
+        label: "Sprinkle Sparrow",
         hinge: SITE.p3(DOOR[1] - 0.01, FLOOR, DEEP),
         along: -SITE.0.u,
         into: SITE.0.v,
@@ -85,7 +85,8 @@ pub fn draw(s: &mut Scene) {
     for u in [3.35, 7.09] {
         slab(s, C(0x303137), f, [u - 0.1, u + 0.1], [2.35, 6.1], [0.0, 0.05]);
     }
-    for (word, u) in [("CANDY", 2.38), ("BE SWEET", 4.3), ("CREAMERY", 6.05)] {
+
+    for (word, u) in [("CANDY", 2.38), ("TRY A SCOOP", 4.3), ("CREAMERY", 6.05)] {
         s.letters(Mat::Trim, word, f.p(u, 4.62, -0.146), f.right, f.out, 0.02);
     }
     // The way in.
@@ -118,33 +119,36 @@ pub fn draw(s: &mut Scene) {
     for u in [3.9, 6.5] {
         slab(s, C(0x1f2023), f, [u - 0.03, u + 0.03], [7.2, 7.5], [0.0, 0.31]);
     }
-    slab(s, C(0x9fc4b4), f, [3.61, 6.84], [7.19, 7.66], [0.47, 0.475]);
-    s.letters(Mat::Rose, "SHUSTER'S", f.p(4.5, 7.43, 0.48), f.right, f.out, 0.029);
+
+    slab(s, C(0x334455), f, [3.61, 6.84], [7.19, 7.66], [0.47, 0.475]);
     s.letters(
-        Mat::Charcoal,
+        Mat::Cream,
+        "SPRINKLE SPARROW",
+        f.p(5.225, 7.49, 0.48),
+        f.right,
+        f.out,
+        0.024,
+    );
+    s.letters(
+        Mat::Trim,
         "CANDY & CREAMERY",
-        f.p(6.0, 7.26, 0.48),
+        f.p(5.225, 7.28, 0.48),
         f.right,
         f.out,
         0.0125,
     );
-    for i in 0..7 {
-        let u = 5.45 + 0.19 * i as f32;
-        poly(
-            s,
-            C(0xc79a5e),
-            f,
-            &[[u - 0.045, 7.45], [u + 0.045, 7.45], [u, 7.32]],
-            0.479,
-        );
-        disc(
-            s,
-            [C(0x6a96c4), C(0xd08ab8), C(0xd8d6cc)][i % 3],
-            f,
-            [u, 7.49],
-            0.06,
-            0.48,
-        );
+    for side in [-1.0, 1.0] {
+        for i in 0..4 {
+            let u = 5.225 + side * (0.76 + 0.195 * i as f32);
+            let ink = [C(0xffcc55), C(0xea849c), C(0x7ee3de)][i % 3];
+            poly(
+                s,
+                ink,
+                f,
+                &[[u - 0.05, 7.25], [u - 0.01, 7.25], [u + 0.05, 7.33], [u + 0.01, 7.33]],
+                0.48,
+            );
+        }
     }
     let c = f.p(9.15, 0.0, 0.32);
     slab(s, C(0x1f2023), f, [9.13, 9.17], [4.55, 4.59], [0.0, 0.3]);

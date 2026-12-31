@@ -242,8 +242,9 @@ fn shop(s: &mut Scene, f: Face) {
     for [a, b] in [[PIERS[0][1], PIERS[1][0]], [PIERS[1][1], PIERS[2][0]]] {
         slab(s, BLACK, f, [a, b], [BOARD[0], BOARD[1] - 0.02], [-0.3, 0.02]);
     }
-    s.letters(Mat::Trim, "OCMULGEE", f.p(4.75, 3.2, 0.05), f.right, f.out, 0.078);
-    s.letters(Mat::Trim, "OUTFITTERS", f.p(13.8, 3.2, 0.05), f.right, f.out, 0.078);
+
+    s.letters(Mat::Trim, "CREEKBEND", f.p(4.75, 3.2, 0.05), f.right, f.out, 0.078);
+    s.letters(Mat::Trim, "KIT SHOP", f.p(13.8, 3.2, 0.05), f.right, f.out, 0.078);
     let coat = Coat {
         post: BLACK,
         frame: BLACK,

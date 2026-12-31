@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-581 D.T. Walton Way: a low brick shop of about 1900 between the small park and the garden of the Walton Building. It stands empty, and is closed.
+581 D.T. Walton Way: a low brick shop of about 1900 between the small park and the garden of Walton Garden Steps Building. It stands empty, and is closed.

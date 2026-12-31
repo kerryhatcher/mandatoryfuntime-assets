@@ -14,6 +14,7 @@ import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "parcels/us/ga/bibb"
+APPEARANCE = ("artwork", "signage")
 sys.path.insert(0, str(ROOT / "tools"))
 from exteriors import topography
 
@@ -100,6 +101,10 @@ def assemble(meta, groups, instances):
         vertices = np.concatenate(pos)
         pivot = (vertices.min(axis=0) + vertices.max(axis=0)) / 2
         pivot[1] = vertices[:, 1].min()
+        # Replacements have different extents. Both variants share the parcel
+        # origin so a different inscription never shifts the sign on the wall.
+        if name in APPEARANCE:
+            pivot = origin
         n = np.concatenate(normals)
         length = np.linalg.norm(n, axis=1)
         n[length < 1e-6] = [0, 1, 0]
@@ -139,7 +144,29 @@ def build(pack, raw, sampler):
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
     topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler, pack)
-    return write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
+    dest = write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
+    source = pack / "names.json"
+    names = json.loads(source.read_bytes()) if source.exists() else display_names(meta)
+    if (
+        names["schema"] != 1
+        or names["parcel"] != meta["id"]
+        or not all(
+            isinstance(names[field], str) and names[field].strip()
+            for field in ("name", "address")
+        )
+    ):
+        raise ValueError(f"Wrong names for {pack}")
+    save(dest / "names.json", names)
+    return dest
+
+
+def display_names(meta):
+    return {
+        "schema": 1,
+        "parcel": meta["id"],
+        "name": meta["name"],
+        "address": meta["address"] or "Macon, Georgia",
+    }
 
 
 def same_mesh(a, b):

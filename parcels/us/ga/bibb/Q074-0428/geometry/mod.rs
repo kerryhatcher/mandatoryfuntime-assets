@@ -138,10 +138,11 @@ pub static HOME: Home = Home {
         ([60.6, 2.4, 71.8, 8.6], 3.3, 3.34, C(0x2b2c30)),
         ([60.6, 8.9, 71.8, 13.8], 3.05, 3.09, C(0x2b2c30)),
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [49.2, 4.05],
-        text: "FALL LINE BREWING CO.",
+        text: "FALLS & FERN KITCHEN",
         dot: 0.034,
         mat: Mat::Charcoal,
         board: Plank::None,

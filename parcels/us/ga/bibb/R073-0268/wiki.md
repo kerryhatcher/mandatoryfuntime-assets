@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-520 Mulberry St: Spearman Lofts, a building of buff brick of about 1920 with four storeys, homes over a front of pale marble with round arches in black frames.
+520 Mulberry St: the lofts, a building of buff brick of about 1920 with four storeys, homes over a front of pale marble with round arches in black frames.

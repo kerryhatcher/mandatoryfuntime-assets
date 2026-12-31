@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The long building of the Lofts at Capricorn, behind the pool of 520 Martin Luther King Jr. Boulevard: 48 apartments on four floors, with the lower court and the lawn before it.
+The long building of the Sound Loft, behind the pool of 520 Martin Luther King Jr. Boulevard: 48 apartments on four floors, with the lower court and the lawn before it.

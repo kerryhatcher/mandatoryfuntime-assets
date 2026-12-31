@@ -1,0 +1,3 @@
+{"id":"building-8510d29d167da273","src":["x2500_z2500.txt",316],"kind":"house","native":[12,13,0],"height":3.5,"rise":1.4}
+{"id":"building-9e9fef772c35a81c","src":["x2500_z2500.txt",469],"kind":"flat","native":[13,15,0],"height":6.8,"rise":0.0}
+{"id":"building-e2ca23baf6731cf6","src":["x2500_z2500.txt",470],"kind":"hipped","native":[13,15,1],"height":3.7,"rise":2.1,"owner":"RS10-0008","reason":"additional"}

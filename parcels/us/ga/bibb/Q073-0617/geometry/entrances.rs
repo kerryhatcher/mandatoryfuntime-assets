@@ -10,7 +10,7 @@ use crate::city::world::{
     park::*,
 };
 
-const TEAL: Ink = C(0x2f8a94);
+const BOARD: Ink = C(0x384859);
 const RED: Ink = C(0xa8283a);
 const WHITE: Ink = C(0xe4e4e0);
 const DARK: Ink = C(0x2a2d31);
@@ -199,14 +199,16 @@ pub fn draw(s: &mut Scene) {
             panel(s, PANE, f, [u - 0.7, u + 0.7], [y + 0.08, y + 2.3], 0.36);
         }
     }
-    // The names over the drive: green-blue and red on the pale wall, and red on a white board.
+    // The names over the drive: plum and red on the pale wall, and red on a white board.
     let f = Face::new(Vec3::new(-326.6, 0.0, 697.2), Vec3::NEG_Z);
-    let disc: Vec<[f32; 2]> = (0..24)
-        .map(|i| (i as f32 * std::f32::consts::TAU / 24.0).sin_cos())
-        .map(|(a, b)| [a * 0.95, 23.4 + b * 0.95])
-        .collect();
-    prism(s, TEAL, f, &disc, [0.0, 0.12]);
-    s.letters(Mat::Teal, "ATRIUM HEALTH", f.p(0.0, 21.5, 0.05), f.right, f.out, 0.085);
+    s.letters(
+        Mat::Plum,
+        "MACON MEDICAL CENTER",
+        f.p(0.0, 21.5, 0.05),
+        f.right,
+        f.out,
+        0.085,
+    );
     s.letters(Mat::Maroon, "EMERGENCY", f.p(0.0, 20.4, 0.05), f.right, f.out, 0.125);
     let f = Face::new(Vec3::new(-335.6, 0.0, 691.4), Vec3::NEG_Z);
     slab(s, WHITE, f, [-1.7, 1.7], [18.35, 19.25], [-0.2, 0.0]);
@@ -276,16 +278,17 @@ pub fn draw(s: &mut Scene) {
     // The sign of the Surgery Center.
     let y = map::ground(vec2(-403.0, 691.0));
     let f = Face::new(Vec3::new(-403.0, 0.0, 690.8), Vec3::NEG_Z);
-    slab(s, TEAL, f, [-1.3, 1.3], [y - 0.2, y + 2.5], [-0.5, 0.0]);
+    slab(s, BOARD, f, [-1.3, 1.3], [y - 0.2, y + 2.5], [-0.5, 0.0]);
     slab(s, C(0xb9bdbd), f, [-1.3, 1.3], [y + 2.5, y + 3.4], [-0.5, 0.0]);
+
     for (text, up, dot) in [
-        ("ATRIUM HEALTH", 2.95, 0.026),
+        ("MACON MEDICAL CENTER", 2.95, 0.0195),
         ("SURGERY CENTER &", 2.0, 0.022),
         ("PROFESSIONAL BUILDING", 1.7, 0.018),
         ("840", 0.5, 0.028),
     ] {
         s.letters(
-            if up > 2.5 { Mat::Teal } else { Mat::Trim },
+            if up > 2.5 { Mat::Plum } else { Mat::Trim },
             text,
             f.p(0.0, y + up, 0.012),
             f.right,

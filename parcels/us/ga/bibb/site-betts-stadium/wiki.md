@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-betts-stadium"
-title: "Betts Stadium — Betts Stadium, Mercer University"
-address: "Betts Stadium, Mercer University"
+title: "Betts Stadium, Macon University"
+address: "Betts Stadium, Macon University"
 aliases: []
 tags: ["house", "exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-Betts Stadium at Mercer, for soccer, and the second pitch east of it: the stand with its press box of brick, the house for drinks beside it, the pitch with its goals, shelters, board and masts.
+Betts Stadium at Macon University, for soccer, and the second pitch east of it: the stand with its press box of brick, the house for drinks beside it, the pitch with its goals, shelters, board and masts.

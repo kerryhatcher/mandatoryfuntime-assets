@@ -68,7 +68,7 @@ pub static HOME: Home = Home {
         Part::new([0.6, 25.2, 14.0, 29.6], 2.0, 0.0, Crown::Flat(0.0)),
     ],
     skins: &[
-        Skin(On::Front(0.0), [0.0, 16.3], [-0.2, 4.6], 0.055, C(0xdcd8d0)),
+        Skin(On::Front(0.0), [0.0, 16.3], [-0.2, 4.6], 0.04, C(0xdcd8d0)),
         Skin(On::Front(0.0), [0.6, 0.63], [-0.2, 4.6], 0.075, C(0xb9b4ab)),
         Skin(On::Front(0.0), [4.15, 4.18], [-0.2, 4.6], 0.075, C(0xb9b4ab)),
         Skin(On::Front(0.0), [7.65, 7.68], [-0.2, 4.6], 0.075, C(0xb9b4ab)),
@@ -123,13 +123,14 @@ pub static HOME: Home = Home {
         ([11.35, -0.95, 12.15, -0.45], -0.1, 0.55, C(0x3b3f3c)),
         ([15.2, -0.95, 16.0, -0.45], -0.1, 0.55, C(0x3b3f3c)),
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [5.9, 4.2],
-        text: "OLDHAMS OPTICIANS",
-        dot: 0.032,
-        mat: Mat::Charcoal,
-        board: Plank::None,
+        text: "FINCH FRAME OPTICAL",
+        dot: 0.026,
+        mat: Mat::Trim,
+        board: Plank::Flat(1.62, 0.36, C(0x26423c)),
     }],
     units: &[
         ([12.3, 4.0], 18.1),

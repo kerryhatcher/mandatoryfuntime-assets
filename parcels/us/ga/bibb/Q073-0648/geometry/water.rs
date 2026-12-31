@@ -232,7 +232,14 @@ pub fn all() -> impl Iterator<Item = &'static Basin> {
     BASINS.iter().chain(&LOWER)
 }
 
-const FOUNTAIN: Vec2 = vec2(-861.2, 388.4);
+/// Magnolia bend, the pond under the falls, then three on the long pool's axis.
+pub(super) const FOUNTAINS: [(Vec2, &Basin); 5] = [
+    (vec2(-861.2, 388.4), &LOWER[0]),
+    (vec2(-843.4, 408.9), PLUNGE),
+    (vec2(-815.2, 381.5), POOL),
+    (vec2(-811.2, 386.2), POOL),
+    (vec2(-807.1, 390.5), POOL),
+];
 /// The stretches of the stream, from its source down, and how wide each is.
 const STREAM: &[(&[Vec2], f32)] = &[
     (
@@ -875,35 +882,65 @@ pub fn draw(s: &mut Scene) {
     }
 
     s.group("fountain");
-    // The fountain on its pile of dark rocks.
-    for i in 0..9u32 {
-        let turn = Vec2::from_angle(i as f32 * 0.9) * if i < 6 { 0.55 } else { 0.25 };
+    for (i, (at, basin)) in FOUNTAINS.into_iter().enumerate() {
+        if i > 0 {
+            s.group(format!("fountain-{:02}", i + 1));
+        }
+        fountain(s, at, basin.water, i as u32);
+    }
+}
+
+/// Anchor each mound to the waterline, independent of bed depth. The falling spray uses the
+/// existing animated waterfall batch. No particle entities, extra lights or per-frame mesh updates.
+fn fountain(s: &mut Scene, at: Vec2, water: f32, index: u32) {
+    let point = |p: Vec2, h: f32| Vec3::new(at.x + p.x, water + h, at.y + p.y);
+    let phase = index as f32 * 1.37;
+    for i in 0..5 {
+        let base = i < 4;
+        let turn = Vec2::from_angle(phase + i as f32 * 1.57) * if base { 0.4 } else { 0.0 };
+        let center = point(turn, if base { 0.08 } else { 0.39 });
         s.real(Mat::RealRock, stonework::STONES[2], Vec2::X, |batch| {
             rough::stone(
                 batch,
-                Vec3::new(
-                    FOUNTAIN.x + turn.x,
-                    LOWER[0].bed + if i < 6 { 0.35 } else { 0.72 },
-                    FOUNTAIN.y + turn.y,
-                ),
-                Vec3::new(0.48, 0.4, 0.44),
-                i + 60,
-            )
+                center,
+                Vec3::new(0.47, 0.39, 0.44),
+                60 + 5 * index + i,
+            );
         });
     }
+    let summit = 1.82 + 0.09 * phase.sin();
     s.tinted(0xE4ECEE, |batch| {
-        for i in 0..6 {
+        for k in 0..4 {
+            let r = 0.042 + k as f32 * 0.012;
             batch.tuft(
-                up(FOUNTAIN, 0.95 + i as f32 * 0.2),
-                Vec3::new(0.05 + i as f32 * 0.012, 0.13, 0.05 + i as f32 * 0.012),
+                point(Vec2::ZERO, 0.72 + (summit - 0.82) * k as f32 / 3.0),
+                Vec3::new(r, 0.24, r),
             );
         }
-        for i in 0..10 {
-            let way = Vec2::from_angle(i as f32 * 0.63);
-            batch.tuft(up(FOUNTAIN + way * 0.22, 1.7), Vec3::splat(0.05));
-            batch.tuft(up(FOUNTAIN + way * 0.4, 1.3), Vec3::splat(0.045));
-        }
     });
+    // Narrow ribbons thrown out from the head of the jet, dropping with the square of travel time.
+    for k in 0..9 {
+        let angle = phase + k as f32 * 0.698;
+        let way = Vec2::from_angle(angle);
+        let across = way.perp();
+        let radius = 0.72 + 0.16 * (angle * 4.0).cos();
+        let high = summit - 0.18 * (angle * 3.0).sin().abs();
+        let corners = (0..=5).flat_map(|j| {
+            let t = j as f32 / 5.0;
+            let n = Vec3::new(way.x * 2.0 * high * t, radius, way.y * 2.0 * high * t).normalize();
+            [-1.0, 1.0].map(|side| {
+                (
+                    point(
+                        way * radius * t + across * (side * (0.027 - t * 0.018)),
+                        high * (1.0 - t * t),
+                    ),
+                    n,
+                )
+            })
+        });
+        let faces = (0..5u32).flat_map(|j| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|i| j * 2 + i));
+        s.mat(Mat::RealFall).net(corners, faces);
+    }
 
     // Stone-arched culvert mouth, sloped concrete bank apron, and single-course fieldstone borders
     // along the upper open drainage flume (IMG_2151, IMG_0045).

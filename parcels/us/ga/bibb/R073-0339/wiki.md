@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-565 Poplar Street: Ocmulgee Outfitters, two storeys of red brick with white stone over a black shop front.
+565 Poplar Street: Creekbend Kit Shop, two storeys of red brick with white stone over a black shop front.

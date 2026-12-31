@@ -179,19 +179,64 @@ pub fn build(m: &mut Model) {
                 Mat::RealConcrete,
             );
         }
-        let west = if side.x < 0.0 { side } else { -side } * 0.78;
-        outdoors::handrail(
-            m,
-            foot + west,
-            head + west,
-            [low + 0.05, high + 0.05],
-            Mat::BrownShingle,
-        );
+        let [a, b] = west_rail(foot, head);
+        let step = (high - low) / 24.0;
+        for i in 0..24 {
+            let y = low + 0.05 + step * (i + 1) as f32;
+            m.edge(
+                a.lerp(b, i as f32 / 24.0),
+                a.lerp(b, (i + 1) as f32 / 24.0),
+                0.05,
+                y + 0.87 - step.abs(),
+                y + 0.92,
+            );
+        }
+        for t in [0.01, 0.25, 0.5, 0.75, 0.99] {
+            let at = a.lerp(b, t);
+            let y = low + (high - low) * t;
+            m.show(
+                Mat::BrownShingle,
+                outdoors::post_plan(at, 0.021),
+                y + 0.1,
+                y + 0.945,
+            );
+        }
+    }
+}
+
+fn west_rail(foot: Vec2, head: Vec2) -> [Vec2; 2] {
+    let west = (head - foot).normalize().perp() * 0.78;
+    [foot + west, head + west]
+}
+
+pub(super) fn pipe(s: &mut Scene, foot: Vec2, head: Vec2) {
+    let [a, b] = west_rail(foot, head);
+    let (from, to) = (
+        Vec3::new(a.x, map::ground(foot) + 0.945, a.y),
+        Vec3::new(b.x, map::ground(head) + 0.945, b.y),
+    );
+    let along = (to - from).normalize();
+    let side = along.cross(Vec3::Y).normalize();
+    let normal = |i: usize| {
+        let (sin, cos) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
+        side * cos + along.cross(side) * sin
+    };
+    let iron = s.mat(Mat::BrownShingle);
+    for i in 0..8 {
+        let (p, q) = (normal(i) * 0.026, normal(i + 1) * 0.026);
+        iron.quad([from + p, from + q, to + q, to + p], (p + q).normalize());
+        iron.triangle([from, from + p, from + q], -along);
+        iron.triangle([to, to + p, to + q], along);
     }
 }
 
 /// The nose of each brick step is a row of bricks on edge, of which none lies quite like the next.
 pub fn draw(s: &mut Scene) {
+    s.group("long-stairs");
+    for (foot, head) in LONG {
+        pipe(s, foot, head);
+    }
+    s.group("winding-stairs");
     for Flight(foot, low, head, high, wide, [brick, concrete]) in &FLIGHTS {
         let count = brick + concrete;
         let (along, deep) = (

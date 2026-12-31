@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1365 Linden Avenue: the row of shops of Mercer Village on the plaza, one storey high, where Linden Avenue ends at Coleman Avenue.
+1365 Linden Avenue: the row of shops of University Village on the plaza, one storey high, where Linden Avenue ends at Coleman Avenue.

@@ -16,5 +16,5 @@ pub(super) fn build(s: &mut Scene) {
     s.device("cover -458.8 305.3 form=box size=.6,.4 turn=165 known=measured date=2025 from=washington-avenue id=mb-072d325689");
     s.device("cover -456.7 305.0 form=box size=.6,.4 turn=165 known=measured date=2025 from=washington-avenue id=mb-26f0d7e49b");
     s.device("cover -469.2 319.3 form=box size=1.0,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-e2d35f8265");
-    s.device("sign -471.2 318.8 tall=2.4 face=0 kind=notice text=ROAD_FORK within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-adf0cede74");
+    s.device("sign -465.1 319.1 tall=2.85 face=156 kind=junction mount=pole within=1 known=seen date=2026 from=walk-030 basis=county-aerial,own-photo id=mb-adf0cede74");
 }

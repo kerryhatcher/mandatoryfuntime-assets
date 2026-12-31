@@ -229,8 +229,9 @@ fn roof_over(p: Vec2) -> f32 {
 pub fn build(m: &mut Model) {
     let front = &SITES[1];
     let out = front.at(-1.0, 0.0) - front.at(0.0, 0.0);
-    m.sign("Cherokee", Mat::Charcoal, front.at(2.93, 26.5), 7.55, out, 0.085);
-    m.sign("Brick & Tile Co", Mat::Charcoal, front.at(2.93, 26.5), 6.85, out, 0.055);
+
+    m.sign("Red Clay", Mat::Charcoal, front.at(2.93, 26.5), 7.55, out, 0.085);
+    m.sign("Finch Works", Mat::Charcoal, front.at(2.93, 26.5), 6.85, out, 0.055);
     for p in [vec2(1604.0, 3425.0), vec2(1652.0, 3336.0), vec2(1690.0, 3560.0)] {
         m.light(p, map::ground(p) + 7.0, 30_000.0, 24.0);
     }

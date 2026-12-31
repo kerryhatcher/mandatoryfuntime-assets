@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-sikes-field"
-title: "Sikes Field — Sikes Field at the Skelton Complex, Mercer University"
-address: "Sikes Field at the Skelton Complex, Mercer University"
+title: "Sikes Field at the Skelton Complex, Macon University"
+address: "Sikes Field at the Skelton Complex, Macon University"
 aliases: []
 tags: ["house", "exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-Sikes Field at Mercer, for softball: the seats behind the plate with the press box over them, a dugout house on each side, the field in clay and grass with its fence, the board and the masts.
+Sikes Field at Macon University, for softball: the seats behind the plate with the press box over them, a dugout house on each side, the field in clay and grass with its fence, the board and the masts.

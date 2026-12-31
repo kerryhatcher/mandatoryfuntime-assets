@@ -43,6 +43,7 @@ struct Checkout {
     park: bool,
     roads: bool,
     streets: std::collections::BTreeSet<String>,
+    regions: std::collections::BTreeSet<String>,
     railroads: std::collections::BTreeSet<String>,
     exteriors: std::collections::BTreeSet<String>,
 }
@@ -68,6 +69,7 @@ impl Checkout {
             || checkout.roads
             || !checkout.streets.is_empty()
             || !checkout.railroads.is_empty()
+            || !checkout.regions.is_empty()
             || !checkout.exteriors.is_empty())
         .then_some(checkout)
     }
@@ -78,6 +80,12 @@ impl Checkout {
         };
         let Some(dir) = path.parent() else { return };
         let game = self.root.join("target/game");
+        if let Some(id) = dir.file_name().and_then(|s| s.to_str())
+            && region_target(&self.root, id).as_deref() == Some(dir)
+        {
+            self.regions.insert(id.into());
+            return;
+        }
         if let Ok(relative) = dir.strip_prefix(game.join("railroads"))
             && let Some(group) = relative.iter().next().and_then(|v| v.to_str())
             && rail_target(&self.root, group).is_some()
@@ -177,7 +185,13 @@ impl Checkout {
             watch("parcels/us/ga/bibb/R073-0399");
             watch("parcels/us/ga/bibb/site-macon-bus-station");
         }
+        if !self.regions.is_empty() {
+            for path in ["buildings", "landcover", "tools/region"] {
+                watch(path);
+            }
+        }
         if self.roads
+            || !self.regions.is_empty()
             || !self.streets.is_empty()
             || !self.railroads.is_empty()
             || !self.exteriors.is_empty()
@@ -230,6 +244,9 @@ impl Checkout {
         if !self.railroads.is_empty() {
             let ids: Vec<_> = self.railroads.iter().map(String::as_str).collect();
             run("tools/railroads/export.py", &ids)?;
+        }
+        for id in &self.regions {
+            run("tools/region/export.py", &[id.as_str()])?;
         }
         if !self.exteriors.is_empty() {
             let ids: Vec<_> = self.exteriors.iter().map(String::as_str).collect();
@@ -298,6 +315,36 @@ pub fn rail_target(root: &Path, id: &str) -> Option<PathBuf> {
         .then(|| dest.join("terminal-station").join(id))
 }
 
+/// Only checked-in tiles and exact regional feature keys may invoke the exporter.
+pub fn region_target(root: &Path, id: &str) -> Option<PathBuf> {
+    if !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        || !root.join("tools/region/export.py").is_file()
+    {
+        return None;
+    }
+    let game = root.join("target/game");
+    if id == "region-downtown" {
+        return Some(game.join(id));
+    }
+    let (prefix, key) = id.split_once('-')?;
+    let layer = match prefix {
+        "buildings" | "landcover" => prefix,
+        "cover" | "building" if key.len() == 16 && key.bytes().all(|c| c.is_ascii_hexdigit()) => {
+            let group = if prefix == "cover" {
+                "landcover"
+            } else {
+                "buildings"
+            };
+            return Some(game.join(group).join(id));
+        }
+        _ => return None,
+    };
+    let index = root.join(layer).join("us/ga/bibb/index.json");
+    let data: serde_json::Value = serde_json::from_slice(&fs::read(index).ok()?).ok()?;
+    let active = data["tiles"][id]["active"].as_u64()?;
+    (layer == "landcover" || active > 0).then(|| game.join(layer).join(id))
+}
+
 /// On first preview, build a missing parcel or street corridor only in the source checkout.
 /// Resolve aliases against local manifests before passing the directory name to uv.
 pub fn build_missing(parcel: &str) -> Result<bool> {
@@ -306,6 +353,11 @@ pub fn build_missing(parcel: &str) -> Result<bool> {
     };
     if std::env::current_dir()? != checkout.root {
         return Ok(false);
+    }
+    if region_target(&checkout.root, parcel).is_some() {
+        checkout.regions.insert(parcel.to_owned());
+        checkout.export()?;
+        return Ok(true);
     }
     if rail_target(&checkout.root, parcel).is_some() {
         checkout.railroads.insert(parcel.to_owned());
@@ -538,6 +590,28 @@ mod tests {
             assert!(checkout.park && checkout.exteriors.is_empty());
         }
         Ok(())
+    }
+
+    #[test]
+    fn regional_targets_are_scoped_to_the_checkout() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for (layer, key) in [
+            ("buildings", "buildings-x-1-z0"),
+            ("landcover", "landcover-x-11-z10"),
+        ] {
+            assert_eq!(
+                region_target(&root, key),
+                Some(root.join("target/game").join(layer).join(key))
+            );
+        }
+        for bad in [
+            "--all",
+            "buildings-x99-z1",
+            "landcover-x1-z0/../../bad",
+            "building-abc",
+        ] {
+            assert!(region_target(&root, bad).is_none());
+        }
     }
 
     #[test]

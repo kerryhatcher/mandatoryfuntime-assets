@@ -553,7 +553,31 @@ fn build_walk(m: &mut Model) {
     }
 }
 
+/// From the last tread to the avenue, flush with the side of the sign wall (7102 and 7103).
+pub const LANDING: &[[f32; 2]] = &[
+    [-782.55, 420.65],
+    [-780.84, 420.48],
+    [-780.84, 422.6],
+    [-780.5, 422.6],
+    [-780.5, 423.45],
+    [-783.0, 423.6],
+];
 pub fn paint(s: &mut Scene, tile: IVec2) {
+    s.lay(tile, Mat::RealLanding, LANDING, 3);
+    s.real(Mat::RealLanding, [0.94, 1.0, 1.06], Vec2::Y, |_| {});
+    for z in [421.36, 422.18] {
+        s.lay_path(
+            tile,
+            Mat::Charcoal,
+            &[
+                vec2(-782.54 - (z - 420.65) * 0.15, z + 0.04),
+                vec2(-780.87, z),
+            ],
+            0.012,
+            4,
+        );
+    }
+
     s.lay_real(tile, Mat::RealPaving, PLAIN, SIDE_WALK, 0.95, 2);
     let patio_way = (SIDE_WALK[SIDE_WALK.len() - 1] - SIDE_WALK[SIDE_WALK.len() - 2]).normalize();
     let patio: Vec<[f32; 2]> = (0..24)

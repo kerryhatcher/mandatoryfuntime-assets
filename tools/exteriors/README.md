@@ -10,6 +10,8 @@ just preview --parcel Q074-0171
 
 Pass several IDs to build them together or omit the IDs to build all local exterior packs. The park, library and post office use the separate intersection recipes built by `just export`.
 
+See [optional artwork, signage and names](../../docs/parcel-appearance.md) for the public layer format and private substitutions.
+
 ## Editing the shape
 
 Start in the parcel's `geometry/mod.rs`. The module defines the site, evidence, measurements and drawing instructions. Its `PARCEL` can describe a house, a custom model, street fronts or open ground. The module name in `manifest.json` matches the entry in `rust/src/world/parcels.rs`. Keep the manifest ID, address and parcel numbers in sync. Sites without a recorded number use a stable `site-` key.
@@ -25,6 +27,23 @@ The Python exporter converts each batch group into a GLB, checks the node and tr
 `cargo test --locked --manifest-path tools/exteriors/rust/Cargo.toml` checks the registry against the manifests, door filtering and shared placements. Run `just exteriors` to exercise the mesh exporter for every recipe. Generated GLBs stay under `target/`.
 
 For a new parcel, register its module in `rust/src/world/parcels.rs`, add its manifest, build it and copy its generated index into the parcel directory. Run `python3 tools/exteriors/wiki.py ID` to create the first wiki page. This command refuses to overwrite existing notes.
+
+### Closed building solids
+
+Run the strict topology check against the actual GLBs in `target/game`. Regenerate changed recipes first. The check reads existing files and cannot detect stale exports.
+
+```sh
+just exteriors site-att-georgia-ave
+just exterior-check site-att-georgia-ave
+# After a complete export, check every exterior and save all failures.
+just exterior-check > target/exterior-solid-audit.txt
+```
+
+The command exits unsuccessfully for missing or defective models. It looks for exterior nodes, the library and post office shells that own interior layers, and additional exported `exterior.glb` files. Separate terrain, grounds, interiors and prop files are excluded. The output identifies the parcel and gives a sample triangle and edge endpoints in GLB-local metres for open and non-manifold edges.
+
+The test welds identical positions across normal, UV and material seams without rounding or repairing gaps. Every edge must meet exactly two triangles in opposite directions. Each connected shell must have positive signed volume and Euler characteristic two. A sealed tunnel or courtyard also fails this strict no-through-hole rule. Separate closed buildings in a parcel are allowed. This topology check cannot detect arbitrary self-intersections or infer a missing wall between separately sealed objects.
+
+Many existing exports include one-sided details in the exterior itself. Those details fail the same checks as an open wall or missing roof. Run `just exterior-check` explicitly for the asset audit. The `just ci` suite runs the checker’s regression fixtures without requiring a generated catalog.
 
 ## Sources
 

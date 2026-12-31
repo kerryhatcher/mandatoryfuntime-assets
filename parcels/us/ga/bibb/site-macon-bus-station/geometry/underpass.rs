@@ -53,16 +53,11 @@ pub(super) fn cellars() -> impl Iterator<Item = ([f32; 4], f32)> {
     pieces(CUT, 4.0).map(|(x0, x1)| (strip((x0, x1), [-HALF, HALF]), road((x0 + x1) / 2.0)))
 }
 
-/// The lamps on the ceiling: along both road lanes and both footways.
-fn lamps() -> impl Iterator<Item = Vec3> {
-    [-9.5, -3.9, 3.9, 9.5].into_iter().enumerate().flat_map(|(row, aside)| {
-        // Those of one row are midway between those of the next.
-        let shift = if row % 2 == 0 { 5.0 } else { 12.0 };
-        (0..6).map(move |i| {
-            let x = DECK[0] + shift + i as f32 * 14.0;
-            Vec3::new(x, road(x) + 4.4, MIDDLE + aside)
-        })
-    })
+/// Wall packs along the divider. The June 2023 photos show them lit even by day.
+fn lamps() -> impl Iterator<Item = (Vec3, Vec3)> {
+    crate::city::devices::wall_lights()
+        .filter(|(at, _, _)| (DECK[0]..=DECK[1]).contains(&at.x) && (at.y - MIDDLE).abs() <= HALF)
+        .map(|(at, tall, face)| (Vec3::new(at.x, road(at.x) + tall, at.y), face))
 }
 
 impl Scene {
@@ -153,19 +148,24 @@ impl Scene {
                 }
             }
         }
-        for at in lamps() {
-            self.fill(
-                Mat::SignGlow,
-                [at.x - 0.7, at.z - 0.15, at.x + 0.7, at.z + 0.15],
-                at.y,
-                at.y + 0.12,
-            );
-            self.fill(
-                Mat::Metal,
-                [at.x - 0.75, at.z - 0.2, at.x + 0.75, at.z + 0.2],
-                at.y + 0.12,
-                at.y + 0.6,
-            );
+        for (at, face) in lamps() {
+            self.mat(Mat::Metal)
+                .block(at + face * 0.07, Vec3::X, Vec3::new(0.46, 0.32, 0.16));
+            self.mat(Mat::SignGlow)
+                .block(at + face * 0.19 - Vec3::Y * 0.04, Vec3::X, Vec3::new(0.38, 0.20, 0.10));
         }
     }
+}
+
+#[test]
+fn the_divider_lights_face_the_lanes_above_the_road() {
+    let mut counts = [0, 0];
+    for (at, face) in lamps() {
+        let side = usize::from(face.z > 0.0);
+        counts[side] += 1;
+        assert!(face.z.abs() > 0.999);
+        assert_eq!(at.z, MIDDLE + ROWS[1][side]);
+        assert!((at.y - road(at.x) - 4.572).abs() < 0.001);
+    }
+    assert_eq!(counts, [9, 10]);
 }

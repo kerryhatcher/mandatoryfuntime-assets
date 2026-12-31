@@ -38,7 +38,7 @@ use crate::city::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "OrthoGeorgia Park, Mercer University",
+    address: "Panda Diamond, Macon University",
     evidence: &[
         Evidence {
             what: "Rows of the stand, their height and depth; the level behind them, dugouts, roofs and walls",
@@ -157,8 +157,12 @@ fn depth(p: Vec2) -> f32 {
 fn end(s: f32) -> f32 {
     END[usize::from(s < 0.0)]
 }
+/// Carry each slab to the centre of the 30 cm end wall. At the outer
+/// face its grey edge would coincide with the brickwork.
+fn end_wall(s: f32) -> f32 {
+    end(s) - 0.15
+}
 
-/// The ground: below the seats, the level and the dugouts it is kept under them.
 pub fn level(p: Vec2, natural: f32) -> f32 {
     if p.distance_squared(PLATE) > 60.0 * 60.0 {
         return natural;

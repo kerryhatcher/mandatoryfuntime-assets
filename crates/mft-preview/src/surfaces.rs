@@ -20,6 +20,12 @@ struct Recipe {
     under: String,
 }
 
+impl Recipe {
+    fn is_water(&self) -> bool {
+        matches!(self.form[2], 3.0 | 4.0)
+    }
+}
+
 static RECIPES: LazyLock<HashMap<String, Recipe>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../surfaces/recipes.json")).expect("bundled recipes")
 });
@@ -234,7 +240,7 @@ pub fn solid_colors(item: &mut crate::models::Item) -> Result<()> {
             .recipe
             .solid_srgb
             .map(|v| (f32::from(v) / 255.).powf(2.2));
-        let water = input.recipe.form[2] >= 3.;
+        let water = input.recipe.is_water();
         mesh.colors = Some(
             input
                 .tint
@@ -256,4 +262,14 @@ pub fn solid_colors(item: &mut crate::models::Item) -> Result<()> {
         );
     }
     Ok(())
+}
+
+#[test]
+fn weathered_masonry_and_stucco_use_solid_color_fallbacks() {
+    for name in ["RealCapBrick", "RealLanding", "RealRedStucco", "RealMyrtle"] {
+        assert!(!RECIPES[name].is_water(), "{name}");
+    }
+    for name in ["RealWater", "RealFall"] {
+        assert!(RECIPES[name].is_water(), "{name}");
+    }
 }

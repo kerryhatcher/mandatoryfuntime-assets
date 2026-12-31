@@ -7,7 +7,8 @@ const DARK_BRICK: Ink = C(0x64372b);
 const BROWN: Ink = C(0x55443a);
 const WHITE: Ink = C(0xc8c4b8);
 const YELLOW: Ink = C(0xc2a24c);
-const SAGE: Ink = C(0x5f8478);
+
+const BLUE: Ink = C(0x376497);
 const GLASS: Ink = C(0x5d6f7c);
 const IRON: Ink = C(0x17181a);
 const MEMBRANE: Ink = C(0xc6c5c0);
@@ -22,7 +23,7 @@ const LINTEL: f32 = -0.1;
 pub fn door() -> Door {
     Door {
         id: "poplar_546_coffee",
-        label: "Taste and See",
+        label: "Sketchbook Sips",
         hinge: SITE.p3(INNER[0] + 0.12, FLOOR, DEEP),
         along: SITE.0.u,
         into: SITE.0.v,
@@ -92,7 +93,7 @@ pub fn draw(s: &mut Scene) {
     }
     shop_front(s, f);
     awning(s, f);
-    sign(s);
+    s.signage(sign);
     rest(s);
     gate(s);
 }
@@ -181,19 +182,21 @@ fn shop_front(s: &mut Scene, f: Face) {
 fn awning(s: &mut Scene, f: Face) {
     let (a, b, far) = (0.42, 10.08, 1.25);
     let (high, low, hem) = (2.62, 1.12, 0.84);
-    let ink = [SAGE, C(0x46635a)];
+
+    let ink = [BLUE, C(0x234474)];
     SITE.slope(
         s,
         ink,
         &[[a, high, -0.04], [b, high, -0.04], [b, low, -far], [a, low, -far]],
     );
-    slab(s, SAGE, f, [a, b], [hem, low], [far - 0.02, far]);
+
+    slab(s, BLUE, f, [a, b], [hem, low], [far - 0.02, far]);
     for u in [a, b] {
         let own = SITE.right(u);
         for (own, sign) in [(own, 1.0), (SITE.left(u), -1.0)] {
             poly(
                 s,
-                SAGE,
+                BLUE,
                 own,
                 &[
                     [-0.04 * sign, high],
@@ -205,9 +208,10 @@ fn awning(s: &mut Scene, f: Face) {
             );
         }
     }
+
     s.letters(
         Mat::Trim,
-        "COFFEE - TEA - BREAKFAST - LUNCH - DESSERTS - SMOOTHIES - MILKSHAKES",
+        "TOAST   -   TEA   -   FRUIT   -   CAKES",
         f.p(5.25, 0.98, far + 0.008),
         f.right,
         f.out,
@@ -258,48 +262,33 @@ fn sign(s: &mut Scene) {
     }
     // On the one side the street is to the right, on the other to the left.
     for (f, out) in [(SITE.left(u - 0.12), 1.0), (SITE.right(u + 0.12), -1.0)] {
-        for (i, c) in "TASTE&SEE".chars().enumerate() {
+        let name = "SKETCHBOOK SIPS";
+        // The pencil panel starts 0.48 m from the bracket. Keep the whole
+        // letter column on the exposed strip of the blade, from 0.35 to 0.48.
+        let spacing = 2.75 / name.len() as f32;
+        for (i, c) in name.chars().enumerate() {
             s.letters(
                 Mat::Trim,
                 &c.to_string(),
-                f.p(out * (near + 0.65), 7.5 - 0.31 * i as f32, 0.008),
+                f.p(out * (near + 0.415), 7.5 - spacing * i as f32, 0.008),
                 f.right,
                 f.out,
-                0.034,
+                spacing * 0.11,
             );
         }
         let g = f.moved(out * (near + 1.2), 0.0, 0.03);
         slab(s, dark, g, [-0.72, 0.72], [4.55, 6.0], [-0.12, 0.0]);
-        let cup = [
-            [-0.42, 5.42],
-            [-0.36, 4.98],
-            [-0.2, 4.72],
-            [0.2, 4.72],
-            [0.36, 4.98],
-            [0.42, 5.42],
-        ];
-        prism(
-            s,
-            M(Mat::Trim),
-            g,
-            &cup.map(|[a, y]| [a * 1.1, 5.08 + (y - 5.08) * 1.1]),
-            [0.0, 0.03],
-        );
-        prism(s, C(0x2f9e54), g, &cup, [0.0, 0.05]);
-        ring(s, C(0x2f9e54), g, [out * 0.48, 5.12], 0.12, 0.2, [0.0, 0.04]);
-        for a in [-0.15, 0.1] {
-            for (i, y) in [5.5, 5.62, 5.74].into_iter().enumerate() {
-                let x = a + if i % 2 == 0 { 0.0 } else { 0.07 };
-                bar(
-                    s,
-                    M(Mat::Trim),
-                    g,
-                    [x, y],
-                    [a + if i % 2 == 0 { 0.07 } else { 0.0 }, y + 0.12],
-                    0.04,
-                    [0.0, 0.03],
-                );
-            }
+
+        for (x, ink) in [(-0.34, BLUE), (0.0, C(0xf2b753)), (0.34, C(0xd56949))] {
+            slab(s, ink, g, [x - 0.11, x + 0.11], [4.72, 5.56], [0.0, 0.03]);
+            poly(
+                s,
+                M(Mat::Cream),
+                g,
+                &[[x - 0.11, 5.56], [x + 0.11, 5.56], [x, 5.85]],
+                0.03,
+            );
+            poly(s, ink, g, &[[x - 0.04, 5.75], [x + 0.04, 5.75], [x, 5.85]], 0.035);
         }
         for (y, word) in [(4.3, "COFFEE SHOP"), (4.02, "& GALLERY")] {
             s.letters(

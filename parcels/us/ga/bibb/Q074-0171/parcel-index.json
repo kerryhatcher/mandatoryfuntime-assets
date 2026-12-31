@@ -30,6 +30,17 @@
       "asset": "scene.json"
     },
     {
+      "id": "artwork",
+      "kind": "artwork",
+      "parent": "scene",
+      "asset": "artwork.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",

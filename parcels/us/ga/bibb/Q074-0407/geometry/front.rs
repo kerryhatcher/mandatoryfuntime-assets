@@ -8,7 +8,8 @@ const RED: Ink = C(0x7a1420);
 const BLACK: Ink = C(0x1d1d1f);
 const GLASS: Ink = C(0x39434c);
 const WHITE: Ink = C(0xd8d5cb);
-const STRIPE: [Ink; 2] = [C(0xd6d2c6), C(0x5f6455)];
+
+const SKY: Ink = C(0x82bddf);
 const SHINGLE: Ink = C(0x4b4c4c);
 /// The sill and the head of the shop windows, and the ledge over them.
 const SILL: f32 = 1.6;
@@ -26,7 +27,7 @@ const LOW: f32 = 1.1;
 pub fn doors() -> [Door; 2] {
     let leaf = |id, u: f32, way: f32| Door {
         id,
-        label: "Andalusia",
+        label: "Saffron Sparrow Table",
         hinge: SITE.p3(u, FLOOR, 0.1),
         along: SITE.0.u * way,
         into: SITE.0.v,
@@ -76,7 +77,7 @@ pub fn draw(s: &mut Scene) {
     second(s);
     poplar(s);
     awnings(s);
-    sign(s);
+    s.signage(sign);
     railing(s);
     rest(s);
 }
@@ -278,7 +279,8 @@ fn awnings(s: &mut Scene) {
                 let [u, v] = place(x, 0.02 + (FAR - 0.02) * t);
                 [u, high + (low - high) * t, v]
             };
-            let paint = STRIPE[i % 2];
+
+            let paint = SKY;
             let mut corners = vec![corner(a, t(a)), corner(b, t(b)), corner(b, 1.0)];
             if t(a) < 0.999 {
                 corners.push(corner(a, 1.0));
@@ -303,8 +305,9 @@ fn awnings(s: &mut Scene) {
             SITE.p3(u, hem, v),
         ];
         let out = SITE.turned(Vec2::from(place(end + 1.0, 0.0)) - Vec2::from(place(end, 0.0)));
-        sheet3(s, STRIPE[1], &plan, plan[0] + out * 900.0);
-        sheet3(s, STRIPE[1], &plan, plan[0] - out * 900.0);
+
+        sheet3(s, SKY, &plan, plan[0] + out * 900.0);
+        sheet3(s, SKY, &plan, plan[0] - out * 900.0);
     };
     row(10.4, &|x, out| [x, -out], SITE.facing(0.0), 1.0);
     row(8.0, &|x, out| [-out, x], SITE.left(0.0), -1.0);
@@ -323,21 +326,25 @@ fn sign(s: &mut Scene) {
     // From the east the north is to the right, and from the west to the left.
     for (f, way) in [(SITE.facing(v[0]), 1.0), (SITE.behind(v[1]), -1.0)] {
         let u = -0.84 * way;
-        for (i, c) in "ANDALUSIA".chars().enumerate() {
+
+        let name = "SAFFRON SPARROW TABLE";
+        let step = 3.35 / name.len() as f32;
+        for (i, c) in name.chars().enumerate() {
             s.letters(
-                Mat::LitSign,
+                Mat::PaleBlue,
                 &c.to_string(),
-                f.p(u, 9.4 - 0.4 * i as f32, 0.012),
+                f.p(u, 9.4 - step * i as f32, 0.012),
                 f.right,
                 f.out,
-                0.042,
+                step / 9.,
             );
         }
-        s.letters(Mat::RedLight, "497", f.p(u, 10.05, 0.012), f.right, f.out, 0.05);
+
+        s.letters(Mat::PaleBlue, "497", f.p(u, 10.05, 0.012), f.right, f.out, 0.05);
         for side in [-0.27, 0.27] {
             slab(
                 s,
-                M(Mat::RedLight),
+                M(Mat::PaleBlue),
                 f,
                 [u + side - 0.012, u + side + 0.012],
                 [6.05, 9.7],

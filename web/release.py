@@ -14,7 +14,7 @@ from hashlib import file_digest, md5, sha256
 from http.client import HTTPException
 from pathlib import Path
 from zipfile import ZipFile
-from cdn_map_bundle import BUNDLE as MAP_BUNDLE, expand as expand_map, valid_map_key
+from cdn_map_bundle import expand_parts, is_bundle, valid_map_key
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT.parent / "dist"
@@ -63,7 +63,7 @@ def stage(tag, rebuild_map=False):
     for line in (DIST / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split("  ")
         if rebuild_map and (
-            name in (MAP_BUNDLE, "map.json", "map.js", "map.css")
+            is_bundle(name) or name in ("map.json", "map.js", "map.css")
             or re.fullmatch(r"map-[a-f0-9]{20}\.(json|js|css)", name)
         ):
             continue
@@ -77,8 +77,11 @@ def stage(tag, rebuild_map=False):
         shutil.rmtree(OUT)
     OUT.mkdir()
     bundle = "parcel-scenes.zip"
+    parts = [name for name in files if is_bundle(name)]
+    for name in parts:
+        files.pop(name)
     for name in files:
-        if name not in ("catalog.json", bundle, MAP_BUNDLE, "intersection.json"):
+        if name not in ("catalog.json", bundle, "intersection.json"):
             (OUT / name).hardlink_to(DIST / name)
     files.pop("intersection.json", None)
     for site in catalog["parcels"].values():
@@ -97,8 +100,8 @@ def stage(tag, rebuild_map=False):
                     files[name] = sha256(data).hexdigest()
                     (OUT / name).write_bytes(data)
                 catalog["parcels"][key] = site
-    if files.pop(MAP_BUNDLE, None):
-        files.update(expand_map(DIST / MAP_BUNDLE, OUT, base))
+    if parts:
+        files.update(expand_parts(DIST, parts, OUT, base))
     registry_version = tuple(map(int, re.search(r"v(\d+)\.(\d+)\.(\d+)", tag).groups()))
     for site in catalog["parcels"].values():
         if not re.fullmatch(r"\d+\.\d+\.\d+", site["version"]):
@@ -127,6 +130,11 @@ def publish():
     if not valid_tag(tag) or tag != catalog["release"] or catalog["base"] != f"{DOMAIN}/{tag}/":
         raise ValueError("Invalid release path")
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    if token_id := os.environ.get("CLOUDFLARE_R2_ACCESS_KEY_ID"):
+        import r2_upload
+
+        r2_upload.upload(r2_upload.connect(account, token_id), OUT, tag, TYPES)
+        return
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/r2/buckets/mandatoryfun-assets/objects/{tag}/"
     headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}
 

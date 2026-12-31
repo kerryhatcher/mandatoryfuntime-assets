@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-atrium-amphitheater"
-title: "Atrium Amphitheater — Atrium Health Amphitheater"
-address: "Atrium Health Amphitheater"
+title: "Pine Echo Amphitheater"
+address: "Pine Echo Amphitheater"
 aliases: []
 tags: ["exterior", "grounds"]
 kind: "model"

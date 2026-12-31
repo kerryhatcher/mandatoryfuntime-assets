@@ -1,0 +1,16 @@
+{"id":"building-1a887f7d2cb2b3b9","src":["x5000_z0.txt",320],"kind":"flat","native":[29,3,2],"height":2.8,"rise":0.0}
+{"id":"building-33f85dd0de7ed59d","src":["x5000_z0.txt",319],"kind":"hipped","native":[29,3,1],"height":3.0,"rise":2.4}
+{"id":"building-475bb4913dfdc875","src":["x5000_z0.txt",321],"kind":"flat","native":[29,3,3],"height":3.3,"rise":0.0}
+{"id":"building-584b4bcdefdcd1db","src":["x7500_z0.txt",5],"kind":"flat","native":[30,0,1],"height":3.0,"rise":0.0}
+{"id":"building-5abb6b4471b04d0b","src":["x7500_z0.txt",27],"kind":"hipped","native":[30,3,0],"height":3.6,"rise":3.2}
+{"id":"building-6040522ab535807d","src":["x5000_z0.txt",232],"kind":"flat","native":[28,2,1],"height":3.8,"rise":0.0}
+{"id":"building-8422e20ba7b7a5d5","src":["x7500_z0.txt",4],"kind":"flat","native":[30,0,0],"height":12.1,"rise":0.0}
+{"id":"building-85ace062c6bccf19","src":["x5000_z0.txt",323],"kind":"hipped","native":[29,3,5],"height":2.8,"rise":2.2}
+{"id":"building-8aa133b4a3be5813","src":["x7500_z0.txt",6],"kind":"flat","native":[30,0,2],"height":2.9,"rise":0.0}
+{"id":"building-8ffd36bfd04db494","src":["x7500_z0.txt",7],"kind":"hipped","native":[30,0,3],"height":2.6,"rise":1.8}
+{"id":"building-cb507fcea60c6fd0","src":["x5000_z0.txt",231],"kind":"flat","native":[28,2,0],"height":5.0,"rise":0.0}
+{"id":"building-dc59e0d515460b44","src":["x5000_z0.txt",318],"kind":"hipped","native":[29,3,0],"height":3.1,"rise":1.9}
+{"id":"building-e49fed58838749dd","src":["x7500_z0.txt",8],"kind":"hipped","native":[30,0,4],"height":2.6,"rise":1.8}
+{"id":"building-e7c573929fdee976","src":["x5000_z0.txt",234],"kind":"flat","native":[28,2,3],"height":5.0,"rise":0.0}
+{"id":"building-f5bfc57b64ea0753","src":["x5000_z0.txt",233],"kind":"flat","native":[28,2,2],"height":5.0,"rise":0.0}
+{"id":"building-fd27c4a9568b3ecd","src":["x5000_z0.txt",322],"kind":"house","native":[29,3,4],"height":2.8,"rise":2.1}

@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-520 Martin Luther King Jr. Boulevard: the front building of the Lofts at Capricorn, with its clubhouse, gym and twelve apartments, and the pool behind it.
+520 Martin Luther King Jr. Boulevard: the front building of the Sound Loft, with its clubhouse, gym and twelve apartments, and the pool behind it.

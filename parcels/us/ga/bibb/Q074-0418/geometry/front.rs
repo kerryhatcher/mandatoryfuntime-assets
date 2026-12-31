@@ -26,7 +26,7 @@ const HEAD: f32 = ENTRY + 2.2;
 pub fn door() -> Door {
     Door {
         id: "olivers_perch",
-        label: "Perch",
+        label: "Rooftop Wren",
         hinge: SITE.p3(WAY[0] + 0.05, ENTRY, 0.1),
         along: SITE.0.u,
         into: -SITE.0.v,
@@ -117,9 +117,10 @@ fn poplar(s: &mut Scene) {
         sheet3(s, COAL, &line, line[0] + (f.out + Vec3::Y) * FAR);
         sheet3(s, COAL, &line, line[0] - (f.out + Vec3::Y) * FAR);
     }
+
     s.letters(
         Mat::Gold,
-        "PERCH",
+        "ROOFTOP WREN",
         f.p((a + b) / 2.0, 2.425, 1.256),
         f.right,
         f.out,
@@ -265,7 +266,15 @@ fn second(s: &mut Scene) {
     );
     slab(s, BLACK, f, [-REAR, 0.0], [3.75, 5.0], [-0.3, 0.09]);
     slab(s, BLACK, f, [-REAR, 0.0], [FOOT, 0.3], [-0.3, 0.05]);
-    s.letters(Mat::Gold, "OLIVER'S", f.p(-4.8, 4.5, 0.098), f.right, f.out, 0.1);
+
+    s.letters(
+        Mat::Gold,
+        "CORNER APRON BISTRO",
+        f.p(-4.8, 4.5, 0.098),
+        f.right,
+        f.out,
+        0.071,
+    );
     let coat = Coat {
         post: BLACK,
         frame: BLACK,
@@ -288,11 +297,6 @@ fn second(s: &mut Scene) {
         (Bay::Glass, 1.75, -0.1),
     ];
     shopfront(s, f, [0.1 - REAR, -0.1], y, coat, &bays);
-    // The name again on the glass, under two rings.
-    s.letters(Mat::Trim, "OLIVER'S", f.p(-6.6, 1.55, -0.08), f.right, f.out, 0.018);
-    for u in [-6.7, -6.5] {
-        ring(s, M(Mat::Trim), f, [u, 2.0], 0.17, 0.19, [-0.085, -0.078]);
-    }
     awning(s, f, [-REAR + 0.05, -0.05], 1.85);
     s.letters(Mat::Gold, "LUNCH", f.p(-8.0, 2.77, 1.858), f.right, f.out, 0.034);
 }
@@ -314,14 +318,18 @@ fn awning(s: &mut Scene, f: Face, [a, b]: [f32; 2], out: f32) {
             f.at + toward * FAR,
         );
     };
-    strip(s, BLACK, [a, b], 0.0, up);
+    let fabric = C(0x384859);
+    strip(s, fabric, [a, b], 0.0, up);
     strip(s, COAL, [a, b], -0.02, -up);
-    let count = ((b - a) / 0.24) as usize;
-    for i in 0..count {
-        let u = a + 0.12 + 0.24 * i as f32;
-        strip(s, C(0x9c8354), [u - 0.02, u + 0.02], 0.012, up);
-    }
-    slab(s, BLACK, f, [a, b], [hem, low], [out - 0.02, out]);
+    slab(s, fabric, f, [a, b], [hem, low], [out - 0.02, out]);
+    slab(
+        s,
+        C(0xf0e9d5),
+        f,
+        [a, b],
+        [hem, hem + 0.035],
+        [out, out + 0.004],
+    );
     for u in [a, b] {
         let end = [
             f.p(u, high, 0.1),
@@ -330,7 +338,7 @@ fn awning(s: &mut Scene, f: Face, [a, b]: [f32; 2], out: f32) {
             f.p(u, low, out - 0.02),
         ];
         for way in [f.right, -f.right] {
-            sheet3(s, BLACK, &end, end[0] + way * FAR);
+            sheet3(s, fabric, &end, end[0] + way * FAR);
         }
     }
 }

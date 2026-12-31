@@ -68,6 +68,7 @@ pub static HOME: Home = Home {
         ([-0.02, -0.15, 8.0, 0.25], 9.85, 10.5, C(0x93503f)),
         ([7.75, -0.12, 8.05, 0.0], -0.3, 9.6, C(0x93503f)),
     ],
+
     awnings: &[
         Awning {
             on: On::Front(0.0),
@@ -76,7 +77,7 @@ pub static HOME: Home = Home {
             down: 0.95,
             out: 0.75,
             edge: 0.22,
-            ink: C(0x3f7a5c),
+            ink: C(0x43536a),
         },
         Awning {
             on: On::Front(0.0),
@@ -85,7 +86,7 @@ pub static HOME: Home = Home {
             down: 0.95,
             out: 0.75,
             edge: 0.22,
-            ink: C(0x3f7a5c),
+            ink: C(0x43536a),
         },
         Awning {
             on: On::Front(0.0),
@@ -94,12 +95,12 @@ pub static HOME: Home = Home {
             down: 0.95,
             out: 0.75,
             edge: 0.22,
-            ink: C(0x3f7a5c),
+            ink: C(0x43536a),
         },
     ],
     signs: &[
         Plate {
-            on: On::Front(0.0),
+            on: On::Front(-0.2),
             at: [15.8, 10.55],
             text: "1909 THORPE 1929",
             dot: 0.024,
@@ -109,7 +110,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Front(0.0),
             at: [4.1, 2.95],
-            text: "THE ROOKERY",
+            text: "THE SPOONBILL TABLE",
             dot: 0.02,
             mat: Mat::Yellow,
             board: Plank::Flat(0.95, 0.22, C(0x23331f)),

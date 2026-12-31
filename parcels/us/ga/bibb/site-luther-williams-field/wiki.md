@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-Luther Williams Field, Macon: the ballpark of 1929 in Central City Park, home of the Macon Bacon. The grandstand can be walked through, from the ticket office through the tunnels to the seats and the walkway behind them.
+Luther Williams Field, Macon: the ballpark of 1929 in Central City Park, home of the Macon Moonbats. The grandstand can be walked through, from the ticket office through the tunnels to the seats and the walkway behind them.

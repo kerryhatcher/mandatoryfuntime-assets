@@ -1,10 +1,12 @@
 // Adapted from mandatoryfuntime 4efa165, copyright 2026 Kerry Hatcher (MIT).
 use super::*;
 mod art;
+mod college;
 mod crossings;
 mod east;
 mod furniture;
 mod planting;
+mod stair_wall;
 mod stairs;
 mod stonework;
 mod water;
@@ -165,6 +167,7 @@ fn paved(p: Vec2) -> bool {
         || BANK_STEPS.iter().any(|flight| from_line(p, flight) < 1.7)
         || GRASS_WAYS.iter().any(|line| from_line(p, line) < 0.6)
         || crossings::paved(p)
+        || contains(east::LANDING, p)
         || art::taken(p)
         || east::on_garden_feature(p)
         || east::on_playground(p)
@@ -292,6 +295,8 @@ pub fn collect(s: &mut Scene) {
     stairs::build(s);
     s.group("sculpture-bear");
     art::build(s);
+    s.group("college-wall");
+    college::build(s);
     s.group("stone-house");
     east::build(s);
     s.group("meter");
@@ -306,6 +311,8 @@ pub fn collect(s: &mut Scene) {
     crossings::draw(s);
     s.group("sculpture-bear");
     art::draw(s);
+    s.group("college-sign");
+    college::draw(s);
     s.group("stone-house");
     east::draw(s);
     s.group("standing-stone");

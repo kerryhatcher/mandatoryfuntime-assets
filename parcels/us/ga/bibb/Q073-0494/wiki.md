@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1257 Oglethorpe St: the Tattnall Square Center for the Arts of Mercer University, a Presbyterian church of about 1930 in red brick, with a square tower, a slender slate spire and a porch of pale cast stone. It has been a theatre since the works of 2013.
+1257 Oglethorpe St: the Tattnall Square Center for the Arts of Macon University, a Presbyterian church of about 1930 in red brick, with a square tower, a slender slate spire and a porch of pale cast stone. It has been a theatre since the works of 2013.

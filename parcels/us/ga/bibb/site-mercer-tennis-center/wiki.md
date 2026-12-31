@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-mercer-tennis-center"
-title: "Mercer Tennis Center — Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University"
-address: "Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University"
+title: "Macon University Courts, College Street"
+address: "Macon University Courts, College Street"
 aliases: []
 tags: ["house", "exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The tennis courts of Mercer University with their center of 2026, which the golf teams share: eight courts in four pens, the stand of concrete with its bleachers, the board, and the brick house with its lobby, lounges and practice rooms.
+The tennis courts of Macon University with their center of 2026, which the golf teams share: eight courts in four pens, the stand of concrete with its bleachers, the board, and the brick house with its lobby, lounges and practice rooms.

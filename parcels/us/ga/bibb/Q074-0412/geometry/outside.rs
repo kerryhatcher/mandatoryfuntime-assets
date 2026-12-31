@@ -220,8 +220,9 @@ pub fn build(m: &mut Model) {
         SITE.0.v,
         0.05,
     );
+
     m.sign(
-        "FORTY FIVE",
+        "COPPER KITE",
         Mat::Trim,
         SITE.at(20.0, 36.3),
         FLOORS[5] + 0.15,

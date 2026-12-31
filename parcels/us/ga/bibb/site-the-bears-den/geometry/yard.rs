@@ -143,7 +143,8 @@ pub fn draw(s: &mut Scene) {
     let out = -slope.perp();
     let f = Face::new(Vec3::new(p.x, low + 0.5, p.y), Vec3::new(out.x, 0.0, out.y));
     slab(s, C(0xe2dcc0), f, [-0.36, 0.36], [-0.24, 0.34], [0.0, 0.03]);
-    for (i, line) in ["TAKE", "OUT", "SHOP"].into_iter().enumerate() {
+
+    for (i, line) in ["PICK", "UP", "HERE"].into_iter().enumerate() {
         s.letters(
             Mat::Ivy,
             line,

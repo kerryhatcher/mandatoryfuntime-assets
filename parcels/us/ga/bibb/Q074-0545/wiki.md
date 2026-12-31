@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-H&H Restaurant, 807 Forsyth Street, with the mural on its parking lot side and the dining room inside, and the two-storey buildings that it shares a roof line with.
+Biscuit & Banjo Restaurant, 807 Forsyth Street, with a breakfast mural facing the parking lot, and the two-storey buildings that it shares a roof line with.

@@ -60,6 +60,8 @@ pub enum Ground {
 }
 
 pub struct MapBuilding {
+    /// Ordinal among building rows in the sorted source files, before fitting.
+    pub source: usize,
     pub outline: Vec<[f32; 2]>,
     /// The height of its walls above the ground.
     pub height: f32,
@@ -445,6 +447,7 @@ fn correct_roads(map: &mut Map, fixes: &str) {
     let bits = |p: [f32; 2]| [p[0].to_bits(), p[1].to_bits()];
     let (mut widths, mut moves, mut unparked, mut gone, mut through) =
         (HashMap::new(), HashMap::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut no_sidewalk = Vec::new();
     for words in fixes.lines().map(|line| line.split_whitespace().collect::<Vec<_>>()) {
         let number = |i: usize| {
             words[i]
@@ -452,6 +455,7 @@ fn correct_roads(map: &mut Map, fixes: &str) {
                 .unwrap_or_else(|_| panic!("bad road fix: {words:?}"))
         };
         match words.first() {
+            Some(&"no-sidewalk") => no_sidewalk.push((bits([number(1), number(2)]), bits([number(3), number(4)]))),
             Some(&"width") => {
                 widths.insert((bits([number(2), number(3)]), bits([number(4), number(5)])), number(1));
             }
@@ -481,7 +485,9 @@ fn correct_roads(map: &mut Map, fixes: &str) {
         for mut road in std::mem::take(&mut tile.roads) {
             let (mut old, width) = (road.points.clone(), road.width);
             if let (Some(&first), Some(&last)) = (old.first(), old.last()) {
-                road.width = widths.get(&(bits(first), bits(last))).copied().unwrap_or(width);
+                let ends = (bits(first), bits(last));
+                road.sidewalks &= !no_sidewalk.contains(&ends);
+                road.width = widths.get(&ends).copied().unwrap_or(width);
             }
             for p in &mut road.points {
                 *p = moves.get(&bits(*p)).copied().unwrap_or(*p);
@@ -917,6 +923,7 @@ fn in_tile(map: &mut Map, points: Vec<[f32; 2]>) -> (&mut Tile, Vec<[f32; 2]>) {
 
 fn parse(texts: &[&str]) -> Map {
     let mut map = Map::default();
+    let mut source = 0;
     for (text, line) in texts
         .iter()
         .flat_map(|text| text.lines().map(move |line| (text, line)))
@@ -948,11 +955,13 @@ fn parse(texts: &[&str]) -> Map {
                     _ => Kind::Flat,
                 };
                 tile.buildings.push(MapBuilding {
+                    source,
                     outline,
                     height: number(1),
                     rise: number(2),
                     kind,
                 });
+                source += 1;
             }
             "area" => {
                 let ground = match words[1] {

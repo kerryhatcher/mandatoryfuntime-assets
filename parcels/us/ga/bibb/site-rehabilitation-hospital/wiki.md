@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-rehabilitation-hospital"
-title: "Rehabilitation Hospital — Atrium Health Navicent Rehabilitation Hospital, 3351 Northside Drive"
-address: "Atrium Health Navicent Rehabilitation Hospital, 3351 Northside Drive"
+title: "Macon Medical Center Rehabilitation Hospital, 3351 Northside Drive"
+address: "Macon Medical Center Rehabilitation Hospital, 3351 Northside Drive"
 aliases: []
 tags: ["hospital", "exterior", "grounds"]
 kind: "model"

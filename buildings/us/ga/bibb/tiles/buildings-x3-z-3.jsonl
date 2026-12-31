@@ -1,0 +1,17 @@
+{"id":"building-05d919b48079c6a8","src":["x2500_z-5000.txt",868],"kind":"house","native":[12,-12,3],"height":3.7,"rise":1.8}
+{"id":"building-1876b4243880a502","src":["x2500_z-5000.txt",994],"kind":"house","native":[13,-12,0],"height":3.0,"rise":1.8}
+{"id":"building-5d91e700fc626894","src":["x2500_z-5000.txt",1009],"kind":"house","native":[13,-11,2],"height":3.4,"rise":1.8}
+{"id":"building-6642878ec0b83925","src":["x2500_z-5000.txt",1149],"kind":"house","native":[14,-11,1],"height":3.2,"rise":1.8}
+{"id":"building-6d5d81b85c41d316","src":["x2500_z-5000.txt",1008],"kind":"house","native":[13,-11,1],"height":3.6,"rise":1.8}
+{"id":"building-7c466787140434f7","src":["x2500_z-5000.txt",869],"kind":"flat","native":[12,-12,4],"height":3.8,"rise":0.0}
+{"id":"building-9157ed5362f7eea2","src":["x2500_z-5000.txt",1236],"kind":"hipped","native":[15,-12,0],"height":4.0,"rise":1.8}
+{"id":"building-a182012f2eda31a8","src":["x2500_z-5000.txt",1264],"kind":"hipped","native":[15,-11,0],"height":4.2,"rise":1.8}
+{"id":"building-a707588fb0ac6379","src":["x2500_z-5000.txt",1237],"kind":"house","native":[15,-12,1],"height":3.9,"rise":1.8}
+{"id":"building-ad6247dc2b37f777","src":["x2500_z-5000.txt",1148],"kind":"house","native":[14,-11,0],"height":3.2,"rise":1.8}
+{"id":"building-ad627136b502e95f","src":["x2500_z-5000.txt",1007],"kind":"flat","native":[13,-11,0],"height":2.7,"rise":0.0}
+{"id":"building-c0926845874409b0","src":["x2500_z-5000.txt",1114],"kind":"house","native":[14,-12,0],"height":2.6,"rise":1.8}
+{"id":"building-d5e1ecdb0ecaf7fe","src":["x2500_z-5000.txt",867],"kind":"hipped","native":[12,-12,2],"height":3.2,"rise":1.8}
+{"id":"building-df7131188cc95994","src":["x2500_z-5000.txt",513],"kind":"house","native":[12,-12,0],"height":4.0,"rise":1.8}
+{"id":"building-e644859cefa30151","src":["x2500_z-5000.txt",871],"kind":"hipped","native":[12,-11,1],"height":2.6,"rise":1.8}
+{"id":"building-ed028c75bba4d3aa","src":["x2500_z-5000.txt",866],"kind":"house","native":[12,-12,1],"height":3.8,"rise":1.8}
+{"id":"building-ee8feedfe697c191","src":["x2500_z-5000.txt",870],"kind":"hipped","native":[12,-11,0],"height":2.8,"rise":1.8}

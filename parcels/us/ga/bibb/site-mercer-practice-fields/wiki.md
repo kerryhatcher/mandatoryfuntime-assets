@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-mercer-practice-fields"
-title: "Mercer Practice Fields — Sand courts and practice field, Mercer University"
-address: "Sand courts and practice field, Mercer University"
+title: "Sand courts and practice field, Macon University"
+address: "Sand courts and practice field, Macon University"
 aliases: []
 tags: ["exterior", "grounds"]
 kind: "model"
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The smaller grounds of Mercer's athletics: three courts of sand by the student housing, the lawn between the ball fields and the stadium where the teams practice, and the wall that holds the bank beside the tennis courts.
+The smaller grounds of Macon University's athletics: three courts of sand by the student housing, the lawn between the ball fields and the stadium where the teams practice, and the wall that holds the bank beside the tennis courts.

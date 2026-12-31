@@ -322,5 +322,113 @@
       212,
       216
     ]
+  },
+  "RealRedStucco": {
+    "over": "red-stucco",
+    "under": "stucco-detail",
+    "kind": "Panel",
+    "form": [
+      6.6,
+      4.5,
+      6,
+      0
+    ],
+    "substrate": [
+      1.1,
+      1.0,
+      1.12,
+      1.27
+    ],
+    "mean_srgb": [
+      0.68,
+      0.265,
+      0.14
+    ],
+    "solid_srgb": [
+      173,
+      68,
+      36
+    ]
+  },
+  "RealCapBrick": {
+    "over": "cap-brick",
+    "under": "rock",
+    "kind": "Weathered",
+    "form": [
+      0.035,
+      0.06,
+      5,
+      0.4
+    ],
+    "substrate": [
+      0.4,
+      0.35,
+      1.1,
+      1.18
+    ],
+    "mean_srgb": [
+      0.63,
+      0.335,
+      0.235
+    ],
+    "solid_srgb": [
+      161,
+      85,
+      60
+    ]
+  },
+  "RealLanding": {
+    "over": "landing",
+    "under": "rock",
+    "kind": "Weathered",
+    "form": [
+      0.23,
+      0.21,
+      5,
+      0.1
+    ],
+    "substrate": [
+      0.4,
+      0.35,
+      0.72,
+      0.59
+    ],
+    "mean_srgb": [
+      0.461,
+      0.446,
+      0.407
+    ],
+    "solid_srgb": [
+      118,
+      114,
+      104
+    ]
+  },
+  "RealMyrtle": {
+    "over": "myrtle",
+    "under": "rock",
+    "kind": "Round",
+    "form": [
+      0.36,
+      0.96,
+      1,
+      0
+    ],
+    "substrate": [
+      0.4,
+      0.35,
+      0.28,
+      2.75
+    ],
+    "mean_srgb": [
+      0.565,
+      0.528,
+      0.505
+    ],
+    "solid_srgb": [
+      144,
+      135,
+      129
+    ]
   }
 }

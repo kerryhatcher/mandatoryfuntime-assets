@@ -23,9 +23,9 @@ pub static PARCEL: Parcel = Parcel {
     address: "Rosa Parks Square, Poplar St and 1st St",
     evidence: &[
         Evidence {
-            what: "Outlines of the lawn, walk and walls, to about a metre",
-            known: Known::Seen,
-            from: "Macon-Bibb County drone photo of May 2026 and aerial imagery, traced by eye",
+            what: "Lawn, walks and wall lines",
+            known: Known::Measured,
+            from: "Macon-Bibb County Imagery2026, level 19. See notes/rosa-parks-square.md for uncertainty at obscured ends",
         },
         Evidence {
             what: "Stairs, sail shades, furniture, lamps, pillars, plinth and planting, and their colours",
@@ -48,7 +48,7 @@ pub static PARCEL: Parcel = Parcel {
             from: "Photos in Georgia Trend and by Macon-Bibb County, 2026",
         },
         Evidence {
-            what: "Riser count and line of the south-west stairs",
+            what: "Riser count and rail lengths of the south-west stairs",
             known: Known::Guess,
             from: "",
         },
@@ -109,92 +109,98 @@ const NORTH_BED: f32 = 6.0;
 const NE_FOOT: f32 = 5.19;
 
 /// The oval lawn: its middle and its half widths along x and z.
-const OVAL: (Vec2, Vec2) = (Vec2::new(-186.8, 275.4), Vec2::new(15.5, 22.8));
+
+const OVAL: (Vec2, Vec2) = (Vec2::new(-186.6, 275.6), Vec2::new(15.5, 22.8));
 
 /// The level floor inside the walls, from the north wall clockwise.
 const FLOOR: &[[f32; 2]] = &[
-    [-202.0, 250.0],
-    [-197.0, 246.6],
-    [-192.0, 245.0],
-    [-187.0, 244.5],
-    [-182.0, 245.0],
-    [-176.8, 247.5],
+    [-202.9, 254.3],
+    [-198.0, 248.8],
+    [-194.0, 246.3],
+    [-192.0, 245.5],
+    [-187.0, 244.7],
+    [-183.0, 245.1],
+    [-178.2, 246.7],
+    [-176.9, 247.6],
     [-172.8, 253.5],
-    [-172.7, 256.3],
-    [-171.0, 261.0],
-    [-169.3, 266.0],
-    [-168.3, 271.5],
-    [-166.5, 272.0],
-    [-164.0, 272.0],
-    [-164.0, 279.0],
-    [-168.3, 279.0],
-    [-169.8, 282.0],
-    [-170.3, 286.0],
-    [-171.5, 290.0],
-    [-173.2, 294.0],
-    [-173.0, 298.5],
-    [-176.0, 301.0],
-    [-181.0, 303.5],
-    [-187.0, 304.6],
-    [-193.0, 303.6],
-    [-198.0, 301.0],
-    [-203.0, 297.0],
-    [-204.0, 294.0],
-    [-204.6, 290.2],
-    [-206.7, 281.5],
-    [-208.0, 279.0],
-    [-208.5, 273.0],
-    [-208.0, 266.0],
-    [-206.0, 259.0],
-    [-203.5, 253.0],
+    [-172.8, 256.8],
+    [-171.0, 260.0],
+    [-169.0, 265.8],
+    [-167.8, 271.5],
+    [-164.2, 271.5],
+    [-164.2, 278.7],
+    [-167.7, 278.8],
+    [-168.3, 282.5],
+    [-169.6, 287.2],
+    [-171.7, 292.4],
+    [-172.1, 297.2],
+    [-174.8, 298.3],
+    [-178.5, 300.6],
+    [-183.0, 302.1],
+    [-187.0, 302.5],
+    [-190.0, 302.3],
+    [-194.0, 301.3],
+    [-198.2, 299.2],
+    [-203.1, 297.4],
+    [-203.8, 294.0],
+    [-205.4, 289.8],
+    [-207.8, 280.9],
+    [-208.4, 278.1],
+    [-208.6, 272.8],
+    [-207.8, 266.9],
+    [-205.7, 260.4],
 ];
 
 /// The foot of the terrace steps, west to east.
 const STEP_ARC: &[[f32; 2]] = &[
-    [-204.0, 296.4],
-    [-198.0, 301.0],
-    [-193.0, 303.6],
-    [-187.0, 304.6],
-    [-181.0, 303.5],
-    [-176.0, 301.0],
-    [-173.0, 298.5],
+    [-203.1, 297.4],
+    [-198.2, 299.2],
+    [-194.0, 301.3],
+    [-190.0, 302.3],
+    [-187.0, 302.5],
+    [-183.0, 302.1],
+    [-178.5, 300.6],
+    [-174.8, 298.3],
+    [-172.1, 297.2],
 ];
 /// How far the five steps run.
-const STEP_RUN: f32 = 1.75;
+const STEP_RUN: f32 = 2.1;
 
 /// The terrace, with its foot along `STEP_ARC` and the walk to the south-east corner.
 const SOUTH: &[[f32; 2]] = &[
-    [-204.0, 296.4],
-    [-198.0, 301.0],
-    [-193.0, 303.6],
-    [-187.0, 304.6],
-    [-181.0, 303.5],
-    [-176.0, 301.0],
-    [-173.0, 298.5],
-    [-171.0, 301.5],
-    [-168.5, 304.0],
-    [-167.0, 305.5],
-    [-165.5, 308.5],
-    [-167.3, 311.0],
-    [-169.0, 308.0],
-    [-171.0, 306.0],
-    [-173.3, 305.5],
-    [-175.5, 307.0],
-    [-176.1, 310.0],
-    [-179.0, 311.2],
-    [-182.0, 312.0],
-    [-186.0, 312.3],
-    [-190.0, 312.1],
-    [-194.0, 311.2],
-    [-197.3, 309.3],
-    [-199.0, 306.0],
-    [-201.5, 305.5],
-    [-205.0, 308.0],
-    [-208.5, 312.5],
-    [-211.0, 310.0],
-    [-208.0, 307.0],
-    [-205.3, 303.0],
-    [-204.0, 298.0],
+    [-203.1, 297.4],
+    [-198.2, 299.2],
+    [-194.0, 301.3],
+    [-190.0, 302.3],
+    [-187.0, 302.5],
+    [-183.0, 302.1],
+    [-178.5, 300.6],
+    [-174.8, 298.3],
+    [-172.1, 297.2],
+    [-170.4, 301.3],
+    [-167.8, 304.1],
+    [-165.4, 305.1],
+    [-165.9, 308.5],
+    [-169.2, 311.5],
+    [-170.4, 308.1],
+    [-172.4, 306.4],
+    [-175.0, 305.9],
+    [-177.2, 307.1],
+    [-177.4, 309.7],
+    [-180.0, 310.9],
+    [-182.7, 311.6],
+    [-187.0, 312.0],
+    [-190.0, 312.0],
+    [-194.0, 310.9],
+    [-196.6, 309.9],
+    [-197.1, 307.0],
+    [-199.6, 306.0],
+    [-202.7, 307.6],
+    [-204.9, 310.9],
+    [-205.3, 314.1],
+    [-211.6, 313.0],
+    [-206.2, 307.6],
+    [-203.8, 302.1],
 ];
 
 /// The north-east stairs: the middle of their top, the way down, half their width and their run.
@@ -203,8 +209,13 @@ const NE_DOWN: Vec2 = Vec2::new(0.819, -0.574);
 const NE_HALF: f32 = 3.6;
 const NE_RUN: f32 = 6.5;
 /// The south-west stairs, up to Poplar Street: their foot on the terrace and the sidewalk that they reach.
-const SW_FOOT: Vec2 = Vec2::new(-203.4, 304.2);
-const SW_HEAD: Vec2 = Vec2::new(-211.0, 312.6);
+
+// County Imagery2026. The coping centers are 2.64 m apart at the neck.
+// Two half walls take 0.50 m. See notes/rosa-parks-steps.md.
+const SW_FOOT: Vec2 = Vec2::new(-202.0, 304.2);
+const SW_HEAD: Vec2 = Vec2::new(-208.8, 314.2);
+const SW_WIDTH: f32 = 2.1;
+const SW_RAIL: f32 = SW_WIDTH / 2.0 - 0.1;
 /// Where along that line the flight begins and ends.
 const SW_FLIGHT: [f32; 2] = [3.0, 8.0];
 /// The natural height of the sidewalk at the head of those stairs.
@@ -217,8 +228,13 @@ fn ne_height(s: f32) -> f32 {
 }
 
 fn near(p: Vec2, outline: &[[f32; 2]], margin: f32) -> bool {
-    (0..outline.len())
-        .any(|i| map::distance_to_line(p, outline[i].into(), outline[(i + 1) % outline.len()].into()) < margin)
+    (0..outline.len()).any(|i| {
+        map::distance_to_line(
+            p,
+            outline[i].into(),
+            outline[(i + 1) % outline.len()].into(),
+        ) < margin
+    })
 }
 
 /// The height of the terrace and its steps at `p`.
@@ -244,6 +260,24 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
     }
     // Grid points just outside an edge take its level too, so that the slope to the next one is behind the wall.
     const MARGIN: f32 = 0.7;
+
+    // The stairs cross the grid diagonally. Include every corner of
+    // every metre square that can reach either side of a tread. Do this
+    // before the lawn and beds give a shared corner their higher level.
+    let from = p - NE_TOP;
+    let (s, aside) = (from.dot(NE_DOWN), from.perp_dot(NE_DOWN).abs());
+    let margin = map::FINE * std::f32::consts::SQRT_2;
+    if s > -margin && s < NE_RUN + 2.5 && aside < NE_HALF + margin {
+        // Across the first riser use one plane, so the lower walk meets
+        // the full width of the flight in a straight line.
+        let height = if s >= NE_RUN - margin {
+            NE_FOOT + 0.10 * (NE_RUN - s)
+        } else {
+            ne_height(s) - 0.18 * (s / 0.8).clamp(0.0, 1.0)
+        };
+        let beyond = ((s - NE_RUN - margin) / (2.5 - margin)).clamp(0.0, 1.0);
+        return height + (natural - height) * beyond;
+    }
     if contains(FLOOR, p) {
         return LAWN;
     }
@@ -251,8 +285,9 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
     let from = p - SW_FOOT;
     let (s, aside) = (from.dot(way), from.perp_dot(way).abs());
     if s > 0.0 && s < 13.0 && aside < 2.6 {
-        let height =
-            TERRACE + (SW_TOP - TERRACE) * ((s - SW_FLIGHT[0]) / (SW_FLIGHT[1] - SW_FLIGHT[0])).clamp(0.0, 1.0);
+        let height = TERRACE
+            + (SW_TOP - TERRACE)
+                * ((s - SW_FLIGHT[0]) / (SW_FLIGHT[1] - SW_FLIGHT[0])).clamp(0.0, 1.0);
         let height = height
             - if (SW_FLIGHT[0]..SW_FLIGHT[1]).contains(&s) {
                 0.1
@@ -264,13 +299,7 @@ pub fn level(p: Vec2, natural: f32) -> f32 {
     if contains(SOUTH, p) {
         return terrace_height(p, natural);
     }
-    let from = p - NE_TOP;
-    let (s, aside) = (from.dot(NE_DOWN), from.perp_dot(NE_DOWN).abs());
-    if s > 0.0 && s < NE_RUN + 2.5 && aside < NE_HALF + 0.3 {
-        // Just under the treads, so the grid's straight slopes do not show through them.
-        let height = ne_height(s) - 0.12 * (s / 0.8).min(1.0) * ((NE_RUN + 0.8 - s) / 0.8).clamp(0.0, 1.0);
-        return height + (natural - height) * ((s - NE_RUN) / 2.5).clamp(0.0, 1.0);
-    }
+
     if near(p, FLOOR, MARGIN) {
         return LAWN;
     }
@@ -314,5 +343,13 @@ impl Scene {
         self.square_planting();
         self.square_memorials();
         self.go_to([0.0, 0.0]);
+    }
+}
+
+#[test]
+fn northeast_stair_foot_meets_the_walk_across_its_width() {
+    for a in [-NE_HALF, 0., NE_HALF] {
+        let p = NE_TOP + NE_DOWN * NE_RUN + NE_DOWN.perp() * a;
+        assert!((level(p, LAWN) - NE_FOOT).abs() < 0.002);
     }
 }

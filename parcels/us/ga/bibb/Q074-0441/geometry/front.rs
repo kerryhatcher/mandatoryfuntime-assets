@@ -142,9 +142,10 @@ fn shop(s: &mut Scene, f: Face) {
     let (a, b) = (0.42, WIDE - 0.42);
     slab(s, CREAM, f, [a, b], [9.44, 9.56], [-0.3, 0.02]);
     slab(s, GREEN, f, [a, b], [9.08, 9.44], [-0.3, 0.03]);
+
     s.letters(
         Mat::Gold,
-        "THORNTON REALTY CO.",
+        "ORCHARD BELL REALTY",
         f.p(WIDE / 2.0, 9.26, 0.036),
         f.right,
         f.out,

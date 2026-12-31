@@ -119,10 +119,11 @@ pub static HOME: Home = Home {
             ink: C(0x1f5a40),
         },
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [6.0, 3.95],
-        text: "COKE'S CAMERA",
+        text: "SNAPDRAGON SHUTTER SHOP",
         dot: 0.022,
         mat: Mat::Trim,
         board: Plank::Flat(1.15, 0.24, C(0x1f5a40)),

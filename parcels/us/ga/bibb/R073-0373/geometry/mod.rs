@@ -218,24 +218,8 @@ fn shop(s: &mut Scene, f: Face) {
         ],
     );
     // The name: orange letters, then letters with bulbs in a frame of rods.
-    for (i, letter) in ["K", "U", "D", "Z", "U"].iter().enumerate() {
-        s.letters(
-            Mat::Orange,
-            letter,
-            f.p(2.65 + 0.65 * i as f32, 1.28, 0.12),
-            f.right,
-            f.out,
-            0.066,
-        );
-        slab(
-            s,
-            ORANGE,
-            f,
-            [2.61 + 0.65 * i as f32, 2.69 + 0.65 * i as f32],
-            [0.99, 1.06],
-            [0.06, 0.11],
-        );
-    }
+
+    s.letters(Mat::Trim, "PEPPERFIN", f.p(3.95, 1.28, 0.12), f.right, f.out, 0.054);
     let rod = C(0xb9bcbc);
     for y in [0.22, 0.86] {
         slab(s, rod, f, [1.2, 6.7], [y - 0.02, y + 0.02], [0.1, 0.14]);

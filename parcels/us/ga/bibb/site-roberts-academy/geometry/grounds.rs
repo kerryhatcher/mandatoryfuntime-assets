@@ -202,17 +202,18 @@ pub fn build(m: &mut Model) {
         m.show(Mat::Charcoal, post_plan(at(x, y), 0.14), F + 2.3, F + 3.32);
     }
     m.sign("1027", Mat::Charcoal, at(x1 + 1.7, 600.0), F + 3.65, Vec2::X, 0.035);
+
     m.sign(
         "Roberts Academy",
-        Mat::Orange,
+        Mat::Charcoal,
         at(1317.6, 1017.0),
         F + 2.75,
         Vec2::X,
         0.032,
     );
     m.sign(
-        "at Mercer University",
-        Mat::Orange,
+        "at Macon University",
+        Mat::Charcoal,
         at(1317.6, 1017.0),
         F + 2.3,
         Vec2::X,

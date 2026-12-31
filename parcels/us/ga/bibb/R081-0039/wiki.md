@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-315 Poplar Street, at the corner of Fifth Street: a brick warehouse of about 1899 that has been the home of the television station WMGT, "41 NBC", since 2000. Offices, sales and engineering are on the first floor, and the newsroom and the studio on the second.
+315 Poplar Street, at the corner of Fifth Street: a brick warehouse of about 1899 that has been the home of the television station Lantern News, "41 NBC", since 2000. Offices, sales and engineering are on the first floor, and the newsroom and the studio on the second.

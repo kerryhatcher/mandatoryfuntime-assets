@@ -1,3 +1,4 @@
+mod appearance;
 mod browser;
 mod diagnostics;
 mod feedback;
@@ -56,11 +57,17 @@ struct Args {
     /// Download named assets using the pinned release catalog.
     #[arg(long, requires = "parcel")]
     catalog: Option<PathBuf>,
+    /// Optional appearance directory or separate pinned catalog with signed URLs.
+    #[arg(long, conflicts_with = "plain")]
+    appearance: Option<PathBuf>,
+    /// Hide optional parcel signage and artwork.
+    #[arg(long)]
+    plain: bool,
     /// Dedicated cache directory for catalog downloads.
     #[arg(long, default_value = "target/preview-cache")]
     cache: PathBuf,
     /// Require cached files for catalog lookups.
-    #[arg(long, requires = "catalog")]
+    #[arg(long)]
     offline: bool,
     /// Inspect just this named glTF node and its descendants.
     #[arg(long)]
@@ -142,6 +149,7 @@ fn default_site(game: &Path, dist: &Path, parcel: &str) -> Result<(PathBuf, Stri
     if game == Path::new("target/game")
         && let Some(dir) = watch::street_target(Path::new("."), parcel)
             .or_else(|| watch::rail_target(Path::new("."), parcel))
+            .or_else(|| watch::region_target(Path::new("."), parcel))
     {
         if !dir.join("scene.json").is_file() {
             watch::build_missing(parcel)?;
@@ -326,6 +334,7 @@ fn shutdown() {
 
 fn main() -> Result<()> {
     let args = Args::parse();
+    appearance::init(args.appearance.as_deref(), args.plain, args.offline)?;
     session::init();
     if let Some(path) = args.import_parcels {
         let count = parcels::import(&store::root()?, &path)?;

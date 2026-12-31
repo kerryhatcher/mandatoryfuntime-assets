@@ -256,23 +256,6 @@ pub fn build(m: &mut Model) {
             ground + 0.95,
         ));
     }
-    m.group("curved-bench");
-    // The curved stone bench by College Street.
-    let bench = [
-        vec2(-891.3, 422.3),
-        vec2(-890.8, 423.6),
-        vec2(-890.0, 424.8),
-        vec2(-889.0, 425.8),
-    ];
-    for w in bench.windows(2) {
-        let ground = map::ground(w[0]);
-        m.solid(
-            Mat::Stone,
-            Model::band(w[0], w[1], 0.5),
-            ground - 0.2,
-            ground + 0.5,
-        );
-    }
     m.group("granite-edging");
     // Foundation cheeks beneath the granite edging along the two MAIN_WALK step flights.
     for (first, last) in [(2usize, 3usize), (6usize, 7usize)] {

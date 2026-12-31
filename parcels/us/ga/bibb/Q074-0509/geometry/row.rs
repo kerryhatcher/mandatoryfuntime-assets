@@ -158,7 +158,8 @@ pub fn draw(s: &mut Scene) {
     words(s, near, "1044", -8.6, LOW - 0.6, 0.36, 0.1);
     higher(s);
     let front = site.facing(PROUD);
-    words(s, front, "COLLEGE HILL COMMONS", -27.2, HIGH - 0.62, 0.38, 0.065);
+
+    words(s, front, "BUTTONWOOD STEPS", -27.2, HIGH - 0.62, 0.38, 0.065);
     // The eastern wing.
     let far = site.facing(FAR);
     wing(s, far, [END, PORCH[1]], &[END + 0.35, -40.6, -34.2]);

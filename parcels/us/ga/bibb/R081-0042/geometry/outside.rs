@@ -308,9 +308,10 @@ fn front(s: &mut Scene) {
         }
     }
     slab(s, C(0x2b3138), f, [-3.4, 3.4], [-2.55, -1.92], [0.0, 0.05]);
+
     s.letters(
         Mat::Trim,
-        "CHAMBER OF COMMERCE",
+        "MACON MARKET CIRCLE",
         f.p(0.0, -2.23, 0.07),
         f.right,
         f.out,

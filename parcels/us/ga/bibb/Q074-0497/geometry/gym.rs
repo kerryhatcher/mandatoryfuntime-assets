@@ -504,19 +504,21 @@ fn court(s: &mut Scene) {
     arc(s, BLUE, COURT, 1.85, 0.08, [0.0, TAU], 0.006);
     strip(s, C(0xe0cf2e), [cu - 1.1, cv + 0.42, cu + 0.9, cv + 0.6], 0.01);
     let (right, up) = (SITE.turned(Vec2::X), SITE.turned(Vec2::Y));
+
     s.letters_along(
         Mat::BlueCloth,
-        "SJS",
+        "SCHOOL",
         SITE.p3(cu, GROUND + 0.022, cv),
         (right, up),
         Vec3::Y,
-        0.15,
+        0.088,
     );
     // The band at the western end.
     strip(s, BLUE, [6.85, cv - 5.6, u0 - 0.12, cv + 5.6], 0.006);
+
     s.letters_along(
         Mat::Trim,
-        "KNIGHTS",
+        "TEAM",
         SITE.p3(7.77, GROUND + 0.012, cv),
         (up, -right),
         Vec3::Y,
@@ -758,12 +760,13 @@ fn seat(s: &mut Scene) {
     disc(s, BLUE, west, [54.5, FLOOR + 1.9], 0.48, 0.02);
     disc(s, C(0xeef0f2), west, [54.5, FLOOR + 1.9], 0.4, 0.026);
     let Face { right, out, .. } = west;
+
     s.letters(
         Mat::BlueCloth,
-        "SJS",
+        "SCHOOL",
         west.p(54.5, FLOOR + 1.9, 0.034),
         right,
         out,
-        0.036,
+        0.019,
     );
 }

@@ -186,17 +186,15 @@ fn fence(s: &mut Scene) {
         (0.3, 0.018),
         Mat::Steel,
     );
+    // Mount the angled board on the mesh, retaining its station along the fence.
+    let along = (line[8] - line[7]).normalize();
+    let panel = line[7] + along * (vec2(-284.0, 460.3) - line[7]).dot(along);
     let boards = [
-        (
-            vec2(-284.0, 460.3),
-            WALTON,
-            "THE WALTON",
-            "146 HOMES AND A PARKING DECK",
-        ),
+        (panel, WALTON, "WALTON GARDEN STEPS", "146 HOMES AND A PARKING DECK"),
         (
             vec2(-262.0, 497.2),
             Vec2::Y,
-            "THE WALTON",
+            "WALTON GARDEN STEPS",
             "146 HOMES AND A PARKING DECK",
         ),
         (vec2(-231.0, 497.2), Vec2::Y, "HARD HAT AREA", "PLEASE KEEP OUT"),
@@ -207,7 +205,9 @@ fn fence(s: &mut Scene) {
         let f = face([at.x, at.y], out).moved(0.0, ground, 0.06);
         slab(s, C(0xf1efe6), f, [-1.2, 1.2], [0.75, 1.75], [0.0, 0.03]);
         slab(s, C(0xd8741f), f, [-1.2, 1.2], [1.68, 1.75], [0.03, 0.035]);
-        s.letters(Mat::Charcoal, first, f.p(0.0, 1.38, 0.036), f.right, f.out, 0.026);
+        // Leave 12 cm on either side of the 2.4 m board.
+        let dot = (2.16 / (first.len() * 6 - 1) as f32).min(0.026);
+        s.letters(Mat::Charcoal, first, f.p(0.0, 1.38, 0.036), f.right, f.out, dot);
         s.letters(Mat::Charcoal, second, f.p(0.0, 1.0, 0.036), f.right, f.out, 0.013);
     }
 }

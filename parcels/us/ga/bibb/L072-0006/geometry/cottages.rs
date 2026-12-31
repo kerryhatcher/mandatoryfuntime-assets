@@ -77,7 +77,8 @@ pub fn lions() -> House {
     let main = [17.6, 24.35, y];
     let lean = [17.6, 22.55, y];
     // The front, with a fan light over its door and a light at each side.
-    let front = h.door("Lions Cottage", Mat::Trim, 0, true);
+
+    let front = h.door("Acorn Chime Cottage", Mat::Trim, 0, true);
     let mut holes = windows(&[-8.15, -5.9, 3.6, 6.85], 0.42, tall, 1);
     holes.extend([
         (way(-0.65), DOOR, front),
@@ -123,7 +124,8 @@ pub fn lions() -> House {
     );
     // The ell.
     let ell = [17.6, 23.0, y];
-    let side = h.door("Lions Cottage", Mat::Trim, 2, true);
+
+    let side = h.door("Acorn Chime Cottage", Mat::Trim, 2, true);
     h.wall(
         [[1.95, 14.48], [1.95, 25.1]],
         [PAINTED, room],
@@ -393,7 +395,8 @@ pub fn geico() -> House {
         &windows(&[-17.4, -14.9, -11.2, -8.4], 0.44, sash, 1),
     );
     h.wall([[-6.6, 2.82], [-6.6, 1.95]], [OUT, room], OUTER, front, &[]);
-    let main = h.door("Geico Cottage", Mat::Trim, 0, true);
+
+    let main = h.door("Fern Whistle Cottage", Mat::Trim, 0, true);
     let mut holes = windows(&[-5.0, -1.4, 5.2, 8.6], 0.44, sash, 1);
     holes.push((way(1.9), DOOR, main));
     h.wall([[-6.6, 1.95], [11.3, 1.95]], [OUT, room], OUTER, front, &holes);
@@ -405,8 +408,9 @@ pub fn geico() -> House {
         front,
         &windows(&[12.6, 15.0, 18.4, 21.0], 0.44, sash, 1),
     );
+
     let (north, south) = (
-        h.door("Geico Cottage", Mat::Trim, 2, true),
+        h.door("Fern Whistle Cottage", Mat::Trim, 2, true),
         h.door("Breezeway", Mat::Trim, 2, true),
     );
     h.wall(
@@ -1490,9 +1494,10 @@ pub fn build(m: &mut Model) {
         );
     }
     // The names over the porches.
+
     for (k, name, u, v, y, pixel) in [
-        (1, "Lions Cottage", -0.65, 0.3, 22.95, 0.022),
-        (2, "Geico Cottage", 1.95, -2.27, 22.56, 0.02),
+        (1, "Acorn Chime Cottage", -0.65, 0.3, 22.95, 0.022),
+        (2, "Fern Whistle Cottage", 1.95, -2.27, 22.56, 0.02),
     ] {
         let p = site(k);
         m.sign(

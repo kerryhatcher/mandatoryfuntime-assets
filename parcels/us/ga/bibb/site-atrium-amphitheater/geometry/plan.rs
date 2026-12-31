@@ -289,8 +289,9 @@ fn stage_and_roof(m: &mut Model) {
         }
     }
     let out = Vec2::NEG_X;
+
     m.sign(
-        "ATRIUM HEALTH AMPHITHEATER",
+        "PINE ECHO AMPHITHEATER",
         Mat::LitSign,
         MIDDLE + Vec2::new(3.9, 0.0),
         12.6,
@@ -334,7 +335,7 @@ fn suites(m: &mut Model) {
         let name = [
             "RESTROOMS",
             "GRAB & GO",
-            "BEER & WINE",
+            "SNACKS",
             "BBQ",
             "RESTROOMS",
             "MERCH",

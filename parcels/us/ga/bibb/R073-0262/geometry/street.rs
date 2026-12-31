@@ -32,10 +32,11 @@ pub fn draw(s: &mut Scene) {
         [z0 + 0.4, z1 - 0.4],
     );
     let front = Face::new(Vec3::new((x0 + x1) / 2.0, 0.0, z1), Vec3::Z);
+
     s.letters(
         Mat::Trim,
         "THE DEMPSEY",
-        front.p(0.0, 3.1, 0.01),
+        front.p(0.0, 2.975, 0.01),
         front.right,
         front.out,
         0.04,

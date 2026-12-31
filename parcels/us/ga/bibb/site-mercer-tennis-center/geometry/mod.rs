@@ -34,7 +34,7 @@ use crate::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Overstreet Tennis Center and Scheck Golf Performance Center, College Street, Mercer University",
+    address: "Macon University Courts, College Street",
     evidence: &[
         Evidence {
             what: "Courts, fences, stand, car park and walks: place and size",

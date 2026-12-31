@@ -1,7 +1,7 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/R073-0238"
-title: "Otis Redding Museum — 333 Cotton Ave"
+title: "The Pocket Soul Museum — 333 Cotton Ave"
 address: "333 Cotton Ave"
 aliases: ["R073-0238"]
 tags: ["museum", "exterior"]
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The Otis Redding Museum.
+The Pocket Soul Museum.

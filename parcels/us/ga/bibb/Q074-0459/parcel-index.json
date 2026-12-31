@@ -33,6 +33,17 @@
       "asset": "scene.json"
     },
     {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",
@@ -40,7 +51,7 @@
       "xyz_m": [
         -0.13433837890625,
         8.0,
-        0.21014404296875
+        0.20965576171875
       ]
     },
     {

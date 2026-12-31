@@ -224,9 +224,10 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         // An M in orange beside the court.
         for (row, [from, to]) in runs('M') {
             let (u, v) = (7.95 - to as f32 * 0.22, -7.1 + row as f32 * 0.2);
+
             s.lay(
                 tile,
-                Mat::Orange,
+                Mat::Charcoal,
                 &part([u, v, u + (to - from) as f32 * 0.22, v + 0.2]),
                 5,
             );
@@ -370,8 +371,9 @@ pub fn draw(s: &mut Scene) {
     // The board: two halves with the lines of the matches, and the name over it.
     let (a, b, [low, high]) = (Vec2::from(BOARD.0), Vec2::from(BOARD.1), BOARD.2);
     let long = (b - a).normalize();
-    let toward = Vec3::X;
-    let right = Vec3::Y.cross(toward).normalize();
+    // The board angles slightly east as it runs south. Follow its face all the way across.
+    let toward = way(-long.perp());
+    let right = -way(long);
     let middle = (a + b) / 2.0;
     let wide = a.distance(b);
     block(
@@ -384,18 +386,24 @@ pub fn draw(s: &mut Scene) {
     let on = |x: f32, y: f32| lift(middle, y) + right * x + toward * 0.135;
     words(
         s,
-        C(0xe8b27a),
-        "MERCER M TENNIS",
+        C(0xf5f5ef),
+        "MACON TENNIS",
         lift(middle, high + 0.32) + toward * 0.05,
         right,
         Vec3::Y,
         0.075,
     );
-    for x in [-wide / 4.0, wide / 4.0] {
+    // Each half has a name column ending at the left edge of the first score box.
+    let team = "MACON UNIVERSITY";
+    let half = wide / 4.0;
+    let score_left = -0.1 - 0.12;
+    let label = (score_left - half) * 0.5;
+    let pixel = (half + score_left - 0.16) / (team.len() * 6 - 1) as f32;
+    for x in [-half, half] {
         for row in 0..3 {
-            let y = high - 0.42 - row as f32 * 0.82;
-            words(s, C(0xf2f0ea), "MERCER", on(x - 1.05, y), right, Vec3::Y, 0.026);
-            words(s, C(0xf2f0ea), "GUEST", on(x - 1.1, y - 0.36), right, Vec3::Y, 0.026);
+            let y = high - 0.42 - row as f32 * 0.75;
+            words(s, C(0xf2f0ea), team, on(x + label, y), right, Vec3::Y, pixel);
+            words(s, C(0xf2f0ea), "GUEST", on(x + label, y - 0.36), right, Vec3::Y, 0.026);
             for i in 0..5 {
                 for down in [0.0, 0.36] {
                     block(
@@ -409,4 +417,32 @@ pub fn draw(s: &mut Scene) {
             }
         }
     }
+}
+
+#[test]
+fn both_scoreboard_columns_face_the_courts() {
+    let mut scene = Scene {
+        appearance: Some(Box::default()),
+        ..Scene::default()
+    };
+    draw(&mut scene);
+    let (a, b) = (Vec2::from(BOARD.0), Vec2::from(BOARD.1));
+    let long = (b - a).normalize();
+    let mut counts = [0; 2];
+    for &[x, y, z] in scene
+        .appearance
+        .unwrap()
+        .signage
+        .values()
+        .flat_map(|batch| &batch.positions)
+    {
+        if y > BOARD.2[1] {
+            continue;
+        }
+        let p = Vec2::new(x, z) - a;
+        assert!((0.0..=a.distance(b)).contains(&p.dot(long)));
+        assert!((0.10..0.17).contains(&p.dot(-long.perp())));
+        counts[usize::from(p.dot(long) > a.distance(b) * 0.5)] += 1;
+    }
+    assert!(counts[0] > 0 && counts[0] == counts[1]);
 }

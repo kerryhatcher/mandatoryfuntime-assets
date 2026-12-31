@@ -18,9 +18,9 @@
     "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
   },
   "bounds": [
-    -83.64218147706026,
-    32.83611440245919,
-    -83.64127185224847,
+    -83.6422627499246,
+    32.83589818340896,
+    -83.6410721604725,
     32.83681423710204
   ],
   "nodes": [
@@ -35,9 +35,9 @@
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -0.0069580078125,
-        30.895984649658203,
-        -0.09259033203125
+        12.1044921875,
+        29.590097427368164,
+        6.44647216796875
       ]
     },
     {
@@ -46,10 +46,46 @@
       "parent": "scene",
       "asset": "grounds.glb",
       "xyz_m": [
-        0.1500244140625,
+        5.419189453125,
         29.211999893188477,
-        -0.5062255859375
+        0.00341796875
       ]
+    },
+    {
+      "id": "young-tree-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "young-tree-01.glb",
+      "xyz_m": [
+        36.84197998046875,
+        32.705997467041016,
+        16.5789794921875
+      ],
+      "model": "vegetation/trees/young"
+    },
+    {
+      "id": "young-tree-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "young-tree-02.glb",
+      "xyz_m": [
+        26.3499755859375,
+        32.525001525878906,
+        20.17498779296875
+      ],
+      "model": "vegetation/trees/young"
+    },
+    {
+      "id": "young-tree-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "young-tree-03.glb",
+      "xyz_m": [
+        49.64599609375,
+        34.69599533081055,
+        21.07696533203125
+      ],
+      "model": "vegetation/trees/young"
     },
     {
       "id": "terrain",
@@ -63,5 +99,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "vegetation/trees/young": "Young leafy tree"
+  },
   "terrain_coverage": "parcel"
 }

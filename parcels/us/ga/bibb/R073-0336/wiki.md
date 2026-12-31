@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-476 Third Street, the Dannenberg Lofts: a department store of three storeys, with a part of four behind, now flats.
+476 Third Street, Twin Gable Lofts: a department store of three storeys, with a part of four behind, now flats.

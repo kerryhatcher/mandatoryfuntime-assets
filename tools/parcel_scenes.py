@@ -85,6 +85,7 @@ def build():
                 "scene.json",
                 "parcel-index.json",
                 "wiki.md",
+                "names.json",
                 *(m + ".glb" for m in sorted(members)),
             ]:
                 data = ((gis if name in layers else folder) / name).read_bytes()

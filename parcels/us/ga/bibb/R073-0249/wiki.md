@@ -1,7 +1,7 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/R073-0249"
-title: "Mceachern Art Center — 332 2nd St"
+title: "Paper Kite Art Center — 332 2nd St"
 address: "332 2nd St"
 aliases: ["R073-0249"]
 tags: ["exterior"]
@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The McEachern Art Center.
+The Paper Kite Art Center.

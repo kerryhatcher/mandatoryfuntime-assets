@@ -11,9 +11,6 @@ const BEAR: Vec2 = vec2(-827.7, 427.8);
 /// The ends of the pink bench.
 const WAVE: [Vec2; 2] = [vec2(-837.7, 412.8), vec2(-836.1, 414.05)];
 const BEE: Vec2 = vec2(-838.7, 408.0);
-/// The straight red wall along the long stair to the pavement.
-const RED: [Vec2; 2] = [vec2(-780.2, 415.5), vec2(-778.16, 423.0)];
-
 /// The outer edge of each painted part of the avenue.
 const ISLANDS: [&[[f32; 2]]; 2] = [
     &[
@@ -233,17 +230,7 @@ pub fn build(m: &mut Model) {
     m.edge(WAVE[0], WAVE[1], 0.6, wave - 0.2, wave + 0.75);
 
     m.group("red-wall");
-    let (a, b) = (RED[0], RED[1]);
-    let ground = map::ground(a).min(map::ground(b));
-    let top = map::ground(b) + 0.75;
-    // Pale stuccoed concrete retaining wall capped with soldier-course red brick (IMG_0061, IMG_0063).
-    m.solid(Mat::RealConcrete, Model::band(a, b, 0.3), ground - 0.8, top);
-    m.show(
-        Mat::RedBrick,
-        Model::band(a, b + (b - a).normalize() * 0.06, 0.38),
-        top,
-        top + 0.1,
-    );
+    stair_wall::build(m);
 }
 
 pub fn draw(s: &mut Scene) {
@@ -253,6 +240,8 @@ pub fn draw(s: &mut Scene) {
     wave(s);
     s.group("sculpture-bee");
     bee(s);
+    s.group("red-wall");
+    stair_wall::draw(s);
     s.group("park-sign");
     sign(s);
     s.group("bollards");
@@ -394,88 +383,149 @@ fn bee(s: &mut Scene) {
     });
 }
 
-/// WASHINGTON PARK sculptural two-tone cabinet sign on the retaining wall:
-/// hot-pink outer shell/park face, cerulean-blue street face, recessed amber-tan panels inside a 9-rib fan,
-/// plus the adjacent municipal trash bin and bus-stop sign (IMG_0061, IMG_0063).
+pub(super) fn strokes(letter: char) -> &'static [[f32; 4]] {
+    match letter {
+        'G' => &[
+            [2.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 4.0],
+            [0.0, 4.0, 2.0, 4.0],
+            [2.0, 4.0, 2.0, 2.0],
+            [2.0, 2.0, 1.1, 2.0],
+        ],
+        'H' => &[
+            [0.0, 0.0, 0.0, 4.0],
+            [2.0, 0.0, 2.0, 4.0],
+            [0.0, 2.0, 2.0, 2.0],
+        ],
+        'I' => &[[1.0, 0.0, 1.0, 4.0]],
+        'N' => &[
+            [0.0, 4.0, 0.0, 0.0],
+            [0.0, 0.0, 2.0, 4.0],
+            [2.0, 4.0, 2.0, 0.0],
+        ],
+        'S' => &[
+            [2.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 2.0],
+            [0.0, 2.0, 2.0, 2.0],
+            [2.0, 2.0, 2.0, 4.0],
+            [2.0, 4.0, 0.0, 4.0],
+        ],
+        'T' => &[[0.0, 0.0, 2.0, 0.0], [1.0, 0.0, 1.0, 4.0]],
+        _ => &[],
+    }
+}
+/// Straight strokes on the two faces of the plate. Leave bridges to hold the counters.
+fn stencil(s: &mut Scene, center: Vec3, right: Vec3, normal: Vec3) {
+    let batch = s.mat(Mat::Charcoal);
+    for (i, letter) in "WASHINGTON PARK".chars().enumerate() {
+        let cuts: &[[f32; 4]] = match letter {
+            'W' => &[
+                [0., 0., 0.45, 4.],
+                [0.45, 4., 1., 1.9],
+                [1., 1.9, 1.55, 4.],
+                [1.55, 4., 2., 0.],
+            ],
+            'A' => &[[0., 4., 1., 0.], [1., 0., 2., 4.], [0.38, 2.6, 1.02, 2.6]],
+            'O' => &[
+                [0., 0., 0., 4.],
+                [2., 0., 2., 4.],
+                [0., 0., 0.7, 0.],
+                [1.3, 0., 2., 0.],
+                [0., 4., 0.7, 4.],
+                [1.3, 4., 2., 4.],
+            ],
+            'P' => &[
+                [0., 4., 0., 0.],
+                [0., 0., 2., 0.],
+                [2., 0., 2., 2.],
+                [2., 2., 1., 2.],
+            ],
+            'R' => &[
+                [0., 4., 0., 0.],
+                [0., 0., 2., 0.],
+                [2., 0., 2., 2.],
+                [2., 2., 1., 2.],
+                [1., 2., 2., 4.],
+            ],
+            'K' => &[[0., 0., 0., 4.], [0., 2.3, 2., 0.], [0.7, 1.55, 2., 4.]],
+            _ => strokes(letter),
+        };
+        let at = |x: f32, y: f32| {
+            center + right * ((i as f32 - 7.) * 3.2 + x - 1.) * 0.025 + Vec3::Y * (2. - y) * 0.025
+        };
+        for &[x, y, u, v] in cuts {
+            let (a, b) = (at(x, y), at(u, v));
+            let end = (b - a).normalize() * 0.007;
+            let side = normal.cross(end);
+            batch.quad(
+                [
+                    a - end - side,
+                    a - end + side,
+                    b + end + side,
+                    b + end - side,
+                ],
+                normal,
+            );
+        }
+    }
+}
+
+/// The foot of the fan is about six cap bricks back from Washington Avenue.
+/// Distances along the wall are relative to the street end (IMG_0063, IMG_7102, 7110, 7111).
 fn sign(s: &mut Scene) {
-    let (a, b) = (RED[0], RED[1]);
+    let [a, b] = stair_wall::ENDS;
     let right = (b - a).normalize();
     let out = Vec3::new(-right.y, 0.0, right.x);
     let level = Vec3::new(right.x, 0.0, right.y);
-    let top = map::ground(b) + 0.85;
-    let start = a.distance(b) - 4.35;
-    let place = |u: f32, y: f32, forward: f32| {
-        Vec3::new(a.x, top + y, a.y) + level * (start + u) + out * forward
-    };
+    let top = stair_wall::sign_base();
+    let place =
+        |u: f32, y: f32, forward: f32| Vec3::new(b.x, top + y, b.y) + level * u + out * forward;
     const PINK: u32 = 0xD82068;
     const BLUE: u32 = 0x2C74A8;
     const PANEL: u32 = 0xB89F74;
-    const HALF_D: f32 = 0.11;
-
-    // Horizontal name bar: cerulean blue on street (+out) face, hot pink on park (-out) face.
-    s.tinted(BLUE, |batch| {
-        batch.block(
-            place(1.65, 0.14, HALF_D * 0.45),
-            level,
-            Vec3::new(2.9, 0.28, 0.045),
-        )
-    });
-    s.tinted(PINK, |batch| {
-        batch.block(
-            place(1.65, 0.14, -HALF_D * 0.45),
-            level,
-            Vec3::new(2.9, 0.28, 0.045),
-        )
-    });
-    s.letters(
-        Mat::Navy,
-        "WASHINGTON PARK",
-        place(1.65, 0.14, HALF_D * 0.45 + 0.028),
-        level,
-        out,
-        0.028,
-    );
-    s.letters(
-        Mat::Charcoal,
-        "WASHINGTON PARK",
-        place(1.65, 0.14, -HALF_D * 0.45 - 0.028),
-        -level,
-        -out,
-        0.028,
-    );
-
-    // Nine radial ribs (eight spans) divided by an inner arc ~68% up each ray (IMG_0063, IMG_7110).
+    const HALF_D: f32 = 0.095;
+    let foot = -0.55;
+    // Two thin faces with a gap between them: cerulean blue street face (+out), hot pink park face (-out).
+    let width = 1.23;
+    let center = foot - 0.82 - width / 2.0;
+    for (way, rgb) in [(1.0_f32, BLUE), (-1.0, PINK)] {
+        s.tinted(rgb, |batch| {
+            batch.block(
+                place(center, 0.087, 0.03 * way),
+                level,
+                Vec3::new(width, 0.174, 0.012),
+            )
+        });
+        stencil(s, place(center, 0.087, 0.038 * way), level * way, out * way);
+    }
+    // Rectified from 7110. Nine rays including the bottom and the sloping right edge.
     const TIPS: [[f32; 2]; 9] = [
-        [-0.74, 0.10],
-        [-0.74, 0.44],
-        [-0.68, 0.72],
-        [-0.44, 0.94],
-        [-0.12, 1.12],
-        [0.24, 1.32],
-        [0.52, 1.06],
-        [0.68, 0.62],
-        [0.62, 0.10],
+        [-0.82, 0.0],
+        [-0.82, 0.285],
+        [-0.82, 0.56],
+        [-0.59, 0.65],
+        [-0.36, 0.74],
+        [-0.18, 0.93],
+        [0.0, 1.13],
+        [0.185, 0.985],
+        [0.4, 0.85],
     ];
-    let foot = 3.65;
     let tip = |i: usize, share: f32, forward: f32| {
-        place(
-            foot + TIPS[i][0] * share,
-            0.03 + TIPS[i][1] * share,
-            forward,
-        )
+        place(foot + TIPS[i][0] * share, TIPS[i][1] * share, forward)
     };
-
-    // Recessed warm-tan translucent panels set slightly inside both faces.
     for i in 0..TIPS.len() - 1 {
         s.tinted(PANEL, |batch| {
             for way in [1.0_f32, -1.0] {
                 let d = (HALF_D - 0.035) * way;
-                batch.triangle([tip(i, 0.0, d), tip(i, 1.0, d), tip(i + 1, 1.0, d)], out * way);
+                batch.triangle(
+                    [tip(i, 0.0, d), tip(i, 1.0, d), tip(i + 1, 1.0, d)],
+                    out * way,
+                );
             }
         });
     }
 
-    // Hot-pink deep sculptural outer rim shroud wrapping the full perimeter of the fan cabinet.
+    // Hot-pink deep sculptural outer rim shroud wrapping the full perimeter of the fan cabinet (IMG_0063).
     s.tinted(PINK, |batch| {
         for i in 0..TIPS.len() - 1 {
             let f0 = tip(i, 1.0, HALF_D);
@@ -489,7 +539,6 @@ fn sign(s: &mut Scene) {
             }
             batch.quad([f0, f1, b1, b0], n);
         }
-        // Left & right sloped bottom edges of the fan cabinet.
         for &(idx, flip) in &[(0usize, -1.0_f32), (TIPS.len() - 1, 1.0)] {
             let f0 = tip(idx, 0.0, HALF_D);
             let f1 = tip(idx, 1.0, HALF_D);
@@ -509,7 +558,7 @@ fn sign(s: &mut Scene) {
                 (p0 + p1) * 0.5,
                 along,
                 out.cross(along).normalize(),
-                Vec3::new(p0.distance(p1) + 0.025, 0.045, 0.036),
+                Vec3::new(p0.distance(p1) + 0.03, 0.035, 0.032),
             )
         });
     };
@@ -518,7 +567,7 @@ fn sign(s: &mut Scene) {
             bar(s, rgb, tip(i, 0.0, fwd), tip(i, 1.0, fwd));
             if i + 1 < TIPS.len() {
                 bar(s, rgb, tip(i, 1.0, fwd), tip(i + 1, 1.0, fwd));
-                bar(s, rgb, tip(i, 0.68, fwd), tip(i + 1, 0.68, fwd));
+                bar(s, rgb, tip(i, 0.70, fwd), tip(i + 1, 0.70, fwd));
             }
         }
     }

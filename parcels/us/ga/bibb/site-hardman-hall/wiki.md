@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-hardman-hall"
-title: "Hardman Hall — Hardman Hall, Mercer University"
-address: "Hardman Hall, Mercer University"
+title: "Hardman Hall, Macon University"
+address: "Hardman Hall, Macon University"
 aliases: []
 tags: ["library", "exterior", "grounds"]
 kind: "model"
@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-Hardman Hall at Mercer University, built as the Hardeman Library in 1907 and now the home of the art department: a pale stone front with columns to the quad, and a wing behind.
+Hardman Hall at Macon University, built as the Hardeman Library in 1907 and now the home of the art department: a pale stone front with columns to the quad, and a wing behind.

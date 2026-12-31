@@ -1,0 +1,9 @@
+{"id":"building-03de40e77d556a27","src":["x-5000_z-5000.txt",44],"kind":"house","native":[-20,-12,0],"height":6.0,"rise":2.2}
+{"id":"building-785af5451581d19d","src":["x-5000_z-2500.txt",377],"kind":"flat","native":[-19,-9,1],"height":10.2,"rise":0.0}
+{"id":"building-7868201311c87387","src":["x-5000_z-5000.txt",58],"kind":"flat","native":[-20,-11,0],"height":3.5,"rise":0.0}
+{"id":"building-7a7ca677c8b4da01","src":["x-5000_z-5000.txt",262],"kind":"hipped","native":[-17,-12,0],"height":3.9,"rise":6.4}
+{"id":"building-862c26b7083c09ae","src":["x-5000_z-2500.txt",376],"kind":"house","native":[-19,-9,0],"height":4.7,"rise":2.3}
+{"id":"building-a40ecba0760e324e","src":["x-5000_z-2500.txt",739],"kind":"house","native":[-18,-9,0],"height":5.0,"rise":1.8,"owner":"site-amerson-playground","reason":"detail"}
+{"id":"building-a68dbc92e759255a","src":["x-5000_z-5000.txt",59],"kind":"house","native":[-20,-11,1],"height":3.9,"rise":3.5}
+{"id":"building-cbf6fe9ddab63f20","src":["x-5000_z-5000.txt",263],"kind":"flat","native":[-17,-12,1],"height":3.2,"rise":0.0}
+{"id":"building-ee9c6c55db2324ea","src":["x-5000_z-5000.txt",183],"kind":"house","native":[-19,-12,0],"height":3.6,"rise":1.9}

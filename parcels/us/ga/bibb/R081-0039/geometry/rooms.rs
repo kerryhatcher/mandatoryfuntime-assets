@@ -27,7 +27,7 @@ pub fn doors() -> Vec<Door> {
     vec![
         door(
             "wmgt_front_south",
-            "WMGT front door",
+            "Lantern News front door",
             [main - half + 0.05, 0.2],
             Vec2::X,
             Vec2::Y,
@@ -38,7 +38,7 @@ pub fn doors() -> Vec<Door> {
         ),
         door(
             "wmgt_front_north",
-            "WMGT front door",
+            "Lantern News front door",
             [main + half - 0.05, 0.2],
             -Vec2::X,
             Vec2::Y,
@@ -49,7 +49,7 @@ pub fn doors() -> Vec<Door> {
         ),
         door(
             "wmgt_side",
-            "WMGT staff door",
+            "Lantern News staff door",
             [side - small + 0.05, 0.2],
             Vec2::X,
             Vec2::Y,

@@ -51,7 +51,7 @@ pub fn draw(s: &mut Scene) {
     for u in [middle - 0.14, middle + 0.14] {
         slab(s, STEEL, f, [u - 0.015, u + 0.015], [-1.3, -0.75], [-0.06, 0.0]);
     }
-    sign(s);
+    s.signage(sign);
 }
 
 /// A white sign that hangs from the last pier, with a ring round two letters.
@@ -78,9 +78,8 @@ fn sign(s: &mut Scene) {
             [-0.02, 0.0],
         );
         let v = way * 0.75;
-        ring(s, C(0x55565a), f, [v, 2.76], 0.4, 0.42, [0.0, 0.008]);
-        s.letters(Mat::Charcoal, "DW", f.p(v, 2.76, 0.01), f.right, f.out, 0.045);
-        for (y, word) in [(3.38, "DANNENBERG"), (2.14, "WEST LOFTS")] {
+
+        for (y, word) in [(2.94, "TWIN GABLE"), (2.58, "WEST")] {
             s.letters(Mat::Charcoal, word, f.p(v, y, 0.01), f.right, f.out, 0.014);
         }
     }

@@ -204,8 +204,9 @@ fn front(s: &mut Scene) {
         [low + 0.05, high - 0.05],
         [0.07, 0.085],
     );
-    s.letters(Mat::Metal, "HOUSE OF", f.p(2.4, 1.6, 0.1), f.right, f.out, 0.045);
-    s.letters(Mat::Metal, "JOHNSON", f.p(3.1, 1.05, 0.1), f.right, f.out, 0.058);
+
+    s.letters(Mat::Metal, "SCISSOR", f.p(2.4, 1.6, 0.1), f.right, f.out, 0.045);
+    s.letters(Mat::Metal, "WREN", f.p(3.1, 1.05, 0.1), f.right, f.out, 0.058);
     s.letters(Mat::Gold, "535", f.p(2.85, 0.42, 0.045), f.right, f.out, 0.034);
     slab(s, C(0x3c3f42), f, [5.55, 5.85], [1.6, 1.75], [0.03, 0.2]);
     shop(s, f);

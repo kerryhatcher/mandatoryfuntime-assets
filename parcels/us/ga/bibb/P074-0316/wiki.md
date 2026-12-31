@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-873 Linden Avenue: the playing fields of Mercer University by the interstate, with their goals, stands, lights and fences, the small house with the restrooms, and the wooded stream between them and Roberts Academy.
+873 Linden Avenue: the playing fields of Macon University by the interstate, with their goals, stands, lights and fences, the small house with the restrooms, and the wooded stream between them and Roberts Academy.

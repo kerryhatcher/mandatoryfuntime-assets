@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-543 Poplar Street: a car park of slanting stalls between the Johnson Lofts' alley and the old salon.
+543 Poplar Street: a car park of slanting stalls between the Pocket Park Lofts' alley and the old salon.

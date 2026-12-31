@@ -24,7 +24,7 @@ pub fn doors() -> Vec<Door> {
     vec![
         door(
             "dannenberg_street_l",
-            "The Dannenberg",
+            "Twin Gable Lofts",
             [a + 0.12, 0.2],
             1.0,
             0.88,
@@ -33,7 +33,7 @@ pub fn doors() -> Vec<Door> {
         ),
         door(
             "dannenberg_street_r",
-            "The Dannenberg",
+            "Twin Gable Lofts",
             [b - 0.12, 0.2],
             -1.0,
             0.88,

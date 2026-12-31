@@ -161,7 +161,7 @@ pub fn draw(s: &mut Scene) {
         vec2(SIDE_FLIGHT[2], z),
         SIDE_FLIGHT[3] - SIDE_FLIGHT[1],
     );
-    sign(s);
+    s.signage(sign);
     for [x0, z0, x1, z1] in PLANTERS {
         let lows = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(|p| map::ground(p.into()));
         let (low, high) = lows
@@ -304,7 +304,8 @@ fn sign(s: &mut Scene) {
             [36.05, 36.95],
             [0.05, 0.06],
         );
-        s.letters(Mat::Metal, "MERCER", f.p(0.0, 36.86, 0.066), f.right, f.out, 0.056);
+
+        s.letters(Mat::Metal, "MACON", f.p(0.0, 36.73, 0.066), f.right, f.out, 0.048);
         s.letters(Mat::Metal, "UNIVERSITY", f.p(0.0, 36.38, 0.066), f.right, f.out, 0.022);
         slab(
             s,
@@ -315,10 +316,11 @@ fn sign(s: &mut Scene) {
             [0.06, 0.066],
         );
         slab(s, CREAM, f, [-half, half], [35.42, 35.8], [0.0, 0.05]);
+
         s.letters(
             Mat::Metal,
             "HISTORIC QUAD NORTH",
-            f.p(0.0, 35.72, 0.056),
+            f.p(0.0, 35.61, 0.056),
             f.right,
             f.out,
             half / 78.0,

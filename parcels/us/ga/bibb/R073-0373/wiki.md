@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-516 Poplar Street: Kudzu Seafood, two storeys of red brick with a black cornice over a teal shop front.
+516 Poplar Street: Pepperfin Seafood, two storeys of red brick with a black cornice over a teal shop front.

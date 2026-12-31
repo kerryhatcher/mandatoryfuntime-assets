@@ -2,14 +2,14 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/site-betts-stadium",
-    "name": "Betts Stadium \u2014 Betts Stadium, Mercer University, Macon, Georgia",
+    "name": "Betts Stadium, Macon University, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
       -622.0,
       1970.0
     ],
-    "address": "Betts Stadium, Mercer University",
+    "address": "Betts Stadium, Macon University",
     "module": "betts_stadium",
     "parcel_ids": [],
     "boundary": "Model extent only, not a surveyed parcel boundary",
@@ -26,6 +26,17 @@
       "id": "scene",
       "kind": "scene",
       "asset": "scene.json"
+    },
+    {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "exterior",

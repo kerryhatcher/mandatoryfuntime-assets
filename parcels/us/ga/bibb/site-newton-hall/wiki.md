@@ -1,8 +1,8 @@
 ---
 schema: 1
 parcel: "us/ga/bibb/site-newton-hall"
-title: "Newton Hall — Newton Hall, Mercer University"
-address: "Newton Hall, Mercer University"
+title: "Newton Hall, Macon University"
+address: "Newton Hall, Macon University"
 aliases: []
 tags: ["church", "exterior", "grounds"]
 kind: "model"
@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-Newton Hall at Mercer University, which was Tattnall Square Baptist Church: a red brick church in the form of a cross with a tower and spire at its corner, and the university's sign and steps at the corner of the street.
+Newton Hall at Macon University, which was Tattnall Square Baptist Church: a red brick church in the form of a cross with a tower and spire at its corner, and the university's sign and steps at the corner of the street.

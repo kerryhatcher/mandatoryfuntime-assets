@@ -221,7 +221,9 @@ pub static HOME: Home = Home {
         ],
         coolers: &[[14.6, 26.3]],
         trees: &[
-            [-902.5, 874.5, 7.0, 26.5],
+            // Trunk north of the concrete stair (county aerials 2025–26, estimated
+            // within 1 m). The lidar crown peak is over the first tread.
+            [-900.0, 873.4, 7.0, 26.5],
             [-899.5, 881.5, 6.0, 23.8],
             [-915.5, 892.5, 7.0, 23.4],
             [-926.5, 886.5, 7.0, 22.8],

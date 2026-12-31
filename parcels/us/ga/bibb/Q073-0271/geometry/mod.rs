@@ -218,7 +218,15 @@ static MODEL: LazyLock<Model> = LazyLock::new(|| {
     }
     let ground = |p: Vec2| map::ground(p) - 0.02;
     let (foot, head) = (vec2(PORCH[0] - 1.6, MIDDLE), vec2(PORCH[0] - 0.02, MIDDLE));
-    steps(&mut m, foot, head, 3.0, [ground(foot), FLOOR], Mat::RedBrick);
+    // Leave the rails just shy of the porch, but carry the treads all the way to it.
+    steps(
+        &mut m,
+        foot,
+        vec2(PORCH[0], MIDDLE),
+        3.0,
+        [ground(foot), FLOOR],
+        Mat::RedBrick,
+    );
     for way in [-1.0, 1.0] {
         let side = Vec2::Y * way * 1.45;
         handrail(&mut m, foot + side, head + side, [ground(foot), FLOOR], Mat::Charcoal);
@@ -253,4 +261,17 @@ fn south(z: f32) -> Face {
 /// `u` is `-x` on this face.
 fn north(z: f32) -> Face {
     Face::new(Vec3::new(0.0, 0.0, z), Vec3::NEG_Z)
+}
+
+#[test]
+fn front_treads_close_the_gap_to_the_porch() {
+    assert!(MODEL.parts.iter().any(|part| {
+        matches!(part.mat, Mat::RedBrick)
+            && (part.high - FLOOR).abs() < 0.001
+            && [-1.5, 1.5].iter().all(|offset| {
+                part.plan
+                    .iter()
+                    .any(|p| Vec2::from(*p).distance(vec2(PORCH[0], MIDDLE + offset)) < 0.001)
+            })
+    }));
 }

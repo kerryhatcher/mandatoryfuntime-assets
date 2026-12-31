@@ -215,13 +215,15 @@ fn fence(m: &mut Site) {
         }
     }
     // The words on the back of it, to the road and the lot behind the outfield.
-    for (i, text) in [(6, "HOME OF"), (5, "MACON BACON")] {
+
+    for (i, text) in [(6, "HOME OF"), (5, "MACON MOONBATS")] {
         let (a, b) = (Vec2::from(FENCE[i]), Vec2::from(FENCE[i + 1]));
         let out = -(b - a).normalize().perp();
         let out = if out.dot(HOME - a) > 0.0 { -out } else { out };
+
         m.sign(
             text,
-            Mat::Metal,
+            Mat::Lemon,
             (a + b) / 2.0 + out * 0.32,
             lie((a + b) / 2.0) + 1.5,
             out,
@@ -251,8 +253,9 @@ fn scoreboard(m: &mut Site) {
     let facing = (HOME - at).normalize();
     let along = facing.perp();
     let base = lie(at);
+
     m.solid(
-        Mat::Ivy,
+        Mat::Navy,
         Model::band(at - along * 6.0, at + along * 6.0, 0.4),
         base + 2.6,
         base + 6.4,
@@ -275,9 +278,11 @@ fn scoreboard(m: &mut Site) {
     m.sign("LUTHER WILLIAMS FIELD", Mat::Trim, face, base + 5.95, facing, 0.055);
     // Letters are read with the reader's right hand at `right`.
     let right = Vec2::new(facing.y, -facing.x);
-    for (row, text) in [(0, "GUEST"), (1, "BACON")] {
+
+    for (row, text) in [(0, "GUEST"), (1, "MOONBATS")] {
         let y = base + 4.7 - 0.95 * row as f32;
-        m.sign(text, Mat::Trim, face - right * 3.35, y, facing, 0.06);
+
+        m.sign(text, Mat::Lemon, face - right * 3.35, y, facing, 0.048);
         for i in 0..10 {
             let p = face + right * (-1.9 + 0.62 * i as f32);
             m.show(
@@ -535,7 +540,8 @@ fn third_pavilion(m: &mut Site) {
         -f.v,
         0.055,
     );
-    m.sign("BEER GARDEN", Mat::RedCloth, f.at(c1 + 0.06, 6.4), 3.1, f.u, 0.09);
+
+    m.sign("PATIO", Mat::Navy, f.at(c1 + 0.06, 6.4), 3.1, f.u, 0.09);
     for i in 0..=4 {
         let s = ROOM + 1.0 + (SHED - ROOM - 1.4) * i as f32 / 4.0;
         for v in [0.7, 11.4] {

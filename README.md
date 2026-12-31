@@ -11,6 +11,10 @@ curl -fsSL https://assets.mandatoryfun.org/api/v1/catalog.json -o target/park-ca
 just preview --catalog target/park-catalog.json --parcel us/ga/bibb/Q073-0648 scene
 ```
 
+## Optional parcel appearance
+
+Use `just preview --parcel Q074-0545 --plain` to hide artwork and signage. Use `--appearance` with a local directory or a separate signed catalog to substitute authorized artwork, signs and display names. See [parcel appearance files and private hosting](docs/parcel-appearance.md).
+
 ## Parcel wiki
 
 Each parcel has a [Markdown wiki with YAML frontmatter](docs/parcel-wiki.md). Read the [park](parcels/us/ga/bibb/Q073-0648/wiki.md), [library](parcels/us/ga/bibb/Q073-0248/wiki.md) or [post office](parcels/us/ga/bibb/Q073-0606/wiki.md) article. The website builds a searchable directory at `/wiki/`. In the preview press **F3** and search for `Wesleyan Slide`, or run `just preview --search-parcels 'wiki:Bellamy'` from the checkout.
@@ -30,6 +34,8 @@ Drag to pan, scroll to zoom or choose **Show all** for the full area. Search by 
 See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Plaza and other places outside county parcels.
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
+
+For the surrounding region, choose **Buildings** or **Land cover** in the picker. Run `just preview --parcel region-downtown` to fly over the combined downtown scene. See [regional scenery](docs/regional-scenery.md) for standalone packages, layer selection and verification.
 
 ## Preview the Terminal Station railroad
 
@@ -361,13 +367,46 @@ Use one client per dedicated writable cache. Keep the returned handle until the 
 - `Options` configures offline mode, a 1 GiB default cache budget, four concurrent transfers by default, pinned filenames and an optional bundle directory. Use `<sha256>.<format>` filenames for bundles and pins. Active handles and pins survive eviction. Reserve additional space for temporary downloads.
 - Standalone downloads embed their images. Runtime GLBs use shared images. The client accepts HTTPS release URLs and loopback HTTP for testing. It verifies the pinned size and SHA-256 before use. Review catalog changes with your game release.
 
+### Optional protected bucket
+
+Keep the public bucket URLs in the pinned catalog. After authentication, pass
+the protected HTTPS bucket prefix (ending in `/`), the server-approved
+`Vec<ProtectedAsset>` and an async URL provider to the same client.
+
+```rust
+let client = AssetClient::open(&public_catalog, cache)?;
+let session = client.with_protected(&bucket_prefix, authorized_assets, |object| {
+    server.signed_get(object) // Future<Output = Option<String>>
+})?;
+let layers = session.interiors(parcel, shell)?;
+for layer in layers {
+    match session.fetch(&layer.parcel, &layer.asset).await? {
+        mft_assets::Fetched::Public(asset) => load_file(asset),
+        mft_assets::Fetched::Protected(bytes) => load_from_memory(bytes),
+    }
+}
+```
+
+The application supplies the server connection and loaders. Each protected
+entry has a unique parcel/asset pair, an opaque object name, byte count,
+lowercase SHA-256 digest and optional `attachments` to public assets.
+Only `signage`, `artwork` and `names` may override an existing public asset,
+and only for the exact canonical parcel.
+The URL provider receives the object name and returns a fresh signed URL or
+`None` on denial. Keep signing credentials on the server. The URL must match
+the configured prefix and object exactly, plus a query string.
+
+Use self-contained protected payloads. Public `fetch_runtime` variants still
+use shared textures. Protected downloads bypass bundles and disk caches.
+Drop the session and unload protected content on disconnect.
+
 ## Build and release
 
 Install stable Rust with rustfmt and Clippy, just, uv, Python 3.12 and GNU coreutils. From the workspace root run
 
 ```sh
 just ci
-just release v0.1.1
+just release v0.1.5
 ```
 
 The second command builds into `dist/`, verifies checksums, rebuilds the game and GIS files from the source ZIP and runs the consumer against a temporary local server. The generated catalog always points to the corresponding GitHub release. Before a tag exists, use the local smoke test to exercise downloads.

@@ -277,7 +277,8 @@ fn front(s: &mut Scene) {
             [0.02, 0.05],
         );
     }
-    for (line, y) in [("HUTCHINGS", 20.45), ("FUNERAL HOME", 20.1)] {
+
+    for (line, y) in [("WILLOW LANTERN", 20.45), ("CHAPEL", 20.1)] {
         s.letters(Mat::Charcoal, line, f.p(8.8, y, 0.03), f.right, f.out, 0.03);
     }
     // A lamp on the wall, and the drain pipe at the corner by the entrance.

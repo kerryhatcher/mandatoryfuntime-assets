@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-1044 to 1090 Washington Avenue, "College Hill Commons": a brick corner building with battlements, number 1090, whose front room can be walked into, and a long low row of offices that is cut into the hill beside it.
+1044 to 1090 Washington Avenue, "Buttonwood Steps": a brick corner building with battlements, number 1090, whose front room can be walked into, and a long low row of offices that is cut into the hill beside it.

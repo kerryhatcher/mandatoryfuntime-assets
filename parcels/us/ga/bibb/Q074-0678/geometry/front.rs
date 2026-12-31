@@ -26,7 +26,7 @@ const DOOR: [f32; 2] = [8.7, 9.85];
 pub fn door() -> Door {
     Door {
         id: "grants_lounge",
-        label: "Grant's Lounge",
+        label: "Backbeat Lantern Hall",
         hinge: SITE.p3(DOOR[0] + 0.07, FLOOR, 1.86),
         along: SITE.0.u,
         into: SITE.0.v,
@@ -362,9 +362,10 @@ fn ground(s: &mut Scene, f: Face) {
     }
     // A board over the door, a lamp, and posters in frames.
     slab(s, C(0xb8ad95), porch, [8.55, 9.98], [1.62, 2.02], [0.0, 0.05]);
+
     s.letters(
         Mat::Maroon,
-        "WALL OF FAME",
+        "MUSIC ROOM",
         porch.p(9.26, 1.82, 0.056),
         porch.right,
         porch.out,

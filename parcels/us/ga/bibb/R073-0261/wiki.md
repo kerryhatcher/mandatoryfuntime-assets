@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-543 Cherry St: the Rookery, a restaurant in two joined brick buildings of two storeys: green hoods over three small windows and three arches at the left, wide cream windows and a stone tablet with the years 1909 and 1929 at the right. Tables stand on a fenced terrace before it.
+543 Cherry St: The Spoonbill Table, a restaurant in two joined brick buildings of two storeys: green hoods over three small windows and three arches at the left, wide cream windows and a stone tablet with the years 1909 and 1929 at the right. Tables stand on a fenced terrace before it.

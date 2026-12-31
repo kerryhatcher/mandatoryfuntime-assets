@@ -1,3 +1,4 @@
+// Adapted from mandatoryfuntime f548ee41, copyright 2026 Kerry Hatcher (MIT).
 //! 402 Third St: two old shops at the corner of Cherry and Third Streets: a long pink one with a corbelled cornice and shop fronts on both streets, and a narrow cream one beside it with round-headed windows.
 //!
 //! Sources are in `notes/cherry-street-765-973.md` in the research cache.
@@ -5,7 +6,10 @@
 use glam::Vec2;
 
 use super::st_joseph_church::shapes::Ink::C;
-use crate::city::world::{home::*, parcel::*};
+use crate::city::{
+    Mat,
+    world::{home::*, parcel::*},
+};
 
 pub static PARCEL: Parcel = Parcel {
     numbers: &["R073-0329"],
@@ -20,6 +24,16 @@ pub static PARCEL: Parcel = Parcel {
             what: "Both fronts, colours, cornice, windows, shop fronts and awnings: the blue and the red ones are of 2026",
             known: Known::Seen,
             from: "Street View of November 2021, looked at only; photos of a rental listing of 2026, looked at only",
+        },
+        Evidence {
+            what: "Two young street trees replace the old crowns on the rebuilt Cherry sidewalk",
+            known: Known::Seen,
+            from: "County aerial and two oblique photos of the completed sidewalk, 2026. See notes/third-cherry.md",
+        },
+        Evidence {
+            what: "Bed edges, sapling sizes and positions within about a meter",
+            known: Known::Guess,
+            from: "",
         },
         Evidence {
             what: "The back",
@@ -159,7 +173,11 @@ pub static HOME: Home = Home {
         (
             On::Front(0.0),
             &[
-                sash(&[1.6, 5.0, 8.4, 11.8, 15.4, 18.8, 22.4, 26.0, 29.8], 0.5, [4.9, 6.9]),
+                sash(
+                    &[1.6, 5.0, 8.4, 11.8, 15.4, 18.8, 22.4, 26.0, 29.8],
+                    0.5,
+                    [4.9, 6.9],
+                ),
                 hole(Kind::Fixed([2, 1]), &[4.3, 13.9], 1.9, [0.7, 2.9]),
                 hole(Kind::Shop, &[9.1], 0.95, [0.0, 2.4]),
                 hole(Kind::Fixed([1, 1]), &[7.4, 10.8], 0.55, [0.4, 2.9]),
@@ -193,7 +211,18 @@ pub static HOME: Home = Home {
         ink: C(0x8a4a38),
     }],
     yard: Yard {
-        lot: &[[255.0, 165.9], [223.0, 165.9], [223.0, 186.1], [255.0, 186.1]],
+        // Use the strip layer above the corner's raised concrete island.
+        paths: &[
+            (Mat::Mulch, &[[30.0, -9.9], [27.8, -7.7]], 2.2),
+            (Mat::Mulch, &[[17.4, -4.8], [14.6, -4.8]], 2.4),
+        ],
+        trees: &[[227.0, 157.9, 1.0, 4.0], [239.4, 161.1, 1.25, 4.4]],
+        lot: &[
+            [255.0, 165.9],
+            [223.0, 165.9],
+            [223.0, 186.1],
+            [255.0, 186.1],
+        ],
         ..Yard::EMPTY
     },
     ..Home::EMPTY

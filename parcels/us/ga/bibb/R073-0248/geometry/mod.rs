@@ -41,10 +41,11 @@ static BARBER_BUILDING: Building<'static> = Building {
     wall: Mat::RedBrick,
     front: Some(Front {
         faces: |out| out.x < -0.9,
+
         mat: Mat::Maroon,
         base: Mat::Trim,
         trim: Mat::Trim,
-        sign: "VJ'S CUTS",
+        sign: "CLIPPER CRICKET",
         upper: Upper::Sashes(&[0.24, 0.52, 0.80], 1.0, 1.9),
         parapet: &[],
         crown: Crown::Corbels,

@@ -104,6 +104,7 @@ pub(super) fn build(s: &mut Scene) {
     s.device("cover -894.6 461.3 form=box size=.9,1.1 turn=20 known=measured date=2025 from=washington-avenue id=mb-c7f56888ae");
     s.device("cover -909.8 471.0 form=box size=.7,.9 turn=15 known=measured date=2025 from=washington-avenue id=mb-cc19547e8d");
     s.device("cover -923.8 441.8 form=grate size=.8,.7 turn=20 known=measured date=2025 from=washington-avenue id=mb-11648eea3d");
+    s.device("walk -917.7 450.0 high=2.8 face=76 lit=stop mount=pole within=0.5 known=seen date=2026 from=walk-030 basis=county-aerial,own-photo id=mb-ea5576b18a");
     world::pavements::draw_section(s, 76, 80);
     world::pavements::draw_section(s, 164, 237);
     world::pavements::draw_section(s, 238, 340);

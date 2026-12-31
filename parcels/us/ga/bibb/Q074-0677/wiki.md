@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-566 Poplar Street, Dannenberg West: twelve lofts behind two old shop fronts of brown Roman brick.
+566 Poplar Street, Twin Gable West: twelve lofts behind two old shop fronts of brown Roman brick.

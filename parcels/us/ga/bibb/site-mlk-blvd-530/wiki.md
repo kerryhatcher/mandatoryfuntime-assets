@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-Mercer Music at Capricorn: the Capricorn Sound Studios of 1969, in four old buildings that were joined into one.
+Sound Loft: the Capricorn Sound Studios of 1969, in four old buildings that were joined into one.

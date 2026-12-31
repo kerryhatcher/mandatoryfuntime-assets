@@ -71,7 +71,7 @@ static DETAIL: Detail = Detail {
 
     contents: |s| {
         front::draw(s);
-        mural::draw(s);
+        s.artwork(mural::draw);
     },
     ground: |_, _| {},
 };

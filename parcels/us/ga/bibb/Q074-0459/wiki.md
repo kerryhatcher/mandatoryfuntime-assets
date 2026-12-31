@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The building site behind City Hall: "The Walton", 552 D.T. Walton Sr. Way, homes round a parking deck. The deck stands, the homes are half done, and a tower crane is over them. No photo shows just that: the crane is of the winter of 2026, the rest of October and December. The owner chose to have them together. The finished building can grow from the same plans.
+The building site behind City Hall: "Walton Garden Steps", 552 D.T. Walton Sr. Way, homes round a parking deck. The deck stands, the homes are half done, and a tower crane is over them. No photo shows just that: the crane is of the winter of 2026, the rest of October and December. The owner chose to have them together. The finished building can grow from the same plans.

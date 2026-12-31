@@ -12,7 +12,7 @@ const KITCHEN: f32 = 18.9;
 pub fn doors() -> Vec<Door> {
     let door = |id, hinge: f32, along: f32| Door {
         id,
-        label: "Kudzu Seafood",
+        label: "Pepperfin Seafood",
         hinge: SITE.p3(hinge, FLOOR, PORCH),
         along: turn(Vec2::new(along, 0.0)),
         into: turn(Vec2::Y),

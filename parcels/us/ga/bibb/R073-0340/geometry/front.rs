@@ -48,11 +48,18 @@ pub fn doors() -> Vec<Door> {
     let street = |i: usize| SITE.p3(STREET[i] + 0.07, FLOOR, 0.12);
     let alley = |i: usize| SITE.p3(WIDE - 0.14, FLOOR, ALLEY[i] + 0.07);
     vec![
-        door("johnson_lofts", "Johnson Lofts", street(0), u, v, 1),
-        door("newtown_macon", "NewTown Macon", street(1), u, v, 1),
-        door("the_office", "The Office", street(2), u, v, 1),
-        door("johnson_lofts_alley", "Johnson Lofts, stair", alley(0), v, -u, 0),
-        door("newtown_macon_alley", "NewTown Macon, back door", alley(1), v, -u, 0),
+        door("johnson_lofts", "Pocket Park Lofts", street(0), u, v, 1),
+        door("newtown_macon", "Porchlight Neighbors", street(1), u, v, 1),
+        door("the_office", "The Pencil Room", street(2), u, v, 1),
+        door("johnson_lofts_alley", "Pocket Park Lofts, stair", alley(0), v, -u, 0),
+        door(
+            "newtown_macon_alley",
+            "Porchlight Neighbors, back door",
+            alley(1),
+            v,
+            -u,
+            0,
+        ),
     ]
 }
 

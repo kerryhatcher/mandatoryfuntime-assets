@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1021 Georgia Avenue, Mercer University's Walter F. George School of Law: red brick of 1955 after Independence Hall in Philadelphia, with two wings, a half-round portico to the lawn and a white tower with a clock.
+1021 Georgia Avenue, Macon University's Walter F. George School of Law: red brick of 1955 after Independence Hall in Philadelphia, with two wings, a half-round portico to the lawn and a white tower with a clock.

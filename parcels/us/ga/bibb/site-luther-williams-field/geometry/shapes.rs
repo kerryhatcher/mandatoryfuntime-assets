@@ -177,20 +177,22 @@ impl Site {
         for &at in &self.bushes {
             s.mat(Mat::RedLeaf).tuft(at, Vec3::new(0.75, 0.6, 0.75));
         }
-        for glyph in &self.glyphs {
-            for (row, bits) in letter(glyph.letter).into_iter().enumerate() {
-                for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
-                    let centre =
-                        glyph.at + (glyph.right * (column as f32 - 2.0) + glyph.up * (3.0 - row as f32)) * glyph.pixel;
-                    s.mat(glyph.mat).tilted_block(
-                        centre,
-                        glyph.right,
-                        glyph.up,
-                        Vec3::new(glyph.pixel, glyph.pixel, glyph.pixel * 0.6),
-                    );
+        s.signage(|s| {
+            for glyph in &self.glyphs {
+                for (row, bits) in letter(glyph.letter).into_iter().enumerate() {
+                    for column in (0..5).filter(|column| bits >> (4 - column) & 1 == 1) {
+                        let centre = glyph.at
+                            + (glyph.right * (column as f32 - 2.0) + glyph.up * (3.0 - row as f32)) * glyph.pixel;
+                        s.mat(glyph.mat).tilted_block(
+                            centre,
+                            glyph.right,
+                            glyph.up,
+                            Vec3::new(glyph.pixel, glyph.pixel, glyph.pixel * 0.6),
+                        );
+                    }
                 }
             }
-        }
+        });
     }
 }
 

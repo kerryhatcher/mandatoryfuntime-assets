@@ -100,6 +100,7 @@ pub static HOME: Home = Home {
         Part::new([23.0, 16.4, 28.5, 26.0], 4.75, 0.12, Crown::Flat(0.0)),
         Part::new([13.4, 2.9, 19.4, 9.6], 9.7, 0.5, Crown::Deep(11.9))
             .on(4.5)
+            .walls_to(3.7)
             .brackets(),
         Part::new([12.9, 6.4, 20.2, 13.9], 13.4, 0.12, Crown::Flat(0.0)).on(10.5),
         Part::new([5.45, 5.2, 6.95, 9.4], 11.5, 0.2, Crown::Deep(12.4)).on(10.2),

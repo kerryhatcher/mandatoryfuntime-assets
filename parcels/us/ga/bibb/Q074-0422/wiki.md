@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-552 Poplar Street, the eastern part of the Dannenberg West lofts, and the long shed behind it.
+552 Poplar Street, the eastern part of Twin Gable West, and the long shed behind it.

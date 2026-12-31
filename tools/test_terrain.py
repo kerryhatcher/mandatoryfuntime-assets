@@ -175,6 +175,17 @@ class TerrainTests(unittest.TestCase):
         self.assertTrue(median.covers(sh.Point(-61.2, 326)))
         self.assertFalse(median.covers(sh.Point(-100, 318)))
 
+    def test_triangle_plaza_indexes_shared_trees(self):
+        pack = Path(__file__).resolve().parents[1] / "parcels/us/ga/bibb/site-triangle-plaza"
+        index = json.loads((pack / "parcel-index.json").read_text())
+        self.assertEqual(index["terrain_coverage"], "site-boundary")
+        model = "vegetation/trees/column"
+        self.assertIn(model, index.get("shared_models", {}))
+        trees = [node for node in index["nodes"] if node.get("model") == model]
+        # Nine plaza trees and seven edge trees have independent placements.
+        self.assertEqual(len({tree["asset"] for tree in trees}), 16)
+        self.assertEqual(len({tuple(tree["xyz_m"]) for tree in trees}), 16)
+
     def test_washington_park_east_garden(self):
         import park
 
@@ -226,6 +237,19 @@ class TerrainTests(unittest.TestCase):
         )
         self.assertEqual(data["shared_models"]["bare-tree-08"], "vegetation/trees/bare")
         self.assertEqual(data["shared_models"]["bare-tree-09"], "vegetation/trees/bare")
+
+        self.assertNotIn("curved-bench", groups)
+        for node in ("college-sign", "college-wall", "college-directory", "college-bin", "college-bear"):
+            self.assertIn(node, groups)
+            self.assertIn(node, nodes)
+        for node in ("fountain", "fountain-02", "fountain-03", "fountain-04", "fountain-05"):
+            recipes = {part.metadata.get("recipe") for part in groups[node]}
+            self.assertTrue({"RealRock", "RealFall"} <= recipes)
+            self.assertEqual(nodes[node + ".water"]["parent"], node)
+        wall = {part.metadata.get("recipe") for part in groups["red-wall"]}
+        self.assertTrue({"RealRedStucco", "RealCapBrick", "RealLanding"} <= wall)
+        self.assertIn("RealMyrtle", {part.metadata.get("recipe") for part in groups["bare-tree-10"]})
+        self.assertEqual(len(data["lawn"]), 16)
 
         # Terrain is cut cleanly beneath the east garden stone steps.
         tris = render.vertices[render.faces]

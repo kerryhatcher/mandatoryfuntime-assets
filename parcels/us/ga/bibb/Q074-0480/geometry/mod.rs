@@ -203,7 +203,15 @@ fn draw(s: &mut Scene) {
     }
     // The sign.
     slab(s, C(0xc2beab), f, [6.6, 9.1], [16.35, 17.6], [0.02, 0.1]);
-    s.letters(Mat::BlueCloth, "SDB", f.p(8.1, 17.15, 0.105), f.right, f.out, 0.055);
+
+    s.letters(
+        Mat::BlueCloth,
+        "UMBRELLA FINCH",
+        f.p(7.85, 17.15, 0.105),
+        f.right,
+        f.out,
+        0.027,
+    );
     s.letters(
         Mat::BlueCloth,
         "INSURANCE",
@@ -212,21 +220,10 @@ fn draw(s: &mut Scene) {
         f.out,
         0.026,
     );
-    for k in 0..5 {
-        let a = (k as f32 - 2.0) * 0.45;
-        bar(
-            s,
-            C(0x4f86c6),
-            f,
-            [6.95, 16.95],
-            [6.95 + 0.33 * a.sin(), 16.95 + 0.4 * a.cos()],
-            0.07,
-            [0.1, 0.106],
-        );
-    }
+
     s.letters(
         Mat::BlueCloth,
-        "SDB",
+        "UFI",
         east.p(-8.3, 16.6, 0.01),
         east.right,
         east.out,

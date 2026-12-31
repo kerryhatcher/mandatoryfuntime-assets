@@ -22,7 +22,7 @@ const LINTEL: f32 = -0.42;
 pub fn door() -> Door {
     Door {
         id: "poplar_530_sweets",
-        label: "Sweet Eleanor's",
+        label: "Sugar Kite Scoops",
         hinge: EAST.p3(INNER[0] + 0.12, FLOOR, DEEP),
         along: EAST.0.u,
         into: EAST.0.v,
@@ -246,8 +246,9 @@ fn pizza(s: &mut Scene) {
     shopfront(s, f, [5.82, SET], y, coat, &[(Bay::Glass, each, SET); 4]);
     // The black sign, and two bent lamps over it.
     slab(s, C(0x17181b), f, [3.0, 6.7], [1.02, 1.66], [0.05, 0.17]);
-    s.letters(Mat::Trim, "YOUR PIE", f.p(4.15, 1.34, 0.18), f.right, f.out, 0.05);
-    s.letters(Mat::RedLight, "PIZZA", f.p(5.85, 1.34, 0.18), f.right, f.out, 0.05);
+
+    s.letters(Mat::Trim, "PINWHEEL", f.p(3.97, 1.34, 0.18), f.right, f.out, 0.032);
+    s.letters(Mat::RedLight, "SLICE CO.", f.p(5.66, 1.34, 0.18), f.right, f.out, 0.032);
     for u in [3.9, 5.8] {
         slab(s, C(0x1d1f22), f, [u - 0.02, u + 0.02], [2.26, 2.3], [0.0, 0.42]);
         let p = f.p(u, 0.0, 0.42);

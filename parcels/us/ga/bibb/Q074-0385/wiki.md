@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-420 Cotton Ave: the Otis Redding Center for the Arts of 2025: an old brick shop building joined to a new hall of dark glass with a blue pierced screen, a white recording studio, a stage that opens to the Zelma Redding Amphitheater, and the statue of the singer in its basin.
+420 Cotton Ave: the Pocket Soul Arts Center of 2025: an old brick shop building joined to a new hall of dark glass with a blue pierced screen, a white recording studio, a stage that opens to the Songbird Steps Amphitheater, and the statue of the singer in its basin.

@@ -1,7 +1,10 @@
 //! The outside of the brick corner building, number 1090.
 
 use super::*;
-use crate::city::world::house::{Paint, Sash, window};
+use crate::city::world::{
+    house::{Paint, Sash, window},
+    poplar_parks::lettering,
+};
 
 const TRIM: Paint = Paint {
     trim: C(0xe3ddd0),
@@ -79,8 +82,8 @@ fn arched(s: &mut Scene, f: Face, o: &Gap) {
     );
 }
 
-/// The cornice with small blocks and gilt brackets (commercial building lettering lives in the private appearance layer).
-fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], _words: f32) {
+/// The cornice with small blocks and gilt brackets, carrying the generic public building name.
+fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], words: f32) {
     let [low, high] = CORNICE;
     slab(s, BLACK, f, [a, b], [low, high - 0.34], [0.0, 0.07]);
     slab(s, BLACK, f, [a, b], [low - 0.06, low + 0.02], [0.0, 0.11]);
@@ -117,6 +120,12 @@ fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], _words: f32) {
         slab(s, GILT, f, [u - 0.12, u + 0.12], [low + 0.1, high - 0.36], [0.0, 0.24]);
         disc(s, BLACK, f, [u, high + 0.12], 0.17, 0.2);
     }
+    let (tall, text) = (0.34, "BUTTONWOOD STEPS");
+    let long = text.len() as f32 * 0.8 * tall;
+    let Ink::C(gilt) = GILT else { return };
+    lettering(s, gilt, text, tall, 0.045, |x, y| {
+        f.p(words - long / 2.0 + x, low + 0.12 + tall - y, 0.09)
+    });
     slab(s, PLASTER, f, [a, b], [high, BAND], [-0.2, 0.04]);
     slab(s, PLASTER, f, [a, b], [BAND - 0.1, BAND], [0.0, 0.1]);
 }
@@ -442,5 +451,21 @@ fn hanging_sign(s: &mut Scene, front: Face, west: Face) {
     for u in [-0.62_f32, 0.62] {
         slab(s, BLACK, board, [u - 0.018, u + 0.018], [1.15, 1.28], [-0.018, 0.018]);
         slab(s, BLACK, board, [u - 0.018, u + 0.018], [0.52, 0.62], [-0.018, 0.018]);
+    }
+    // Generic public stand-in lettering on the twin plaques (commercial signage lives in the private layer).
+    for turned in [
+        board,
+        Face {
+            right: -board.right,
+            out: -board.out,
+            ..board
+        },
+    ] {
+        for (words, y) in [("BUTTONWOOD", 0.80), ("STEPS", 0.18)] {
+            let (tall, long) = (0.17, words.len() as f32 * 0.8 * 0.17);
+            lettering(s, 0xe2e0da, words, tall, 0.018, |x, h| {
+                turned.p(x - long / 2.0, y + tall - h, 0.038)
+            });
+        }
     }
 }

@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-Braddock's.
+Copper Finch Corner.

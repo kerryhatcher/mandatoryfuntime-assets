@@ -217,11 +217,12 @@ pub static HOME: Home = Home {
         ([41.9, -9.86, 42.04, -9.7], -1.6, 12.1, C(0x4c4f55)),
         ([64.6, -9.86, 64.74, -9.7], -1.6, 12.1, C(0x4c4f55)),
     ],
+
     signs: &[
         Plate {
             on: On::Front(-2.0),
             at: [10.95, 4.75],
-            text: "MACON HEALTH CLUB",
+            text: "SPRINGBOARD STEPS",
             dot: 0.042,
             mat: Mat::Charcoal,
             board: Plank::None,

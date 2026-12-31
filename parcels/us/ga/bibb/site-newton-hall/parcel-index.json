@@ -2,14 +2,14 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/site-newton-hall",
-    "name": "Newton Hall \u2014 Newton Hall, Mercer University, Macon, Georgia",
+    "name": "Newton Hall, Macon University, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
       -1232.0,
       1618.0
     ],
-    "address": "Newton Hall, Mercer University",
+    "address": "Newton Hall, Macon University",
     "module": "newton_hall",
     "parcel_ids": [],
     "boundary": "Model extent only, not a surveyed parcel boundary",
@@ -28,14 +28,25 @@
       "asset": "scene.json"
     },
     {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
         -2.489990234375,
-        33.69999694824219,
-        1.2900390625
+        34.13130187988281,
+        2.0599365234375
       ]
     },
     {

@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-353 First St: the old Macon Health Club, which began as a Y.M.C.A.: a cream and brown brick clubhouse of 1911 with columned loggias to both streets, a gym and a pool behind it, and an orange brick wing of about 1960 along First Street. It has been shut since 2017.
+353 First St: the old Springboard Steps, which began as a Y.M.C.A.: a cream and brown brick clubhouse of 1911 with columned loggias to both streets, a gym and a pool behind it, and an orange brick wing of about 1960 along First Street. It has been shut since 2017.

@@ -350,7 +350,8 @@ pub fn build(m: &mut Model) {
     }
     let out = -sign_way().perp();
     let y = map::ground(SIGN);
-    for (text, up, pixel) in [("Georgia", 1.25, 0.022), ("Industrial Home", 0.95, 0.022)] {
+
+    for (text, up, pixel) in [("HICKORY BELL", 1.25, 0.03), ("CAMPUS", 0.95, 0.025)] {
         for side in [1.0, -1.0] {
             m.sign(text, Mat::Charcoal, SIGN + out * side * 0.19, y + up, out * side, pixel);
         }

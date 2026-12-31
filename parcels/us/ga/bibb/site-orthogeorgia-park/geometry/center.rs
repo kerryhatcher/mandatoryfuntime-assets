@@ -7,7 +7,7 @@ use super::*;
 const BRICK: Ink = C(0x8c4a3a);
 const STONE: Ink = C(0xd9cfba);
 
-const ORANGE: Ink = C(0xd9662c);
+const TEAM_WHITE: Ink = C(0xf5f5ef);
 const LOW: f32 = -4.1;
 
 pub static HOME: Home = Home {
@@ -231,8 +231,9 @@ pub fn build(m: &mut Model) {
                 up + 0.4,
                 up + 0.46,
             );
+
             m.show(
-                Mat::Orange,
+                Mat::Charcoal,
                 Model::band(spot(u - 0.21, v), spot(u - 0.17, v), 0.42),
                 up + 0.46,
                 up + 0.86,
@@ -292,8 +293,9 @@ pub fn build(m: &mut Model) {
                 low + 0.01,
                 low + 0.07,
             );
+
             m.solid(
-                Mat::Orange,
+                Mat::Charcoal,
                 band([u + du * 1.5 - 0.06, u + du * 1.5 + 0.06], v, 0.42),
                 low + 0.9,
                 low + 1.32,
@@ -393,5 +395,5 @@ pub fn draw(s: &mut Scene) {
         }
     }
     // A stripe of orange along the cages.
-    site.cuboid(s, ORANGE, [-3.4, 15.1], [low + 2.6, low + 2.85], [0.17, 0.18]);
+    site.cuboid(s, TEAM_WHITE, [-3.4, 15.1], [low + 2.6, low + 2.85], [0.17, 0.18]);
 }

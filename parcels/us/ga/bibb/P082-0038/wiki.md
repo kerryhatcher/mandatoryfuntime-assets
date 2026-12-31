@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1640 Coleman Avenue: a car park for the shops of Mercer Village, on an empty lot.
+1640 Coleman Avenue: a car park for the shops of University Village, on an empty lot.

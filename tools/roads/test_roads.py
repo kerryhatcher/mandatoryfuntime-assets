@@ -36,6 +36,30 @@ class PoplarTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Broken geometry"):
             export.validate(self.route, self.sources)
 
+    def test_poplar_import_keeps_only_devices_with_local_supports(self):
+        from unittest.mock import patch
+        import import_poplar as source
+
+        fixtures = [
+            ("device", words, source.Point(*map(float, words[1:3])))
+            for words in source.records(source.DATA / "street-devices.txt")
+            if "from=walk-030" in words
+        ]
+        with patch.object(source, "features", return_value=fixtures):
+            entries = source.prepare(source.ROOT)
+        expected = {}
+        for key, (path, _) in self.sources.items():
+            for line in (path / "geometry/mod.rs").read_text().splitlines():
+                if "from=walk-030" in line:
+                    expected.setdefault(key, []).append(line.strip())
+        actual = {
+            key: [line for line in lines if line.startswith("s.device(")]
+            for key, lines in entries.items()
+            if any(line.startswith("s.device(") for line in lines)
+        }
+        self.assertEqual(set(expected), {13218318, 13218361, 81062762})
+        self.assertEqual(actual, expected)
+
     def test_no_duplicate_sidewalk_rows_or_dangling_overhead_lines(self):
         posts = set()
         endpoints = set()
@@ -46,7 +70,7 @@ class PoplarTests(unittest.TestCase):
                 run = set(range(int(a), int(b)))
                 self.assertTrue(rows.isdisjoint(run))
                 rows.update(run)
-            for line in re.findall(r's.device\("([^"]+)"\)', source):
+            for line in re.findall(r's\.device\("([^"]+)"\)', source):
                 kind, x, z, *rest = line.split()
                 if kind in ("pole", "mast", "light"):
                     posts.add((float(x), float(z)))
@@ -101,6 +125,57 @@ class StreetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 network.select(tiles, [bad])
 
+    def test_third_and_cherry_and_craft_corrections(self):
+        import network
+
+        def commands(kind, tile, key, op):
+            path = network.ROOT / kind / network.SCOPE / "network" / (tile + ".jsonl")
+            row = next(
+                r
+                for r in map(json.loads, path.read_bytes().splitlines())
+                if r[0] == key
+            )
+            return [points for name, _, points in row[1:] if name == op]
+
+        cherry = ("roads", "streets-x0-z0", "road-81084174")
+        self.assertEqual(len(commands(*cherry, "slab")), 24)
+        self.assertIn([[227.3, 141.8]], commands(*cherry, "car"))
+        self.assertIn([[222.4, 155.7]], commands(*cherry, "lamp"))
+        self.assertNotIn([[223.3, 153.6]], commands(*cherry, "lamp"))
+        craft = ("intersections", "streets-x-2-z0", "intersection-13218213")
+        self.assertEqual(len(commands(*craft, "Concrete")), 1)
+
+    def test_attached_fixtures_ship_with_their_support(self):
+        import import_network as source
+
+        devices = {
+            next(word[3:] for word in words if word.startswith("id=")): words
+            for words in source.records(source.DATA / "street-devices.txt")
+            if any(word.startswith("id=") for word in words)
+        }
+        mounted = {k for k, row in devices.items() if any(w.startswith("mount=") for w in row)}
+        self.assertEqual(len(mounted), 4)
+        for kind in ("roads", "intersections"):
+            folder = source.ROOT / kind / source.SCOPE
+            for path in folder.glob("*/geometry/mod.rs"):
+                rows = re.findall(r's\.device\("([^"]+)"\)', path.read_text())
+                for row in rows:
+                    ident = row.split("id=")[-1]
+                    if ident in mounted:
+                        self.assertEqual(row.split(), devices[ident])
+                        self.assertIn("mount=pole", row)
+                        self.assertIn(["pole", *row.split()[1:3]], [r.split()[:3] for r in rows])
+                        mounted.remove(ident)
+        tile = source.BASE / "network/streets-x-1-z0.jsonl"
+        for key, *commands in map(json.loads, tile.read_bytes().splitlines()):
+            for op, ident, points in commands:
+                if op == "device" and ident in mounted:
+                    self.assertIn("mount=lamp", devices[ident])
+                    self.assertEqual(points[0], list(map(float, devices[ident][1:3])))
+                    self.assertIn(points, [p for name, _, p in commands if name == "lamp"], key)
+                    mounted.remove(ident)
+        self.assertFalse(mounted)
+
     def test_network_owns_each_surface_and_fixture_once(self):
         from collections import Counter
         import import_network as source
@@ -140,11 +215,12 @@ class StreetTests(unittest.TestCase):
                                 key,
                             )
         self.assertEqual(len(pending), 0)
-        self.assertEqual(rows, set(range(805)))
+        self.assertEqual(rows, set(range(856)))
         self.assertEqual(
             posts, {arg for op, arg, _ in source.objects(set()) if op == "device"}
         )
-        self.assertEqual(len(posts), 1569)
+        self.assertEqual(len(posts), 1574)
+        self.assertEqual(counts["device"], index["source_counts"]["device"])
         for kind, n in dict(bridge=148, pier=380, hydrant=4201).items():
             self.assertEqual(counts[kind], n)
 

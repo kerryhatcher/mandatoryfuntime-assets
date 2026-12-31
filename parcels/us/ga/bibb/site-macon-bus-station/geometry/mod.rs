@@ -30,7 +30,7 @@ pub static PARCEL: Parcel = Parcel {
             from: "Lidar survey GA_Central_5_2018",
         },
         Evidence {
-            what: "Canopy, wall, underpass arches and what the paintings show, drawn much more simply than they are",
+            what: "Canopy, wall, underpass arches and locations of painted panels",
             known: Known::Seen,
             from: "Google Street View, from the owner",
         },
@@ -104,6 +104,8 @@ fn step(i: usize) -> (f32, f32) {
     (north, north + long)
 }
 
+const PLATFORM_EDGE: f32 = 561.0;
+
 /// The platform beside the painted wall, in pieces short enough to follow the street down. The game's ground
 /// slopes down to it from the lawn, so it is cut away there, as for a cellar: each piece and its height.
 fn platform() -> impl Iterator<Item = ([f32; 4], f32)> {
@@ -111,7 +113,7 @@ fn platform() -> impl Iterator<Item = ([f32; 4], f32)> {
     let long = (WALL[3] - CANOPY[1]) / PIECES as f32;
     (0..PIECES).map(move |i| {
         let z = CANOPY[1] + i as f32 * long;
-        ([561.0, z, 566.0, z + long], street(z + long / 2.0))
+        ([PLATFORM_EDGE, z, 566.0, z + long], street(z + long / 2.0))
     })
 }
 

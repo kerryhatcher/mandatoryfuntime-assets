@@ -22,6 +22,7 @@ pub struct Placed {
 pub struct Layout {
     pub parts: Vec<Placed>,
     pub manifests: Vec<PathBuf>,
+    pub display_name: Option<String>,
     handles: Vec<Asset>,
 }
 
@@ -39,13 +40,45 @@ pub fn prepare(
     node: Option<&str>,
     catalog: Option<(&AssetClient, &tokio::runtime::Runtime)>,
 ) -> Result<()> {
+    prepare_with(file, node, catalog, crate::appearance::active())
+}
+
+fn display_name(
+    appearance: &crate::appearance::Appearance,
+    catalog: Option<(&AssetClient, &tokio::runtime::Runtime)>,
+    parcel: &str,
+    dir: &Path,
+    prefix: &str,
+) -> Option<String> {
+    let names = appearance.names(parcel).or_else(|| {
+        if let Some((client, rt)) = catalog {
+            let file = rt
+                .block_on(client.fetch_appearance(parcel, "names"))
+                .ok()??;
+            return crate::appearance::Names::read(file.path(), parcel);
+        }
+        crate::appearance::Names::read(&dir.join(format!("{prefix}names.json")), parcel)
+    });
+    names.map(|names| names.name)
+}
+
+fn prepare_with(
+    file: &mut Source,
+    node: Option<&str>,
+    catalog: Option<(&AssetClient, &tokio::runtime::Runtime)>,
+    appearance: &crate::appearance::Appearance,
+) -> Result<()> {
     if file.path.extension().is_none_or(|ext| ext != "json") {
         return Ok(());
     }
     let root = read(&file.path)?;
     let dir = file.path.parent().context("missing manifest directory")?;
     let prefix = crate::interiors::split_label(&file.label).0;
-    let mut layout = Layout::default();
+    let mut layout = Layout {
+        display_name: display_name(appearance, catalog, &root.parcel, dir, prefix),
+        ..Layout::default()
+    };
+    let mut replacements = vec![];
     let mut locate = |parcel: &str, asset: &str, ext: &str| -> Result<PathBuf> {
         if let Some((client, rt)) = catalog {
             let handle = rt.block_on(client.fetch(parcel, asset))?;
@@ -104,10 +137,23 @@ pub fn prepare(
             if !whole && !child && node.is_some_and(|n| n != name) {
                 continue;
             }
+            let layer = matches!(name.as_str(), "artwork" | "signage") && name == member.asset;
+            if layer && matches!(appearance, crate::appearance::Appearance::Plain) {
+                continue;
+            }
+            let replacement = if layer {
+                appearance.mesh(&member.parcel, &name, &mut replacements)
+            } else {
+                None
+            };
+            let path = match replacement {
+                Some(path) => path,
+                None => locate(&member.parcel, &member.asset, "glb")?,
+            };
             layout.parts.push(Placed {
                 name,
                 child,
-                path: locate(&member.parcel, &member.asset, "glb")?,
+                path,
                 matrix: offset * matrix(member.matrix),
             });
         }
@@ -116,6 +162,7 @@ pub fn prepare(
         !layout.parts.is_empty(),
         "no matching group members for {node:?}"
     );
+    layout.handles.extend(replacements);
     file.layout = layout;
     Ok(())
 }
@@ -158,6 +205,61 @@ mod tests {
         assert!(lamp.path.ends_with("lamp.glb"));
         assert!((lamp.matrix.w.x - 8.).abs() < f32::EPSILON);
         assert!(prepare(&mut file, Some("road-4"), None).is_err());
+        Ok(())
+    }
+    #[test]
+    fn private_names_and_missing_or_corrupt_meshes_fall_back_by_slot() -> Result<()> {
+        use crate::appearance::Appearance;
+        let temp = tempfile::tempdir()?;
+        let root = temp.path();
+        let parcel = "us/ga/bibb/demo";
+        let dir = root.join("private").join(parcel);
+        fs::create_dir_all(&dir)?;
+        let mut file = Source {
+            path: root.join("scene.json"),
+            label: "scene".into(),
+            _handle: None,
+            parcel: None,
+            catalog_exteriors: vec![],
+            layout: Layout::default(),
+            layers: vec![],
+        };
+        let member = |id: &str| {
+            json!({"parcel":parcel,"node":id,"asset":id,
+          "matrix":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]})
+        };
+        fs::write(
+            &file.path,
+            json!({"schema":"mft-group/1","kind":"parcel","parcel":parcel,"game_xz_origin":[0,0],
+          "members":[member("exterior"),member("signage"),member("artwork")]})
+            .to_string(),
+        )?;
+        let names = |id: &str, name: &str| {
+            json!({"schema":1,"parcel":id,"name":name,"address":"12 Hill"}).to_string()
+        };
+        fs::write(root.join("names.json"), names(parcel, "Public"))?;
+        fs::write(dir.join("names.json"), names("wrong", "Other"))?;
+        fs::write(dir.join("exterior.glb"), b"never use this")?;
+        fs::write(dir.join("signage.glb"), b"unreadable")?;
+        let private = Appearance::Directory(root.join("private"));
+        prepare_with(&mut file, None, None, &private)?;
+        assert_eq!(file.layout.display_name.as_deref(), Some("Public"));
+        assert_eq!(file.layout.parts.len(), 3);
+        assert!(
+            file.layout
+                .parts
+                .iter()
+                .all(|part| part.path.parent() == Some(root))
+        );
+        fs::write(dir.join("names.json"), names(parcel, "Alternate"))?;
+        prepare_with(&mut file, Some("artwork"), None, &private)?;
+        assert_eq!(file.layout.display_name.as_deref(), Some("Alternate"));
+        assert_eq!(file.layout.parts[0].path, root.join("artwork.glb"));
+        prepare_with(&mut file, None, None, &Appearance::Plain)?;
+        assert_eq!(file.layout.parts.len(), 1);
+        assert_eq!(file.layout.parts[0].name, "exterior");
+        assert_eq!(file.layout.display_name.as_deref(), Some("Public"));
+        assert!(private.names("../demo").is_none());
         Ok(())
     }
 }

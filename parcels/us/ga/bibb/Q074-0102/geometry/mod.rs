@@ -97,8 +97,9 @@ static DETAIL: Detail = Detail {
 
 static MODEL: LazyLock<Model> = LazyLock::new(|| {
     let mut m = Model::default();
+
     m.sign(
-        "IMPERIAL",
+        "PIXEL PINE WORKSHOP",
         Mat::RedCloth,
         Vec2::new(-438.6, -229.86),
         3.42,

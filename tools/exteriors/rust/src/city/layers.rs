@@ -190,6 +190,7 @@ pub fn extract() {
         eprintln!("{name}");
         let tile = parcel.detail.map_or(IVec2::ZERO, |d| map::tile_of(d.at));
         let mut scene = for_tile(tile, Part::Contents);
+        scene.appearance = Some(Box::default());
         if let Some(d) = parcel.detail {
             (d.contents)(&mut scene);
             let dark = std::mem::take(&mut scene.dark);
@@ -233,7 +234,10 @@ pub fn extract() {
             json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models})
         )
         .unwrap();
+        let layers = scene.appearance.unwrap();
         let groups = [
+            ("artwork".to_string(), layers.artwork),
+            ("signage".to_string(), layers.signage),
             ("exterior".to_string(), exterior),
             ("grounds".to_string(), scene.batches),
         ]
@@ -351,4 +355,19 @@ mod tests {
         }
         assert!(s.batches.is_empty());
     }
+}
+
+#[test]
+fn nested_lettering_stays_with_art_and_never_reaches_the_shell() {
+    let mut scene = Scene {
+        appearance: Some(Box::default()),
+        ..Scene::default()
+    };
+    let word = |s: &mut Scene| s.text("A", Vec3::ZERO, Vec3::X, Vec3::Z, 0.01);
+    scene.artwork(word);
+    word(&mut scene);
+    assert!(scene.batches.is_empty());
+    let layers = scene.appearance.unwrap();
+    assert_eq!(layers.artwork.len(), 1);
+    assert_eq!(layers.signage.len(), 1);
 }

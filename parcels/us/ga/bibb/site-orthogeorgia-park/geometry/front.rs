@@ -84,7 +84,7 @@ pub static HOME: Home = Home {
         Plate {
             on: On::Front(0.0),
             at: [0.0, 6.85],
-            text: "ORTHOGEORGIA PARK",
+            text: "PANDA DIAMOND",
             dot: 0.042,
             mat: Mat::Charcoal,
             board: Plank::None,
@@ -219,7 +219,7 @@ pub fn build(m: &mut Model) {
                 u0 + 0.4 + i as f32 * 0.66,
                 8.74,
                 up,
-                [Mat::Orange, Mat::Charcoal],
+                [Mat::Charcoal, Mat::Charcoal],
                 0.62,
             );
         }
@@ -258,7 +258,8 @@ pub fn draw(s: &mut Scene) {
         ],
         on(0.0, 3.6, 50.0),
     );
-    for (i, paint) in [C(0xd9662c), C(0xf2f0ea), C(0xd9662c)].into_iter().enumerate() {
+
+    for (i, paint) in [C(0xf5f5ef), C(0xf2f0ea), C(0xf5f5ef)].into_iter().enumerate() {
         let c = 0.25 + i as f32 * 0.3;
         for side in [-1.0, 1.0] {
             sheet3(
@@ -274,11 +275,11 @@ pub fn draw(s: &mut Scene) {
             );
         }
     }
-    words(s, C(0xf2f0ea), "MERCER", on(2.55, 3.65, 0.12), right, Vec3::Y, 0.085);
-    words(s, C(0xf2f0ea), "BEARS", on(-2.3, 3.65, 0.12), right, Vec3::Y, 0.085);
-    words(s, C(0xd9662c), "MU", on(0.1, 3.65, 0.12), right, Vec3::Y, 0.12);
-    // A stripe of orange along the hall.
-    site.cuboid(s, C(0xd9662c), [-6.3, 6.3], y(UP + 2.2, UP + 2.4), [6.926, 6.934]);
+
+    words(s, C(0xf2f0ea), "MACON", on(2.55, 3.65, 0.12), right, Vec3::Y, 0.085);
+    words(s, C(0xf2f0ea), "PANDAS", on(-2.3, 3.65, 0.12), right, Vec3::Y, 0.085);
+    // A stripe of white along the hall.
+    site.cuboid(s, C(0xf5f5ef), [-6.3, 6.3], y(UP + 2.2, UP + 2.4), [6.926, 6.934]);
     // Lamps over the name, strips of light beside the way in, and the leaves of the gate, which stand open.
     for i in 0..5 {
         let u = -2.0 + i as f32;

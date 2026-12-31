@@ -22,7 +22,7 @@ const PIERS: [[f32; 2]; 5] = [
 ];
 
 pub static PARK: Park = Park {
-    name: "the emergency entrance of Piedmont Macon North",
+    name: "the emergency entrance of Redbud Bend North",
     areas: &[
         Area(
             Mat::Concrete,

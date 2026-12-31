@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The Walton Building, 591 D.T. Walton Way: a brick building of 1887 under cream stucco, in the sharp corner where D.T. Walton Way meets New Street, with its neon sign, the beds along it and the small brick park of 1982 on its north side. It is empty, and closed.
+Walton Garden Steps Building, 591 D.T. Walton Way: a brick building of 1887 under cream stucco, in the sharp corner where D.T. Walton Way meets New Street, with its neon sign, the beds along it and the small brick park of 1982 on its north side. It is empty, and closed.

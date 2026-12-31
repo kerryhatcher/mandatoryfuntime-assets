@@ -2,14 +2,14 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/site-hardman-hall",
-    "name": "Hardman Hall \u2014 Hardman Hall, Mercer University, Macon, Georgia",
+    "name": "Hardman Hall, Macon University, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
       -1230.0,
       1676.0
     ],
-    "address": "Hardman Hall, Mercer University",
+    "address": "Hardman Hall, Macon University",
     "module": "hardman_hall",
     "parcel_ids": [],
     "boundary": "Model extent only, not a surveyed parcel boundary",
@@ -26,6 +26,17 @@
       "id": "scene",
       "kind": "scene",
       "asset": "scene.json"
+    },
+    {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "exterior",

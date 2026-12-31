@@ -60,8 +60,16 @@ pub fn draw(s: &mut Scene) {
             slab(s, LEDGE, f, [u - 0.6, u + 0.6], [y - 0.02, y + 0.26], [-0.4, 0.62]);
         }
     }
-    s.letters(Mat::Trim, "PIEDMONT", f.p(4.0, 72.9, 0.06), f.right, f.out, 0.17);
-    slab(s, M(Mat::Orange), f, [-1.3, -0.9], [72.35, 73.45], [0.0, 0.08]);
+
+    s.letters(
+        Mat::Navy,
+        "REDBUD BEND NORTH",
+        f.p(4.0, 72.9, 0.06),
+        f.right,
+        f.out,
+        0.082,
+    );
+    slab(s, M(Mat::Navy), f, [-1.3, -0.9], [72.35, 73.45], [0.0, 0.08]);
     // The tall slot of glass beside the tower.
     let f = front(8.3, -8.7);
     slab(s, M(Mat::Metal), f, [-2.6, 2.6], [57.0, 65.0], [0.0, 0.04]);

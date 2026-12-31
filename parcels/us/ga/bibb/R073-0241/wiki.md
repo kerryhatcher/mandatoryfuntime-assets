@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-The corner building: The Mule Barn on the plaza, and Lawrence Mayer Florist on Mulberry Street.
+The corner building: The Lantern Stable on the plaza, and Petal Wagon on Mulberry Street.

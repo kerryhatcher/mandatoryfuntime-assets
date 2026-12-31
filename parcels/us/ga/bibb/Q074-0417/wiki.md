@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-484 Second Street: Ocmulgee Brewpub, in a wide shop of two storeys of tan brick, with its brewing tanks in the window.
+484 Second Street: River Pebble Kitchen, in a wide shop of two storeys of tan brick, with its brewing tanks in the window.

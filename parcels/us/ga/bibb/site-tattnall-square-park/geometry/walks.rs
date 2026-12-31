@@ -7,7 +7,11 @@ use super::{
 };
 
 /// From the arch at the corner of College Street to the first round place, and on to where the brick ends.
-pub const DIAGONAL: &[Vec2] = &[vec2(-1024.5, 1285.4), vec2(-1038.5, 1302.0), vec2(-1051.0, 1320.0)];
+pub const DIAGONAL: &[Vec2] = &[
+    vec2(-1024.5, 1285.4),
+    vec2(-1038.5, 1302.0),
+    vec2(-1051.0, 1320.0),
+];
 /// Round the pickleball house.
 const CURVE: &[Vec2] = &[
     vec2(-1051.0, 1320.0),
@@ -21,7 +25,11 @@ const CURVE: &[Vec2] = &[
     vec2(-1090.0, 1368.0),
     vec2(-1094.0, 1374.0),
 ];
-const TO_FOUNTAIN: &[Vec2] = &[vec2(-1094.0, 1374.0), vec2(-1105.5, 1388.0), vec2(-1119.6, 1405.6)];
+const TO_FOUNTAIN: &[Vec2] = &[
+    vec2(-1094.0, 1374.0),
+    vec2(-1105.5, 1388.0),
+    vec2(-1119.6, 1405.6),
+];
 const TO_HOUSE: &[Vec2] = &[vec2(-1067.5, 1328.4), vec2(-1067.5, 1342.4)];
 const NORTH: &[Vec2] = &[vec2(-1129.2, 1342.0), vec2(-1129.2, 1403.0)];
 const WEST: &[Vec2] = &[vec2(-1251.0, 1418.4), vec2(-1144.0, 1418.0)];
@@ -65,6 +73,7 @@ const SOUTH_EAST: &[Vec2] = &[
     vec2(-1050.0, 1527.0),
     vec2(-1028.7, 1555.4),
 ];
+const COURT_SPUR: &[Vec2] = &[vec2(-1064.8, 1458.4), vec2(-1064.8, 1469.8)];
 const PLAY: &[Vec2] = &[
     vec2(-1088.0, 1474.0),
     vec2(-1078.0, 1467.4),
@@ -89,7 +98,11 @@ const ROUND_PLAY: &[Vec2] = &[
     vec2(-1036.4, 1494.0),
     vec2(-1036.4, 1488.0),
 ];
-const TO_RESTROOMS: &[Vec2] = &[vec2(-1096.0, 1463.0), vec2(-1088.0, 1462.6), vec2(-1080.0, 1468.4)];
+const TO_RESTROOMS: &[Vec2] = &[
+    vec2(-1096.0, 1463.0),
+    vec2(-1088.0, 1462.6),
+    vec2(-1080.0, 1468.4),
+];
 const FROM_CAR_PARK: &[Vec2] = &[
     vec2(-1107.8, 1325.6),
     vec2(-1100.0, 1326.8),
@@ -140,6 +153,7 @@ pub fn all() -> Vec<(&'static str, &'static [Vec2], f32)> {
         ("south-west walk", SOUTH_WEST, 2.0),
         ("south-east walk", SOUTH_EAST, 2.2),
         ("way to the playground", PLAY, 2.0),
+        ("spur by the drinking fountain", COURT_SPUR, 1.86),
         ("walk round the playground", ROUND_PLAY, 2.0),
         ("way to the restrooms", TO_RESTROOMS, 2.0),
         ("way from the car park", FROM_CAR_PARK, 2.4),
@@ -224,7 +238,9 @@ pub fn lamps() -> Vec<Vec2> {
                 if clear
                     && p.distance(CENTRE) > 17.0
                     && CIRCLES.iter().all(|c| c.0.distance(p) > c.1 + 1.2)
-                    && TREES.iter().all(|t| Vec2::new(t[0], t[1]).distance(p) > 1.4)
+                    && TREES
+                        .iter()
+                        .all(|t| Vec2::new(t[0], t[1]).distance(p) > 1.4)
                     && !courts::inside(p, 1.0)
                 {
                     found.push(p);
@@ -287,8 +303,18 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         s.lay(tile, Mat::RedPaver, &round(at, wide - 0.5, 24), 4);
     }
     // The half round place at College Street.
-    s.lay(tile, Mat::RedPaver, &round(vec2(-1013.0, 1416.8), 4.2, 20), 2);
-    s.lay(tile, Mat::Concrete, &round(vec2(-1013.0, 1416.8), 3.6, 20), 3);
+    s.lay(
+        tile,
+        Mat::RedPaver,
+        &round(vec2(-1013.0, 1416.8), 4.2, 20),
+        2,
+    );
+    s.lay(
+        tile,
+        Mat::Concrete,
+        &round(vec2(-1013.0, 1416.8), 3.6, 20),
+        3,
+    );
     s.lay(tile, Mat::Asphalt, CAR_PARK, 1);
     for row in 0..4 {
         for i in 0..=17 {
@@ -301,7 +327,12 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
             );
         }
     }
-    s.lay(tile, Mat::Lawn, &rect([-1130.4, 1331.0, -1127.4, 1333.6]), 2);
+    s.lay(
+        tile,
+        Mat::Lawn,
+        &rect([-1130.4, 1331.0, -1127.4, 1333.6]),
+        2,
+    );
 }
 
 pub fn draw(s: &mut Scene) {
@@ -312,7 +343,8 @@ pub fn draw(s: &mut Scene) {
         bench(s, at, out, Mat::Charcoal);
     }
     for p in BINS {
-        s.mat(Mat::Ivy).block(up(p, 0.45), Vec3::X, Vec3::new(0.5, 0.95, 0.5));
+        s.mat(Mat::Ivy)
+            .block(up(p, 0.45), Vec3::X, Vec3::new(0.5, 0.95, 0.5));
         s.mat(Mat::Metal)
             .block(up(p, 0.96), Vec3::X, Vec3::new(0.56, 0.08, 0.56));
     }
@@ -340,7 +372,9 @@ pub fn draw(s: &mut Scene) {
 pub fn circle_walls() -> Vec<(Vec2, Vec2)> {
     let (at, wide) = CIRCLES[0];
     let way = (DIAGONAL[2] - DIAGONAL[0]).normalize().perp();
-    let point = |side: f32, i: i32| at + Vec2::from_angle(i as f32 * 0.24).rotate(way * side) * (wide - 0.1);
+    let point = |side: f32, i: i32| {
+        at + Vec2::from_angle(i as f32 * 0.24).rotate(way * side) * (wide - 0.1)
+    };
     [-1.0, 1.0]
         .into_iter()
         .flat_map(|side| (-3..3).map(move |i| (side, i)))

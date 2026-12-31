@@ -6,7 +6,8 @@ use super::*;
 const BRICK: Mat = Mat::RedBrick;
 const CAP: Mat = Mat::Stone;
 const SEAT: Ink = C(0xaeb4b8);
-const ORANGE: Ink = C(0xd9662c);
+
+const TEAM_WHITE: Ink = C(0xf5f5ef);
 const STEEL: Ink = C(0x8f969a);
 /// The walk along the front, how deep and high each row is, and how many there are.
 const FIRST: f32 = 32.48;
@@ -78,7 +79,8 @@ pub fn front(d: f32, stop: f32) -> [Vec2; 4] {
 pub fn build(m: &mut Model) {
     for k in 0..=ROWS {
         let [a, b] = row(k);
-        for piece in round([a, b + 0.03], |s| if k < 2 { CUT } else { end(s) }) {
+
+        for piece in round([a, b + 0.03], |s| if k < 2 { CUT } else { end_wall(s) }) {
             m.floor(piece, high(k), 0.16, Mat::Concrete, Mat::PaintGrey);
         }
     }
@@ -99,7 +101,8 @@ pub fn build(m: &mut Model) {
         // The end of the arm goes up with the rows.
         for k in 2..=ROWS {
             let [a, b] = row(k);
-            let t = end(s) - 0.15;
+
+            let t = end_wall(s);
             m.solid(
                 BRICK,
                 Model::band(arm(s, t, SIDE + a), arm(s, t, SIDE + b), 0.3),
@@ -161,13 +164,19 @@ fn dugout(m: &mut Model, s: f32) {
         34.3,
     );
     // The edge of its roof, with a rail for those who sit above.
+
     m.show(
         Mat::Charcoal,
-        band([CUT + 0.12, end(s)], 13.77, 0.14),
+        band([CUT + 0.12, end_wall(s)], 13.77, 0.14),
         32.72,
         high(2) + 0.3,
     );
-    m.show(Mat::Orange, band([CUT + 0.12, end(s)], 13.76, 0.19), 32.82, 32.94);
+    m.show(
+        Mat::Charcoal,
+        band([CUT + 0.12, end_wall(s)], 13.76, 0.19),
+        32.82,
+        32.94,
+    );
     m.edge(arm(s, CUT, 13.77), arm(s, end(s), 13.77), 0.14, 32.72, high(2) + 1.05);
     m.show(Mat::Concrete, strip(s, [CUT + 0.12, LAST], [13.85, 17.3]), 32.86, 32.96);
     for t in [17.5, 25.9] {
@@ -258,8 +267,8 @@ pub fn draw(s: &mut Scene) {
                 for i in 0..count {
                     let p = |x: f32| a.lerp(b, (i as f32 + 0.5 + x) / count as f32);
                     let seat = [p(-0.42), p(0.42)];
-                    plank(s, ORANGE, seat, -0.26, [y + 0.38, y + 0.44], 0.38);
-                    plank(s, ORANGE, seat, -0.05, [y + 0.44, y + 0.82], 0.05);
+                    plank(s, TEAM_WHITE, seat, -0.26, [y + 0.38, y + 0.44], 0.38);
+                    plank(s, TEAM_WHITE, seat, -0.05, [y + 0.44, y + 0.82], 0.05);
                 }
             }
             // Benches of aluminium along the arms.
@@ -293,7 +302,8 @@ pub fn draw(s: &mut Scene) {
             arm(side, end(side), 13.77),
             [high(2) + 0.02; 2],
         );
-        let t = end(side) - 0.15;
+
+        let t = end_wall(side);
         rail(
             s,
             arm(side, t, SIDE + row(2)[0]),
@@ -308,4 +318,20 @@ pub fn tops() -> Vec<(Vec<[f32; 2]>, f32)> {
         .into_iter()
         .flat_map(|(d, y)| round(d, end).into_iter().map(move |piece| (piece, y)))
         .collect()
+}
+
+#[test]
+fn both_dugout_caps_end_inside_the_brickwork() {
+    for side in [-1., 1.] {
+        let mut model = Model::default();
+        dugout(&mut model, side);
+        for (w, thick) in [(13.77, 0.14), (13.76, 0.19)] {
+            let plan = wound(Model::band(
+                arm(side, CUT + 0.12, w),
+                arm(side, end(side) - 0.15, w),
+                thick,
+            ));
+            assert!(model.parts.iter().any(|part| part.plan == plan));
+        }
+    }
 }

@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-1283 Adams St: the Stembridge Center for Student Success of Mercer University, once a centre for senior citizens: red brick wings with flat roofs beside a portico of four white columns under a pediment.
+1283 Adams St: the Stembridge Center for Student Success of Macon University, once a centre for senior citizens: red brick wings with flat roofs beside a portico of four white columns under a pediment.

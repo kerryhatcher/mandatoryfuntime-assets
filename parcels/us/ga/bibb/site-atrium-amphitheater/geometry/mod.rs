@@ -17,7 +17,7 @@ use crate::city::{
 };
 
 pub static PARCEL: Parcel = Parcel {
-    address: "Atrium Health Amphitheater",
+    address: "Pine Echo Amphitheater",
     evidence: &[
         Evidence {
             what: "Arcs of the seats, lawn and suite building, and outlines of the roof and the buildings",

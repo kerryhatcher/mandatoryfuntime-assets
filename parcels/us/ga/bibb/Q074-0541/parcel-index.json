@@ -33,12 +33,23 @@
       "asset": "scene.json"
     },
     {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",
       "asset": "exterior.glb",
       "xyz_m": [
-        -3.67364501953125,
+        -4.00726318359375,
         15.899998664855957,
         0.16363525390625
       ]
@@ -175,6 +186,18 @@
       "model": "furniture/benches/slatted"
     },
     {
+      "id": "hydrant-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "hydrant-01.glb",
+      "xyz_m": [
+        11.15423583984375,
+        16.527753829956055,
+        0.959228515625
+      ],
+      "model": "utilities/hydrants/standard"
+    },
+    {
       "id": "shrub-01",
       "kind": "object",
       "parent": "scene",
@@ -249,6 +272,7 @@
   "shared_models": {
     "furniture/benches/slatted": "Slatted bench with iron legs",
     "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "utilities/hydrants/standard": "Yellow fire hydrant",
     "vegetation/plants/clipped": "Clipped shrub"
   },
   "terrain_coverage": "parcel"

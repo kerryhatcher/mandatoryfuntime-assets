@@ -1,0 +1,6 @@
+{"id":"building-054482df563abf9a","src":["x2500_z0.txt",180],"kind":"house","native":[13,4,0],"height":4.6,"rise":2.3}
+{"id":"building-145dc95ec2de575a","src":["x2500_z0.txt",183],"kind":"hipped","native":[13,4,3],"height":7.3,"rise":1.1}
+{"id":"building-43afd01508f7104e","src":["x2500_z0.txt",247],"kind":"hipped","native":[14,4,0],"height":5.1,"rise":1.9}
+{"id":"building-5c09d01ffbf8181c","src":["x2500_z0.txt",181],"kind":"flat","native":[13,4,1],"height":5.6,"rise":0.0}
+{"id":"building-8be814b5d095e1db","src":["x2500_z0.txt",182],"kind":"hipped","native":[13,4,2],"height":5.0,"rise":6.4}
+{"id":"building-eb1d0cea4a1cb653","src":["x2500_z0.txt",248],"kind":"flat","native":[14,4,1],"height":7.5,"rise":0.0}

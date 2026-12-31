@@ -172,8 +172,33 @@ pub fn palm(s: &mut Scene, at: Vec2, height: f32) {
     }
 }
 
-pub fn bare(s: &mut Scene, at: Vec2, height: f32, stems: usize) {
+pub fn bare(s: &mut Scene, at: Vec2, height: f32, stems: usize, myrtle: bool) {
     s.shared_model("vegetation/trees/bare");
+    // Smooth, pale trunks beside the long stair, on both sides of the wall (7102 and 7110).
+    let branch = |s: &mut Scene, from: Vec3, way: Vec3, thick: f32| {
+        if myrtle {
+            let mid = from + way * 0.55 + Vec3::Y * way.length() * 0.03;
+            let light = 0.68 + 0.58 * rough::noise(from * 8.0, 7102);
+            s.real(
+                Mat::RealMyrtle,
+                [1.22 * light, light, 0.74 * light],
+                Vec2::X,
+                |batch| {
+                    rough::limb(
+                        batch,
+                        &[
+                            (from, thick * 0.6),
+                            (mid, thick * 0.49),
+                            (from + way, thick * 0.32),
+                        ],
+                        if thick > 0.04 { 7 } else { 3 },
+                    )
+                },
+            );
+        } else {
+            branch(s, from, way, thick);
+        }
+    };
     let thick = if stems > 1 { 0.1 } else { 0.24 };
     for i in 0..stems {
         let turn = Vec2::from_angle(i as f32 * 2.4 + at.x);

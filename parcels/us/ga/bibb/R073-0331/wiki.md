@@ -12,4 +12,4 @@ sources:
 images: []
 ---
 
-462 Cherry St: Neel's Lofts, four storeys of flats over shops, opened in May 2026 on the ground of two old department stores, with the script sign of the Jos. N. Neel Company on its roof.
+462 Cherry St: Cotton Spool Lofts, four storeys of flats over shops, opened in May 2026 on the ground of two old department stores, with the script sign of the Jos. N. Neel Company on its roof.

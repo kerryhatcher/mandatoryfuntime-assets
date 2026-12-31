@@ -2,14 +2,14 @@
   "schema": 1,
   "parcel": {
     "id": "us/ga/bibb/site-orthogeorgia-park",
-    "name": "Orthogeorgia Park \u2014 OrthoGeorgia Park, Mercer University, Macon, Georgia",
+    "name": "Panda Diamond, Macon University, Macon, Georgia",
     "version": "0.1.0",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "origin_game_xz": [
       -1291.0,
       2249.0
     ],
-    "address": "OrthoGeorgia Park, Mercer University",
+    "address": "Panda Diamond, Macon University",
     "module": "orthogeorgia_park",
     "parcel_ids": [],
     "boundary": "Model extent only, not a surveyed parcel boundary",
@@ -26,6 +26,17 @@
       "id": "scene",
       "kind": "scene",
       "asset": "scene.json"
+    },
+    {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "exterior",

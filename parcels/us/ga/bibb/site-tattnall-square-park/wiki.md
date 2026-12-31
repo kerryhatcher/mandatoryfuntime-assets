@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-Tattnall Square Park: sixteen acres between College Street and Mercer University, with a great cast-iron fountain where its walks meet, 26 pickleball courts, a pavilion and playgrounds.
+Tattnall Square Park: sixteen acres between College Street and Macon University, with a great cast-iron fountain where its walks meet, 26 pickleball courts, a pavilion and playgrounds.

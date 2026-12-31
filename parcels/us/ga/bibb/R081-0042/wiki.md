@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-338 Poplar Street, the Greater Macon Chamber of Commerce since the start of 2023: one storey behind a dark front of four wide bays, and two rooms without a roof at the back.
+338 Poplar Street, the Macon Market Circle since the start of 2023: one storey behind a dark front of four wide bays, and two rooms without a roof at the back.

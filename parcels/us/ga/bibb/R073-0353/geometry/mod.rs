@@ -329,10 +329,11 @@ pub static HOME: Home = Home {
             ink: C(0xe2d2b4),
         },
     ],
+
     signs: &[Plate {
         on: On::Front(0.0),
         at: [10.6, 3.6],
-        text: "THE BOHEMIAN DEN",
+        text: "PATCHWORK PORCH",
         dot: 0.024,
         mat: Mat::Trim,
         board: Plank::None,

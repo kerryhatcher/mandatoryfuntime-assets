@@ -395,6 +395,7 @@ fn shrubs([from, to]: [f32; 2]) -> impl Iterator<Item = Vec2> {
 }
 
 pub fn draw(s: &mut Scene) {
+    fire_connection(s);
     for line in WALLS {
         lot::retaining(s, Mat::OrangeBrick, &world(line), 0.3, 0.2);
     }
@@ -743,5 +744,66 @@ fn basket(s: &mut Scene) {
         &[(y + 3.03, 0.21), (y + 3.03, 0.245), (y + 3.05, 0.245), (y + 3.05, 0.21)],
         14,
         0.0,
+    );
+}
+
+/// Photos 7472–73. On the Washington wall below the small two-by-two window, with the red upright in the yard.
+/// The survey gives the wall line. Offset along it and fitting sizes are estimates (notes/walk-030.md).
+fn fire_connection(s: &mut Scene) {
+    let u = 44.7;
+    let [a, b, ..] = WALLS[4] else { unreachable!() };
+    let v = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]);
+    let top = map::ground(SITE.at(u, v - 1.3)).max(map::ground(SITE.at(u, v + 1.3))) + 0.2;
+    let f = SITE.behind(v).moved(-u, top, 0.15);
+    slab(
+        s,
+        M(Mat::WhitePaint),
+        f,
+        [-0.19, 0.19],
+        [-0.32, -0.08],
+        [-0.02, 0.012],
+    );
+    s.letters(
+        Mat::Maroon,
+        "FDC",
+        f.p(0., -0.2, 0.016),
+        f.right,
+        f.out,
+        0.018,
+    );
+    let metal = M(Mat::Metal);
+    for (x, r, depth) in [
+        (0., 0.114, 0.04),
+        (-0.069, 0.062, 0.133),
+        (0.069, 0.062, 0.133),
+    ] {
+        let ring = circle(x, -0.475, r, 0., std::f32::consts::TAU, 12);
+        prism(s, metal, f, &ring[..12], [-0.01, depth]);
+        if x != 0. {
+            slab(
+                s,
+                M(Mat::Charcoal),
+                f,
+                [x - 0.025, x + 0.025],
+                [-0.5, -0.45],
+                [depth, depth + 0.022],
+            );
+        }
+    }
+    let post = SITE.at(u - 0.55, v - 0.78);
+    let y = map::ground(post);
+    lathe(
+        s,
+        C(0xa52d24),
+        post.into(),
+        &[
+            (y - 0.2, 0.06),
+            (y + 0.87, 0.06),
+            (y + 0.9, 0.092),
+            (y + 1.14, 0.092),
+            (y + 1.17, 0.04),
+        ],
+        10,
+        0.,
     );
 }

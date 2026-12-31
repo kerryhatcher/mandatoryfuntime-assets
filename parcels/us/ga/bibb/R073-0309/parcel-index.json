@@ -30,6 +30,17 @@
       "asset": "scene.json"
     },
     {
+      "id": "signage",
+      "kind": "signage",
+      "parent": "scene",
+      "asset": "signage.glb",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
       "id": "exterior",
       "kind": "exterior",
       "parent": "scene",
@@ -52,6 +63,42 @@
       ]
     },
     {
+      "id": "lamp-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lamp-01.glb",
+      "xyz_m": [
+        -19.0,
+        -3.5299999713897705,
+        5.0
+      ],
+      "model": "lighting/posts/simple"
+    },
+    {
+      "id": "lamp-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lamp-02.glb",
+      "xyz_m": [
+        -3.0,
+        -3.629999876022339,
+        5.0
+      ],
+      "model": "lighting/posts/simple"
+    },
+    {
+      "id": "lamp-03",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "lamp-03.glb",
+      "xyz_m": [
+        30.0,
+        -3.919999837875366,
+        5.0
+      ],
+      "model": "lighting/posts/simple"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +110,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/simple": "Simple black street lamp"
+  },
   "terrain_coverage": "parcel"
 }

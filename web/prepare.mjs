@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { prepareWiki } from "./wiki.mjs";
 import { prepareBoundaries } from "./parcel-boundaries.mjs";
 import {
@@ -9,6 +10,18 @@ import {
 } from "node:fs";
 prepareWiki();
 prepareBoundaries();
+execFileSync(
+  "uv",
+  [
+    "run",
+    "--project",
+    "../tools",
+    "--locked",
+    "python",
+    "../tools/region/map_layers.py",
+  ],
+  { stdio: "inherit" },
+);
 rmSync("public/layers", { recursive: true, force: true });
 for (const dir of ["swatches", "api/v1"])
   mkdirSync("public/" + dir, { recursive: true });

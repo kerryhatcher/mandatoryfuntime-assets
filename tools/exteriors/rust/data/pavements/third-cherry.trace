@@ -1,0 +1,16 @@
+# Macon-Bibb aerial 2025, 487 Cherry and 402 Third. The trees hide the far curb.
+# Heights from county DEM 461031. Ramp widths and curb heights are estimates.
+line bank 217.2 129 217.2 139.3 230 139.3
+walk bank line=bank soft=2.8
+at 0 0 -1.8 top=brick
+at 2.6 0 -1.8 top=brick drive
+at 5.5 0 -1.8 top=brick
+at 13.1 0 -1.8 drive
+at 16.1 0 -1.8
+at 22.8 0 -1.8 end
+line south 218.9 153.2 226.9 153.2
+walk south line=south
+at 0 0 2.2 known=guess
+at 1.1 0 2.2 drive known=guess
+at 4.1 0 2.2 known=guess
+at 8 0 2.2 end

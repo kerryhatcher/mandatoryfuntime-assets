@@ -138,14 +138,16 @@ pub fn draw(s: &mut Scene) {
     slab(s, BLACK, f, [5.93, 7.53], [4.86, 4.96], [-d, -0.01]);
     slab(s, GLASS, f, [5.93, 7.53], [4.96, 5.7], [-0.2, -0.12]);
     s.letters(Mat::Trim, "612", f.p(6.73, 4.91, 0.012), f.right, f.out, 0.016);
+
     for (word, u, pixel) in [
-        ("WEATHER SHIELD", 3.13, 0.016),
-        ("WESTERN", 4.8, 0.026),
-        ("MARVIN", 6.6, 0.032),
+        ("RAINFINCH", 3.13, 0.016),
+        ("SUNLATCH", 4.8, 0.026),
+        ("OAKGLOW", 6.6, 0.032),
     ] {
         s.letters(Mat::Trim, word, f.p(u, 5.28, -0.112), f.right, f.out, pixel);
     }
-    s.letters(Mat::Trim, "AVI", f.p(4.8, 3.72, -0.112), f.right, f.out, 0.036);
+
+    s.letters(Mat::Trim, "PANE & PETAL", f.p(4.8, 3.72, -0.112), f.right, f.out, 0.018);
     s.letters(
         Mat::Trim,
         "WINDOWS & DOORS",
@@ -155,20 +157,6 @@ pub fn draw(s: &mut Scene) {
         0.013,
     );
     // A yellow sun, and bent lamps.
-    let sun = f.moved(1.2, 5.28, -0.115);
-    ring(s, C(0xc9a63a), sun, [0.0, 0.0], 0.09, 0.14, [0.0, 0.004]);
-    for i in 0..14 {
-        let (y, x) = (std::f32::consts::TAU * i as f32 / 14.0).sin_cos();
-        bar(
-            s,
-            C(0xc9a63a),
-            sun,
-            [0.17 * x, 0.17 * y],
-            [0.25 * x, 0.25 * y],
-            0.025,
-            [0.0, 0.004],
-        );
-    }
     for u in [1.2, 3.13, 4.8, 6.73] {
         lamp(s, f, u);
     }

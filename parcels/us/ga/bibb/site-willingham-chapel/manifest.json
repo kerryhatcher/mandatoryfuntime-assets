@@ -1,13 +1,13 @@
 {
   "id": "us/ga/bibb/site-willingham-chapel",
-  "name": "Willingham Chapel \u2014 Willingham Chapel, Mercer University, Macon, Georgia",
+  "name": "Willingham Chapel, Macon University, Macon, Georgia",
   "version": "0.1.0",
   "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
   "origin_game_xz": [
     -1193.0,
     1625.0
   ],
-  "address": "Willingham Chapel, Mercer University",
+  "address": "Willingham Chapel, Macon University",
   "module": "willingham_chapel",
   "parcel_ids": [],
   "boundary": "Model extent only, not a surveyed parcel boundary",

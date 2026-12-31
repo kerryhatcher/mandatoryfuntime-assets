@@ -67,10 +67,11 @@ pub static PRESS: Home = Home {
         Skin(On::Right(11.4), [0.0, 8.4], [3.5, 3.75], 0.06, STONE),
         Skin(On::Left(-12.3), [0.0, 8.4], [3.5, 3.75], 0.06, STONE),
     ],
+
     signs: &[Plate {
         on: On::Front(-0.25),
         at: [-0.4, 8.0],
-        text: "FIVE STAR STADIUM",
+        text: "PANDA BOWL",
         dot: 0.075,
         mat: Mat::Trim,
         board: Plank::Flat(4.3, 0.75, C(0x2a2d30)),

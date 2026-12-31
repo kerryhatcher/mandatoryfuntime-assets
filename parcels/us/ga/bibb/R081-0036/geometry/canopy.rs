@@ -235,9 +235,10 @@ pub fn draw(s: &mut Scene) {
     );
     // The words on the front, and the number on the brick.
     let f = SITE.facing(HUB.y - BAND);
+
     s.letters(
         Mat::Orange,
-        "WHERE SOUL LIVES",
+        "WELCOME TO MACON",
         f.p(16.3, -0.75, 0.06),
         f.right,
         f.out,

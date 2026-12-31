@@ -18,10 +18,11 @@ static BUILDING: Building<'static> = Building {
     wall: Mat::RedBrick,
     front: Some(Front {
         faces: |out| out.x < -0.9,
+
         mat: Mat::Trim,
         base: Mat::Charcoal,
         trim: Mat::Slate,
-        sign: "MCEACHERN ART CENTER",
+        sign: "PAPER KITE ART CENTER",
         upper: Upper::Sashes(&[0.08, 0.20, 0.33, 0.67, 0.80, 0.92], 0.9, 2.3),
         parapet: &[],
         crown: Crown::Gable(Mat::Slate),

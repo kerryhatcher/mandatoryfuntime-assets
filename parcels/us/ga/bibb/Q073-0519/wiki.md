@@ -14,4 +14,4 @@ sources:
 images: []
 ---
 
-The Circle K at 1194 Forsyth Street, on the corner of College Street: a canopy over two pumps, and a low store with a hipped roof of shingles.
+The Firefly Fill-Up at 1194 Forsyth Street, on the corner of College Street: a canopy over two pumps, and a low store with a hipped roof of shingles.
