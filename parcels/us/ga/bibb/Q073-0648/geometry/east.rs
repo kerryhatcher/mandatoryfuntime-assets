@@ -1436,3 +1436,12 @@ pub fn solids() -> Vec<Vec<[f32; 2]>> {
         .chain(LAMPS.map(|at| outdoors::post_plan(at, 0.12)))
         .collect()
 }
+
+pub fn felt() -> Vec<(Plan, f32, f32)> {
+    let shrubs = ROW.iter().map(|&(at, size)| outdoors::bush(at, size));
+    outdoors::felt(FENCE, 0.1)
+        .into_iter()
+        .chain(shrubs)
+        .chain([(wound(rect(HOUSE)), SILL - 0.5, ROOF + 1.2)])
+        .collect()
+}

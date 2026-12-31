@@ -156,7 +156,7 @@ fn public_packages() {
         }
     }
     // The side of this bridge is 0.92 m from its centreline.
-    let mid = [(-855.45 - 854.) * 0.5, (387.85 + 389.05) * 0.5];
+    let mid = [f32::midpoint(-855.45, -854.), f32::midpoint(387.85, 389.05)];
     let side = 0.92 / 1.45_f32.hypot(1.2);
     assert!(wall_at(
         &park,
@@ -164,7 +164,12 @@ fn public_packages() {
         bridge.height(mid)
     ));
     let library = read_site("Q073-0248");
-    assert!(!library.lamps.is_empty());
+    assert!(
+        library
+            .lamps
+            .iter()
+            .any(|(_, lumens, reach)| *lumens > 0. && *reach > 0.)
+    );
     assert!(
         library
             .lights
@@ -179,8 +184,8 @@ fn public_packages() {
     let [a, b] = d.obstacle(d.open, d.hinge[1]).unwrap();
     let offset = |by: f32| {
         [
-            (a[0] + b[0]) * 0.5 + d.into[0] * by,
-            (a[1] + b[1]) * 0.5 + d.into[1] * by,
+            f32::midpoint(a[0], b[0]) + d.into[0] * by,
+            f32::midpoint(a[1], b[1]) + d.into[1] * by,
         ]
     };
     assert!(d.obstacle(true, d.hinge[1]).is_none());

@@ -249,15 +249,7 @@ fn ground(s: &mut Scene, tile: IVec2) {
     s.group("crossing-paths");
     crossings::paint(s, tile);
     s.group("west-paths");
-    for line in [
-        WEST_STAIRS,
-        TO_CORNER,
-        east::WALK,
-        east::SIDE_WALK,
-        east::TO_STAIR,
-        &crossings::FOOTBRIDGE,
-        &stonework::BRIDGE,
-    ] {
+    for line in [WEST_STAIRS, TO_CORNER] {
         s.lay_real(tile, Mat::RealWalk, WARM, line, 2.0, 2);
     }
     // A small floor of brick at the head of each of the flights on the banks.
@@ -295,7 +287,18 @@ pub fn collect(s: &mut Scene) {
         .chain(planting::solids())
         .chain(east::solids())
         .collect();
-    for line in [MAIN_WALK, EAST_WALK, TO_AVENUE, WEST_STAIRS, TO_CORNER] {
+    for line in [
+        MAIN_WALK,
+        EAST_WALK,
+        TO_AVENUE,
+        WEST_STAIRS,
+        TO_CORNER,
+        east::WALK,
+        east::SIDE_WALK,
+        east::TO_STAIR,
+        &crossings::FOOTBRIDGE,
+        &stonework::BRIDGE,
+    ] {
         s.gameplay
             .paths
             .push(json!(line.iter().map(|p| p.to_array()).collect::<Vec<_>>()));
