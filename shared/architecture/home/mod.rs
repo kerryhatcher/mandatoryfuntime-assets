@@ -1171,7 +1171,12 @@ impl Home {
                     kept.push(q);
                 }
                 if (x >= 0.0) != (y >= 0.0) && piece.len() > 1 {
-                    kept.push(q.lerp(r, x / (x - y)));
+                    let p = if x >= 0.0 {
+                        q.lerp(r, x / (x - y))
+                    } else {
+                        r.lerp(q, y / (y - x))
+                    };
+                    kept.push(p);
                 }
             }
             piece = kept;
@@ -1187,36 +1192,72 @@ impl Home {
         let (edge, wall) = (self.round(t, lip), self.round(t, 0.0));
         let [u, v] = t.middle;
         let peak = site.p3(u, self.floor + t.peak.max(t.eaves + 0.06), v);
-        for i in 0..t.sides {
-            let j = (i + 1) % t.sides;
-            let sz = i as f32 * 0.0002;
-            let [a, b] = [edge[i], edge[j]].map(|p| vec3(p[0], low + sz, p[1]));
-            let raw_roof = self.outdoors(t, vec![a, b, peak + Vec3::Y * sz]);
-            let mut roof: Vec<Vec3> = Vec::with_capacity(raw_roof.len());
-            for p in raw_roof {
-                if roof.last().is_none_or(|q| vec2(p.x - q.x, p.z - q.z).length() > 1e-3) {
-                    roof.push(p);
-                }
-            }
-            while roof.len() > 1
-                && vec2(roof[0].x - roof.last().unwrap().x, roof[0].z - roof.last().unwrap().z).length() <= 1e-3
+        // Clip every wedge and pool nearby vertices so shared radial edges get bit-for-bit
+        // identical endpoints and stay open, while exposed outer and wall-cut edges close cleanly.
+        let mut verts: Vec<Vec3> = Vec::new();
+        let mut intern = |p: Vec3| -> usize {
+            if let Some(idx) = verts
+                .iter()
+                .position(|&q| vec2(p.x - q.x, p.z - q.z).length() < 1.5e-3 && (p.y - q.y).abs() < 1.5e-3)
             {
-                roof.pop();
+                idx
+            } else {
+                verts.push(p);
+                verts.len() - 1
             }
-            if roof.len() > 2 {
-                let under: Vec<Vec3> = roof.iter().map(|&p| p.with_y(low - 0.05 + sz)).collect();
+        };
+        let wedges: Vec<Vec<usize>> = (0..t.sides)
+            .map(|i| {
+                let j = (i + 1) % t.sides;
+                let [a, b] = [edge[i], edge[j]].map(|p| vec3(p[0], low, p[1]));
+                let raw_roof = self.outdoors(t, vec![a, b, peak]);
+                let mut poly: Vec<usize> = Vec::with_capacity(raw_roof.len());
+                for p in raw_roof {
+                    let idx = intern(p);
+                    if poly.last().copied() != Some(idx) {
+                        poly.push(idx);
+                    }
+                }
+                while poly.len() > 1 && poly.first() == poly.last() {
+                    poly.pop();
+                }
+                if poly.len() > 2 { poly } else { Vec::new() }
+            })
+            .collect();
+        for (i, poly) in wedges.iter().enumerate() {
+            let j = (i + 1) % t.sides;
+            if poly.len() > 2 {
+                let roof: Vec<Vec3> = poly.iter().map(|&idx| verts[idx]).collect();
+                let under: Vec<Vec3> = roof.iter().map(|&p| p.with_y(low - 0.05)).collect();
                 sheet3(s, self.coat.roof, &roof, peak + Vec3::Y * 900.0);
                 sheet3(s, trim, &under, peak - Vec3::Y * 900.0);
                 let center = roof.iter().copied().sum::<Vec3>() / roof.len() as f32;
-                for k in 0..roof.len() {
-                    let n = (k + 1) % roof.len();
-                    let mid = (roof[k] + roof[n]) * 0.5;
-                    let e = (roof[n] - roof[k]).with_y(0.0);
+                for k in 0..poly.len() {
+                    let n = (k + 1) % poly.len();
+                    let (u0, u1) = (poly[k], poly[n]);
+                    let shared = wedges.iter().enumerate().any(|(wi, other)| {
+                        wi != i
+                            && (0..other.len()).any(|m| {
+                                let m2 = (m + 1) % other.len();
+                                (other[m] == u1 && other[m2] == u0) || (other[m] == u0 && other[m2] == u1)
+                            })
+                    });
+                    if shared {
+                        continue;
+                    }
+                    let (p0, p1) = (roof[k], roof[n]);
+                    let mid = (p0 + p1) * 0.5;
+                    let e = (p1 - p0).with_y(0.0);
                     let mut normal = Vec3::new(e.z, 0.0, -e.x).normalize_or_zero();
                     if normal.dot((mid - center).with_y(0.0)) < 0.0 {
                         normal = -normal;
                     }
-                    quad(s, trim, [under[k], under[n], roof[n], roof[k]], normal);
+                    let side_ink = if (p0.y - low).abs() < 1e-3 && (p1.y - low).abs() < 1e-3 {
+                        trim
+                    } else {
+                        self.coat.roof
+                    };
+                    quad(s, side_ink, [under[k], under[n], p1, p0], normal);
                 }
             }
             let (c, d) = (Vec2::from(edge[i]), Vec2::from(edge[j]));
