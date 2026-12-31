@@ -744,7 +744,7 @@ pub fn wall(
 pub fn clapboards(s: &mut Scene, paint: Ink, f: Face, u: [f32; 2], [low, high]: [f32; 2], every: f32) {
     for i in 1..((high - low) / every) as usize {
         let v = low + i as f32 * every;
-        slab(s, paint, f, u, [v - 0.012, v], [0.0, 0.012]);
+        slab(s, paint, f, u, [v - 0.012, v], [-0.002, 0.012]);
     }
 }
 
@@ -764,11 +764,18 @@ pub fn sash(s: &mut Scene, f: Face, u: f32, v: f32, width: f32, height: f32) {
         s,
         MARBLE,
         f,
-        [u - h, u + h],
+        [u - h - 0.002, u + h + 0.002],
         [v + height / 2.0 - 0.03, v + height / 2.0 + 0.03],
-        [0.07, 0.09],
+        [0.068, 0.09],
     );
-    slab(s, MARBLE, f, [u - 0.02, u + 0.02], [v, v + height], [0.07, 0.085]);
+    slab(
+        s,
+        MARBLE,
+        f,
+        [u - 0.02, u + 0.02],
+        [v - 0.002, v + height + 0.002],
+        [0.067, 0.085],
+    );
     slab(
         s,
         MARBLE,

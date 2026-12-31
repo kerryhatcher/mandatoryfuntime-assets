@@ -155,7 +155,18 @@ impl Site {
             return;
         }
         let thick = 0.04;
-        let (y_top, y_bot) = if up { (y, y - thick) } else { (y + thick, y) };
+        let raw_top: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y, v)).collect();
+        let raw_c = raw_top.iter().copied().sum::<Vec3>() / raw_top.len() as f32;
+        let hash = ((raw_c.x * 13.0).round() as i32)
+            .wrapping_mul(31)
+            .wrapping_add(((raw_c.z * 17.0).round() as i32).wrapping_mul(17))
+            .wrapping_add((y * 23.0).round() as i32);
+        let dy = (hash.unsigned_abs() % 7) as f32 * 0.0004 * if up { 1.0 } else { -1.0 };
+        let (y_top, y_bot) = if up {
+            (y + dy, y - thick + dy)
+        } else {
+            (y + thick + dy, y + dy)
+        };
         let top: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y_top, v)).collect();
         let bot: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y_bot, v)).collect();
         let center = top.iter().copied().sum::<Vec3>() / top.len() as f32;
@@ -793,7 +804,7 @@ pub fn lantern(s: &mut Scene, p: Vec3, top: f32) {
     let at = [p.x, p.z];
     drum(s, GREY, at, (p.y + 0.38, 0.012), (top, 0.012), 4, 0.0);
     drum(s, M(Mat::LitGlass), at, (p.y, 0.08), (p.y + 0.28, 0.14), 6, 0.0);
-    drum(s, GREY, at, (p.y + 0.28, 0.16), (p.y + 0.4, 0.03), 6, 0.0);
+    drum(s, GREY, at, (p.y + 0.278, 0.16), (p.y + 0.4, 0.03), 6, 0.0);
 }
 
 /// An urn with a plant in it, standing at `p`.
@@ -818,17 +829,18 @@ pub fn urn(s: &mut Scene, paint: Ink, p: Vec3, tall: f32) {
 /// Iron rails up a flight of steps: upright bars under a sloping rail, along points `[u, height of the step, v]`.
 pub fn iron_rail(s: &mut Scene, site: &Site, line: &[[f32; 3]]) {
     let every = 0.14;
-    for w in line.windows(2) {
+    for (seg_idx, w) in line.windows(2).enumerate() {
         let (a, b) = (site.p3(w[0][0], w[0][1], w[0][2]), site.p3(w[1][0], w[1][1], w[1][2]));
         let along = (b - a).normalize();
         let side = along.cross(Vec3::Y).normalize();
+        let dz = (seg_idx % 2) as f32 * 0.0006;
         for y in [0.12, 0.86] {
             ink(s, GREY, |batch| {
                 batch.tilted_block(
                     (a + b) / 2.0 + Vec3::Y * y,
                     along,
                     side.cross(along),
-                    Vec3::new(a.distance(b), 0.04, 0.04),
+                    Vec3::new(a.distance(b), 0.04 + dz, 0.04 + dz),
                 )
             });
         }
@@ -850,22 +862,48 @@ pub fn iron_rail(s: &mut Scene, site: &Site, line: &[[f32; 3]]) {
 /// the line under each, the trim and the foot, and `y` is where the foot begins, where the boards do, and their top.
 pub fn siding(s: &mut Scene, [board, line, trim, foot]: [Ink; 4], f: Face, across: [f32; 2], y: [f32; 3]) {
     let [ground, low, high] = y;
+    let hash = ((f.at.x * 13.0).round() as i32)
+        .wrapping_mul(31)
+        .wrapping_add(((f.at.z * 17.0).round() as i32).wrapping_mul(19))
+        .wrapping_add((f.out.x * 7.0 + f.out.z * 11.0).round() as i32);
+    let dz = (hash.unsigned_abs() % 7) as f32 * 0.0003;
     // The boards end under the trim at the corners: ending with it, the two would flicker.
     let boards = [across[0].min(across[1]) + 0.03, across[0].max(across[1]) - 0.03];
-    slab(s, board, f, boards, [low, high - 0.03], [-0.001, 0.012]);
-    clapboards(s, line, f.moved(0.0, 0.0, 0.012), boards, [low, high - 0.18], 0.13);
-    slab(s, trim, f, across, [high - 0.182, high], [-0.002, 0.05]);
+    slab(s, board, f, boards, [low - dz, high - 0.03 - dz], [-0.001, 0.012]);
+    clapboards(
+        s,
+        line,
+        f.moved(0.0, 0.0, 0.011),
+        boards,
+        [low - dz, high - 0.18 - dz],
+        0.13,
+    );
+    slab(
+        s,
+        trim,
+        f,
+        across,
+        [high - 0.182 - dz, high - 0.001 - dz],
+        [-0.002 - dz, 0.05 - dz],
+    );
     for (at, way) in [(across[0], 1.0f32), (across[1], -1.0)] {
         slab(
             s,
             trim,
             f,
             [at.min(at + way * 0.11), at.max(at + way * 0.11)],
-            [low - 0.001, high - 0.178],
-            [-0.0015, 0.045],
+            [low - 0.001 - dz, high - 0.178 - dz],
+            [-0.0015 - dz, 0.045 - dz],
         );
     }
-    slab(s, foot, f, across, [ground, low + 0.001], [-0.0025, 0.006]);
+    slab(
+        s,
+        foot,
+        f,
+        across,
+        [ground, low + 0.001 - dz],
+        [-0.0025 - dz, 0.006 - dz],
+    );
 }
 
 /// A roof with a slope on every side, and at both ends of its ridge a small upright gable over the slope there. It runs in

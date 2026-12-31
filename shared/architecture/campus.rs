@@ -197,9 +197,9 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
     // Slight per-panel depth and edge stagger keeps adjacent wall cuts, foundation bands, and corners
     // sealed without sharing exact coplanar edges.
     let wall_panel = |s: &mut Scene, paint: Ink| {
-        let d_front = -0.0001 * (key % 7) as f32;
-        let d_back = -0.007 - 0.0004 * (key % 5) as f32;
-        let pad = 0.0004 * (1 + key % 3) as f32;
+        let d_front = -0.0001 * (key % 17) as f32;
+        let d_back = -0.007 - 0.0003 * (key % 13) as f32;
+        let pad = 0.00025 * (1 + key % 11) as f32;
         slab(
             s,
             paint,
@@ -209,6 +209,7 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
             [d_back, d_front],
         );
     };
+    let cz = (key % 13) as f32 * 0.00025;
     match b.look {
         Look::Deck { first, storey } => {
             wall_panel(s, DARK);
@@ -216,14 +217,14 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
             while y < high + 0.1 {
                 let (v0, v1) = ((y - 0.5).max(low), (y + 1.0).min(high + 1.0));
                 if v1 - v0 > 0.2 {
-                    slab(s, b.wall, f, [a, z], [v0, v1], [-0.1, 0.16]);
+                    slab(s, b.wall, f, [a, z], [v0, v1], [-0.1 - cz, 0.16 - cz]);
                 }
                 y += storey;
             }
             let bays = (long / 8.5).round().max(1.0) as usize;
             for i in 0..=bays {
                 let u = (a + long * i as f32 / bays as f32).clamp(a + 0.3, (z - 0.3).max(a + 0.3));
-                slab(s, b.wall, f, [u - 0.3, u + 0.3], [low, high], [-0.1, 0.1]);
+                slab(s, b.wall, f, [u - 0.3, u + 0.3], [low, high], [-0.101 - cz, 0.1 - cz]);
             }
             return;
         }
@@ -234,7 +235,7 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
             while y < high {
                 let (v0, v1) = ((y - 0.55).max(low), (y + 0.55).min(high));
                 if v1 - v0 > 0.1 {
-                    slab(s, band, f, [a, z], [v0, v1], [-0.05, 0.05]);
+                    slab(s, band, f, [a, z], [v0, v1], [-0.05 - cz, 0.05 - cz]);
                 }
                 // Some rooms have their lamps on.
                 let (v0, v1) = ((y + 0.6).max(low), (y + storey - 0.6).min(high));
@@ -248,7 +249,14 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
             }
             for i in 0..=bars {
                 let u = (a + long * i as f32 / bars as f32).clamp(a + 0.03, z - 0.03);
-                slab(s, M(Mat::Steel), f, [u - 0.03, u + 0.03], [low, high], [-0.05, 0.08]);
+                slab(
+                    s,
+                    M(Mat::Steel),
+                    f,
+                    [u - 0.03, u + 0.03],
+                    [low, high],
+                    [-0.051 - cz, 0.08 - cz],
+                );
             }
         }
         Look::Blank => wall_panel(s, b.wall),
@@ -277,7 +285,14 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
                     }
                 }
                 if let Some(ink) = r.ledge.filter(|_| y + r.high + 0.4 < high && y > low) {
-                    slab(s, ink, f, [a, z], [y + r.high + 0.05, y + r.high + 0.3], [0.0, 0.22]);
+                    slab(
+                        s,
+                        ink,
+                        f,
+                        [a, z],
+                        [y + r.high + 0.05 + cz, y + r.high + 0.3 + cz],
+                        [-cz, 0.22 - cz],
+                    );
                 }
                 y += r.storey;
             }
@@ -285,8 +300,22 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
     }
     // A coping where the wall ends in the open.
     if coping && high > b.top - 0.01 {
-        slab(s, b.wall, f, [a, z], [high - 0.02, high + 0.55], [-0.3, 0.0]);
-        slab(s, M(Mat::Steel), f, [a, z], [high + 0.548, high + 0.63], [-0.34, 0.05]);
+        slab(
+            s,
+            b.wall,
+            f,
+            [a, z],
+            [high - 0.02 - cz, high + 0.55 - cz],
+            [-0.3 - cz, -cz],
+        );
+        slab(
+            s,
+            M(Mat::Steel),
+            f,
+            [a, z],
+            [high + 0.548 - cz, high + 0.63 - cz],
+            [-0.34 - cz, 0.05 - cz],
+        );
     }
 }
 
