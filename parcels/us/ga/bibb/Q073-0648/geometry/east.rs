@@ -32,12 +32,14 @@ pub const GARDEN_STEPS: [Vec2; 2] = [vec2(-789.42, 383.12), vec2(-787.22, 382.52
 const GARDEN_STEPS_WIDE: f32 = 1.15;
 /// Low rubble stone bench along the south edge of the terraced garden lawn.
 const GARDEN_BENCH: [Vec2; 2] = [vec2(-784.6, 381.4), vec2(-782.1, 381.8)];
-/// Ground-level beveled stone-and-bronze memorial markers in the terraced garden: `(position, facing)`.
-const GARDEN_MARKERS: [(Vec2, Vec2); 4] = [
+/// Ground-level beveled stone-and-bronze memorial markers in the terraced garden and by the utility pole: `(position, facing)`.
+const GARDEN_MARKERS: [(Vec2, Vec2); 5] = [
     (vec2(-785.6, 368.5), vec2(-0.30, -0.95)),
     (vec2(-783.2, 372.0), vec2(-0.85, -0.52)),
     (vec2(-780.4, 375.0), vec2(-0.96, -0.28)),
     (vec2(-783.8, 378.2), vec2(-0.85, 0.52)),
+    // Plaque nestled in the boulder ring beside the utility pole (IMG_7017, IMG_7018).
+    (vec2(-794.0, 395.95), vec2(0.88, -0.47)),
 ];
 /// From its end to the long stair, and along the wall between the two flights.
 pub const TO_STAIR: &[Vec2] = &[
@@ -433,17 +435,30 @@ fn build_garden_steps(m: &mut Model) {
     }
 }
 
-/// Solid rubble masonry base of the low stone bench on the south edge of the terraced garden.
+/// Solid rubble masonry base and raised stone end blocks of the low stone bench on the south edge of the terraced garden (IMG_6993).
 fn build_garden_bench(m: &mut Model) {
     let [a, b] = GARDEN_BENCH;
+    let along = (b - a).normalize();
     let y_seat = graded_ground(a).max(graded_ground(b)) + 0.42;
     let y_low = graded_ground(a).min(graded_ground(b)) - 0.30;
     m.solid(
         Mat::RealRubble,
-        Model::band(a, b, 0.50),
+        Model::band(a, b, 0.52),
         y_low,
         y_seat - 0.08,
     );
+    // Two raised stone end-armrest blocks matching the field photos.
+    for (p0, p1) in [
+        (a - along * 0.04, a + along * 0.30),
+        (b - along * 0.30, b + along * 0.04),
+    ] {
+        m.solid(
+            Mat::RealRubble,
+            Model::band(p0, p1, 0.56),
+            y_low,
+            y_seat + 0.20,
+        );
+    }
 }
 
 /// Circular rubble curb and basin floor of the three-tiered garden fountain on the round brick patio.

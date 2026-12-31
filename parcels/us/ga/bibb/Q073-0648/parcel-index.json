@@ -51,9 +51,9 @@
       "parent": "scene",
       "asset": "bank-rocks.glb",
       "xyz_m": [
-        -4.755,
-        23.2333,
-        -3.4521
+        -4.8103,
+        23.2004,
+        -3.4659
       ]
     },
     {
@@ -62,9 +62,9 @@
       "parent": "scene",
       "asset": "bare-tree-01.glb",
       "xyz_m": [
-        0.588,
+        0.6465,
         25.9107,
-        8.1606
+        8.217
       ],
       "model": "vegetation/trees/bare"
     },
@@ -74,9 +74,9 @@
       "parent": "scene",
       "asset": "bare-tree-02.glb",
       "xyz_m": [
-        22.5592,
+        22.6093,
         26.0532,
-        14.5955
+        14.4714
       ],
       "model": "vegetation/trees/bare"
     },
@@ -86,9 +86,9 @@
       "parent": "scene",
       "asset": "bare-tree-03.glb",
       "xyz_m": [
-        37.3679,
+        37.6513,
         22.0352,
-        -30.6524
+        -30.55
       ],
       "model": "vegetation/trees/bare"
     },
@@ -98,9 +98,9 @@
       "parent": "scene",
       "asset": "bare-tree-04.glb",
       "xyz_m": [
-        55.6669,
+        55.6195,
         29.6035,
-        17.0988
+        17.427
       ],
       "model": "vegetation/trees/bare"
     },
@@ -110,9 +110,9 @@
       "parent": "scene",
       "asset": "bare-tree-05.glb",
       "xyz_m": [
-        50.4137,
+        50.1904,
         26.671,
-        9.1171
+        8.8759
       ],
       "model": "vegetation/trees/bare"
     },
@@ -122,9 +122,9 @@
       "parent": "scene",
       "asset": "bare-tree-06.glb",
       "xyz_m": [
-        43.7402,
+        43.4805,
         26.5104,
-        12.8402
+        12.6242
       ],
       "model": "vegetation/trees/bare"
     },
@@ -134,9 +134,9 @@
       "parent": "scene",
       "asset": "bare-tree-07.glb",
       "xyz_m": [
-        56.3723,
+        56.4196,
         31.3572,
-        21.4349
+        21.6378
       ],
       "model": "vegetation/trees/bare"
     },
@@ -146,9 +146,9 @@
       "parent": "scene",
       "asset": "bare-tree-08.glb",
       "xyz_m": [
-        55.1293,
+        55.096,
         20.7587,
-        -24.0715
+        -24.0199
       ],
       "model": "vegetation/trees/bare"
     },
@@ -158,9 +158,9 @@
       "parent": "scene",
       "asset": "bare-tree-09.glb",
       "xyz_m": [
-        53.774,
+        53.7381,
         20.9854,
-        -20.7379
+        -20.9136
       ],
       "model": "vegetation/trees/bare"
     },
@@ -430,9 +430,9 @@
       "parent": "scene",
       "asset": "brick-bridge.glb",
       "xyz_m": [
-        -7.3542,
+        -7.3518,
         25.4119,
-        3.3383
+        3.3528
       ]
     },
     {
@@ -474,9 +474,9 @@
       "parent": "scene",
       "asset": "court-grates.glb",
       "xyz_m": [
-        21.4,
+        0.1506,
         23.24,
-        -20.7
+        -11.9096
       ]
     },
     {
@@ -520,7 +520,7 @@
       "xyz_m": [
         56.65,
         20.726,
-        -18.408
+        -18.4
       ]
     },
     {
@@ -529,9 +529,9 @@
       "parent": "scene",
       "asset": "east-garden-markers.glb",
       "xyz_m": [
-        56.9785,
+        52.7841,
         20.5845,
-        -26.6226
+        -17.7487
       ]
     },
     {
@@ -595,9 +595,9 @@
       "parent": "scene",
       "asset": "east-playground-wall.glb",
       "xyz_m": [
-        61.8584,
+        61.8552,
         20.7675,
-        -10.1103
+        -10.1017
       ]
     },
     {
@@ -650,9 +650,9 @@
       "parent": "scene",
       "asset": "garden-fountain.glb",
       "xyz_m": [
-        58.6978,
+        58.697,
         20.4822,
-        -32.198
+        -32.1987
       ]
     },
     {
@@ -661,9 +661,9 @@
       "parent": "garden-fountain",
       "asset": "garden-fountain.glb",
       "xyz_m": [
-        58.6978,
+        58.697,
         20.4822,
-        -32.198
+        -32.1987
       ]
     },
     {
@@ -672,9 +672,9 @@
       "parent": "scene",
       "asset": "granite-edging.glb",
       "xyz_m": [
-        5.9384,
-        23.3446,
-        -0.1164
+        5.9417,
+        23.3359,
+        -0.1107
       ]
     },
     {
@@ -740,9 +740,9 @@
       "parent": "scene",
       "asset": "landing-seats.glb",
       "xyz_m": [
-        10.3824,
+        10.3401,
         30.2,
-        22.8334
+        22.7872
       ]
     },
     {
@@ -751,9 +751,9 @@
       "parent": "scene",
       "asset": "lilies-01.glb",
       "xyz_m": [
-        -18.8672,
-        25.955,
-        -4.0552
+        -18.7463,
+        25.9554,
+        -4.0281
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -763,9 +763,9 @@
       "parent": "scene",
       "asset": "lilies-02.glb",
       "xyz_m": [
-        -16.3328,
-        26.0883,
-        -3.6174
+        -16.3003,
+        26.0805,
+        -3.6681
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -775,9 +775,9 @@
       "parent": "scene",
       "asset": "lilies-03.glb",
       "xyz_m": [
-        -13.5829,
-        26.0388,
-        -3.5693
+        -13.6357,
+        26.0392,
+        -3.6509
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -787,9 +787,9 @@
       "parent": "scene",
       "asset": "lilies-04.glb",
       "xyz_m": [
-        -11.0698,
-        26.0507,
-        -2.0766
+        -10.9359,
+        26.0483,
+        -2.1948
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -799,9 +799,9 @@
       "parent": "scene",
       "asset": "lilies-05.glb",
       "xyz_m": [
-        -22.0157,
-        26.3144,
-        -4.9873
+        -22.001,
+        26.3169,
+        -4.9603
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -811,9 +811,9 @@
       "parent": "scene",
       "asset": "lilies-06.glb",
       "xyz_m": [
-        -20.2393,
-        26.1163,
-        -1.3948
+        -20.3053,
+        26.0944,
+        -1.3994
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -823,9 +823,9 @@
       "parent": "scene",
       "asset": "lilies-07.glb",
       "xyz_m": [
-        -18.8233,
-        26.2241,
-        -0.3119
+        -18.7433,
+        26.2114,
+        -0.203
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -835,9 +835,9 @@
       "parent": "scene",
       "asset": "lilies-08.glb",
       "xyz_m": [
-        -15.6712,
-        26.2017,
-        -0.4027
+        -15.6067,
+        26.1919,
+        -0.45
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -847,9 +847,9 @@
       "parent": "scene",
       "asset": "lilies-09.glb",
       "xyz_m": [
-        -12.7753,
-        26.1897,
-        1.1208
+        -12.9717,
+        26.1834,
+        1.1156
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -859,9 +859,9 @@
       "parent": "scene",
       "asset": "lilies-10.glb",
       "xyz_m": [
-        -10.8218,
-        26.1619,
-        2.9715
+        -10.7352,
+        26.15,
+        2.9587
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -871,9 +871,9 @@
       "parent": "scene",
       "asset": "lilies-11.glb",
       "xyz_m": [
-        -23.0616,
-        26.0254,
-        -9.0681
+        -22.9962,
+        26.0091,
+        -9.051
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -883,9 +883,9 @@
       "parent": "scene",
       "asset": "lilies-12.glb",
       "xyz_m": [
-        -16.6296,
-        25.9924,
-        -8.8661
+        -16.7795,
+        25.9901,
+        -8.7676
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -895,9 +895,9 @@
       "parent": "scene",
       "asset": "lilies-13.glb",
       "xyz_m": [
-        -7.9624,
-        26.1935,
-        7.4544
+        -7.9748,
+        26.1918,
+        7.4514
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -907,9 +907,9 @@
       "parent": "scene",
       "asset": "lilies-14.glb",
       "xyz_m": [
-        -8.3185,
-        26.4059,
-        9.6263
+        -8.3162,
+        26.4018,
+        9.574
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -919,9 +919,9 @@
       "parent": "scene",
       "asset": "lilies-15.glb",
       "xyz_m": [
-        -2.0637,
-        26.144,
-        12.6873
+        -1.9223,
+        26.1367,
+        12.7428
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -931,9 +931,9 @@
       "parent": "scene",
       "asset": "lilies-16.glb",
       "xyz_m": [
-        -3.6469,
-        26.4537,
-        14.5157
+        -3.8121,
+        26.449,
+        14.5927
       ],
       "model": "vegetation/plants/lilies"
     },
@@ -954,9 +954,9 @@
       "parent": "scene",
       "asset": "low-wall-03.glb",
       "xyz_m": [
-        22.4003,
+        22.4085,
         24.1114,
-        9.8388
+        9.8463
       ]
     },
     {
@@ -965,9 +965,9 @@
       "parent": "scene",
       "asset": "low-wall-04.glb",
       "xyz_m": [
-        -19.8814,
+        -19.8886,
         27.3793,
-        22.4635
+        22.4589
       ]
     },
     {
@@ -976,9 +976,9 @@
       "parent": "scene",
       "asset": "low-wall-05.glb",
       "xyz_m": [
-        -43.2131,
+        -43.2064,
         30.505,
-        -1.6142
+        -1.6091
       ]
     },
     {
@@ -987,9 +987,9 @@
       "parent": "scene",
       "asset": "low-wall-06.glb",
       "xyz_m": [
-        -34.4066,
+        -34.4105,
         28.0338,
-        -2.0457
+        -2.0346
       ]
     },
     {
@@ -998,9 +998,9 @@
       "parent": "scene",
       "asset": "low-wall-07.glb",
       "xyz_m": [
-        -25.8106,
+        -25.815,
         26.4058,
-        -3.1962
+        -3.2117
       ]
     },
     {
@@ -1009,9 +1009,9 @@
       "parent": "scene",
       "asset": "low-wall-10.glb",
       "xyz_m": [
-        19.8979,
+        19.896,
         23.9837,
-        8.86
+        8.8578
       ]
     },
     {
@@ -1020,9 +1020,9 @@
       "parent": "scene",
       "asset": "low-wall-11.glb",
       "xyz_m": [
-        -22.0692,
+        -22.0851,
         27.5847,
-        21.065
+        21.0566
       ]
     },
     {
@@ -1031,9 +1031,9 @@
       "parent": "scene",
       "asset": "low-wall-12.glb",
       "xyz_m": [
-        -42.6949,
+        -42.6955,
         30.8661,
-        0.9218
+        0.9329
       ]
     },
     {
@@ -1042,9 +1042,9 @@
       "parent": "scene",
       "asset": "low-wall-13.glb",
       "xyz_m": [
-        -33.5812,
+        -33.593,
         28.0413,
-        0.4366
+        0.4374
       ]
     },
     {
@@ -1053,9 +1053,9 @@
       "parent": "scene",
       "asset": "low-wall-14.glb",
       "xyz_m": [
-        -25.184,
+        -25.1899,
         26.4797,
-        -0.6892
+        -0.6767
       ]
     },
     {
@@ -1066,7 +1066,7 @@
       "xyz_m": [
         14.9356,
         21.6352,
-        -24.2999
+        -24.2941
       ]
     },
     {
@@ -1098,7 +1098,7 @@
       "asset": "palm-01.glb",
       "xyz_m": [
         -23.8625,
-        26.4704,
+        26.4688,
         -7.8893
       ],
       "model": "vegetation/trees/palm"
@@ -1110,7 +1110,7 @@
       "asset": "palm-02.glb",
       "xyz_m": [
         -21.2625,
-        27.0482,
+        27.0499,
         5.7107
       ],
       "model": "vegetation/trees/palm"
@@ -1122,7 +1122,7 @@
       "asset": "palm-03.glb",
       "xyz_m": [
         -37.0625,
-        31.7878,
+        31.7949,
         9.1107
       ],
       "model": "vegetation/trees/palm"
@@ -1133,9 +1133,9 @@
       "parent": "scene",
       "asset": "park-sign.glb",
       "xyz_m": [
-        61.3042,
+        61.2973,
         32.0568,
-        21.0219
+        21.0007
       ]
     },
     {
@@ -1277,9 +1277,9 @@
       "parent": "scene",
       "asset": "pool-rocks.glb",
       "xyz_m": [
-        12.5373,
-        25.4373,
-        15.5964
+        12.5573,
+        25.4334,
+        15.5909
       ]
     },
     {
@@ -1321,9 +1321,9 @@
       "parent": "scene",
       "asset": "retaining-wall-01.glb",
       "xyz_m": [
-        15.45,
+        15.4494,
         25.4,
-        15.874
+        15.8872
       ]
     },
     {
@@ -1332,9 +1332,9 @@
       "parent": "scene",
       "asset": "retaining-wall-02.glb",
       "xyz_m": [
-        13.0007,
+        12.9769,
         26.2,
-        19.5356
+        19.5151
       ]
     },
     {
@@ -1343,9 +1343,9 @@
       "parent": "scene",
       "asset": "retaining-wall-03.glb",
       "xyz_m": [
-        17.573,
+        17.5684,
         25.4,
-        16.8623
+        16.8546
       ]
     },
     {
@@ -1354,9 +1354,9 @@
       "parent": "scene",
       "asset": "retaining-wall-04.glb",
       "xyz_m": [
-        12.9,
+        12.9001,
         28.0,
-        20.6988
+        20.6979
       ]
     },
     {
@@ -1367,7 +1367,7 @@
       "xyz_m": [
         11.6,
         29.3,
-        24.1675
+        24.1475
       ]
     },
     {
@@ -1376,9 +1376,9 @@
       "parent": "scene",
       "asset": "retaining-wall-06.glb",
       "xyz_m": [
-        9.1595,
+        9.1371,
         28.0,
-        23.9958
+        23.9742
       ]
     },
     {
@@ -1387,9 +1387,9 @@
       "parent": "scene",
       "asset": "retaining-wall-07.glb",
       "xyz_m": [
-        22.342,
+        22.3504,
         26.8,
-        19.7791
+        19.7758
       ]
     },
     {
@@ -1398,9 +1398,9 @@
       "parent": "scene",
       "asset": "retaining-wall-08.glb",
       "xyz_m": [
-        7.52,
+        7.5089,
         26.2,
-        19.4125
+        19.4187
       ]
     },
     {
@@ -1409,9 +1409,9 @@
       "parent": "scene",
       "asset": "retaining-wall-09.glb",
       "xyz_m": [
-        19.1939,
+        19.2008,
         28.1,
-        21.7701
+        21.7761
       ]
     },
     {
@@ -1420,9 +1420,9 @@
       "parent": "scene",
       "asset": "retaining-wall-10.glb",
       "xyz_m": [
-        -0.7779,
+        -0.8024,
         26.6,
-        18.5036
+        18.525
       ]
     },
     {
@@ -1431,9 +1431,9 @@
       "parent": "scene",
       "asset": "retaining-wall-11.glb",
       "xyz_m": [
-        28.7248,
+        28.7224,
         28.7,
-        21.9586
+        21.9734
       ]
     },
     {
@@ -1442,9 +1442,9 @@
       "parent": "scene",
       "asset": "retaining-wall-12.glb",
       "xyz_m": [
-        0.2426,
+        0.2632,
         26.0,
-        17.7958
+        17.8028
       ]
     },
     {
@@ -1453,9 +1453,9 @@
       "parent": "scene",
       "asset": "retaining-wall-13.glb",
       "xyz_m": [
-        13.8632,
+        13.8657,
         22.0,
-        -24.0301
+        -24.0307
       ]
     },
     {
@@ -1464,9 +1464,9 @@
       "parent": "scene",
       "asset": "retaining-wall-14.glb",
       "xyz_m": [
-        16.0112,
+        16.0237,
         22.0,
-        -24.5442
+        -24.5441
       ]
     },
     {
@@ -1475,9 +1475,9 @@
       "parent": "scene",
       "asset": "retaining-wall-15.glb",
       "xyz_m": [
-        21.3136,
+        21.3009,
         22.6,
-        -21.6764
+        -21.6853
       ]
     },
     {
@@ -1486,9 +1486,9 @@
       "parent": "scene",
       "asset": "retaining-wall-16.glb",
       "xyz_m": [
-        23.0065,
+        22.9986,
         22.4,
-        -20.2695
+        -20.274
       ]
     },
     {
@@ -1578,9 +1578,9 @@
       "parent": "scene",
       "asset": "shrub-01.glb",
       "xyz_m": [
-        -10.3753,
-        26.4774,
-        11.3768
+        -10.4072,
+        26.3664,
+        11.4036
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1590,9 +1590,9 @@
       "parent": "scene",
       "asset": "shrub-02.glb",
       "xyz_m": [
-        -11.5292,
+        -11.4893,
         26.9308,
-        12.5736
+        12.5905
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1602,9 +1602,9 @@
       "parent": "scene",
       "asset": "shrub-03.glb",
       "xyz_m": [
-        -10.183,
-        27.0352,
-        13.8124
+        -10.1895,
+        27.089,
+        13.7656
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1614,9 +1614,9 @@
       "parent": "scene",
       "asset": "shrub-04.glb",
       "xyz_m": [
-        0.5872,
-        26.4535,
-        16.4099
+        0.6015,
+        26.4448,
+        16.3929
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1626,9 +1626,9 @@
       "parent": "scene",
       "asset": "shrub-05.glb",
       "xyz_m": [
-        -27.825,
-        26.7604,
-        -16.614
+        -27.7684,
+        26.797,
+        -16.5968
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1638,9 +1638,9 @@
       "parent": "scene",
       "asset": "shrub-06.glb",
       "xyz_m": [
-        -18.2562,
+        -18.2881,
         25.7608,
-        -12.606
+        -12.6249
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1650,9 +1650,9 @@
       "parent": "scene",
       "asset": "shrub-07.glb",
       "xyz_m": [
-        -14.8619,
-        25.7096,
-        -9.4017
+        -14.9044,
+        25.7286,
+        -9.4098
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1662,9 +1662,9 @@
       "parent": "scene",
       "asset": "shrub-08.glb",
       "xyz_m": [
-        -25.4244,
+        -25.3817,
         27.1208,
-        -3.7985
+        -3.7941
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1674,9 +1674,9 @@
       "parent": "scene",
       "asset": "shrub-09.glb",
       "xyz_m": [
-        -24.1978,
-        26.8725,
-        -1.1774
+        -24.2011,
+        26.8664,
+        -1.1763
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1686,9 +1686,9 @@
       "parent": "scene",
       "asset": "shrub-10.glb",
       "xyz_m": [
-        -8.5959,
+        -8.6057,
         26.1828,
-        8.7784
+        8.7825
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1698,9 +1698,9 @@
       "parent": "scene",
       "asset": "shrub-11.glb",
       "xyz_m": [
-        -6.7956,
-        31.6934,
-        26.4139
+        -6.8399,
+        31.6646,
+        26.4001
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1710,9 +1710,9 @@
       "parent": "scene",
       "asset": "shrub-12.glb",
       "xyz_m": [
-        -3.9972,
-        32.1712,
-        28.0041
+        -4.0105,
+        32.194,
+        28.0094
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1722,9 +1722,9 @@
       "parent": "scene",
       "asset": "shrub-13.glb",
       "xyz_m": [
-        -0.012,
+        -0.0036,
         32.018,
-        27.9763
+        27.9774
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1734,9 +1734,9 @@
       "parent": "scene",
       "asset": "shrub-14.glb",
       "xyz_m": [
-        2.0543,
-        30.034,
-        23.3799
+        1.971,
+        30.0076,
+        23.4029
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1746,9 +1746,9 @@
       "parent": "scene",
       "asset": "shrub-15.glb",
       "xyz_m": [
-        -2.014,
-        30.575,
-        24.3969
+        -2.0033,
+        30.5668,
+        24.3957
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1758,9 +1758,9 @@
       "parent": "scene",
       "asset": "shrub-16.glb",
       "xyz_m": [
-        47.045,
-        31.098,
-        22.3776
+        46.9941,
+        31.0028,
+        22.3807
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1770,9 +1770,9 @@
       "parent": "scene",
       "asset": "shrub-17.glb",
       "xyz_m": [
-        -27.4107,
-        29.2697,
-        10.0139
+        -27.3915,
+        29.3174,
+        9.9509
       ],
       "model": "vegetation/plants/shrub"
     },
@@ -1793,9 +1793,9 @@
       "parent": "scene",
       "asset": "standing-stone.glb",
       "xyz_m": [
-        -16.3514,
-        25.3863,
-        -14.7452
+        -16.35,
+        25.301,
+        -14.7479
       ]
     },
     {
@@ -1804,7 +1804,7 @@
       "parent": "scene",
       "asset": "stone-bench.glb",
       "xyz_m": [
-        -11.7284,
+        -11.7306,
         24.4448,
         -20.3187
       ]
@@ -1815,9 +1815,9 @@
       "parent": "scene",
       "asset": "stone-house.glb",
       "xyz_m": [
-        46.05,
+        46.0397,
         22.15,
-        -8.8871
+        -8.8509
       ]
     },
     {
@@ -1859,9 +1859,9 @@
       "parent": "scene",
       "asset": "tree-01.glb",
       "xyz_m": [
-        11.9967,
-        23.7856,
-        -19.7342
+        11.627,
+        23.7831,
+        -19.6873
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1871,9 +1871,9 @@
       "parent": "scene",
       "asset": "tree-02.glb",
       "xyz_m": [
-        18.3396,
-        23.473,
-        -24.3795
+        18.5802,
+        23.4745,
+        -24.5452
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1883,9 +1883,9 @@
       "parent": "scene",
       "asset": "tree-03.glb",
       "xyz_m": [
-        -36.9984,
-        33.2698,
-        30.2131
+        -36.6093,
+        33.2742,
+        29.5496
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1895,9 +1895,9 @@
       "parent": "scene",
       "asset": "tree-04.glb",
       "xyz_m": [
-        -21.7206,
-        32.8495,
-        32.9133
+        -21.5753,
+        32.8393,
+        32.7159
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1907,9 +1907,9 @@
       "parent": "scene",
       "asset": "tree-05.glb",
       "xyz_m": [
-        33.505,
-        23.4454,
-        -2.1948
+        33.7049,
+        23.4512,
+        -2.7137
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1919,9 +1919,9 @@
       "parent": "scene",
       "asset": "tree-06.glb",
       "xyz_m": [
-        36.1191,
-        26.3669,
-        13.1974
+        36.5101,
+        26.3696,
+        12.6388
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1931,9 +1931,9 @@
       "parent": "scene",
       "asset": "tree-07.glb",
       "xyz_m": [
-        23.9745,
-        30.7241,
-        23.2853
+        24.5067,
+        30.7272,
+        23.1886
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1943,9 +1943,9 @@
       "parent": "scene",
       "asset": "tree-08.glb",
       "xyz_m": [
-        -24.1195,
-        30.5152,
-        18.5516
+        -24.1292,
+        30.5076,
+        18.7175
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1955,9 +1955,9 @@
       "parent": "scene",
       "asset": "tree-09.glb",
       "xyz_m": [
-        -37.2534,
-        33.0842,
-        18.349
+        -37.1991,
+        33.0829,
+        18.4345
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1967,9 +1967,9 @@
       "parent": "scene",
       "asset": "tree-10.glb",
       "xyz_m": [
-        -12.9617,
-        32.4839,
-        30.1371
+        -13.0961,
+        32.4827,
+        30.1859
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1979,9 +1979,9 @@
       "parent": "scene",
       "asset": "tree-11.glb",
       "xyz_m": [
-        43.725,
-        26.4809,
-        12.2349
+        43.7102,
+        26.4859,
+        12.1728
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -1991,9 +1991,9 @@
       "parent": "scene",
       "asset": "tree-12.glb",
       "xyz_m": [
-        46.8309,
-        24.0598,
-        -1.6976
+        47.4041,
+        24.0657,
+        -2.1573
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2003,9 +2003,9 @@
       "parent": "scene",
       "asset": "tree-13.glb",
       "xyz_m": [
-        -49.2238,
-        33.3183,
-        2.5054
+        -48.8852,
+        33.3262,
+        2.6431
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2015,9 +2015,9 @@
       "parent": "scene",
       "asset": "tree-14.glb",
       "xyz_m": [
-        -55.4399,
-        33.6937,
-        2.0486
+        -55.2729,
+        33.7007,
+        2.0845
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2027,9 +2027,9 @@
       "parent": "scene",
       "asset": "tree-15.glb",
       "xyz_m": [
-        -48.6142,
-        33.6328,
-        16.6435
+        -48.7979,
+        33.6402,
+        16.5475
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2039,9 +2039,9 @@
       "parent": "scene",
       "asset": "tree-16.glb",
       "xyz_m": [
-        -32.6451,
-        30.0791,
-        6.5505
+        -32.5481,
+        30.0788,
+        6.5248
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2051,9 +2051,9 @@
       "parent": "scene",
       "asset": "tree-17.glb",
       "xyz_m": [
-        49.4729,
-        28.5126,
-        15.9802
+        49.3685,
+        28.5114,
+        15.8702
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2063,9 +2063,9 @@
       "parent": "scene",
       "asset": "tree-18.glb",
       "xyz_m": [
-        -41.9897,
-        30.9546,
-        -2.6395
+        -41.6581,
+        30.9553,
+        -2.6407
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2075,9 +2075,9 @@
       "parent": "scene",
       "asset": "tree-19.glb",
       "xyz_m": [
-        11.1139,
-        25.5772,
-        6.8559
+        11.5548,
+        25.5726,
+        6.7004
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2087,9 +2087,9 @@
       "parent": "scene",
       "asset": "tree-20.glb",
       "xyz_m": [
-        2.3778,
-        25.3422,
-        -5.3096
+        2.5163,
+        25.3409,
+        -5.3163
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2099,9 +2099,9 @@
       "parent": "scene",
       "asset": "tree-21.glb",
       "xyz_m": [
-        36.7333,
-        23.6364,
-        -0.3714
+        36.8081,
+        23.632,
+        -0.5363
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2111,9 +2111,9 @@
       "parent": "scene",
       "asset": "tree-22.glb",
       "xyz_m": [
-        40.771,
-        23.2732,
-        -21.274
+        40.7593,
+        23.2731,
+        -21.3115
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2123,9 +2123,9 @@
       "parent": "scene",
       "asset": "tree-23.glb",
       "xyz_m": [
-        43.5808,
-        23.4554,
-        -16.4037
+        43.4799,
+        23.4506,
+        -16.362
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2135,9 +2135,9 @@
       "parent": "scene",
       "asset": "tree-24.glb",
       "xyz_m": [
-        12.6433,
-        26.1813,
-        14.886
+        12.7478,
+        26.1862,
+        14.985
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2147,9 +2147,9 @@
       "parent": "scene",
       "asset": "tree-25.glb",
       "xyz_m": [
-        8.1621,
-        26.4792,
-        17.1443
+        8.1665,
+        26.4803,
+        16.9363
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2159,9 +2159,9 @@
       "parent": "scene",
       "asset": "tree-26.glb",
       "xyz_m": [
-        5.4485,
-        26.3446,
-        16.5654
+        5.4419,
+        26.3432,
+        16.6421
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2171,9 +2171,9 @@
       "parent": "scene",
       "asset": "tree-27.glb",
       "xyz_m": [
-        58.1514,
-        23.4703,
-        -4.3649
+        57.4708,
+        23.4826,
+        -4.394
       ],
       "model": "vegetation/trees/broadleaf"
     },
@@ -2183,9 +2183,9 @@
       "parent": "scene",
       "asset": "utility-pole.glb",
       "xyz_m": [
-        45.4322,
-        23.4858,
-        -4.6451
+        45.3248,
+        23.4476,
+        -4.6826
       ],
       "model": "utilities/boxes/paired"
     },
@@ -2195,9 +2195,9 @@
       "parent": "scene",
       "asset": "waterfall-01.glb",
       "xyz_m": [
-        -7.2982,
+        -7.2962,
         25.27,
-        15.3049
+        15.3238
       ]
     },
     {
@@ -2206,9 +2206,9 @@
       "parent": "waterfall-01",
       "asset": "waterfall-01.glb",
       "xyz_m": [
-        -7.2982,
+        -7.2962,
         25.27,
-        15.3049
+        15.3238
       ]
     },
     {
@@ -2217,9 +2217,9 @@
       "parent": "scene",
       "asset": "waterfall-02.glb",
       "xyz_m": [
-        3.3145,
+        3.3076,
         26.8,
-        19.95
+        19.9069
       ]
     },
     {
@@ -2228,9 +2228,9 @@
       "parent": "waterfall-02",
       "asset": "waterfall-02.glb",
       "xyz_m": [
-        3.3145,
+        3.3076,
         26.8,
-        19.95
+        19.9069
       ]
     },
     {
@@ -2239,7 +2239,7 @@
       "parent": "scene",
       "asset": "waterfall-03.glb",
       "xyz_m": [
-        18.2162,
+        18.2352,
         28.12,
         20.85
       ]
@@ -2250,7 +2250,7 @@
       "parent": "waterfall-03",
       "asset": "waterfall-03.glb",
       "xyz_m": [
-        18.2162,
+        18.2352,
         28.12,
         20.85
       ]
@@ -2263,7 +2263,7 @@
       "xyz_m": [
         28.4,
         28.77,
-        21.0882
+        21.1161
       ]
     },
     {
@@ -2274,7 +2274,7 @@
       "xyz_m": [
         28.4,
         28.77,
-        21.0882
+        21.1161
       ]
     },
     {
@@ -2296,7 +2296,7 @@
       "xyz_m": [
         12.65,
         25.15,
-        20.3845
+        20.3855
       ]
     }
   ],

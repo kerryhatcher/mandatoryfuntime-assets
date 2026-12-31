@@ -5,11 +5,11 @@ use super::*;
 
 /// The shades of the stones, as shares of the colour in the photo: brown, tan, dark, sand and grey.
 pub const STONES: [[f32; 3]; 5] = [
-    [1.15, 0.95, 0.68],
-    [1.4, 1.12, 0.78],
-    [0.72, 0.66, 0.55],
-    [1.6, 1.25, 0.84],
-    [1.05, 0.98, 0.82],
+    [1.08, 0.94, 0.78],
+    [1.22, 1.06, 0.86],
+    [0.72, 0.68, 0.62],
+    [1.32, 1.14, 0.90],
+    [0.98, 0.94, 0.88],
 ];
 /// The shades of single bricks, as shares of the colour of the rock's picture.
 const BRICKS: [[f32; 3]; 5] = [
@@ -357,24 +357,24 @@ fn shade(s: &mut Scene, of: &[[f32; 3]]) -> [f32; 3] {
     of[(which * of.len() as f32) as usize % of.len()].map(|c| c * light)
 }
 
-/// A stone on the top of a wall, from one place to the next.
+/// A flat weathered flagstone cap on the top of a wall, from one place to the next (IMG_7063, IMG_7089).
 fn capstone(s: &mut Scene, from: Vec3, to: Vec3) {
-    // Two of them, long and short, and each as high as it happens to be.
+    // Two overlapping split flagstones, flatter and wider than boulders.
     let split = 0.35 + 0.3 * s.random();
     for (a, b) in [(from, from.lerp(to, split)), (from.lerp(to, split), to)] {
-        let (rgb, seed, tall) = (shade(s, &STONES), seed(s), 0.11 + 0.07 * s.random());
+        let (rgb, seed, tall) = (shade(s, &STONES), seed(s), 0.068 + 0.036 * s.random());
         let long = Vec2::new(b.x - a.x, b.z - a.z);
         s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
             let mut one = crate::batch::Batch::default();
             rough::stone(
                 &mut one,
                 Vec3::ZERO,
-                Vec3::new(long.length() * 0.62, tall, 0.33),
+                Vec3::new(long.length() * 0.60, tall, 0.36),
                 seed,
             );
             batch.append_at(
                 one,
-                Transform::from_translation((a + b) / 2.0 + Vec3::Y * 0.02)
+                Transform::from_translation((a + b) / 2.0 + Vec3::Y * 0.01)
                     .with_rotation(Quat::from_rotation_y(-long.to_angle())),
             );
         });

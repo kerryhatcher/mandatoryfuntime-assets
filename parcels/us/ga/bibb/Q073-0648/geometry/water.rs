@@ -379,17 +379,29 @@ pub fn build(m: &mut Model) {
         });
         let ends = [basin.banks[0], basin.banks[basin.banks.len() - 1]]
             .map(|pair| pair.map(Vec2::from).to_vec());
+        let is_reflecting_pool = i == 6;
+        let rim_mat = if is_reflecting_pool {
+            Mat::RealRubble
+        } else {
+            Mat::RealConcrete
+        };
+        let rim_wide = if is_reflecting_pool { 0.34 } else { 0.24 };
         for (a, b) in banks
             .iter()
             .chain(&ends)
             .flat_map(|line| outdoors::pieces(line, 0.8))
         {
             let ground = map::ground(a).min(map::ground(b));
+            let rim_top = if is_reflecting_pool {
+                (ground + 0.16).max(basin.water + 0.22)
+            } else {
+                (ground - 0.02).max(basin.water + 0.06)
+            };
             m.show(
-                Mat::RealConcrete,
-                Model::band(a, b, 0.24),
+                rim_mat,
+                Model::band(a, b, rim_wide),
                 basin.bed - 0.1,
-                (ground - 0.02).max(basin.water + 0.06),
+                rim_top,
             );
         }
     }
@@ -624,6 +636,34 @@ pub fn draw(s: &mut Scene) {
     for (i, basin) in all().enumerate() {
         s.group(basin_id(i));
         surface(s, basin);
+        if i == 6 {
+            // Flat weathered fieldstone coping capping the reflecting pool's curved stone curb (IMG_6975, IMG_6978).
+            let outline = basin.outline();
+            for k in 0..outline.len() {
+                let (a, b) = (
+                    Vec2::from(outline[k]),
+                    Vec2::from(outline[(k + 1) % outline.len()]),
+                );
+                for (p0, p1) in outdoors::pieces(&[a, b], 0.42) {
+                    let mid = p0.lerp(p1, 0.5);
+                    let along = (p1 - p0).normalize();
+                    let top_y =
+                        (map::ground(p0).min(map::ground(p1)) + 0.17).max(basin.water + 0.23);
+                    let rgb = stonework::STONES[(s.random() * 5.0) as usize % 5];
+                    let sd = seed(s);
+                    let len = p0.distance(p1);
+                    s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+                        let mut one = crate::batch::Batch::default();
+                        rough::stone(&mut one, Vec3::ZERO, Vec3::new(len * 0.56, 0.048, 0.21), sd);
+                        batch.append_at(
+                            one,
+                            Transform::from_translation(Vec3::new(mid.x, top_y, mid.y))
+                                .with_rotation(Quat::from_rotation_y(-along.to_angle())),
+                        );
+                    });
+                }
+            }
+        }
     }
     s.group("stream");
     for (run, (line, _)) in CHANNEL.iter().zip(STREAM) {

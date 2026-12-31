@@ -285,27 +285,30 @@ fn bear(s: &mut Scene) {
             batch.tuft(at(side * 0.23, 1.64, 0.04), Vec3::new(0.1, 0.11, 0.06));
         }
     });
-    // Stars and moons over the shoulders, chest and back.
+    // Stars and moons flush against the bear's painted cobalt-blue chest, shoulders and back (IMG_7081).
     for i in 0..26 {
         let (turn, y) = (i as f32 * 2.4, 0.66 + (i % 9) as f32 * 0.065);
-        let level = ((y - 0.88) / 0.5_f32).clamp(-0.9, 0.9);
-        let round = (1.0 - level * level).sqrt() + 0.02;
+        let level = ((y - 0.88) / 0.5_f32).clamp(-0.88, 0.88);
+        let round = (1.0 - level * level).sqrt();
         let way = Vec3::new(turn.cos(), 0.0, turn.sin());
-        let p = at(way.x * 0.47 * round, y, -0.08 + way.z * 0.42 * round);
+        // Embed inner half into the torso ellipsoid and tilt to the local surface normal so no star floats.
+        let p = at(way.x * 0.462 * round, y, -0.08 + way.z * 0.412 * round);
+        let surf_n = Vec3::new(way.x * round / 0.47, level / 0.5, way.z * round / 0.42).normalize();
         let (rgb, size) = if i % 4 == 0 {
-            (0xEDEBDD, 0.1)
+            (0xEDEBDD, 0.095)
         } else {
-            (0xE9C23A, 0.075)
+            (0xE9C23A, 0.072)
         };
-        let across = Vec3::Y.cross(way);
+        let tangent_u = Vec3::Y.cross(surf_n).normalize_or(Vec3::X);
+        let tangent_v = surf_n.cross(tangent_u).normalize();
         s.tinted(rgb, |batch| {
             for lean in [0.0_f32, TAU / 8.0] {
-                let along = across * lean.cos() + Vec3::Y * lean.sin();
+                let along = tangent_u * lean.cos() + tangent_v * lean.sin();
                 batch.tilted_block(
                     p,
                     along,
-                    along.cross(way).normalize(),
-                    Vec3::new(size, size, 0.03),
+                    surf_n.cross(along).normalize(),
+                    Vec3::new(size, size, 0.022),
                 );
             }
         });
@@ -414,20 +417,23 @@ fn sign(s: &mut Scene) {
             0.028,
         );
     }
-    // The ribs of the fan spread from the foot, and are cut off along five uneven sides.
-    const TIPS: [[f32; 2]; 6] = [
-        [-0.75, 0.12],
-        [-0.72, 0.62],
-        [-0.3, 0.98],
-        [0.28, 1.3],
-        [0.72, 0.86],
-        [0.62, 0.12],
+    // Nine radial ribs (eight spans) divided by an inner arc ~70% up each ray, matching IMG_7110.HEIC.
+    const TIPS: [[f32; 2]; 9] = [
+        [-0.74, 0.10],
+        [-0.74, 0.44],
+        [-0.68, 0.72],
+        [-0.44, 0.94],
+        [-0.12, 1.12],
+        [0.24, 1.32],
+        [0.52, 1.06],
+        [0.68, 0.62],
+        [0.62, 0.10],
     ];
     let foot = 3.65;
     let tip =
         |i: usize, share: f32| place(foot + TIPS[i][0] * share, 0.03 + TIPS[i][1] * share, 0.0);
     for i in 0..TIPS.len() - 1 {
-        s.tinted(0xD9CFAE, |batch| {
+        s.tinted(0xE2D8B8, |batch| {
             for way in [1.0, -1.0] {
                 batch.triangle(
                     [tip(i, 0.0), tip(i, 1.0), tip(i + 1, 1.0)].map(|p| p + out * 0.006 * way),
@@ -443,7 +449,7 @@ fn sign(s: &mut Scene) {
                 (a + b) / 2.0,
                 along,
                 out.cross(along).normalize(),
-                Vec3::new(a.distance(b) + 0.03, 0.05, 0.06),
+                Vec3::new(a.distance(b) + 0.025, 0.045, 0.055),
             )
         });
     };
@@ -451,7 +457,7 @@ fn sign(s: &mut Scene) {
         bar(s, tip(i, 0.0), tip(i, 1.0));
         if i + 1 < TIPS.len() {
             bar(s, tip(i, 1.0), tip(i + 1, 1.0));
-            bar(s, tip(i, 0.6), tip(i + 1, 0.6));
+            bar(s, tip(i, 0.68), tip(i + 1, 0.68));
         }
     }
 }

@@ -87,37 +87,38 @@ fn branch(s: &mut Scene, from: Vec3, way: Vec3, thick: f32) {
 
 pub fn broadleaf(s: &mut Scene, at: Vec2, radius: f32, height: f32, leaf: Mat) {
     s.shared_model("vegetation/trees/broadleaf");
-    let deep = (height - 2.2) / 2.0;
-    let middle = height - deep;
+    let deep = (height - 2.4) / 2.25;
+    let middle = height - deep * 0.95;
     let seed = (s.random() * 1e6) as u32;
     rough::trunk(
         s.mat(Mat::RealBark),
         up(at, -0.15),
         middle + 0.15,
-        0.09 + height * 0.012,
+        0.10 + height * 0.013,
         seed,
     );
     let leaves = (radius * radius * 14.0) as usize;
-    let size = if radius < 2.0 { 0.12 } else { 0.32 };
+    let size = if radius < 2.0 { 0.12 } else { 0.30 };
+    // Slightly flatter, broader crown silhouette matching mature Southern magnolias and oaks (IMG_6970, IMG_7038).
     crown(
         s,
         up(at, middle),
-        Vec3::new(radius * 0.8, deep, radius * 0.8),
+        Vec3::new(radius * 0.88, deep * 0.82, radius * 0.88),
         kind(leaf),
         leaves,
         size,
     );
-    for i in 0..5 {
-        let turn = Vec2::from_angle(i as f32 * 1.26 + s.random()) * radius * 0.52;
-        let share = 0.45 + 0.12 * s.random();
-        let high = middle * (0.85 + 0.25 * s.random());
-        let from = up(at, high * 0.62);
+    for i in 0..6 {
+        let turn = Vec2::from_angle(i as f32 * 1.05 + s.random()) * radius * 0.56;
+        let share = 0.44 + 0.12 * s.random();
+        let high = middle * (0.78 + 0.28 * s.random());
+        let from = up(at, high * 0.58);
         let to = up(at, high) + Vec3::new(turn.x, 0.0, turn.y);
-        branch(s, from, to - from, 0.05 + height * 0.006);
+        branch(s, from, to - from, 0.055 + height * 0.006);
         crown(
             s,
             to,
-            Vec3::new(radius * share, deep * 0.62, radius * share),
+            Vec3::new(radius * share, deep * 0.52, radius * share),
             kind(leaf),
             leaves / 3,
             size,
@@ -193,13 +194,24 @@ pub fn bare(s: &mut Scene, at: Vec2, height: f32, stems: usize) {
             branch(s, from, limb, thick * 0.5);
             for n in 0..3 {
                 let way = Vec2::from_angle(n as f32 * 2.1 + k as f32 * 1.7 + s.random());
-                let twig = Vec3::new(way.x, 0.7, way.y).normalize() * height * 0.17;
-                branch(
-                    s,
-                    from + limb * (0.55 + 0.22 * n as f32),
-                    twig,
-                    thick * 0.22,
-                );
+                let twig =
+                    Vec3::new(way.x, 0.58 + 0.28 * s.random(), way.y).normalize() * height * 0.19;
+                let twig_from = from + limb * (0.52 + 0.22 * n as f32);
+                branch(s, twig_from, twig, thick * 0.22);
+                // Delicate outer winter branchlets matching crape myrtles and winter oaks (IMG_7012, IMG_7042).
+                for f in 0..2 {
+                    let fway =
+                        Vec2::from_angle((f as f32 * 2.3) + n as f32 * 1.5 + k as f32 + s.random());
+                    let shoot = Vec3::new(fway.x, 0.72 + 0.35 * s.random(), fway.y).normalize()
+                        * height
+                        * 0.11;
+                    branch(
+                        s,
+                        twig_from + twig * (0.55 + 0.35 * f as f32),
+                        shoot,
+                        thick * 0.11,
+                    );
+                }
             }
         }
     }
