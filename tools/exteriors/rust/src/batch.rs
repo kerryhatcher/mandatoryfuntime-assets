@@ -20,7 +20,7 @@ impl Batch {
     /// A triangle facing `normal`, whichever way round its corners are given.
     pub fn triangle(&mut self, [a, b, c]: [Vec3; 3], normal: Vec3) {
         let area = (b - a).cross(c - a);
-        if area.length_squared() <= 1e-16 {
+        if area.length_squared() <= 1e-14 {
             return;
         }
         let first = self.positions.len() as u32;
@@ -36,8 +36,8 @@ impl Batch {
     pub fn quad(&mut self, [a, b, c, d]: [Vec3; 4], normal: Vec3) {
         let area1 = (b - a).cross(c - a);
         let area2 = (c - a).cross(d - a);
-        let ok1 = area1.length_squared() > 1e-16;
-        let ok2 = area2.length_squared() > 1e-16;
+        let ok1 = area1.length_squared() > 1e-14;
+        let ok2 = area2.length_squared() > 1e-14;
         if !ok1 && !ok2 {
             return;
         }
@@ -134,7 +134,12 @@ impl Batch {
                 && last != corner
                 && corner != first
             {
-                self.indices.extend([first, last, corner]);
+                let a = Vec3::from(self.positions[first as usize]);
+                let b = Vec3::from(self.positions[last as usize]);
+                let c = Vec3::from(self.positions[corner as usize]);
+                if (b - a).cross(c - a).length_squared() > 1e-12 {
+                    self.indices.extend([first, last, corner]);
+                }
             }
             first = first.or(Some(corner));
             last = Some(corner);

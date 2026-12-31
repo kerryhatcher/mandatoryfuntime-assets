@@ -601,6 +601,8 @@ pub struct Scene {
     /// Whether the ground is drawn in small steps where it has them, rather than in plain squares.
     fine: bool,
     dark: Batch,
+    dark_solid: Batch,
+    dark_count: usize,
 }
 
 impl Scene {
@@ -909,10 +911,10 @@ impl Scene {
         self.mat(glass)
             .block(at + out * 0.05, right, Vec3::new(width, height, 0.06));
         self.mat(trim)
-            .block(at + out * 0.07, right, Vec3::new(width, 0.07, 0.06));
+            .block(at + out * 0.07, right, Vec3::new(width - 0.002, 0.07, 0.06));
         if width > 1.5 {
             self.mat(Mat::Metal)
-                .block(at + out * 0.07, right, Vec3::new(0.12, height, 0.07));
+                .block(at + out * 0.07, right, Vec3::new(0.12, height - 0.002, 0.07));
         }
         self.mat(Mat::Trim).block(
             at + out * 0.08 - Vec3::Y * (height / 2.0 + 0.16),
@@ -991,7 +993,7 @@ impl Scene {
                         // A keystone and splayed end blocks over the wide windows, or a plain lintel.
                         let over = at + Vec3::Y * (height / 2.0 + 0.3);
                         if arched {
-                            let head = at + Vec3::Y * height / 2.0;
+                            let head = at + Vec3::Y * (height / 2.0 - 0.002);
                             self.half_round(front.trim, head + out * 0.065, right, out, width / 2.0 + 0.14);
                             self.half_round(glass, head + out * 0.085, right, out, width / 2.0);
                         } else if width > 1.5 {
@@ -1380,7 +1382,7 @@ impl Scene {
                         .block(at + out * 0.03 + up(1.25), right, Vec3::new(width - 0.2, 2.3, 0.05));
                 }
                 Opening::Arch => {
-                    self.half_round(Mat::Metal, at + out * 0.03 + up(tall), right, out, width / 2.0);
+                    self.half_round(Mat::Metal, at + out * 0.031 + up(tall - 0.002), right, out, width / 2.0);
                     self.mat(Mat::LitWindow).block(
                         at + out * 0.03 + up(tall / 2.0 + 0.1),
                         right,
@@ -1428,7 +1430,7 @@ impl Scene {
                     Vec3::new(width, 0.04, slope_len),
                 );
                 self.mat(cloth)
-                    .block(lip - Vec3::Y * 0.1, right, Vec3::new(width, 0.2, 0.03));
+                    .block(lip - Vec3::Y * 0.1, right, Vec3::new(width - 0.002, 0.2, 0.03));
             }
         }
         if !front.sign.is_empty() {
@@ -1474,7 +1476,8 @@ impl Scene {
             batch.quad([p0 + back, p1 + back, p1, p0], mid);
         }
         let (r0, r1) = (rim(0), rim(10));
-        batch.quad([r0 + back, r1 + back, r1, r0], Vec3::NEG_Y);
+        batch.quad([r0 + back, at + back, at, r0], Vec3::NEG_Y);
+        batch.quad([at + back, r1 + back, r1, at], Vec3::NEG_Y);
     }
 
     /// A closed gable or pediment, standing on the middle of its base, `depth` thick.

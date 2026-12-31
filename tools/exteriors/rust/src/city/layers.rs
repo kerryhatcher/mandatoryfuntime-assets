@@ -24,15 +24,15 @@ fn shape(wide: f32, high: f32, panes: usize) -> [Batch; 3] {
             let edge = i == 0 || i == panes;
             let x = 0.07 + (wide - 0.14) * i as f32 / panes as f32;
             leaf.block(
-                Vec3::new(x, middle, 0.0),
+                Vec3::new(x, middle - 0.002, 0.0),
                 Vec3::X,
-                Vec3::new(if edge { 0.12 } else { 0.03 }, tall, THICK),
+                Vec3::new(if edge { 0.12 } else { 0.03 }, tall, THICK - 0.002),
             );
         }
         leaf.block(
             Vec3::new(wide / 2.0, high - 0.06, 0.0),
             Vec3::X,
-            Vec3::new(wide - 0.02, 0.12, THICK),
+            Vec3::new(wide - 0.022, 0.12, THICK - 0.001),
         );
         glass.block(
             Vec3::new(wide / 2.0, middle, 0.0),
@@ -81,10 +81,27 @@ impl Scene {
     /// One such sheet, from place to place on the map, which is seen from the side that `out` points to.
     pub(in crate::city) fn dark_sheet(&mut self, [p, q]: [Vec2; 2], out: Vec2, [low, high]: [f32; 2]) {
         let up = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
-        self.dark.quad(
-            [up(p, low), up(q, low), up(q, high), up(p, high)],
-            up(out, 0.0).normalize(),
-        );
+        let out_n = up(out, 0.0).normalize_or_zero();
+        if out_n == Vec3::ZERO {
+            return;
+        }
+        self.dark
+            .quad([up(p, low), up(q, low), up(q, high), up(p, high)], out_n);
+        let dir = q - p;
+        let len = dir.length();
+        let tall = (high - low).abs();
+        if len <= 1e-4 || tall <= 1e-4 {
+            return;
+        }
+        let idx = self.dark_count;
+        self.dark_count += 1;
+        let thick = 0.02;
+        let dz = (idx % 13) as f32 * 0.0003;
+        let dy = (idx % 7) as f32 * 0.0002;
+        let mid = (p + q) * 0.5;
+        let along = Vec3::new(dir.x, 0.0, dir.y) / len;
+        let centre = Vec3::new(mid.x, (low + high) * 0.5 + dy, mid.y) - out_n * (thick * 0.5 + dz);
+        self.dark_solid.block(centre, along, Vec3::new(len, tall, thick));
     }
 }
 
@@ -196,6 +213,7 @@ pub fn extract() {
         if let Some(d) = parcel.detail {
             (d.contents)(&mut scene);
             let dark = std::mem::take(&mut scene.dark);
+            let dark_solid = std::mem::take(&mut scene.dark_solid);
             for door in (d.doors)().into_iter().filter(|door| stays(&dark, door)) {
                 let place = Transform::from_translation(door.hinge)
                     .with_rotation(Quat::from_rotation_y(-door.along.to_angle()));
@@ -204,7 +222,7 @@ pub fn extract() {
                     scene.mat(mat).append_at(part, place);
                 }
             }
-            scene.mat(Mat::Glass).append(dark);
+            scene.mat(Mat::Glass).append(dark_solid);
         }
         for b in parcel.buildings {
             scene.building(b);
