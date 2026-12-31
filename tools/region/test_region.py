@@ -62,6 +62,21 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(bounds, list(sh.geometry.shape(feature["geometry"]).bounds))
         self.assertTrue(sh.box(*bounds).covers(sh.Point(inv.GAME_TO_WGS @ (29, 39))))
 
+    def test_real_edges_compare_at_fine_breakpoints_and_leave_cuts_open(self):
+        import seams
+
+        coarse = np.array([[[0.0, 0.0], [5.0, 5.0]]])
+        fine = np.array([[[0.0, 0.0], [1.0, 1.0]], [[1.0, 1.0], [5.0, 5.0]]])
+        seams.compare(coarse, fine, "match")
+        fine[0, 1, 1] += 0.008
+        with self.assertRaisesRegex(ValueError, "Height mismatch"):
+            seams.compare(coarse, fine, "broken")
+        vertices = np.array(
+            [[0, 0, 0], [0, 0, 1], [1, 0, 0], [0, 0, 4], [0, 0, 5], [1, 0, 5]]
+        )
+        segments = seams.segments(vertices, np.array([[0, 1, 2], [3, 4, 5]]), 0, 0)
+        np.testing.assert_array_equal(segments[:, :, 0], [[0, 1], [4, 5]])
+
     def test_empty_edges_and_holes(self):
         tasks = list(regional.requests("landcover-x-11-z10", {}))
         self.assertEqual([q["tile"] for q in tasks], [[-41, 40]])

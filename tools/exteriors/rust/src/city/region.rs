@@ -109,6 +109,28 @@ fn surface(kind: &str) -> Result<(Mat, i32)> {
     })
 }
 
+// The metre grid stores rounded centimetres. At a resolution transition the
+// other mesh draws one straight edge, so use that edge for intermediate heights.
+fn base_height(key: IVec2) -> f32 {
+    let span = IVec2::splat(map::STEPS);
+    let square = key.div_euclid(span);
+    let offset = key - square * span;
+    let step = match (offset.x, offset.y) {
+        (0, 0) => None,
+        (0, _) if !map::is_fine(square - IVec2::X) => Some(IVec2::Y),
+        (_, 0) if !map::is_fine(square - IVec2::Y) => Some(IVec2::X),
+        _ => None,
+    };
+    if let Some(axis) = step {
+        let start = square.as_vec2() * map::CELL;
+        let a = map::ground(start);
+        let b = map::ground(start + axis.as_vec2() * map::CELL);
+        a + (b - a) * offset.dot(axis) as f32 / map::STEPS as f32
+    } else {
+        map::ground(key.as_vec2() * map::FINE)
+    }
+}
+
 // A shared indexed base grid avoids tessellating two enormous triangles per tile.
 // Only cells crossing a cut need the general terrain polygon clipper.
 fn ground(scene: &mut Scene, tile: IVec2) {
@@ -141,7 +163,7 @@ fn ground(scene: &mut Scene, tile: IVec2) {
                 let key = square * map::STEPS + IVec2::new(i, j) * (map::STEPS / steps);
                 *vertices.entry(key).or_insert_with(|| {
                     let p = key.as_vec2() * map::FINE;
-                    batch.positions.push([p.x, map::ground(p) - 0.09, p.y]);
+                    batch.positions.push([p.x, base_height(key) - 0.09, p.y]);
                     batch.normals.push(map::ground_normal(p).into());
                     (batch.positions.len() - 1) as u32
                 })
@@ -222,6 +244,19 @@ pub fn run() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn metre_samples_meet_coarse_edges_at_the_north_boundary() {
+        let mut scene = for_tile(IVec2::new(-1, -7), Part::Contents);
+        ground(&mut scene, IVec2::new(-1, -7));
+        let batch = scene.mat(Mat::Lawn);
+        let sample = |x| batch.positions.iter().find(|p| p[0] == x && p[2] == -1750.).unwrap()[1];
+        let (a, b) = (sample(-10.), sample(-5.));
+        for i in 1..5 {
+            let y = sample(-10. + i as f32);
+            assert!((y - (a + (b - a) * i as f32 / 5.)).abs() < 0.001);
+        }
+    }
 
     #[test]
     fn invalid_batches_are_rejected() {

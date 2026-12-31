@@ -5,11 +5,14 @@ import json
 import struct
 import subprocess
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import inventory as inv
 import numpy as np
 import pack
+import seams
 from regional import DIST, OUT, catalog, coords, load, select
 
 
@@ -51,7 +54,16 @@ def arrays(data):
     return streams
 
 
-def tile(name, info, zipped=False, preview=False):
+def load_scene(folder):
+    subprocess.run(
+        [inv.ROOT / "target/release/mft-preview", "--check", "scene.json"],
+        check=True,
+        cwd=folder,
+        stdout=subprocess.DEVNULL,
+    )
+
+
+def tile(name, info, zipped=False, preview=False, edges=None):
     layer, x, z = coords(name)
     dest = OUT / layer / name
     records = load(name, info)
@@ -142,6 +154,8 @@ def tile(name, info, zipped=False, preview=False):
             ),
             key,
         )
+        if edges is not None and key in bases:
+            edges.add(item, points, faces)
     check(sum(m["triangles"] for m in items) == meta["triangles"], name)
     if zipped:
         with ZipFile(DIST / (name + ".zip")) as bundle:
@@ -150,12 +164,12 @@ def tile(name, info, zipped=False, preview=False):
             )
             for f in files:
                 check(bundle.read(name + "/" + f) == (dest / f).read_bytes(), f)
-    if preview:
-        subprocess.run(
-            [inv.ROOT / "target/release/mft-preview", "--check", dest / "scene.json"],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+            if preview:
+                with TemporaryDirectory() as tmp:
+                    bundle.extractall(tmp)
+                    load_scene(Path(tmp) / name)
+    elif preview:
+        load_scene(dest)
     return meta
 
 
@@ -169,12 +183,19 @@ def main():
     args = parser.parse_args()
     tiles = catalog()
     names = select(tiles, None, args.ids, args.all)
+    edges = seams.Edges()
     total = 0
     for i, name in enumerate(names):
-        meta = tile(name, tiles[name], args.bundle, args.preview)
+        meta = tile(name, tiles[name], args.bundle, args.preview, edges)
         total += meta["triangles"]
         if i % 25 == 0:
             print(f"Checked {i + 1}/{len(names)} {name}", flush=True)
+    if args.all:
+        check(
+            edges.count == 2 * 82 * 81 and len(edges.waiting) == 4 * 82,
+            "Incomplete terrain",
+        )
+    print(f"Matched {edges.count:,} shared base edges")
     print(f"Checked {len(names)} regional tiles, {total:,} triangles")
 
 
