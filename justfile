@@ -1,5 +1,6 @@
 ci:
     just terrain-check
+    uv run --project tools --locked python -m unittest discover -s tools -p test_exterior_solids.py
     uv run --project tools --locked python -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/exteriors
     uv run --project tools --locked python -m unittest discover -s tools/roads
@@ -47,6 +48,11 @@ roads *ids:
 [positional-arguments]
 exteriors *ids:
     uv run --project tools --locked python tools/exteriors/export.py "$@"
+
+# Check exported building shells in target/game, optionally by parcel ID.
+[positional-arguments]
+exterior-check *ids:
+    uv run --project tools --locked python tools/exteriors/solids.py "$@"
 
 [positional-arguments]
 preview *args:
