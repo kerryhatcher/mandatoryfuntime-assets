@@ -202,8 +202,14 @@ impl Run {
             })
             .collect();
         let turned: Vec<_> = through.iter().map(|g| Gap { u: long - g.u, ..*g }).collect();
-        let run_dz =
-            (((self.a.x * 13.0 + self.a.y * 7.0 + self.foot * 31.0).round().abs() as usize) % 11) as f32 * 0.0003;
+        let hash = ((self.a.x * 13.0).round() as i32)
+            .wrapping_mul(31)
+            .wrapping_add(((self.a.y * 7.0).round() as i32).wrapping_mul(17))
+            .wrapping_add(((self.b.x * 19.0).round() as i32).wrapping_mul(23))
+            .wrapping_add(((self.b.y * 11.0).round() as i32).wrapping_mul(13))
+            .wrapping_add((self.foot * 37.0).round() as i32)
+            .wrapping_add((self.high * 29.0).round() as i32);
+        let run_dz = (hash.unsigned_abs() % 29) as f32 * 0.00015;
         // Both sides are a little shorter, so that their ends don't lie in the face of the next wall.
         for (i, (f, gaps, ends)) in [
             (front.moved(0.0, 0.0, -run_dz), &through, [0.007, long - 0.007]),
@@ -217,7 +223,7 @@ impl Run {
             put(s, side.floor.is_some(), &mut |s| {
                 brickwork(s, side.wall, f, ends, [low, self.high], self.thick[i], gaps);
                 self.gable(s, i, f, ends);
-                self.dress(s, i, f, gaps, low);
+                self.dress(s, i, f, gaps, low, run_dz);
             });
         }
         put(s, !self.outer(), &mut |s| {
@@ -333,7 +339,7 @@ impl Run {
     }
 
     /// What covers a side: boards or stones, a frame round each opening, a skirting along the floor, or the footing.
-    fn dress(&self, s: &mut Scene, i: usize, f: Face, gaps: &[Gap], low: f32) {
+    fn dress(&self, s: &mut Scene, i: usize, f: Face, gaps: &[Gap], low: f32, run_dz: f32) {
         let (Side { trim, kind, floor, .. }, long) = (self.sides[i], self.length());
         let turn = |u: f32| if i == 0 { u } else { long - u };
         let clear = |y: [f32; 2]| {
@@ -426,7 +432,7 @@ impl Run {
                         .filter(|g| g.foot < y + 0.13)
                         .map(|g| [g.u - g.half - 0.07, g.u + g.half + 0.07]),
                 ) {
-                    slab(s, trim, f, [a, b], [y, y + 0.11], [-0.01, 0.016]);
+                    slab(s, trim, f, [a, b], [y + run_dz, y + 0.11 + run_dz], [-0.01, 0.016]);
                 }
             }
             (None, Some((top, ink))) if !matches!(kind, Kind::Stone(_)) => {
@@ -436,7 +442,14 @@ impl Run {
                         .filter(|g| g.foot < top)
                         .map(|g| [g.u - g.half - 0.07, g.u + g.half + 0.07]),
                 ) {
-                    slab(s, ink, f, [a, b], [low - 0.003, top - 0.0006], [-0.01, 0.0176]);
+                    slab(
+                        s,
+                        ink,
+                        f,
+                        [a, b],
+                        [low - 0.003 - run_dz, top - 0.0006 - run_dz],
+                        [-0.01, 0.0176],
+                    );
                 }
             }
             _ => {}
@@ -484,7 +497,7 @@ impl Run {
                     s,
                     C(0xcfcabf),
                     f,
-                    [a + FRAME, b - FRAME],
+                    [a + FRAME + 0.002, b - FRAME - 0.002],
                     [y, y + 0.012],
                     [d - 0.034, d - 0.012],
                 );

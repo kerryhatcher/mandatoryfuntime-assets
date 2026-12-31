@@ -137,7 +137,7 @@ pub fn brickwork(
         let mut from = low;
         for (band_idx, [foot, top]) in gaps.into_iter().chain([[high, high]]).enumerate() {
             if foot.min(high) - from > 0.01 {
-                let dz = ((strip_idx * 5 + band_idx) % 13) as f32 * 0.0002;
+                let dz = ((strip_idx % 2) * 3 + (band_idx % 3)) as f32 * 0.00025;
                 slab(
                     s,
                     paint,

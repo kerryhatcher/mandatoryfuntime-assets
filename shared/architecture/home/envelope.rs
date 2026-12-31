@@ -503,21 +503,29 @@ impl Home {
     pub(super) fn draw_envelope(&self, s: &mut Scene, walls: &Walls) {
         let Some(i) = self.envelope else { return };
         let site = self.site();
-        for ([a, b], [low, high]) in self.bays() {
+        for (bay_idx, ([a, b], [low, high])) in self.bays().into_iter().enumerate() {
             let (f, half) = site.between(a, b);
             let sill = (self.floor - 0.22).clamp(low, high);
+            let dz = (bay_idx % 2) as f32 * 0.0004;
             if sill - low > 0.01 {
                 slab(
                     s,
                     self.coat.base,
                     f,
                     [-half, half],
-                    [low, sill + 0.002],
-                    [-0.062, 0.002],
+                    [low - dz, sill + 0.002 - dz],
+                    [-0.062 - dz, 0.002 - dz],
                 );
             }
             if high - sill > 0.01 {
-                slab(s, self.coat.wall, f, [-half, half], [sill, high], [-0.06, 0.0]);
+                slab(
+                    s,
+                    self.coat.wall,
+                    f,
+                    [-half, half],
+                    [sill - dz, high - dz],
+                    [-0.06 - dz, -dz],
+                );
             }
         }
         // What is behind the windows and doors while the rooms are not there: a little within the outer walls.

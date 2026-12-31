@@ -996,7 +996,7 @@ impl Home {
                     .into_iter()
                     .enumerate()
                     {
-                        let dz = (i % 2) as f32 * 0.0004;
+                        let dz = ((roof_idx * 4 + i) % 13) as f32 * 0.0003;
                         site.cuboid(s, wall, [r[0], r[2]], [low - dz, low + up - dz], [r[1], r[3]]);
                         site.cuboid(
                             s,
@@ -1189,30 +1189,27 @@ impl Home {
         let peak = site.p3(u, self.floor + t.peak.max(t.eaves + 0.06), v);
         for i in 0..t.sides {
             let j = (i + 1) % t.sides;
-            let [a, b] = [edge[i], edge[j]].map(|p| vec3(p[0], low, p[1]));
-            let roof = self.outdoors(t, vec![a, b, peak]);
-            let under = self.outdoors(t, [a, b, peak].map(|p| p.with_y(low - 0.05)).to_vec());
-            if roof.len() > 2 && roof.len() == under.len() {
+            let sz = i as f32 * 0.0002;
+            let [a, b] = [edge[i], edge[j]].map(|p| vec3(p[0], low + sz, p[1]));
+            let raw_roof = self.outdoors(t, vec![a, b, peak + Vec3::Y * sz]);
+            let mut roof: Vec<Vec3> = Vec::with_capacity(raw_roof.len());
+            for p in raw_roof {
+                if roof.last().is_none_or(|q| vec2(p.x - q.x, p.z - q.z).length() > 1e-3) {
+                    roof.push(p);
+                }
+            }
+            while roof.len() > 1
+                && vec2(roof[0].x - roof.last().unwrap().x, roof[0].z - roof.last().unwrap().z).length() <= 1e-3
+            {
+                roof.pop();
+            }
+            if roof.len() > 2 {
+                let under: Vec<Vec3> = roof.iter().map(|&p| p.with_y(low - 0.05 + sz)).collect();
                 sheet3(s, self.coat.roof, &roof, peak + Vec3::Y * 900.0);
                 sheet3(s, trim, &under, peak - Vec3::Y * 900.0);
                 let center = roof.iter().copied().sum::<Vec3>() / roof.len() as f32;
-                let on_radial = |p: Vec3, q: Vec3| {
-                    let p2 = vec2(p.x, p.z);
-                    let q2 = vec2(q.x, q.z);
-                    let pk = vec2(peak.x, peak.z);
-                    let on_ray = |e: [f32; 2]| {
-                        let d = Vec2::from(e) - pk;
-                        let len = d.length().max(1e-5);
-                        let u = d / len;
-                        (p2 - pk).perp_dot(u).abs() < 1e-3 && (q2 - pk).perp_dot(u).abs() < 1e-3
-                    };
-                    on_ray(edge[i]) || on_ray(edge[j])
-                };
                 for k in 0..roof.len() {
                     let n = (k + 1) % roof.len();
-                    if on_radial(roof[k], roof[n]) {
-                        continue;
-                    }
                     let mid = (roof[k] + roof[n]) * 0.5;
                     let e = (roof[n] - roof[k]).with_y(0.0);
                     let mut normal = Vec3::new(e.z, 0.0, -e.x).normalize_or_zero();
@@ -1655,6 +1652,8 @@ impl Home {
         let b = 0.24;
         // It is a little behind the wall in a gable over it.
         const IN: f32 = 0.004;
+        let porch_idx =
+            self.parts.len() + 1 + (((porch.deck[0].to_bits() ^ porch.deck[1].to_bits().rotate_left(7)) as usize) % 11);
         for (i, r) in [
             [u0 + IN, v0 + IN, u1 - IN, v0 + b],
             [u0 + IN, v1 - b, u1 - IN, v1 - IN],
@@ -1664,7 +1663,7 @@ impl Home {
         .into_iter()
         .enumerate()
         {
-            let dz = (i / 2) as f32 * 0.0004;
+            let dz = ((porch_idx * 4 + i) % 13) as f32 * 0.0003;
             site.cuboid(s, trim, [r[0], r[2]], [beam - dz, top - 0.052 - dz], [r[1], r[3]]);
         }
         site.level(
@@ -1677,7 +1676,6 @@ impl Home {
         // Its eaves end at a house with rooms, and do not hang into them.
 
         let deck = self.porch_roof_plan(porch);
-        let porch_idx = self.parts.len() + 1 + ((porch.deck[0].to_bits() as usize) % 7);
         self.draw_roof(
             s,
             porch_idx,
@@ -1956,7 +1954,7 @@ impl Home {
                 s,
                 M(Mat::Charcoal),
                 p.to_array(),
-                (foot + 0.6, 0.09),
+                (foot + 0.598, 0.09),
                 (foot + tall, 0.06),
                 8,
                 0.0,
@@ -2004,11 +2002,11 @@ fn plan_of(r: [f32; 4]) -> [f32; 2] {
 fn bars(s: &mut Scene, trim: Ink, f: Face, [a, b]: [f32; 2], [low, high]: [f32; 2], [across, rows]: [usize; 2]) {
     for i in 1..across {
         let u = a + (b - a) * i as f32 / across as f32;
-        slab(s, trim, f, [u - 0.016, u + 0.016], [low, high], [0.05, 0.068]);
+        slab(s, trim, f, [u - 0.016, u + 0.016], [low, high], [0.048, 0.068]);
     }
     for i in 1..rows {
         let y = low + (high - low) * i as f32 / rows as f32;
-        slab(s, trim, f, [a, b], [y - 0.014, y + 0.014], [0.05, 0.065]);
+        slab(s, trim, f, [a, b], [y - 0.014, y + 0.014], [0.047, 0.065]);
     }
 }
 
