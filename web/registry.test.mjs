@@ -228,6 +228,15 @@ test("filter, open a model immediately, render it, then inspect parcels", async 
     await page.locator(".leaflet-popup-close-button").click();
     await page.locator("path.leaflet-interactive").first().click();
     await popup.waitFor();
+    for (const [layer, name] of [["buildings","Regional buildings"],["landcover","Regional land cover"]]) {
+      const toggle = page.getByLabel(name);
+      const paths = page.locator("path.regional-"+layer);
+      assert.equal(await paths.count(), 0);
+      await toggle.check();
+      await paths.first().waitFor({state:"attached"});
+      await toggle.uncheck();
+      await paths.first().waitFor({state:"detached"});
+    }
     await page.selectOption("#layer", "contours");
     await page.getByText(/features across 1 parcel/).waitFor();
     await page.selectOption("#layer", "parcel");

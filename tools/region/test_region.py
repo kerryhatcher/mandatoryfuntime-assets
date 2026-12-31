@@ -50,6 +50,18 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             regional.load(name, dict(tiles[name], sha256="old"))
 
+    def test_web_outlines_include_spills_and_source_ground(self):
+        import map_layers
+
+        shape = sh.box(-20, -20, 30, 40)
+        r = {"src": ["map.txt", 2], "kind": "water"}
+        bounds, data = map_layers.vectors({"cover-id": (r, shape)})
+        feature = data["features"][0]
+        self.assertEqual(feature["id"], "cover-id")
+        self.assertTrue(np.isfinite(feature["properties"]["source_y"]))
+        self.assertEqual(bounds, list(sh.geometry.shape(feature["geometry"]).bounds))
+        self.assertTrue(sh.box(*bounds).covers(sh.Point(inv.GAME_TO_WGS @ (29, 39))))
+
     def test_empty_edges_and_holes(self):
         tasks = list(regional.requests("landcover-x-11-z10", {}))
         self.assertEqual([q["tile"] for q in tasks], [[-41, 40]])
