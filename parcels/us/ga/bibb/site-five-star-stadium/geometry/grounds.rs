@@ -595,7 +595,7 @@ const MASTS: [[f32; 2]; 4] = [[-33.7, 71.4], [33.1, 71.7], [30.7, -73.0], [-29.8
 const FLAGS: [([f32; 2], f32, bool); 2] = [([-23.3, 62.4], 15.2, true), ([27.8, 61.8], 11.0, false)];
 
 pub fn paint(s: &mut Scene, tile: IVec2) {
-    // The square before the gate: a border of red bricks, bands, and the M.
+    // The square before the gate: a border of red bricks, bands, and a removable football mosaic.
     for r in [
         [-6.6, -97.0, 6.8, -96.2],
         [-6.6, -90.6, 6.8, -89.8],
@@ -607,39 +607,41 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         s.lay(tile, Mat::RedPaver, &rect(r), 5);
     }
 
-    for (mat, grow, layer) in [(Mat::WhitePaint, 0.2, 5), (Mat::Charcoal, 0.0, 6)] {
+    s.artwork(|s| mosaic(s, tile));
+}
+
+fn mosaic(s: &mut Scene, tile: IVec2) {
+    // A football in dark tile, with a white rim and five cross stitches.
+    for (mat, scale, layer) in [(Mat::WhitePaint, 1.0, 5), (Mat::Charcoal, 0.91, 6)] {
+        let ball = [
+            [-2.5, 0.0],
+            [-1.8, 0.8],
+            [-1.0, 1.25],
+            [0.0, 1.4],
+            [1.0, 1.25],
+            [1.8, 0.8],
+            [2.5, 0.0],
+            [1.8, -0.8],
+            [1.0, -1.25],
+            [0.0, -1.4],
+            [-1.0, -1.25],
+            [-1.8, -0.8],
+        ];
         s.lay(
             tile,
             mat,
-            &rect([-2.2 - grow, -95.0 - grow, -0.8 + grow, -91.6 + grow]),
-            layer,
-        );
-        s.lay(
-            tile,
-            mat,
-            &rect([1.0 - grow, -95.0 - grow, 2.4 + grow, -91.6 + grow]),
-            layer,
-        );
-        s.lay(
-            tile,
-            mat,
-            &plan(&[
-                [-0.9, -91.6 + grow],
-                [1.1, -91.6 + grow],
-                [0.4, -94.2 - grow],
-                [-0.2, -94.2 - grow],
-            ]),
+            &plan(&ball.map(|[a, b]| [0.1 + scale * a, -93.4 + scale * b])),
             layer,
         );
     }
-    for (mat, a, b, r, layer) in [
-        (Mat::Charcoal, 0.1, -93.2, 1.1, 7),
-        (Mat::Charcoal, -0.8, -92.4, 0.4, 7),
-        (Mat::Charcoal, 1.0, -92.4, 0.4, 7),
-        (Mat::WhitePaint, 0.1, -93.7, 0.5, 8),
-        (Mat::Charcoal, 0.1, -93.5, 0.2, 9),
-    ] {
-        s.lay(tile, mat, &outdoors::round(at(a, b), r, 14), layer);
+    s.lay(tile, Mat::WhitePaint, &rect([-1.0, -93.48, 1.2, -93.32]), 7);
+    for a in [-0.7, -0.3, 0.1, 0.5, 0.9] {
+        s.lay(
+            tile,
+            Mat::WhitePaint,
+            &rect([a - 0.075, -93.8, a + 0.075, -93.0]),
+            8,
+        );
     }
 }
 
@@ -798,4 +800,22 @@ pub fn draw(s: &mut Scene) {
             0.0,
         );
     }
+}
+
+#[test]
+fn removing_the_football_keeps_the_brick_border() {
+    let mut scene = Scene {
+        appearance: Some(Box::default()),
+        fine: true,
+        ..Scene::default()
+    };
+    paint(&mut scene, crate::map::tile_of(at(0.1, -93.4)));
+    let art = scene.appearance.unwrap().artwork;
+    for material in [Mat::WhitePaint, Mat::Charcoal] {
+        assert!(art.iter().any(|((_, mat), batch)| {
+            *mat == material && batch.faces().next().is_some()
+        }));
+    }
+    assert!(!scene.batches.is_empty());
+    assert!(scene.batches.keys().all(|(_, mat)| matches!(mat, Mat::RedPaver)));
 }

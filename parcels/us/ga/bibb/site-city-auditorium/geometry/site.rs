@@ -641,8 +641,6 @@ fn plaque() -> Vec<crate::city::world::art::Shape> {
         ("AND THE ALLMAN", 94.0),
         ("BROTHERS BAND", 104.0),
         ("PERFORMED HERE", 114.0),
-        ("THE CHARLES COX", 130.0),
-        ("FAMILY TRUST", 140.0),
     ] {
         shapes.push(Shape::Text(cream, text, [80.0, y], 1.0));
     }

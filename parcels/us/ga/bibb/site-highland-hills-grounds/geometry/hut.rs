@@ -348,56 +348,20 @@ pub fn draw(s: &mut Scene) {
     debug_assert!((up(at(6.0, 0.0), 0.0).y - EARTH).abs() < 0.5);
 }
 
-/// The troop's sign has the shape of Georgia. The middle of it is at the origin of `f`.
 fn sign(s: &mut Scene, f: Face) {
-    const SHAPE: [[f32; 2]; 23] = [
-        [265.0, 235.0],
-        [500.0, 235.0],
-        [490.0, 300.0],
-        [510.0, 380.0],
-        [600.0, 490.0],
-        [650.0, 600.0],
-        [685.0, 670.0],
-        [665.0, 770.0],
-        [640.0, 830.0],
-        [635.0, 920.0],
-        [605.0, 935.0],
-        [575.0, 920.0],
-        [565.0, 990.0],
-        [535.0, 1012.0],
-        [515.0, 990.0],
-        [512.0, 955.0],
-        [250.0, 955.0],
-        [190.0, 935.0],
-        [190.0, 800.0],
-        [215.0, 680.0],
-        [200.0, 580.0],
-        [210.0, 450.0],
-        [195.0, 350.0],
-    ];
-    // From the photo's dots to metres.
-    let put = |[x, y]: [f32; 2]| [(x - 437.0) * 0.00178, (620.0 - y) * 0.00155];
-    prism(s, C(0xb8bd92), f, &SHAPE.map(put), [0.0, 0.06]);
-    for (words, x, y, dot) in [
-        ("MACON", 375.0, 285.0, 0.010),
-        ("TRAIL CLUB", 365.0, 353.0, 0.007),
-        ("MACON", 335.0, 835.0, 0.0155),
-        ("GA", 578.0, 835.0, 0.0155),
+    slab(s, C(0xb8bd92), f, [-0.44, 0.44], [-0.56, 0.56], [0.0, 0.06]);
+    for (words, y, dot) in [
+        ("MACON", 0.28, 0.016),
+        ("TRAIL CLUB", 0.0, 0.013),
+        ("GA", -0.28, 0.016),
     ] {
-        let [u, v] = put([x, y]);
-        s.letters(Mat::Charcoal, words, f.p(u, v, 0.064), f.right, f.out, dot);
-    }
-    // The trail club's pine on the state outline.
-    for (top, base, half) in [(495.0, 615.0, 65.0), (565.0, 695.0, 92.0)] {
-        let tree = [[330.0, top], [330.0 + half, base], [330.0 - half, base]];
-        prism(
-            s,
-            C(0x205347),
-            f,
-            &tree.map(put),
-            [0.06, if top < 500.0 { 0.070 } else { 0.068 }],
+        s.letters(
+            Mat::Charcoal,
+            words,
+            f.p(0.0, y, 0.064),
+            f.right,
+            f.out,
+            dot,
         );
     }
-    let trunk = [[315.0, 695.0], [345.0, 695.0], [345.0, 745.0], [315.0, 745.0]];
-    prism(s, C(0x60482a), f, &trunk.map(put), [0.06, 0.068]);
 }

@@ -157,20 +157,6 @@ pub fn draw(s: &mut Scene) {
         0.013,
     );
     // A yellow sun, and bent lamps.
-    let sun = f.moved(1.2, 5.28, -0.115);
-    ring(s, C(0xc9a63a), sun, [0.0, 0.0], 0.09, 0.14, [0.0, 0.004]);
-    for i in 0..14 {
-        let (y, x) = (std::f32::consts::TAU * i as f32 / 14.0).sin_cos();
-        bar(
-            s,
-            C(0xc9a63a),
-            sun,
-            [0.17 * x, 0.17 * y],
-            [0.25 * x, 0.25 * y],
-            0.025,
-            [0.0, 0.004],
-        );
-    }
     for u in [1.2, 3.13, 4.8, 6.73] {
         lamp(s, f, u);
     }

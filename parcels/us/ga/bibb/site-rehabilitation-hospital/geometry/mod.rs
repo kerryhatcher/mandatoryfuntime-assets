@@ -760,7 +760,7 @@ static SIGN: Home = Home {
     at: [-7532.31, -2101.12, -15.0],
     floor: -3.0,
     coat: Coat {
-        wall: C(0x2ba7b8),
+        wall: C(0x384859),
         base: C(0x9b8d78),
         trim: C(0xe9e8e2),
         shutter: C(0x2a2d30),

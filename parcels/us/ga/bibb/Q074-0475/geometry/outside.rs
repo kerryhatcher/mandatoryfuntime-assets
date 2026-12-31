@@ -347,14 +347,20 @@ fn entrance(s: &mut Scene, f: Face) {
     }
 }
 
-/// The board with the name, and the record with mountains before it.
 fn sign(s: &mut Scene, f: Face) {
     let middle = 4.25;
     slab(s, FRAME, f, [2.42, 6.08], [16.57, 17.38], [0.0, 0.14]);
     slab(s, PALE, f, [2.4, 6.1], [16.55, 17.4], [0.14, 0.17]);
-
-    s.letters(Mat::Green, "CRAG &", f.p(3.36, 17.09, 0.172), f.right, f.out, 0.04);
-    s.letters(Mat::Charcoal, "CRICKET", f.p(5.02, 17.09, 0.172), f.right, f.out, 0.04);
+    let ink = Mat::Charcoal;
+    s.letters(ink, "CRAG &", f.p(3.36, 17.09, 0.172), f.right, f.out, 0.04);
+    s.letters(
+        Mat::Charcoal,
+        "CRICKET",
+        f.p(5.02, 17.09, 0.172),
+        f.right,
+        f.out,
+        0.04,
+    );
     s.letters(
         Mat::Charcoal,
         "CLIMBING + FITNESS",
@@ -366,34 +372,38 @@ fn sign(s: &mut Scene, f: Face) {
     for u in [[2.6, 3.2], [5.3, 5.9]] {
         slab(s, C(0x4b5057), f, u, [16.69, 16.71], [0.17, 0.176]);
     }
-    let half: Vec<[f32; 2]> = circle(middle, 17.45, 0.56, -0.05, std::f32::consts::PI + 0.05, 20);
-    prism(s, C(0x565c66), f, &half, [0.02, 0.12]);
-    for r in [0.24, 0.34, 0.44] {
-        band(
-            s,
-            C(0x8d939b),
-            f,
-            &circle(middle, 17.45, r, 0.5, 2.0, 10),
-            &circle(middle, 17.45, r + 0.02, 0.5, 2.0, 10),
-            [0.12, 0.128],
-        );
+    crest(s, f, middle);
+}
+
+fn crest(s: &mut Scene, f: Face, middle: f32) {
+    // Three climbing holds with pale bolt heads on a clipped ivory panel.
+    let panel = [
+        [3.69, 17.38],
+        [3.69, 17.86],
+        [3.83, 18.0],
+        [4.67, 18.0],
+        [4.81, 17.86],
+        [4.81, 17.38],
+    ];
+    prism(s, PALE, f, &panel, [0.02, 0.12]);
+    for (x, y, tilt) in [
+        (-0.32, 17.57, 0.35_f32),
+        (0.0, 17.72, -0.4),
+        (0.31, 17.83, 0.18),
+    ] {
+        let (sin, cos) = tilt.sin_cos();
+        let hold = [
+            [-0.14, 0.0],
+            [-0.07, 0.085],
+            [0.11, 0.06],
+            [0.14, -0.02],
+            [0.04, -0.08],
+            [-0.1, -0.06],
+        ];
+        let rim = hold.map(|[u, v]| [middle + x + u * cos - v * sin, y + u * sin + v * cos]);
+        prism(s, M(Mat::Charcoal), f, &rim, [0.12, 0.15]);
+        disc(s, PALE, f, [middle + x, y], 0.022, 0.153);
     }
-    let green = C(0x2fae7a);
-    prism(
-        s,
-        green,
-        f,
-        &[
-            [3.75, 17.4],
-            [4.0, 17.62],
-            [4.1, 17.55],
-            [4.28, 17.82],
-            [4.45, 17.58],
-            [4.55, 17.65],
-            [4.78, 17.4],
-        ],
-        [0.12, 0.15],
-    );
 }
 
 pub fn draw(s: &mut Scene) {
