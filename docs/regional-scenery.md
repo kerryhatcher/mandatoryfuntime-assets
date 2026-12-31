@@ -70,7 +70,9 @@ The [building inventory](../buildings/us/ga/bibb/index.json) and [cover inventor
 | Layer | Source rows | ZIPs | GLBs | Triangles | ZIP bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Buildings | 50,387 | 294 | 49,312 | 17,295,630 | 409,079,849 |
-| Land cover | 5,754 | 484 | 12,260 | 103,382,149 | 990,900,058 |
+| Land cover | 5,754 | 484 | 12,260 | 103,382,149 | 990,899,716 |
+
+The [December 30 exterior backport](december-exterior-backport.md) changed the archive for `landcover-x-1-z0`. The other 483 land cover archives and all 294 building archives retained their previous hashes.
 
 Building rows account for 680 detail matches, 220 additional anchors, 88 street fronts, 71 raised parts over replaced roofs, eight tank exclusions, two civic matches, two hand-built shells, one demolished structure, one site match, one garage and one duplicate. The remaining 49,312 include attached roof parts. Of 5,729 unique mapped areas, 193 are fully masked. The 5,536 visible surfaces accompany 6,724 base meshes across a 20.5 km square. The terrain check compares shared drawn edges at both resolutions with a 1 mm tolerance and preserves intentional cellar openings.
 

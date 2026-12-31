@@ -986,3 +986,31 @@ impl Scene {
         });
     }
 }
+
+#[test]
+fn mounted_fixtures_do_not_generate_a_second_post() {
+    let mut checked = 0;
+    for line in include_str!("../../tools/exteriors/rust/data/street-devices.txt")
+        .lines()
+        .filter(|line| !line.starts_with('#') && line.contains(" mount="))
+    {
+        let d = parse(line);
+        let mut scene = Scene::default();
+        match d.kind {
+            "walk" => walk(&mut scene, &d),
+            "sign" => sign(&mut scene, &d),
+            other => panic!("unexpected mounted device {other}"),
+        }
+        let bottom = scene
+            .batches
+            .values()
+            .flat_map(|batch| batch.faces())
+            .flat_map(|(points, _)| points)
+            .map(|p| p.y)
+            .reduce(f32::min)
+            .expect("mounted fixture must draw geometry");
+        assert!(bottom > on_ground(d.at.into()).y + 0.9, "{line}");
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}

@@ -65,9 +65,29 @@ pub static PARCEL: Parcel = Parcel {
             from: "Photos on macon-newsroom.com and visitmacon.org, and the aerial of 2025",
         },
         Evidence {
-            what: "Stone bridge, council ring and playground with its frog",
+            what: "Stone bridge and council ring",
             known: Known::Seen,
             from: "Photos on visitmacon.org, and the aerial of 2025",
+        },
+        Evidence {
+            what: "Bottle filler and two bowls by the south courts",
+            known: Known::Seen,
+            from: "Owner photo and county aerials of 2025 and 2026",
+        },
+        Evidence {
+            what: "Drinking fountain dimensions and precise position of the bicycle rack",
+            known: Known::Guess,
+            from: "Owner photo and bend of the walk",
+        },
+        Evidence {
+            what: "Two decks, tube, open chutes and two four-seat swing frames",
+            known: Known::Seen,
+            from: "County commission packet of May 20, 2025, pages 380–384, and county aerial of 2026",
+        },
+        Evidence {
+            what: "Play equipment colors, seat order and hidden frame details",
+            known: Known::Guess,
+            from: "",
         },
         Evidence {
             what: "Shapes of the fountain's tiers, and heights of pillars, fences, lamps and climbing frames",
