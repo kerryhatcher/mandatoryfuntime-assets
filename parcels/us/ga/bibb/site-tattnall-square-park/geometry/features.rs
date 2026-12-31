@@ -97,7 +97,7 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
                 .map(|p| [at.x + p[0] * (wide + grow), at.y + p[1] * (deep + grow)])
                 .collect()
         };
-        s.lay(tile, Mat::Asphalt, &edge(0.9), 2);
+        s.lay(tile, Mat::Concrete, &edge(1.15), 2);
         s.lay(tile, Mat::Mulch, &edge(0.0), 3);
     }
     s.lay(

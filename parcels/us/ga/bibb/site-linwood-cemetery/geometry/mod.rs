@@ -42,14 +42,9 @@ pub static PARCEL: Parcel = Parcel {
             from: "Lidar survey GA_Central_1_2018, flown to February 2020",
         },
         Evidence {
-            what: "The memorial for Sergeant Davis on the bluff: a black obelisk of 14 ft on a grey base, etched with a helmet, a rifle and boots, and four benches",
+            what: "The memorial for Sergeant Davis on the bluff: 3-tier stepped polished grey-granite base, grey portrait die, jet-black obelisk with battlefield cross etched on the shaft, black iron picket perimeter fence, three granite slab benches and two ground uplights",
             known: Known::Seen,
-            from: "A CNN report on its dedication in November 2012, and the aerial photo of 2025",
-        },
-        Evidence {
-            what: "How the obelisk is parted in base and shaft, and which side has the etching",
-            known: Known::Guess,
-            from: "",
+            from: "Ground-level photos of December 2025 and the county aerial photo of 2025",
         },
         Evidence {
             what: "The heights of the kerbs, which are of brick, and the shapes of the stones by their outline",
@@ -97,11 +92,11 @@ static DETAIL: Detail = Detail {
 static MODEL: LazyLock<Model> = LazyLock::new(|| {
     let mut m = Model::default();
     let site = memorial();
-    let y = map::ground(site.at(0.0, 0.0)) + 0.55;
+    let y = map::ground(site.at(0.0, 0.0)) + 0.90;
     m.sign(
         "Davis",
         Mat::Charcoal,
-        site.at(0.0, -0.482),
+        site.at(0.0, -0.71),
         y,
         site.facing(0.0).out.xz(),
         0.02,
@@ -589,12 +584,12 @@ fn bluff() -> ([Vec2; 2], f32, f32) {
         around.iter().copied().fold(f32::MIN, f32::max) + 0.55,
     )
 }
-/// Benches of pale granite: middle, the way of their long side, and half their size.
-const BENCHES: [([f32; 2], f32, [f32; 2]); 4] = [
-    ([-1854.1, -225.4], -30.0, [0.8, 0.33]),
-    ([-1851.8, -224.9], 55.0, [0.8, 0.33]),
-    ([-1852.0, -222.4], -38.0, [0.8, 0.33]),
-    ([-1854.4, -223.3], 55.0, [0.8, 0.33]),
+/// Three symmetrical polished grey-granite slab benches in U-formation around the obelisk (IMG_1535):
+/// `(u, v, half_u, half_v)` in `memorial()` local coordinates.
+const MEMORIAL_BENCHES: [([f32; 2], [f32; 2]); 3] = [
+    ([-2.35, -2.25], [0.34, 0.88]),
+    ([2.35, -2.25], [0.34, 0.88]),
+    ([0.0, -4.05], [0.92, 0.36]),
 ];
 
 fn paint(s: &mut Scene, tile: IVec2) {
@@ -613,33 +608,72 @@ fn paint(s: &mut Scene, tile: IVec2) {
     s.lay(tile, Mat::Asphalt, &wound(PAVED.to_vec()), 4);
     s.lay_path(tile, Mat::Asphalt, &OLD_DRIVE.map(Vec2::from), 3.0, 4);
     s.lay(tile, Mat::Concrete, &outdoors::round(vec2(-2079.5, 46.5), 2.4, 20), 3);
-    s.lay(tile, Mat::Paver, &wound(PLAZA.to_vec()), 4);
+    s.lay(tile, Mat::Concrete, &wound(PLAZA.to_vec()), 4);
 }
 
 fn draw_memorial(s: &mut Scene) {
-    const BLACK: Ink = C(0x202225);
-    const GREY: Ink = C(0x8a8c8b);
-    const PALE: Ink = C(0xc4c2b8);
+    const BLACK: Ink = C(0x181a1e);
+    const ETCH: Ink = C(0x6b7078);
+    const DARK_GREY: Ink = C(0x6e7174);
+    const MID_GREY: Ink = C(0x8c9095);
+    const POLISHED: Ink = C(0xa8acb1);
     let site = memorial();
     let y = map::ground(site.at(0.0, 0.0));
-    site.cuboid(s, PALE, [-0.72, 0.72], [y - 0.4, y + 0.2], [-0.72, 0.72]);
-    site.cuboid(s, GREY, [-0.48, 0.48], [y + 0.2, y + 0.95], [-0.48, 0.48]);
+
+    // Three-tier stepped polished grey-granite pedestal & wide bench-height apron slab (IMG_1535).
+    site.cuboid(s, DARK_GREY, [-0.95, 0.95], [y - 0.4, y + 0.36], [-0.88, 0.88]);
+    site.cuboid(s, POLISHED, [-1.34, 1.34], [y + 0.36, y + 0.48], [-1.14, 1.14]);
+    site.cuboid(s, MID_GREY, [-1.02, 1.02], [y + 0.48, y + 0.76], [-0.86, 0.86]);
+    site.cuboid(s, MID_GREY, [-0.78, 0.78], [y + 0.76, y + 1.02], [-0.68, 0.68]);
+    // Tall polished grey portrait die block with etched portrait silhouette on the plaza (-v) face.
+    site.cuboid(s, MID_GREY, [-0.56, 0.56], [y + 1.02, y + 1.90], [-0.50, 0.50]);
+    for (u, v) in [
+        ([-0.15, 0.15], [1.66, 1.84]),
+        ([-0.12, 0.12], [1.50, 1.66]),
+        ([-0.26, 0.26], [1.22, 1.50]),
+    ] {
+        site.cuboid(s, DARK_GREY, u, v.map(|h| y + h), [-0.512, -0.496]);
+    }
+
+    // Jet-black polished granite obelisk rising to ~4.35 m (14 ft) with battlefield cross etched on the shaft.
     let p = site.at(0.0, 0.0);
     let turn = 57.0_f32.to_radians() + std::f32::consts::FRAC_PI_4;
     let r = std::f32::consts::SQRT_2;
-    // It is 14 ft high in all.
-    drum(s, BLACK, [p.x, p.y], (y + 0.95, 0.34 * r), (y + 3.8, 0.22 * r), 4, turn);
-    drum(s, BLACK, [p.x, p.y], (y + 3.8, 0.22 * r), (y + 4.27, 0.0), 4, turn);
-    // A helmet on a rifle that stands between two boots, etched in the side to the benches.
+    drum(s, BLACK, [p.x, p.y], (y + 1.90, 0.36 * r), (y + 3.88, 0.24 * r), 4, turn);
+    drum(s, BLACK, [p.x, p.y], (y + 3.88, 0.24 * r), (y + 4.35, 0.0), 4, turn);
     for (u, v) in [
-        ([-0.02, 0.02], [0.3, 0.72]),
-        ([-0.11, 0.11], [0.7, 0.78]),
-        ([-0.07, 0.07], [0.78, 0.83]),
-        ([-0.12, -0.03], [0.26, 0.34]),
-        ([0.03, 0.12], [0.26, 0.34]),
+        // Inverted rifle barrel/stock, helmet crown, and combat boots etched on the front (-v) obelisk face.
+        ([-0.025, 0.025], [2.22, 3.22]),
+        ([-0.14, 0.14], [3.20, 3.32]),
+        ([-0.10, 0.10], [3.32, 3.42]),
+        ([-0.16, -0.04], [2.12, 2.34]),
+        ([0.04, 0.16], [2.12, 2.34]),
     ] {
-        site.cuboid(s, PALE, u, v.map(|v| y + v), [-0.495, -0.47]);
+        let mid_h: f32 = (v[0] + v[1]) * 0.5;
+        let face_v = -(0.36 - 0.12 * ((mid_h - 1.90) / 1.98).clamp(0.0, 1.0));
+        site.cuboid(s, ETCH, u, v.map(|h| y + h), [face_v - 0.015, face_v + 0.005]);
     }
+
+    // Two circular flush ground uplights recessed into the concrete plaza flanking the obelisk.
+    for u in [-1.62_f32, 1.62] {
+        let lp = site.at(u, -0.35);
+        let ly = map::ground(lp);
+        drum(s, DARK_GREY, [lp.x, lp.y], (ly - 0.05, 0.15), (ly + 0.025, 0.15), 12, 0.0);
+        drum(s, POLISHED, [lp.x, lp.y], (ly + 0.025, 0.10), (ly + 0.032, 0.10), 12, 0.0);
+    }
+
+    // Black wrought-iron picket perimeter fence enclosing the overlook plaza on three sides (IMG_1535).
+    let perimeter: Vec<Vec2> = [
+        [-3.25, -4.35],
+        [-3.25, 1.85],
+        [3.25, 1.85],
+        [3.25, -4.35],
+    ]
+    .into_iter()
+    .map(|[u, v]| site.at(u, v))
+    .collect();
+    outdoors::fence(s, &perimeter, 1.15, (0.13, 0.022), Mat::Metal);
+
     // The low wall of concrete behind it, above the bluff.
     let ([a, b], low, high) = bluff();
     let (middle, along) = ((a + b) / 2.0, (b - a).normalize().extend(0.0).xzy());
@@ -657,19 +691,19 @@ fn draw_memorial(s: &mut Scene) {
         along,
         Vec3::new(a.distance(b), 0.08, 1.2),
     );
-    for (p, turn, [long, wide]) in BENCHES {
-        let site = Site::new(p[0], p[1], turn);
-        let y = map::ground(p.into());
-        site.cuboid(s, PALE, [-long, long], [y + 0.36, y + 0.48], [-wide, wide]);
-        for u in [-0.5, 0.5] {
-            site.cuboid(
-                s,
-                PALE,
-                [u - 0.1, u + 0.1],
-                [y - 0.2, y + 0.37],
-                [-wide + 0.08, wide - 0.08],
-            );
-        }
+
+    // Three symmetrical polished grey-granite slab benches on wide central pedestals (IMG_1535).
+    for ([bu, bv], [hu, hv]) in MEMORIAL_BENCHES {
+        let bp = site.at(bu, bv);
+        let by = map::ground(bp);
+        site.cuboid(s, POLISHED, [bu - hu, bu + hu], [by + 0.36, by + 0.48], [bv - hv, bv + hv]);
+        site.cuboid(
+            s,
+            DARK_GREY,
+            [bu - hu * 0.68, bu + hu * 0.68],
+            [by - 0.25, by + 0.36],
+            [bv - hv * 0.62, bv + hv * 0.62],
+        );
     }
 }
 

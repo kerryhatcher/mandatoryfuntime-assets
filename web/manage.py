@@ -84,10 +84,17 @@ def verify():
         raise ValueError("CDN files do not match checksum list")
     if (
         (SITE / "layers").exists()
+        or (SITE / "regions").exists()
         or any(SITE.rglob("*.geojson"))
         or any(SITE.rglob("*.tif"))
     ):
         raise ValueError("GIS layers belong on the CDN")
+    regions = json.loads((CDN / "regions/index.json").read_bytes())
+    for layer in ("buildings", "landcover"):
+        if not regions[layer] or any(
+            f"regions/{tile['id']}.json" not in checks for tile in regions[layer]
+        ):
+            raise ValueError(f"Incomplete regional map layer: {layer}")
     page = (SITE / "map/index.html").read_text()
     files = re.findall(
         re.escape(catalog["base"]) + r"(map\.(?:css|json|js))", page

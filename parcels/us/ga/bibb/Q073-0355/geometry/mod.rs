@@ -25,7 +25,12 @@ pub static PARCEL: Parcel = Parcel {
             from: "Background of photos of 605 in a sales listing, looked at only",
         },
         Evidence {
-            what: "The front, south side and back",
+            what: "Steep front gable bay with ochre-brown trim and dark semicircular louver, paired front windows, brick-piered porch and brick steps, red mulch front bed",
+            known: Known::Seen,
+            from: "Ground-level walk photos of December 2026",
+        },
+        Evidence {
+            what: "The south side and back",
             known: Known::Guess,
             from: "",
         },
@@ -45,25 +50,28 @@ pub static HOME: Home = Home {
     at: [-1039.24, 698.39, -104.0],
     floor: 33.26,
     coat: Coat {
-        wall: C(0xefe6c8),
+        wall: C(0xf0e8cc),
         boards: Some(0.14),
-        base: C(0x7a4335),
-        trim: C(0x9a7a45),
+        base: C(0x8c4a2b),
+        trim: C(0x7a481e),
         shutter: C(0x2a302e),
-        roof: C(0x4b4f53),
+        roof: C(0x464a4f),
         door: C(0x3a2a22),
     },
     parts: &[
-        Part::new([0.24, 1.4, 6.4, 14.0], 3.84, 0.35, Crown::Shed(On::Left(0.0), 6.64)),
+        Part::new([0.24, 1.4, 6.4, 14.0], 3.84, 0.35, Crown::Deep(7.05)),
         Part::new([6.4, 3.4, 13.0, 24.0], 5.48, 0.12, Crown::Flat(0.0)),
         Part::new([0.24, 14.0, 6.4, 22.2], 2.43, 0.35, Crown::Shed(On::Front(0.0), 3.41)),
     ],
     walls: &[
         (
             On::Front(1.4),
-            &[sash(&[1.78, 4.86], 0.46, [0.65, 2.75])
-                .panes([3, 3])
-                .head(Head::Cornice)],
+            &[
+                sash(&[2.72, 3.88], 0.44, [0.75, 2.72])
+                    .panes([3, 3])
+                    .head(Head::Cornice),
+                hole(Kind::Louvre, &[3.32], 0.55, [4.65, 5.28]),
+            ],
         ),
         (
             On::Left(0.24),
@@ -132,10 +140,10 @@ pub static HOME: Home = Home {
             beam: 0.35,
             over: 0.35,
             roof: Crown::Flat(0.0),
-            post: Post::Square(0.12),
+            post: Post::Pier(0.18, 0.95),
             posts: &[[6.7, 0.5], [9.7, 0.5], [12.7, 0.5], [12.7, 3.3]],
             rails: &[&[[9.9, 0.5], [12.5, 0.5]], &[[12.7, 0.7], [12.7, 3.1]]],
-            steps: &[([7.6, 0.2], On::Front(0.0), 1.8, Mat::Concrete)],
+            steps: &[([7.6, 0.2], On::Front(0.0), 1.8, Mat::RedBrick)],
             floor: Mat::PaintGrey,
             ..Porch::EMPTY
         },
@@ -151,6 +159,7 @@ pub static HOME: Home = Home {
         },
     ],
     yard: Yard {
+        beds: &[&[[0.1, -0.8], [6.4, -0.8], [6.4, 1.4], [0.1, 1.4]]],
         paved: &[(
             Mat::Asphalt,
             &[
@@ -163,6 +172,10 @@ pub static HOME: Home = Home {
             ],
         )],
         paths: &[(Mat::Concrete, &[[7.6, -1.3], [7.6, -10.7]], 1.4)],
+        shrubs: &[
+            ([0.4, 0.5], 0.45, 0.55, Mat::DarkLeaf),
+            ([11.8, -0.4], 0.48, 0.52, Mat::DarkLeaf),
+        ],
         coolers: &[[-1.0, 15.7], [-0.6, 14.1], [-1.0, 12.4]],
         trees: &[
             [-1072.1, 692.4, 4.0, 11.9],

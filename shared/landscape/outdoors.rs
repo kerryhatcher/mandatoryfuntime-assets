@@ -50,6 +50,7 @@ pub fn from_line(p: Vec2, line: &[Vec2]) -> f32 {
 
 /// A flight of steps: a ramp to walk on, and the treads that show over it.
 pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32; 2], mat: Mat) {
+    m.stairs.push(m.slabs.len());
     m.ramp(foot, head, wide, low, high, 0.05, mat, mat);
     let count = ((high - low) / 0.16).round().max(1.0) as usize;
     let level = |i: usize| low + (high - low) * i as f32 / count as f32;
@@ -168,6 +169,7 @@ pub fn steps_open(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]:
     let count = ((high - low) / 0.18).round().max(1.0) as usize;
     let (along, long) = ((head - foot).normalize(), foot.distance(head));
     let slope = (high - low) / long;
+    m.stairs.push(m.slabs.len());
     m.ramp(foot, head, wide, low, high, 0.05, mat, mat);
     for side in [-1.0, 1.0] {
         let by = along.perp() * side * (wide / 2.0 - 0.02);

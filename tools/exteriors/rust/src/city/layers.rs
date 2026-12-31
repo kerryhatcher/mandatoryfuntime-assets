@@ -236,7 +236,7 @@ pub fn extract() {
         writeln!(
             file,
             "{}",
-            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models})
+            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models,"gameplay":scene.gameplay.data()})
         )
         .unwrap();
         let layers = scene.appearance.unwrap();

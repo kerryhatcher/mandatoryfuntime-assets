@@ -16,24 +16,24 @@ pub fn shrub(s: &mut Scene, at: Vec2, size: f32) {
 
 pub fn lilies(s: &mut Scene, at: Vec2) {
     s.shared_model("vegetation/plants/lilies");
-    // Large clumps whose long leaves hang over to the ground, and are yellow at the end of the year.
-    for i in 0..64 {
+    // Lush broad-strapped crinum/daylily rosettes arching over the stream banks with winter yellow tips (IMG_6930, IMG_6963).
+    for i in 0..76 {
         let turn = Vec2::from_angle(i as f32 * 2.4 + s.random());
-        let foot = up(at + turn * 0.22 * s.random(), 0.0);
+        let foot = up(at + turn * 0.26 * s.random(), 0.0);
         let (long, bend, light) = (
-            0.6 + 0.4 * s.random(),
-            0.35 + 0.62 * s.random(),
-            0.6 + 0.8 * s.random(),
+            0.65 + 0.45 * s.random(),
+            0.42 + 0.56 * s.random(),
+            0.62 + 0.75 * s.random(),
         );
-        let yellow = if s.random() < 0.3 { 2.2 } else { 1.0 };
+        let yellow = if s.random() < 0.32 { 2.05 } else { 1.0 };
         s.single(
             Mat::RealGrass,
             LinearRgba::rgb(
-                0.06 * light * yellow * yellow,
-                0.12 * light * yellow,
-                0.026 * light,
+                0.065 * light * yellow * yellow,
+                0.135 * light * yellow,
+                0.025 * light,
             ),
-            |batch| rough::blade(batch, foot, turn, long, 0.045, bend),
+            |batch| rough::blade(batch, foot, turn, long, 0.085, bend),
         );
     }
 }

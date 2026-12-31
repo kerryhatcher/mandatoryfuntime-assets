@@ -56,6 +56,26 @@ def valid_cdn_name(name):
     return valid_name(name) or valid_map_key(name)
 
 
+def expand_streets(transport, index, destination):
+    """Restore each tile at its original CDN path after verifying its index entry."""
+    tiles = json.loads(index.read_bytes())["tiles"]
+    expected = {tile["file"] for tile in tiles}
+    with ZipFile(transport) as archive:
+        names = archive.namelist()
+        if len(expected) != len(tiles) or len(names) != len(expected) or set(names) != expected:
+            raise ValueError("Street archive does not match the tile index")
+        for tile in tiles:
+            name = tile["file"]
+            if not re.fullmatch(r"streets-x-?\d+-z-?\d+\.zip", name):
+                raise ValueError(f"Invalid street tile name: {name}")
+            data = archive.read(name)
+            if len(data) != tile["bytes"] or sha256(data).hexdigest() != tile["sha256"]:
+                raise ValueError(f"Invalid street tile contents: {name}")
+            with (destination / name).open("xb") as output:
+                output.write(data)
+    return {tile["file"]: tile["sha256"] for tile in tiles}
+
+
 def stage(tag, rebuild_map=False):
     if not valid_tag(tag):
         raise ValueError("Invalid release tag")
@@ -77,6 +97,7 @@ def stage(tag, rebuild_map=False):
         shutil.rmtree(OUT)
     OUT.mkdir()
     bundle = "parcel-scenes.zip"
+    streets = files.pop("street-tiles.zip", None)
     parts = [name for name in files if is_bundle(name)]
     for name in parts:
         files.pop(name)
@@ -84,6 +105,8 @@ def stage(tag, rebuild_map=False):
         if name not in ("catalog.json", bundle, "intersection.json"):
             (OUT / name).hardlink_to(DIST / name)
     files.pop("intersection.json", None)
+    if streets:
+        files.update(expand_streets(DIST / "street-tiles.zip", OUT / "roads-network.json", OUT))
     for site in catalog["parcels"].values():
         site["assets"].pop("intersection", None)
     if files.pop(bundle, None):

@@ -20,7 +20,12 @@ pub static PARCEL: Parcel = Parcel {
             from: "Lidar survey GA_Central_5_2018 and the county aerial photo of 2025",
         },
         Evidence {
-            what: "No photo of the walls was found: colours, windows, doors and porch are drawn like those of the houses beside it",
+            what: "Crisp white horizontal clapboard, white trim, steep left front gable bay with diamond attic louver and brick chimney behind the ridge",
+            known: Known::Seen,
+            from: "Ground-level photo of July 2020",
+        },
+        Evidence {
+            what: "Porch details, side and rear windows",
             known: Known::Guess,
             from: "",
         },
@@ -40,22 +45,28 @@ pub static HOME: Home = Home {
     at: [-1016.88, 774.24, -103.1],
     floor: 34.47,
     coat: Coat {
-        wall: C(0xd9dfe0),
+        wall: C(0xf0efe9),
         boards: Some(0.14),
         base: C(0x7a4335),
-        trim: C(0xf0ede4),
+        trim: C(0xf6f5f0),
         shutter: C(0x2a302e),
-        roof: C(0x7b7e82),
+        roof: C(0x52555a),
         door: C(0x3a2a22),
     },
     parts: &[
-        Part::new([0.0, 1.7, 5.7, 13.2], 3.87, 0.35, Crown::Shed(On::Left(0.0), 7.31)),
+        Part::new([0.0, 1.7, 5.7, 13.2], 3.87, 0.35, Crown::Deep(7.31)),
         Part::new([5.7, 3.0, 12.6, 15.6], 4.1, 0.35, Crown::Hip(6.64)),
         Part::new([5.7, 15.6, 12.6, 24.0], 4.08, 0.12, Crown::Flat(0.0)),
         Part::new([3.4, 13.2, 5.7, 15.8], 3.3, 0.12, Crown::Flat(0.0)),
     ],
     walls: &[
-        (On::Front(1.7), &[sash(&[1.43, 4.28], 0.46, [0.65, 2.75])]),
+        (
+            On::Front(1.7),
+            &[
+                sash(&[1.43, 4.28], 0.46, [0.65, 2.75]),
+                hole(Kind::Louvre, &[2.85], 0.44, [5.15, 5.95]),
+            ],
+        ),
         (On::Back(13.2), &[sash(&[1.6], 0.46, [0.65, 2.75])]),
         (On::Left(0.0), &[sash(&[3.14, 6.01, 8.89, 11.76], 0.46, [0.65, 2.75])]),
         (

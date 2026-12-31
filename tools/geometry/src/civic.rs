@@ -47,6 +47,7 @@ pub struct Sign {
 pub struct Model {
     pub parts: Vec<Part>,
     pub slabs: Vec<Slab>,
+    pub stairs: Vec<usize>,
     pub signs: Vec<Sign>,
     /// Where each lamp is, its brightness in lumens, and how far it reaches.
     pub lights: Vec<(Vec3, f32, f32)>,
@@ -349,6 +350,7 @@ pub struct Door {
     pub open: bool,
 }
 pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32; 2], mat: Mat) {
+    m.stairs.push(m.slabs.len());
     m.ramp(foot, head, wide, low, high, 0.05, mat, mat);
     let count = ((high - low) / 0.16).round().max(1.0) as usize;
     let level = |i: usize| low + (high - low) * i as f32 / count as f32;

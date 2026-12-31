@@ -28,6 +28,7 @@ pub fn pieces(line: &[Vec2], most: f32) -> Vec<(Vec2, Vec2)> {
 /// A flight of steps: a ramp to walk on, and the treads that show over it.
 pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32; 2], mat: Mat) {
     m.ramp(foot, head, wide, low, high, 0.05, mat, mat);
+    m.gameplay.surfaces.last_mut().unwrap()["kind"] = json!("stairs");
     let count = ((high - low) / 0.16).round().max(1.0) as usize;
     let level = |i: usize| low + (high - low) * i as f32 / count as f32;
     for i in 0..count {
@@ -151,4 +152,29 @@ pub fn post_plan(at: Vec2, half: f32) -> Vec<[f32; 2]> {
 pub fn shrub(s: &mut Scene, at: Vec2, size: f32, leaf: Mat) {
     s.mat(leaf)
         .tuft(up(at, size * 0.6), Vec3::new(size, size * 0.85, size));
+}
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn felt(line: &[Vec2], thick: f32) -> Vec<(Plan, f32, f32)> {
+    let wall = |(a, b): (Vec2, Vec2)| {
+        let side = (b - a).normalize_or_zero().perp();
+        let heights = [a, b, a + side, a - side, b + side, b - side].map(map::ground);
+        let (low, high) = heights
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(low, high), &y| {
+                (low.min(y), high.max(y))
+            });
+        (wound(Model::band(a, b, thick)), low - 1.0, high + 1.4)
+    };
+    pieces(line, 1.5).into_iter().map(wall).collect()
+}
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn bush(at: Vec2, size: f32) -> (Plan, f32, f32) {
+    let ground = map::ground(at);
+    (
+        civic::round(at, size * 0.95, 8),
+        ground - 0.5,
+        ground + size * 1.3,
+    )
 }

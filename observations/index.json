@@ -785,11 +785,11 @@
     "existing": 360,
     "generate": 36,
     "nearby": 2202,
-    "recipe": 724,
-    "review": 827,
+    "recipe": 719,
+    "review": 832,
     "survey": 8
   },
   "revision": "2925ef0a275a4cbcfa629482e34d468643c5a0de",
-  "sha256": "86fbaf64f2292a87d1f264fa727f28595e8afaa467cff3d215b3801802ee4883",
+  "sha256": "623287d4f4bbed0e68610902e94945896520c26587f582b4be85b28de4b47b9c",
   "withheld": 1012
 }

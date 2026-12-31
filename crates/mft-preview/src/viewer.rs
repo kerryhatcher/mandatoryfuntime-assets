@@ -703,12 +703,18 @@ impl View {
             log::error!("Picking failed: {err}");
             *status = "Could not select surface".into();
         }
-        let sky = AmbientLight::new(&frame.context, 0.65, Srgba::WHITE);
+        let sky = AmbientLight::new(&frame.context, 0.48, Srgba::new_opaque(222, 232, 246));
         let sun = DirectionalLight::new(
             &frame.context,
-            2.4,
+            2.35,
             Srgba::new_opaque(255, 244, 221),
             vec3(-0.6, -1., -0.4),
+        );
+        let fill = DirectionalLight::new(
+            &frame.context,
+            0.46,
+            Srgba::new_opaque(188, 214, 245),
+            vec3(0.55, -0.75, 0.45),
         );
         let screen = frame.screen();
         screen.clear(ClearState::color_and_depth(0.087, 0.119, 0.156, 1., 1.));
@@ -725,7 +731,7 @@ impl View {
                             && (!self.textures || p.shader.is_none() || world.renderer.is_none())
                     })
                     .map(|(part, _)| part);
-                screen.render(&cam, visible, &[&sky, &sun]);
+                screen.render(&cam, visible, &[&sky, &sun, &fill]);
                 if self.textures
                     && let Some(renderer) = &world.renderer
                 {

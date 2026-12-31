@@ -201,51 +201,67 @@ fn mft_surface(at: vec3<f32>, n: vec3<f32>, tint: vec4<f32>, eye: vec3<f32>, sec
         let b = look(at.xz / size, at_dx.xz / size, at_dy.xz / size, x_axis, z_axis, n, strength);
         let c = look(at.xy * vec2<f32>(1.0, -1.0) / size, at_dx.xy / size, at_dy.xy / size, x_axis, vec3<f32>(0.0, -1.0, 0.0), n, strength);
         found = Look(a.colour * w.x + b.colour * w.y + c.colour * w.z, normalize(a.normal * w.x + b.normal * w.y + c.normal * w.z), a.roughness * w.x + b.roughness * w.y + c.roughness * w.z);
-        // Moss and dust on what faces up, damp at the foot.
-        let moss = smoothstep(0.55, 0.95, n.y) * smoothstep(0.5, 0.68, rough_noise(at.xz * 3.1)) * relief.form.w;
-        found.colour = mix(found.colour, vec3<f32>(0.05, 0.075, 0.018), moss * 0.7);
+        // Moss, Piedmont white/ochre lichen, and damp darkening on shaded lower faces.
+        let moss = smoothstep(0.55, 0.95, n.y) * smoothstep(0.50, 0.68, rough_noise(at.xz * 3.1)) * relief.form.w;
+        found.colour = mix(found.colour, vec3<f32>(0.05, 0.085, 0.022), moss * 0.68);
+        let lichen = smoothstep(0.73, 0.85, rough_noise(at.xz * 4.7 + vec2<f32>(at.y * 3.1, -at.y * 2.3))) * relief.form.w;
+        let ochre = smoothstep(0.62, 0.78, noise(at.xz * 6.5 + 11.4));
+        let lichen_col = mix(vec3<f32>(0.52, 0.54, 0.50), vec3<f32>(0.46, 0.36, 0.12), ochre * 0.55);
+        found.colour = mix(found.colour, lichen_col, lichen * 0.42);
+        let damp = (1.0 - smoothstep(-0.35, 0.25, n.y)) * 0.24 * relief.form.w;
+        found.colour *= 1.0 - damp;
+        found.roughness = mix(found.roughness, 0.32, damp);
     } else {
         let wall = look(wall_uv, wall_dx, wall_dy, side, vec3<f32>(0.0, -1.0, 0.0), n, strength);
         let floor = look(flat_uv, flat_dx, flat_dy, right, down, n, strength);
         found = blend(wall, floor, level);
         if kind == GROUND {
-            // A second look at another size and place, so that the picture does not repeat.
-            let other = look(flat_uv.yx * 0.73 + 0.37, flat_dx.yx * 0.73, flat_dy.yx * 0.73, down, right, n, strength);
-            found = blend(found, other, smoothstep(0.35, 0.65, noise(at.xz * 0.8)));
+            // Golden-angle rotated second sample breaks up lawn grid repetition across wide bowls.
+            let rot = mat2x2<f32>(vec2<f32>(0.7374, -0.6755), vec2<f32>(0.6755, 0.7374));
+            let rot_uv = (rot * flat_uv) * 0.73 + vec2<f32>(0.37, 0.61);
+            let rot_dx = (rot * flat_dx) * 0.73;
+            let rot_dy = (rot * flat_dy) * 0.73;
+            let r_right = right * 0.7374 + down * 0.6755;
+            let r_down = -right * 0.6755 + down * 0.7374;
+            let other = look(rot_uv, rot_dx, rot_dy, r_right, r_down, n, strength);
+            found = blend(found, other, smoothstep(0.32, 0.68, rough_noise(at.xz * 0.55)));
         }
-        // Wear. On the ground, water has washed the slopes: rills run straight down them, with bare earth in between, and leaves gather on the flat.
+        // Wear. On slopes, winter leaf litter gathers heavily with domain-warped subtle Piedmont soil rills.
         let under = look_under(flat_at.yx / below, plan_dx.yx / below, plan_dy.yx / below, down, right, n, strength);
-        let spread = rough_noise(at.xz * 0.42);
+        let warp = vec2<f32>(noise(at.xz * 0.31), noise(at.xz * 0.31 + vec2<f32>(17.3, 9.1))) - 0.5;
+        let spread = rough_noise(at.xz * 0.42 + warp * 0.9);
         if kind == GROUND {
             let steep = 1.0 - n.y;
             let fall = normalize(vec2<f32>(dot(n, x_axis), dot(n, z_axis)) + vec2<f32>(1e-5, 0.0));
             let along = dot(at.xz, fall);
             let aside = dot(at.xz, vec2<f32>(-fall.y, fall.x));
-            let rill = noise(vec2<f32>(aside * 1.7 + (noise(vec2<f32>(along * 0.7, aside * 0.4)) - 0.5) * 1.6, along * 0.22));
-            let cut = smoothstep(0.62, 0.8, rill) * smoothstep(0.02, 0.09, steep) * relief.form.w;
-            // On the steep banks leaves lie nearly everywhere, and little grass grows.
-            let bank_share = 0.24 * smoothstep(0.05, 0.12, steep);
-            let litter = clamp(smoothstep(0.5, 0.62, bank_share + spread + (noise(at.xz * 7.0) - 0.5) * 0.14), 0.0, 1.0) * relief.form.w;
+            let rill = rough_noise(vec2<f32>(aside * 1.45 + warp.x * 1.8, along * 0.24 + warp.y * 0.6));
+            let cut = smoothstep(0.64, 0.82, rill) * smoothstep(0.03, 0.12, steep) * relief.form.w;
+            // On the steep banks winter oak/magnolia leaves blanket the slope.
+            let bank_share = 0.36 * smoothstep(0.04, 0.14, steep);
+            let litter = clamp(smoothstep(0.48, 0.62, bank_share + spread + (noise(at.xz * 6.5) - 0.5) * 0.14), 0.0, 1.0) * relief.form.w;
             found = blend(found, under, litter);
-            // Georgia's red clay.
-            let clay = vec3<f32>(0.20, 0.085, 0.04) * (0.6 + 0.9 * noise(at.xz * 21.0));
-            found.colour = mix(found.colour, clay, cut * 0.75);
-            let bank = (noise(vec2<f32>(aside * 1.7 + 0.12, along * 0.22)) - noise(vec2<f32>(aside * 1.7 - 0.12, along * 0.22))) * 3.0 * cut;
+            // Subtle muted Piedmont clay-humus soil in eroded patches.
+            let clay = vec3<f32>(0.15, 0.088, 0.052) * (0.7 + 0.65 * noise(at.xz * 19.0));
+            found.colour = mix(found.colour, clay, cut * 0.48);
+            let bank = (noise(vec2<f32>(aside * 1.45 + 0.12, along * 0.24)) - noise(vec2<f32>(aside * 1.45 - 0.12, along * 0.24))) * 1.4 * cut;
             found.normal = normalize(found.normal - (x_axis * -fall.y + z_axis * fall.x) * bank);
-            // Large patches that are drier.
-            found.colour *= mix(vec3<f32>(0.82, 0.92, 0.8), vec3<f32>(1.3, 1.16, 0.85), rough_noise(at.xz * 0.13 + 4.0));
+            // Warm winter-dormant grass patches vs shaded emerald hollows.
+            found.colour *= mix(vec3<f32>(0.84, 0.93, 0.78), vec3<f32>(1.22, 1.12, 0.80), rough_noise(at.xz * 0.13 + 4.0));
         } else {
-            // On brick and stone: earth in the joints, moss on what faces up, and dark streaks down the walls. The joints are what is rough.
-            let joint = smoothstep(0.6, 0.95, found.roughness);
-            let dirt = level * smoothstep(0.52, 0.75, spread) * (0.25 + 0.75 * joint) * relief.form.w;
+            // On brick, concrete and stone: earth & moss in rough joints, dark vertical water streaks, and subtle wall lichen.
+            let joint = smoothstep(0.60, 0.92, found.roughness);
+            let dirt = level * smoothstep(0.50, 0.74, spread) * (0.22 + 0.78 * joint) * relief.form.w;
             found = blend(found, under, dirt);
-            let streak = (1.0 - level) * smoothstep(0.55, 0.8, noise(vec2<f32>(wall_at.x * 2.3, wall_at.y * 0.35))) * relief.form.w;
-            found.colour *= 1.0 - 0.45 * streak;
-            found.colour *= 0.8 + 0.4 * noise(select(wall_at, at.xz, level > 0.5) * 0.7);
+            let joint_moss = level * joint * smoothstep(0.60, 0.80, rough_noise(at.xz * 2.4 + 5.2)) * relief.form.w;
+            found.colour = mix(found.colour, vec3<f32>(0.055, 0.09, 0.025), joint_moss * 0.55);
+            let streak = (1.0 - level) * smoothstep(0.55, 0.82, noise(vec2<f32>(wall_at.x * 2.3, wall_at.y * 0.35))) * relief.form.w;
+            found.colour *= 1.0 - 0.40 * streak;
+            found.colour *= 0.84 + 0.32 * noise(select(wall_at, at.xz, level > 0.5) * 0.7);
         }
     }
 
     let light = select(relief.under.w, 1.0, (kind == WATER || kind == FALL) || tint.a >= 2.0 || relief.mean.w > 0.5);
     let shade = select(select(tint.rgb, vec3<f32>(tint.b), kind == PANEL), vec3<f32>(1.0), (kind == WATER || kind == FALL));
-    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), select(0.18, 0.5, (kind == WATER || kind == FALL)), shine);
+    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), select(0.42, 0.5, (kind == WATER || kind == FALL)), shine);
 }

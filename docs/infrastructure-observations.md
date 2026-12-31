@@ -24,11 +24,13 @@ The source uses game X and Z in metres. The GeoJSON uses WGS 84 longitude and la
 | Representation | Records | Meaning |
 | --- | ---: | --- |
 | `existing` | 360 | A local node already represents the observation. |
-| `recipe` | 724 | A single local Rust file contains the complete coordinate sequence in either direction. Inspect the referenced recipe to confirm what it draws. |
+| `recipe` | 719 | A single local Rust file contains the complete coordinate sequence in either direction. Inspect the referenced recipe to confirm what it draws. |
 | `nearby` | 2,202 | Mesh vertices are nearby. The object identity is uncertain. |
-| `review` | 827 | Ownership is recorded. A reviewer still needs to compare the geometry. |
+| `review` | 832 | Ownership is recorded. A reviewer still needs to compare the geometry. |
 | `generate` | 36 | The Rust exporter adds one object with the observation ID. |
 | `survey` | 8 | Outside the modeled area. GIS only. |
+
+The review queue includes Washington Park’s rerouted east fence and the four earlier bench observations at Linwood Cemetery. The current memorial has three modeled benches.
 
 Existing shared objects were matched one to one by kind and distance, within 1.25 m at most. Three Washington Park links were checked directly. A matching coordinate or a nearby vertex alone never triggers a new mesh. Recipe searches ignore comments and quoted strings, require consecutive points, and exclude matches in multiple files.
 

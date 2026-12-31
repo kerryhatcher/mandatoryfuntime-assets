@@ -275,27 +275,30 @@ fn bear(s: &mut Scene) {
             batch.tuft(at(side * 0.23, 1.64, 0.04), Vec3::new(0.1, 0.11, 0.06));
         }
     });
-    // Stars and moons over the shoulders, chest and back.
+    // Stars and moons flush against the bear's painted cobalt-blue chest, shoulders and back (IMG_7081).
     for i in 0..26 {
         let (turn, y) = (i as f32 * 2.4, 0.66 + (i % 9) as f32 * 0.065);
-        let level = ((y - 0.88) / 0.5_f32).clamp(-0.9, 0.9);
-        let round = (1.0 - level * level).sqrt() + 0.02;
+        let level = ((y - 0.88) / 0.5_f32).clamp(-0.88, 0.88);
+        let round = (1.0 - level * level).sqrt();
         let way = Vec3::new(turn.cos(), 0.0, turn.sin());
-        let p = at(way.x * 0.47 * round, y, -0.08 + way.z * 0.42 * round);
+        // Embed inner half into the torso ellipsoid and tilt to the local surface normal so no star floats.
+        let p = at(way.x * 0.462 * round, y, -0.08 + way.z * 0.412 * round);
+        let surf_n = Vec3::new(way.x * round / 0.47, level / 0.5, way.z * round / 0.42).normalize();
         let (rgb, size) = if i % 4 == 0 {
-            (0xEDEBDD, 0.1)
+            (0xEDEBDD, 0.095)
         } else {
-            (0xE9C23A, 0.075)
+            (0xE9C23A, 0.072)
         };
-        let across = Vec3::Y.cross(way);
+        let tangent_u = Vec3::Y.cross(surf_n).normalize_or(Vec3::X);
+        let tangent_v = surf_n.cross(tangent_u).normalize();
         s.tinted(rgb, |batch| {
             for lean in [0.0_f32, TAU / 8.0] {
-                let along = across * lean.cos() + Vec3::Y * lean.sin();
+                let along = tangent_u * lean.cos() + tangent_v * lean.sin();
                 batch.tilted_block(
                     p,
                     along,
-                    along.cross(way).normalize(),
-                    Vec3::new(size, size, 0.03),
+                    surf_n.cross(along).normalize(),
+                    Vec3::new(size, size, 0.022),
                 );
             }
         });
@@ -468,7 +471,7 @@ fn stencil(s: &mut Scene, center: Vec3, right: Vec3, normal: Vec3) {
 }
 
 /// The foot of the fan is about six cap bricks back from Washington Avenue.
-/// Distances along the wall are relative to the street end (IMG_7102, 7110, 7111).
+/// Distances along the wall are relative to the street end (IMG_0063, IMG_7102, 7110, 7111).
 fn sign(s: &mut Scene) {
     let [a, b] = stair_wall::ENDS;
     let right = (b - a).normalize();
@@ -477,12 +480,16 @@ fn sign(s: &mut Scene) {
     let top = stair_wall::sign_base();
     let place =
         |u: f32, y: f32, forward: f32| Vec3::new(b.x, top + y, b.y) + level * u + out * forward;
+    const PINK: u32 = 0xD82068;
+    const BLUE: u32 = 0x2C74A8;
+    const PANEL: u32 = 0xB89F74;
+    const HALF_D: f32 = 0.095;
     let foot = -0.55;
-    // Two thin faces with a gap between them. The fan meets the end of the name.
+    // Two thin faces with a gap between them: cerulean blue street face (+out), hot pink park face (-out).
     let width = 1.23;
     let center = foot - 0.82 - width / 2.0;
-    for way in [1.0, -1.0] {
-        s.tinted(0x9C1F38, |batch| {
+    for (way, rgb) in [(1.0_f32, BLUE), (-1.0, PINK)] {
+        s.tinted(rgb, |batch| {
             batch.block(
                 place(center, 0.087, 0.03 * way),
                 level,
@@ -503,35 +510,126 @@ fn sign(s: &mut Scene) {
         [0.185, 0.985],
         [0.4, 0.85],
     ];
-    let tip = |i: usize, share: f32| place(foot + TIPS[i][0] * share, TIPS[i][1] * share, 0.0);
+    let tip = |i: usize, share: f32, forward: f32| {
+        place(foot + TIPS[i][0] * share, TIPS[i][1] * share, forward)
+    };
     for i in 0..TIPS.len() - 1 {
-        s.tinted(0xFFDB99, |batch| {
-            for way in [1.0, -1.0] {
+        s.tinted(PANEL, |batch| {
+            for way in [1.0_f32, -1.0] {
+                let d = (HALF_D - 0.035) * way;
                 batch.triangle(
-                    [tip(i, 0.0), tip(i, 1.0), tip(i + 1, 1.0)].map(|p| p + out * 0.006 * way),
+                    [tip(i, 0.0, d), tip(i, 1.0, d), tip(i + 1, 1.0, d)],
                     out * way,
                 );
             }
         });
     }
-    let bar = |s: &mut Scene, a: Vec3, b: Vec3| {
-        let along = (b - a).normalize();
-        s.tinted(0x9C1F38, |batch| {
+
+    // Hot-pink deep sculptural outer rim shroud wrapping the full perimeter of the fan cabinet (IMG_0063).
+    s.tinted(PINK, |batch| {
+        for i in 0..TIPS.len() - 1 {
+            let f0 = tip(i, 1.0, HALF_D);
+            let f1 = tip(i + 1, 1.0, HALF_D);
+            let b0 = tip(i, 1.0, -HALF_D);
+            let b1 = tip(i + 1, 1.0, -HALF_D);
+            let edge = (f1 - f0).normalize();
+            let mut n = edge.cross(out).normalize();
+            if n.dot(f0 - tip(0, 0.0, HALF_D)) < 0.0 {
+                n = -n;
+            }
+            batch.quad([f0, f1, b1, b0], n);
+        }
+        for &(idx, flip) in &[(0usize, -1.0_f32), (TIPS.len() - 1, 1.0)] {
+            let f0 = tip(idx, 0.0, HALF_D);
+            let f1 = tip(idx, 1.0, HALF_D);
+            let b0 = tip(idx, 0.0, -HALF_D);
+            let b1 = tip(idx, 1.0, -HALF_D);
+            let edge = (f1 - f0).normalize();
+            let n = (edge.cross(out) * flip).normalize();
+            batch.quad([f0, f1, b1, b0], n);
+        }
+    });
+
+    // Front (+out) cerulean-blue ribs and back (-out) hot-pink ribs.
+    let bar = |s: &mut Scene, rgb: u32, p0: Vec3, p1: Vec3| {
+        let along = (p1 - p0).normalize();
+        s.tinted(rgb, |batch| {
             batch.tilted_block(
-                (a + b) / 2.0,
+                (p0 + p1) * 0.5,
                 along,
                 out.cross(along).normalize(),
-                Vec3::new(a.distance(b) + 0.03, 0.035, 0.045),
+                Vec3::new(p0.distance(p1) + 0.03, 0.035, 0.032),
             )
         });
     };
-    for i in 0..TIPS.len() {
-        bar(s, tip(i, 0.0), tip(i, 1.0));
-        if i + 1 < TIPS.len() {
-            bar(s, tip(i, 1.0), tip(i + 1, 1.0));
-            bar(s, tip(i, 0.70), tip(i + 1, 0.70));
+    for &(rgb, fwd) in &[(BLUE, HALF_D), (PINK, -HALF_D)] {
+        for i in 0..TIPS.len() {
+            bar(s, rgb, tip(i, 0.0, fwd), tip(i, 1.0, fwd));
+            if i + 1 < TIPS.len() {
+                bar(s, rgb, tip(i, 1.0, fwd), tip(i + 1, 1.0, fwd));
+                bar(s, rgb, tip(i, 0.70, fwd), tip(i + 1, 0.70, fwd));
+            }
         }
     }
+
+    // Municipal black slatted round trash bin and green/white BUS STOP sign beside the sign wall (IMG_0063).
+    let bin = b + right * 0.95 - Vec2::new(-right.y, right.x) * 1.15;
+    let bin_g = map::ground(bin);
+    let metal = s.mat(Mat::Metal);
+    for k in 0..16 {
+        let ang = k as f32 * TAU / 16.0;
+        let off = Vec3::new(ang.cos() * 0.27, 0.0, ang.sin() * 0.27);
+        metal.block(
+            Vec3::new(bin.x, bin_g + 0.44, bin.y) + off,
+            Vec3::new(-ang.sin(), 0.0, ang.cos()),
+            Vec3::new(0.032, 0.84, 0.018),
+        );
+    }
+    for y in [0.08_f32, 0.44, 0.84] {
+        for k in 0..12 {
+            let a0 = k as f32 * TAU / 12.0;
+            let a1 = (k + 1) as f32 * TAU / 12.0;
+            let p0 = Vec3::new(bin.x + a0.cos() * 0.28, bin_g + y, bin.y + a0.sin() * 0.28);
+            let p1 = Vec3::new(bin.x + a1.cos() * 0.28, bin_g + y, bin.y + a1.sin() * 0.28);
+            let way = (p1 - p0).normalize();
+            metal.tilted_block(
+                (p0 + p1) * 0.5,
+                way,
+                Vec3::Y,
+                Vec3::new(p0.distance(p1) + 0.01, 0.035, 0.025),
+            );
+        }
+    }
+    let stop_p = b + right * 0.35 - Vec2::new(-right.y, right.x) * 0.85;
+    let stop_g = map::ground(stop_p);
+    s.tinted(0x28382B, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 1.15, stop_p.y),
+            level,
+            Vec3::new(0.045, 2.35, 0.045),
+        );
+    });
+    s.tinted(0xECECE8, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.15, stop_p.y),
+            level,
+            Vec3::new(0.32, 0.46, 0.014),
+        );
+    });
+    s.tinted(0x1E6B42, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.26, stop_p.y) + out * 0.008,
+            level,
+            Vec3::new(0.28, 0.16, 0.006),
+        );
+    });
+    s.tinted(0x264A78, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.06, stop_p.y) + out * 0.008,
+            level,
+            Vec3::new(0.28, 0.14, 0.006),
+        );
+    });
 }
 
 /// Where no tree may grow.

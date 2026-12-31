@@ -57,6 +57,7 @@ impl Slab {
 
 impl Scene {
     pub fn solid(&mut self, mat: Mat, plan: Vec<[f32; 2]>, low: f32, high: f32) {
+        self.gameplay.wall(&wound(plan.clone()), low, high);
         self.show(mat, plan, low, high)
     }
     pub fn show(&mut self, mat: Mat, plan: Vec<[f32; 2]>, low: f32, high: f32) {
@@ -78,15 +79,16 @@ impl Scene {
     }
     pub fn floor(&mut self, plan: Vec<[f32; 2]>, y: f32, thick: f32, top: Mat, under: Mat) {
         let at = Vec3::new(plan[0][0], y, plan[0][1]);
-        Slab {
+        let slab = Slab {
             plan: wound(plan),
             at,
             slope: Vec2::ZERO,
             thick,
             top,
             under,
-        }
-        .draw(self);
+        };
+        self.gameplay.slab(&slab, "walk");
+        slab.draw(self);
     }
 
     /// A sloping floor over a band `wide` across, from `a` at the height `y0` to `b` at `y1`.
@@ -104,14 +106,15 @@ impl Scene {
     ) {
         let along = (b - a).normalize_or_zero();
         let slope = along * (y1 - y0) / a.distance(b);
-        Slab {
+        let slab = Slab {
             plan: wound(Self::band(a, b, wide)),
             at: Vec3::new(a.x, y0, a.y),
             slope,
             thick,
             top,
             under,
-        }
-        .draw(self);
+        };
+        self.gameplay.slab(&slab, "ramp");
+        slab.draw(self);
     }
 }

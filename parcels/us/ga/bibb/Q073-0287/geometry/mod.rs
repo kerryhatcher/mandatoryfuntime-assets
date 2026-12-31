@@ -20,9 +20,9 @@ pub static PARCEL: Parcel = Parcel {
             from: "Lidar survey GA_Central_5_2018 and the county aerial photo of 2025",
         },
         Evidence {
-            what: "No photo of the walls was found: colours, windows, doors and porch are drawn like those of the houses beside it",
-            known: Known::Guess,
-            from: "",
+            what: "Dark mahogany-brown brick walls, concrete plinth, pale parapet coping, wide horizontal multi-pane steel windows and vent pipes",
+            known: Known::Seen,
+            from: "Ground-level walk photos of December 2026",
         },
         Evidence {
             what: "The insides are left out: no plan or photo was found",
@@ -40,48 +40,59 @@ pub static HOME: Home = Home {
     at: [-1087.86, 535.80, 164.2],
     floor: 28.81,
     coat: Coat {
-        wall: C(0xb79a7e),
+        wall: C(0x4b2420),
         boards: None,
-        base: C(0x7a4335),
-        trim: C(0xeeeae0),
+        base: C(0x8e8c87),
+        trim: C(0xdcdad2),
         shutter: C(0x2a302e),
         roof: C(0xd6d3ca),
-        door: C(0x3a2a22),
+        door: C(0x2b2c2e),
     },
     parts: &[
-        Part::new([0.0, 1.5, 16.6, 24.2], 3.1, 0.12, Crown::Flat(0.0)),
-        Part::new([3.8, 0.8, 12.6, 12.0], 4.6, 0.12, Crown::Flat(0.0)),
+        Part::new([0.0, 1.5, 16.6, 24.2], 3.1, 0.12, Crown::Flat(0.28)),
+        Part::new([3.8, 0.8, 12.6, 12.0], 4.6, 0.12, Crown::Flat(0.28)),
+    ],
+    lumps: &[
+        // White vertical roof vent and drain downspouts along the brick side wall (IMG_6797).
+        ([-0.14, 5.1, 0.0, 5.24], -0.4, 3.35, C(0xe2e2de)),
+        ([-0.14, 15.8, 0.0, 15.94], -0.4, 3.35, C(0xe2e2de)),
+        ([16.6, 5.1, 16.74, 5.24], -0.4, 3.35, C(0xe2e2de)),
     ],
     walls: &[
-        (On::Front(1.5), &[sash(&[1.8, 14.6], 0.46, [0.65, 2.55])]),
+        (
+            On::Front(1.5),
+            &[hole(Kind::Fixed([3, 2]), &[1.8, 14.6], 1.05, [1.05, 2.35])],
+        ),
         (
             On::Back(24.2),
             &[
                 hole(Kind::Glazed, &[8.3], 0.45, [0.0, 2.1]),
-                sash(&[1.66, 4.98, 11.62, 14.94], 0.46, [0.65, 2.55]),
+                hole(Kind::Fixed([3, 2]), &[2.2, 5.4, 11.2, 14.4], 1.05, [1.05, 2.35]),
             ],
         ),
         (
             On::Left(0.0),
-            &[sash(
-                &[3.12, 6.36, 9.61, 12.85, 16.09, 19.34, 22.58],
-                0.46,
-                [0.65, 2.55],
+            &[hole(
+                Kind::Fixed([3, 2]),
+                &[3.3, 6.8, 10.1, 13.4, 16.7, 20.1],
+                1.18,
+                [1.05, 2.35],
             )],
         ),
         (
             On::Right(16.6),
-            &[sash(
-                &[3.12, 6.36, 9.61, 12.85, 16.09, 19.34, 22.58],
-                0.46,
-                [0.65, 2.55],
+            &[hole(
+                Kind::Fixed([3, 2]),
+                &[3.3, 6.8, 10.1, 13.4, 16.7, 20.1],
+                1.18,
+                [1.05, 2.35],
             )],
         ),
         (
             On::Front(0.8),
             &[
                 hole(Kind::Glazed, &[8.2], 0.48, [0.0, 2.15]),
-                sash(&[5.27, 11.13], 0.46, [0.65, 2.75]),
+                hole(Kind::Fixed([3, 2]), &[5.5, 10.9], 1.05, [1.05, 2.45]),
             ],
         ),
     ],

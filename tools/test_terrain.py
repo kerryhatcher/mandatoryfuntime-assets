@@ -265,3 +265,86 @@ class TerrainTests(unittest.TestCase):
             <= 1.9**2
         )
         self.assertGreater(int(on_patio.sum()), 20)
+
+    def test_east_playground_features(self):
+        """Upper east terraced playground (01798649915086959812) sits inside site-boundary with anchored equipment."""
+        import park
+        from affine import Affine
+        from pyproj import Transformer
+        from shapely.geometry import Point
+
+        pack = Path("parcels/us/ga/bibb/Q073-0648")
+        meta = json.loads((pack / "manifest.json").read_text())
+        index = json.loads((pack / "parcel-index.json").read_text())
+        nodes = {n["id"]: n for n in index["nodes"]}
+        for nid in (
+            "east-playground-wall",
+            "east-playground-ground",
+            "playground-gates",
+            "playground-bench",
+            "playground-steps",
+            "playground-seesaw",
+            "playground-rider",
+            "playground-climber",
+            "playground-frame",
+            "tree-27",
+        ):
+            self.assertIn(nid, nodes)
+        self.assertEqual(nodes["playground-bench"]["model"], "furniture/benches/slatted")
+        self.assertEqual(nodes["tree-27"]["model"], "vegetation/trees/broadleaf")
+
+        x, z, heights, transform = park.grid(pack, meta)
+
+        ll, _ = park.read_site(pack, meta, index["bounds"])
+        project = Transformer.from_crs(4326, 2240, always_xy=True).transform
+        parcel = park.project_geometry(ll, project)
+        pixel = transform * Affine.translation(x, z)
+        boundary = park.project_geometry(parcel, lambda e, n: (~pixel) * (e, n))
+
+        render, groups, data = park.scenery(heights, boundary, x, z, pack, "park")
+        expected_nodes = (
+            "east-playground-wall",
+            "east-playground-ground",
+            "playground-gates",
+            "playground-bench",
+            "playground-steps",
+            "playground-seesaw",
+            "playground-rider",
+            "playground-climber",
+            "playground-frame",
+            "tree-27",
+        )
+        for group_id in expected_nodes:
+            self.assertIn(group_id, groups)
+            self.assertTrue(groups[group_id])
+        self.assertEqual(data["shared_models"]["playground-bench"], "furniture/benches/slatted")
+        self.assertEqual(data["shared_models"]["tree-27"], "vegetation/trees/broadleaf")
+
+        # Every playground equipment node sits inside site-boundary and anchors at or below terrain.
+        for group_id in (
+            "playground-gates",
+            "playground-bench",
+            "playground-steps",
+            "playground-seesaw",
+            "playground-rider",
+            "playground-climber",
+            "playground-frame",
+        ):
+            verts = np.vstack([m.vertices for m in groups[group_id]])
+            cx, cz = float(verts[:, 0].mean()), float(verts[:, 2].mean())
+            self.assertTrue(
+                boundary.contains(Point(cx - x, cz - z)),
+                f"{group_id} center ({cx:.2f}, {cz:.2f}) falls outside site-boundary",
+            )
+            ground_y = park.interpolate(heights, cx - x, cz - z)
+            self.assertLessEqual(
+                float(verts[:, 1].min()),
+                ground_y + 0.05,
+                f"{group_id} appears to float above terrain",
+            )
+
+        # East fence no longer blocks the playground brick approach around (-783.5, 395.0).
+        fence_verts = np.vstack([m.vertices for m in groups["east-fence"]])
+        blocking = (fence_verts[:, 0] > -785.0) & (fence_verts[:, 2] > 392.0)
+        self.assertEqual(int(blocking.sum()), 0)
+

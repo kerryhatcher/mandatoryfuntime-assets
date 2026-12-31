@@ -130,6 +130,44 @@ class Observations(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 obs.validate_equipment(row | change)
 
+    def test_gameplay_export_keeps_survey_anchors_and_empty_selections(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        import numpy as np
+        from exteriors import export
+
+        pack = export.PACKS / "P082-0050"
+        example = export.PACKS / "P074-0577"
+        meta = json.loads((pack / "manifest.json").read_bytes())
+        other = json.loads((example / "manifest.json").read_bytes())
+        with TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            with patch.object(export.subprocess, "run"):
+                export.render([pack, example], raw)
+            equipment = json.loads((raw / "equipment.json").read_bytes())
+            self.assertEqual(equipment[other["module"]], [])
+            rows = equipment[meta["module"]]
+            self.assertEqual(len(rows), 4)
+            models = {r["id"]: "utilities/hvac/package" for r in rows}
+            recipe = {"walls": [[1, 2, 3]]}
+            info = dict(meta, shared_models=models, gameplay=recipe)
+            triangle = (
+                np.array([[0, 0, 0], [1, 0, 0], [0, 0, 1]], dtype="f4"),
+                np.tile([0.0, 1.0, 0.0], (3, 1)),
+                np.full((3, 4), 255, dtype="u1"),
+                np.array([[0, 1, 2]]),
+            )
+            groups = {key: [triangle] for key in models}
+            with patch.object(export, "read", return_value=(info, groups)):
+                index, _, gameplay = export.generate(pack, raw)
+            self.assertEqual(gameplay, recipe)
+            ox, oz = meta["origin_game_xz"]
+            for row, node in zip(rows, index["nodes"][1:], strict=True):
+                x, _, z = node["xyz_m"]
+                self.assertEqual(row["id"], node["id"])
+                np.testing.assert_allclose([x + ox, z + oz], row["xz"][0], atol=0.001)
+
     def test_survey_placements_use_the_observed_anchor_once(self):
         from collections import Counter
 

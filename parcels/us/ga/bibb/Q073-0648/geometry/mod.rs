@@ -170,6 +170,7 @@ fn paved(p: Vec2) -> bool {
         || contains(east::LANDING, p)
         || art::taken(p)
         || east::on_garden_feature(p)
+        || east::on_playground(p)
         || stairs::LONG
             .iter()
             .any(|(foot, head)| map::distance_to_line(p, *foot, *head) < 1.3)
@@ -281,6 +282,27 @@ pub fn collect(s: &mut Scene) {
         .chain(east::cellars())
         .chain(stonework::cellars())
         .collect();
+    s.gameplay.solids = water::solids()
+        .into_iter()
+        .chain(planting::solids())
+        .chain(east::solids())
+        .collect();
+    for line in [
+        MAIN_WALK,
+        EAST_WALK,
+        TO_AVENUE,
+        WEST_STAIRS,
+        TO_CORNER,
+        east::WALK,
+        east::SIDE_WALK,
+        east::TO_STAIR,
+        &crossings::FOOTBRIDGE,
+        &stonework::BRIDGE,
+    ] {
+        s.gameplay
+            .paths
+            .push(json!(line.iter().map(|p| p.to_array()).collect::<Vec<_>>()));
+    }
     s.grades = east::grades();
     s.house = east::HOUSE;
     s.lawn = planting::LAWN.to_vec();
@@ -300,6 +322,8 @@ pub fn collect(s: &mut Scene) {
     east::build(s);
     s.group("meter");
     furniture::build(s);
+    s.felt.extend(stonework::felt());
+    s.felt.extend(east::felt());
     s.group("stream");
     water::draw(s);
     s.group("walls");

@@ -141,6 +141,7 @@ pub fn build(m: &mut Model) {
         Mat::RealConcrete,
         Mat::RealConcrete,
     );
+    m.gameplay.surfaces.last_mut().unwrap()["kind"] = json!("bridge");
     m.group("magnolia-stairs");
     let [foot, head, step, end, court] = WAY_IN;
     steps(
@@ -246,6 +247,57 @@ pub fn draw(s: &mut Scene) {
                 Vec3::new(0.03, 0.02, 0.45),
             );
         }
+    }
+    // Cast-iron trench drain grate spanning the brick walk between granite curbs (IMG_6932, IMG_6933).
+    let trench = vec2(-843.8, 398.9);
+    let walk_dir = (MAIN_WALK[5] - MAIN_WALK[4]).normalize();
+    let across = walk_dir.perp();
+    let across3 = Vec3::new(across.x, 0.0, across.y);
+    let trench_base = up(trench, 0.026);
+    s.mat(Mat::Rubber)
+        .block(trench_base, across3, Vec3::new(2.15, 0.022, 0.34));
+    let iron = s.mat(Mat::Metal);
+    for side in [-0.15_f32, 0.15] {
+        let p = trench + walk_dir * side;
+        iron.block(up(p, 0.038), across3, Vec3::new(2.15, 0.018, 0.035));
+    }
+    for k in -14..=14 {
+        let p = trench + across * (k as f32 * 0.072);
+        iron.block(up(p, 0.038), across3, Vec3::new(0.026, 0.018, 0.32));
+    }
+    // Round cast-iron drain cover set in a rough stone collar beside the lowest west brick steps (IMG_6902).
+    let lid = vec2(-864.5, 399.0);
+    let lid_y = map::ground(lid);
+    for i in 0..10 {
+        let a = i as f32 * std::f32::consts::TAU / 10.0;
+        let p = lid + Vec2::from_angle(a) * 0.46;
+        stonework::boulder(s, Vec3::new(p.x, lid_y + 0.02, p.y), 0.13);
+    }
+    let cover = s.mat(Mat::Metal);
+    for i in 0..12 {
+        let a0 = i as f32 * std::f32::consts::TAU / 12.0;
+        let a1 = (i + 1) as f32 * std::f32::consts::TAU / 12.0;
+        let c0 = Vec3::new(lid.x, lid_y + 0.04, lid.y);
+        let p0 = Vec3::new(
+            lid.x + a0.cos() * 0.32,
+            lid_y + 0.04,
+            lid.y + a0.sin() * 0.32,
+        );
+        let p1 = Vec3::new(
+            lid.x + a1.cos() * 0.32,
+            lid_y + 0.04,
+            lid.y + a1.sin() * 0.32,
+        );
+        cover.triangle([c0, p1, p0], Vec3::Y);
+    }
+    for a_idx in 0..3 {
+        let a = a_idx as f32 * std::f32::consts::FRAC_PI_3;
+        let dir3 = Vec3::new(a.cos(), 0.0, a.sin());
+        cover.block(
+            Vec3::new(lid.x, lid_y + 0.046, lid.y),
+            dir3,
+            Vec3::new(0.60, 0.014, 0.028),
+        );
     }
 }
 

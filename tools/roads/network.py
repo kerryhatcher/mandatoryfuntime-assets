@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from hashlib import sha256
+from functools import partial
+from hashlib import file_digest, sha256
 import json
 import math
 import os
@@ -236,14 +237,14 @@ def export(tiles, selected):
         build(raw, tiles, selected)
 
 
-def archive(tile):
+def archive(tile, *, directory):
     dest = OUT / tile
     scene = json.loads((dest / "scene.json").read_bytes())
     paths = [dest / "scene.json", dest / "manifest.json"]
     for m in scene["members"]:
         pack = dest / m["parcel"].split("/")[-1]
         paths.extend(section_files(pack))
-    output = DIST / (tile + ".zip")
+    output = directory / (tile + ".zip")
     with ZipFile(output, "w") as zipfile:
         for path in sorted(paths):
             zipfile.writestr(
@@ -262,8 +263,18 @@ def archive(tile):
 
 
 def bundle(tiles):
-    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
-        downloads = list(pool.map(archive, sorted(tiles)))
+    # Keep GitHub's asset count independent of the number of street tiles.
+    # The CDN expands the transport ZIP back to the original indexed files.
+    transport = DIST / "street-tiles.zip"
+    with TemporaryDirectory(dir=DIST) as tmp:
+        folder = Path(tmp)
+        with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+            downloads = list(pool.map(partial(archive, directory=folder), sorted(tiles)))
+        with ZipFile(folder / transport.name, "w") as bundle_zip:
+            for tile in downloads:
+                name = tile["file"]
+                bundle_zip.writestr(ZipInfo(name), (folder / name).read_bytes())
+        (folder / transport.name).replace(transport)
     index = DIST / "roads-network.json"
     meshes.save(
         index,
@@ -279,8 +290,9 @@ def bundle(tiles):
     lines = [
         line
         for line in sums.read_text().splitlines()
-        if not re.search(r"  (?:streets-x-?\d+-z-?\d+\.zip|roads-network\.json)$", line)
+        if not re.search(r"  (?:streets-x-?\d+-z-?\d+\.zip|street-tiles\.zip|roads-network\.json)$", line)
     ]
-    lines.extend(r["sha256"] + "  " + r["file"] for r in downloads)
+    with transport.open("rb") as stream:
+        lines.append(file_digest(stream, "sha256").hexdigest() + "  " + transport.name)
     lines.append(sha256(index.read_bytes()).hexdigest() + "  " + index.name)
     sums.write_text("\n".join(lines) + "\n")

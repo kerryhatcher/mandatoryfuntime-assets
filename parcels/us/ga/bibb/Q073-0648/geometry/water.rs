@@ -386,17 +386,29 @@ pub fn build(m: &mut Model) {
         });
         let ends = [basin.banks[0], basin.banks[basin.banks.len() - 1]]
             .map(|pair| pair.map(Vec2::from).to_vec());
+        let is_reflecting_pool = i == 6;
+        let rim_mat = if is_reflecting_pool {
+            Mat::RealRubble
+        } else {
+            Mat::RealConcrete
+        };
+        let rim_wide = if is_reflecting_pool { 0.34 } else { 0.24 };
         for (a, b) in banks
             .iter()
             .chain(&ends)
             .flat_map(|line| outdoors::pieces(line, 0.8))
         {
             let ground = map::ground(a).min(map::ground(b));
+            let rim_top = if is_reflecting_pool {
+                (ground + 0.16).max(basin.water + 0.22)
+            } else {
+                (ground - 0.02).max(basin.water + 0.06)
+            };
             m.show(
-                Mat::RealConcrete,
-                Model::band(a, b, 0.24),
+                rim_mat,
+                Model::band(a, b, rim_wide),
                 basin.bed - 0.1,
-                (ground - 0.02).max(basin.water + 0.06),
+                rim_top,
             );
         }
     }
@@ -594,6 +606,14 @@ fn surface(s: &mut Scene, basin: &Basin) {
         .iter()
         .map(|[a, b]| (Vec2::from(*a) + Vec2::from(*b)) / 2.0)
         .collect();
+    s.gameplay
+        .motions
+        .push(json!({"kind":"water","fallback":"static","group":s.name,
+        "banks":basin.banks,"height":basin.water,"speed":0.55,
+        "flow":middle.iter().map(|v|v.to_array()).collect::<Vec<_>>(),
+        "falls":FALLS.iter().filter(|f|(f.3[1]-basin.water).abs()<0.05)
+            .map(|f|((f.0+f.1)/2.0).to_array()).collect::<Vec<_>>(),
+        "fall_radius":2.6,"fall_boost":1.7}));
     let batch = s.mat(Mat::RealWater);
     batch.tint(LinearRgba::WHITE);
     // In small pieces, as each corner says how lively it is.
@@ -631,9 +651,40 @@ pub fn draw(s: &mut Scene) {
     for (i, basin) in all().enumerate() {
         s.group(basin_id(i));
         surface(s, basin);
+        if i == 6 {
+            // Flat weathered fieldstone coping capping the reflecting pool's curved stone curb (IMG_6975, IMG_6978).
+            let outline = basin.outline();
+            for k in 0..outline.len() {
+                let (a, b) = (
+                    Vec2::from(outline[k]),
+                    Vec2::from(outline[(k + 1) % outline.len()]),
+                );
+                for (p0, p1) in outdoors::pieces(&[a, b], 0.42) {
+                    let mid = p0.lerp(p1, 0.5);
+                    let along = (p1 - p0).normalize();
+                    let top_y =
+                        (map::ground(p0).min(map::ground(p1)) + 0.17).max(basin.water + 0.23);
+                    let rgb = stonework::STONES[(s.random() * 5.0) as usize % 5];
+                    let sd = seed(s);
+                    let len = p0.distance(p1);
+                    s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+                        let mut one = crate::batch::Batch::default();
+                        rough::stone(&mut one, Vec3::ZERO, Vec3::new(len * 0.56, 0.048, 0.21), sd);
+                        batch.append_at(
+                            one,
+                            Transform::from_translation(Vec3::new(mid.x, top_y, mid.y))
+                                .with_rotation(Quat::from_rotation_y(-along.to_angle())),
+                        );
+                    });
+                }
+            }
+        }
     }
     s.group("stream");
-    for (run, (line, _)) in CHANNEL.iter().zip(STREAM) {
+    for (run, (line, width)) in CHANNEL.iter().zip(STREAM) {
+        s.gameplay.motions.push(json!({"kind":"water","fallback":"static","group":s.name,
+            "flow":line.iter().map(|v|v.to_array()).collect::<Vec<_>>(),"width":width,
+            "segments":dug(run).into_iter().map(|(plan,_,heights)|(plan,heights)).collect::<Vec<_>>(),"speed":1.25}));
         let batch = s.mat(Mat::RealWater);
         batch.tint(LinearRgba::WHITE);
         for (plan, _, [from, to]) in dug(run) {
@@ -901,6 +952,67 @@ fn fountain(s: &mut Scene, at: Vec2, water: f32, index: u32) {
         let faces = (0..5u32).flat_map(|j| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|i| j * 2 + i));
         s.mat(Mat::RealFall).net(corners, faces);
     }
+
+    // Stone-arched culvert mouth, sloped concrete bank apron, and single-course fieldstone borders
+    // along the upper open drainage flume (IMG_2151, IMG_0045).
+    s.group("stream-culvert");
+    let mouth = STREAM[0].0[0];
+    let flow = (STREAM[0].0[1] - mouth).normalize();
+    let across = flow.perp();
+    let flow3 = Vec3::new(flow.x, 0.0, flow.y);
+    let across3 = Vec3::new(across.x, 0.0, across.y);
+    let mouth_y = map::ground(mouth) - 0.12;
+    // Dark recessed tunnel interior shadow under the stone crossing.
+    s.tinted(0x161719, |batch| {
+        batch.block(
+            Vec3::new(mouth.x, mouth_y + 0.24, mouth.y) - flow3 * 0.35,
+            across3,
+            Vec3::new(1.18, 0.56, 0.52),
+        );
+    });
+    // Arched rubble stone culvert voussoirs & low wing cheeks framing the portal.
+    const ARCH_STONES: usize = 7;
+    for i in 0..ARCH_STONES {
+        let a = std::f32::consts::PI * (i as f32 + 0.5) / ARCH_STONES as f32;
+        let offset = across * (a.cos() * 0.70);
+        let p = mouth + offset - flow * 0.10;
+        let y = mouth_y + 0.06 + a.sin() * 0.62;
+        let rgb = stonework::STONES[i % stonework::STONES.len()];
+        let seed = seed(s);
+        s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+            rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.24, 0.19, 0.28), seed);
+        });
+    }
+    // Sloped flat concrete lawn-lip apron along the left/south bank and single-course fieldstone borders.
+    for (idx, w) in STREAM[0].0.windows(2).enumerate() {
+        let (a, b) = (w[0], w[1]);
+        let seg_dir = (b - a).normalize();
+        let seg_side = seg_dir.perp();
+        let seg_len = a.distance(b);
+        let mid = a.lerp(b, 0.5);
+        // Flat concrete lip slab bordering the left bank of the shallow flume (IMG_2151).
+        let lip = mid + seg_side * 0.88;
+        let lip_y = map::ground(lip);
+        s.real(Mat::RealConcrete, [0.95, 0.94, 0.90], seg_dir, |batch| {
+            batch.block(
+                Vec3::new(lip.x, lip_y - 0.02, lip.y),
+                Vec3::new(seg_dir.x, 0.0, seg_dir.y),
+                Vec3::new(seg_len + 0.08, 0.10, 0.42),
+            );
+        });
+        // Low single-course fieldstone edging tucked along both banks of the flume.
+        for side in [-0.66_f32, 0.66] {
+            for k in 0..3 {
+                let p = a.lerp(b, (k as f32 + 0.5) / 3.0) + seg_side * side;
+                let y = map::ground(p) - 0.03;
+                let rgb = stonework::STONES[(idx * 3 + k) % stonework::STONES.len()];
+                let seed = seed(s);
+                s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+                    rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.18, 0.11, 0.16), seed);
+                });
+            }
+        }
+    }
 }
 
 fn basin_id(i: usize) -> String {
@@ -909,4 +1021,13 @@ fn basin_id(i: usize) -> String {
         7 => "fountain-pool".into(),
         _ => format!("basin-{:02}", i + 1),
     }
+}
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn solids() -> Vec<Vec<[f32; 2]>> {
+    let stream = STREAM.iter().flat_map(|(line, wide)| {
+        line.windows(2)
+            .map(move |w| wound(Model::band(w[0], w[1], wide * 0.8)))
+    });
+    all().flat_map(Basin::parts).chain(stream).collect()
 }

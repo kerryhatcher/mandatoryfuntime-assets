@@ -1,6 +1,7 @@
 """Bundle standalone exterior exports for release transport, keeping each GLB independent."""
 
 import json
+import gameplay
 import shutil
 import observations
 from hashlib import file_digest, sha256
@@ -86,6 +87,7 @@ def build():
             for name in [
                 *layers,
                 "scene.json",
+                "gameplay.json",
                 "parcel-index.json",
                 "wiki.md",
                 "names.json",
@@ -105,6 +107,7 @@ def build():
                     sha256=sha256(data).hexdigest(),
                     dependencies=[],
                 )
+            gameplay.catalog(assets, key)
             assets["scene"]["dependencies"] = [
                 dict(parcel=key, asset=m["asset"]) for m in group["members"]
             ]
