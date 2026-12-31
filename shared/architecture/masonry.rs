@@ -270,25 +270,43 @@ impl Scene {
             .tilted_block((from + to) / 2.0, along, up, Vec3::new(from.distance(to), thick, thick));
     }
 
-    /// A round, upright shaft about `at`, its radius going from `r0` at the bottom to `r1` at the top.
+    /// A round, upright closed shaft about `at`, its radius going from `r0` at the bottom to `r1` at the top.
     pub(in crate::city) fn shaft(&mut self, mat: Mat, at: Vec2, (low, high): (f32, f32), (r0, r1): (f32, f32)) {
         const SIDES: usize = 14;
+        if (high - low).abs() <= 1e-5 || (r0 <= 1e-5 && r1 <= 1e-5) {
+            return;
+        }
         let corner = |i: usize, radius: f32, y: f32| {
-            let way = Vec2::from_angle(i as f32 * 2.0 * PI / SIDES as f32) * radius;
+            let way = Vec2::from_angle((i % SIDES) as f32 * 2.0 * PI / SIDES as f32) * radius;
             Vec3::new(at.x + way.x, y, at.y + way.y)
         };
         for i in 0..SIDES {
+            let j = (i + 1) % SIDES;
             let quad = [
                 corner(i, r0, low),
-                corner(i + 1, r0, low),
-                corner(i + 1, r1, high),
+                corner(j, r0, low),
+                corner(j, r1, high),
                 corner(i, r1, high),
             ];
             let way = Vec2::from_angle((i as f32 + 0.5) * 2.0 * PI / SIDES as f32);
-            self.mat(mat)
-                .quad(quad, Vec3::new(way.x, (r0 - r1) / (high - low), way.y).normalize());
-            self.mat(mat)
-                .triangle([quad[2], quad[3], Vec3::new(at.x, high, at.y)], Vec3::Y);
+            let normal = Vec3::new(way.x, (r0 - r1) / (high - low), way.y).normalize();
+            if r0 <= 1e-5 {
+                self.mat(mat)
+                    .triangle([Vec3::new(at.x, low, at.y), quad[2], quad[3]], normal);
+            } else if r1 <= 1e-5 {
+                self.mat(mat)
+                    .triangle([quad[0], quad[1], Vec3::new(at.x, high, at.y)], normal);
+            } else {
+                self.mat(mat).quad(quad, normal);
+            }
+            if r1 > 1e-5 {
+                self.mat(mat)
+                    .triangle([quad[2], quad[3], Vec3::new(at.x, high, at.y)], Vec3::Y);
+            }
+            if r0 > 1e-5 {
+                self.mat(mat)
+                    .triangle([quad[0], quad[1], Vec3::new(at.x, low, at.y)], Vec3::NEG_Y);
+            }
         }
     }
 
@@ -303,7 +321,7 @@ impl Scene {
         }
     }
 
-    /// A hipped roof over a rectangle, from the eaves to a ridge along its longer side.
+    /// A closed hipped roof over a rectangle, from the eaves to a ridge along its longer side.
     pub(in crate::city) fn hip(&mut self, mat: Mat, [x0, z0, x1, z1]: [f32; 4], eaves: f32, ridge: f32) {
         let half = (x1 - x0).min(z1 - z0) / 2.0;
         let p = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
@@ -323,6 +341,7 @@ impl Scene {
             self.slope(mat, &[a, b, e]);
             self.slope(mat, &[c, d, f]);
         }
+        self.mat(mat).quad([a, b, c, d], Vec3::NEG_Y);
     }
 }
 
@@ -331,4 +350,5 @@ pub(in crate::city) fn mass(batch: &mut Batch, plan: &[[f32; 2]], low: f32, high
     let plan = wound(plan.to_vec());
     batch.walls(&plan, low, high);
     batch.sheet(&plan, high, true);
+    batch.sheet(&plan, low, false);
 }

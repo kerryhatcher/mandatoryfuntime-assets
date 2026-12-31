@@ -19,8 +19,12 @@ pub struct Batch {
 impl Batch {
     /// A triangle facing `normal`, whichever way round its corners are given.
     pub fn triangle(&mut self, [a, b, c]: [Vec3; 3], normal: Vec3) {
+        let area = (b - a).cross(c - a);
+        if area.length_squared() <= 1e-16 {
+            return;
+        }
         let first = self.positions.len() as u32;
-        let flip = (b - a).cross(c - a).dot(normal) < 0.0;
+        let flip = area.dot(normal) < 0.0;
         for corner in if flip { [a, c, b] } else { [a, b, c] } {
             self.positions.push(corner.to_array());
             self.normals.push(normal.to_array());
@@ -30,12 +34,22 @@ impl Batch {
 
     /// A flat four-sided face, with its corners in order around the edge.
     pub fn quad(&mut self, [a, b, c, d]: [Vec3; 4], normal: Vec3) {
+        let area1 = (b - a).cross(c - a);
+        let area2 = (c - a).cross(d - a);
+        let ok1 = area1.length_squared() > 1e-16;
+        let ok2 = area2.length_squared() > 1e-16;
+        if !ok1 && !ok2 {
+            return;
+        }
         let first = self.positions.len() as u32;
         self.positions.extend([a, b, c, d].map(|corner| corner.to_array()));
         self.normals.extend([normal.to_array(); 4]);
         // Two triangles that share two corners. Each is turned by itself, as `triangle` does.
-        for ([p, q, r], [i, j, k]) in [([a, b, c], [0, 1, 2]), ([a, c, d], [0, 2, 3])] {
-            let flip = (q - p).cross(r - p).dot(normal) < 0.0;
+        for (ok, area, [i, j, k]) in [(ok1, area1, [0, 1, 2]), (ok2, area2, [0, 2, 3])] {
+            if !ok {
+                continue;
+            }
+            let flip = area.dot(normal) < 0.0;
             self.indices
                 .extend((if flip { [i, k, j] } else { [i, j, k] }).map(|corner| first + corner));
         }
@@ -48,13 +62,32 @@ impl Batch {
     }
 
     fn box_on(&mut self, axes: [Vec3; 3], at: Vec3, size: Vec3) {
+        let size = size.abs();
+        if size.x <= 1e-4 || size.y <= 1e-4 || size.z <= 1e-4 {
+            return;
+        }
         let half = [axes[0] * size.x / 2.0, axes[1] * size.y / 2.0, axes[2] * size.z / 2.0];
-        for i in 0..3 {
-            let (u, v) = (half[(i + 1) % 3], half[(i + 2) % 3]);
-            for side in [1.0, -1.0] {
-                let c = at + half[i] * side;
-                self.quad([c + u + v, c + u - v, c - u - v, c - u + v], axes[i] * side);
-            }
+        // Precompute the 8 corners once in a fixed addition order so adjacent faces share bit-identical vertices.
+        let corner = |sx: f32, sy: f32, sz: f32| at + half[0] * sx + half[1] * sy + half[2] * sz;
+        let c = [
+            corner(-1.0, -1.0, -1.0),
+            corner(1.0, -1.0, -1.0),
+            corner(1.0, 1.0, -1.0),
+            corner(-1.0, 1.0, -1.0),
+            corner(-1.0, -1.0, 1.0),
+            corner(1.0, -1.0, 1.0),
+            corner(1.0, 1.0, 1.0),
+            corner(-1.0, 1.0, 1.0),
+        ];
+        for (face, normal) in [
+            ([c[1], c[5], c[6], c[2]], axes[0]),
+            ([c[0], c[3], c[7], c[4]], -axes[0]),
+            ([c[3], c[2], c[6], c[7]], axes[1]),
+            ([c[0], c[4], c[5], c[1]], -axes[1]),
+            ([c[4], c[7], c[6], c[5]], axes[2]),
+            ([c[0], c[1], c[2], c[3]], -axes[2]),
+        ] {
+            self.quad(face, normal);
         }
     }
 
@@ -68,13 +101,15 @@ impl Batch {
 
     /// A fan of triangles over a convex outline, with a normal for each corner.
     pub fn fan(&mut self, corners: impl IntoIterator<Item = (Vec3, Vec3)>) {
-        let first = self.positions.len() as u32;
-        for (at, normal) in corners {
-            self.positions.push(at.to_array());
-            self.normals.push(normal.to_array());
+        let pts: Vec<(Vec3, Vec3)> = corners.into_iter().collect();
+        if pts.len() < 3 {
+            return;
         }
-        for i in first + 2..self.positions.len() as u32 {
-            self.indices.extend([first, i - 1, i]);
+        for i in 2..pts.len() {
+            let (a, na) = pts[0];
+            let (b, _) = pts[i - 1];
+            let (c, _) = pts[i];
+            self.triangle([a, b, c], na);
         }
     }
 
@@ -129,18 +164,23 @@ impl Batch {
         self.indices.extend(TUFT.1.iter().map(|i| first + i));
     }
 
-    /// A tree seen from far away: a four-sided cone with soft edges.
+    /// A tree seen from far away: a four-sided cone with soft edges and a closed base.
     pub fn cone(&mut self, base: Vec3, radius: f32, height: f32) {
+        if radius.abs() <= 1e-5 || height.abs() <= 1e-5 {
+            return;
+        }
         let first = self.positions.len() as u32;
         self.positions.push((base + Vec3::Y * height).to_array());
         self.normals.push([0.0, 1.0, 0.0]);
-        for side in [Vec3::X, Vec3::NEG_Z, Vec3::NEG_X, Vec3::Z] {
-            self.positions.push((base + side * radius).to_array());
+        let ring = [Vec3::X, Vec3::NEG_Z, Vec3::NEG_X, Vec3::Z].map(|side| base + side * radius);
+        for (side, p) in [Vec3::X, Vec3::NEG_Z, Vec3::NEG_X, Vec3::Z].into_iter().zip(ring) {
+            self.positions.push(p.to_array());
             self.normals.push((side + Vec3::Y * 0.4).normalize().to_array());
         }
         for i in 0..4 {
             self.indices.extend([first, first + 1 + i, first + 1 + (i + 1) % 4]);
         }
+        self.quad(ring, Vec3::NEG_Y);
     }
 
     /// A small glowing thing seen from far away: eight faces, the same size from every side.

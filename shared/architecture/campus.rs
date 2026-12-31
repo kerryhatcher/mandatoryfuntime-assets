@@ -118,6 +118,8 @@ fn draw_all(s: &mut Scene, blocks: &[Block], roof: Option<Ink>) {
     for (me, b) in blocks.iter().enumerate() {
         let plan = wound(b.plan.to_vec());
         if let Some(roof) = roof {
+            let top = b.top - 0.02;
+            let bot = (top - 0.06).max(b.foot);
             ink(
                 s,
                 if matches!(b.look, Look::Deck { .. }) {
@@ -125,13 +127,22 @@ fn draw_all(s: &mut Scene, blocks: &[Block], roof: Option<Ink>) {
                 } else {
                     roof
                 },
-                |batch| batch.sheet(&plan, b.top - 0.02, true),
+                |batch| {
+                    batch.walls(&plan, bot, top);
+                    batch.sheet(&plan, top, true);
+                    batch.sheet(&plan, bot, false);
+                },
             );
         }
         if b.over_street() {
-            ink(s, b.wall, |batch| batch.sheet(&plan, b.foot, false));
+            let top = (b.foot + 0.06).min(b.top);
+            ink(s, b.wall, |batch| {
+                batch.walls(&plan, b.foot, top);
+                batch.sheet(&plan, top, true);
+                batch.sheet(&plan, b.foot, false);
+            });
         }
-        for (from, to) in edges(&plan) {
+        for (edge_idx, (from, to)) in edges(&plan).enumerate() {
             let out = outward(from, to);
             let f = Face::new((from + to) / 2.0, out);
             let f = Face {
@@ -159,26 +170,44 @@ fn draw_all(s: &mut Scene, blocks: &[Block], roof: Option<Ink>) {
             };
             let mut from = -half;
             let mut i = 0;
+            let mut seg = 0usize;
             while i < n {
                 let end = (i..n).find(|&k| !same(&cuts[k], &cuts[i])).unwrap_or(n);
                 let to = end_of(end);
-                for &[low, high] in &cuts[i] {
-                    side(s, b, f, [from, to], [low, high], roof.is_some());
+                for (cut_idx, &[low, high]) in cuts[i].iter().enumerate() {
+                    let key = me * 17 + edge_idx * 7 + seg * 3 + cut_idx;
+                    side(s, b, f, [from, to], [low, high], roof.is_some(), key);
                 }
                 from = to;
                 i = end;
+                seg += 1;
             }
         }
     }
 }
 
 /// One stretch of wall, with whatever is in it.
-fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 2], coping: bool) {
+fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 2], coping: bool, key: usize) {
     let long = z - a;
     let foot = b.foot;
+    // Slight per-panel depth and edge stagger keeps adjacent wall cuts, foundation bands, and corners
+    // sealed without sharing exact coplanar edges.
+    let wall_panel = |s: &mut Scene, paint: Ink| {
+        let d_front = -0.0001 * (key % 7) as f32;
+        let d_back = -0.007 - 0.0004 * (key % 5) as f32;
+        let pad = 0.0004 * (1 + key % 3) as f32;
+        slab(
+            s,
+            paint,
+            f,
+            [a - pad, z + pad],
+            [low - pad, high + pad],
+            [d_back, d_front],
+        );
+    };
     match b.look {
         Look::Deck { first, storey } => {
-            panel(s, DARK, f, [a, z], [low, high], 0.0);
+            wall_panel(s, DARK);
             let mut y = foot + first;
             while y < high + 0.1 {
                 let (v0, v1) = ((y - 0.5).max(low), (y + 1.0).min(high + 1.0));
@@ -195,7 +224,7 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
             return;
         }
         Look::Glass { storey, band } => {
-            panel(s, PANE, f, [a, z], [low, high], 0.0);
+            wall_panel(s, PANE);
             let bars = (long / 1.5).round().max(1.0) as usize;
             let mut y = foot;
             while y < high {
@@ -218,9 +247,9 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
                 slab(s, M(Mat::Steel), f, [u - 0.03, u + 0.03], [low, high], [-0.05, 0.08]);
             }
         }
-        Look::Blank => panel(s, b.wall, f, [a, z], [low, high], 0.0),
+        Look::Blank => wall_panel(s, b.wall),
         Look::Rows(r) => {
-            panel(s, b.wall, f, [a, z], [low, high], 0.0);
+            wall_panel(s, b.wall);
             let ribbon = r.every <= r.wide;
             let room = long - 1.2;
             let count = if ribbon {
@@ -253,7 +282,7 @@ fn side(s: &mut Scene, b: &Block, f: Face, [a, z]: [f32; 2], [low, high]: [f32; 
     // A coping where the wall ends in the open.
     if coping && high > b.top - 0.01 {
         slab(s, b.wall, f, [a, z], [high - 0.02, high + 0.55], [-0.3, 0.0]);
-        slab(s, M(Mat::Steel), f, [a, z], [high + 0.55, high + 0.63], [-0.34, 0.05]);
+        slab(s, M(Mat::Steel), f, [a, z], [high + 0.548, high + 0.63], [-0.34, 0.05]);
     }
 }
 

@@ -42,17 +42,35 @@ impl Batch {
     }
 
     fn box_on(&mut self, axes: [Vec3; 3], at: Vec3, size: Vec3) {
+        let size = size.abs();
+        if size.x <= 1e-4 || size.y <= 1e-4 || size.z <= 1e-4 {
+            return;
+        }
         let half = [
             axes[0] * size.x / 2.0,
             axes[1] * size.y / 2.0,
             axes[2] * size.z / 2.0,
         ];
-        for i in 0..3 {
-            let (u, v) = (half[(i + 1) % 3], half[(i + 2) % 3]);
-            for side in [1.0, -1.0] {
-                let c = at + half[i] * side;
-                self.quad([c + u + v, c + u - v, c - u - v, c - u + v], axes[i] * side);
-            }
+        let corner = |sx: f32, sy: f32, sz: f32| at + half[0] * sx + half[1] * sy + half[2] * sz;
+        let c = [
+            corner(-1.0, -1.0, -1.0),
+            corner(1.0, -1.0, -1.0),
+            corner(1.0, 1.0, -1.0),
+            corner(-1.0, 1.0, -1.0),
+            corner(-1.0, -1.0, 1.0),
+            corner(1.0, -1.0, 1.0),
+            corner(1.0, 1.0, 1.0),
+            corner(-1.0, 1.0, 1.0),
+        ];
+        for (face, normal) in [
+            ([c[1], c[5], c[6], c[2]], axes[0]),
+            ([c[0], c[3], c[7], c[4]], -axes[0]),
+            ([c[3], c[2], c[6], c[7]], axes[1]),
+            ([c[0], c[4], c[5], c[1]], -axes[1]),
+            ([c[4], c[7], c[6], c[5]], axes[2]),
+            ([c[0], c[1], c[2], c[3]], -axes[2]),
+        ] {
+            self.quad(face, normal);
         }
     }
 

@@ -840,8 +840,10 @@ impl Home {
         let (site, trim, low) = (self.site(), self.coat.trim, self.floor + eaves);
         let [u0, v0, u1, v1] = plan;
         let [a, b, c, d] = [u0 - over, v0 - over, u1 + over, v1 + over];
-        for sheet in self.slopes(plan, eaves, over, roof) {
-            site.slope(s, [self.coat.roof, trim], &sheet);
+        for (idx, sheet) in self.slopes(plan, eaves, over, roof).into_iter().enumerate() {
+            let shift = (idx % 7) as f32 * 0.0003;
+            let shifted: Vec<[f32; 3]> = sheet.into_iter().map(|[u, y, v]| [u, y + shift, v]).collect();
+            site.slope(s, [self.coat.roof, trim], &shifted);
         }
         // A narrow fascia can hang down 17 cm. Carrying that whole drop back to
         // the wall as a soffit took away headroom on rising ground at 1047 Magnolia.
@@ -850,12 +852,13 @@ impl Home {
         let gable = matches!(roof, Crown::Deep(_) | Crown::Wide(_) | Crown::Bow(_));
         let soffit = matches!(roof, Crown::Shed(..)) || gable && over > 0.04;
         let bottom = low - if soffit { 0.064 } else { 0.17 };
-        let edge = |s: &mut Scene, r: [f32; 4]| {
+        let edge = |s: &mut Scene, r: [f32; 4], idx: usize| {
+            let dz = (idx % 4) as f32 * 0.0004;
             site.cuboid(
                 s,
                 trim,
                 [r[0] - 0.005, r[2] + 0.005],
-                [bottom, low - 0.004],
+                [bottom - dz, low - 0.004 - dz],
                 [r[1] - 0.005, r[3] + 0.005],
             )
         };
@@ -865,7 +868,7 @@ impl Home {
         match roof {
             Crown::Bare => {}
             Crown::Bow(high) => {
-                [left, right].into_iter().for_each(|r| edge(s, r));
+                [left, right].into_iter().enumerate().for_each(|(i, r)| edge(s, r, i));
                 for (on, way) in [(On::Front(v0), 1.0), (On::Back(v1), -1.0)] {
                     let f = self.face(on).0;
                     let mut line: Vec<[f32; 2]> = self
@@ -896,7 +899,8 @@ impl Home {
                 let high = self.floor + high;
                 (if deep { [left, right] } else { [front, back] })
                     .into_iter()
-                    .for_each(|r| edge(s, r));
+                    .enumerate()
+                    .for_each(|(i, r)| edge(s, r, i));
                 // The wall in the ends, and the boards along their slopes.
                 let (m, half) = if deep {
                     ((u0 + u1) / 2.0, (c - a) / 2.0)
@@ -944,7 +948,7 @@ impl Home {
             Crown::Shed(side, high) => {
                 // One level board below the roof, then the high wall and the two
                 // sloping cheeks. Take their heights at the wall, not at the overhang.
-                edge(s, [a, b, c, d]);
+                edge(s, [a, b, c, d], 0);
                 let top = |u, v| {
                     let t = match side {
                         On::Front(_) => (d - v) / (d - b),
@@ -955,10 +959,11 @@ impl Home {
                     site.p3(u, low + t * (high - eaves), v)
                 };
                 let corners = [top(u0, v0), top(u1, v0), top(u1, v1), top(u0, v1)];
+                let foot = |p: Vec3| p.with_y(low - 0.004);
+                let base = corners.map(foot);
                 let centre = site.p3((u0 + u1) / 2.0, low, (v0 + v1) / 2.0);
                 for i in 0..4 {
                     let (p, q) = (corners[i], corners[(i + 1) % 4]);
-                    let foot = |p: Vec3| p.with_y(low - 0.004);
                     let middle = (p + q) / 2.0;
                     sheet3(
                         s,
@@ -967,27 +972,36 @@ impl Home {
                         middle + (middle - centre).with_y(0.0),
                     );
                 }
+                sheet3(s, wall, &corners, centre + Vec3::Y * 900.0);
+                sheet3(s, wall, &base, centre - Vec3::Y * 900.0);
             }
             _ => {
-                [front, back, left, right].into_iter().for_each(|r| edge(s, r));
+                [front, back, left, right]
+                    .into_iter()
+                    .enumerate()
+                    .for_each(|(i, r)| edge(s, r, i));
                 if over > 0.06 {
                     site.level(s, trim, &[[a, b], [c, b], [c, d], [a, d]], low - 0.0537, false);
                 }
                 if let Crown::Flat(up) = roof
                     && up > 0.05
                 {
-                    for r in [
+                    for (i, r) in [
                         [u0, v0, u1, v0 + 0.25],
                         [u0, v1 - 0.25, u1, v1],
                         [u0, v0 + 0.25, u0 + 0.25, v1 - 0.25],
                         [u1 - 0.25, v0 + 0.25, u1, v1 - 0.25],
-                    ] {
-                        site.cuboid(s, wall, [r[0], r[2]], [low, low + up], [r[1], r[3]]);
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let dz = (i % 2) as f32 * 0.0004;
+                        site.cuboid(s, wall, [r[0], r[2]], [low - dz, low + up - dz], [r[1], r[3]]);
                         site.cuboid(
                             s,
                             trim,
                             [r[0] - 0.05, r[2] + 0.05],
-                            [low + up, low + up + 0.08],
+                            [low + up - 0.001 - dz, low + up + 0.08 - dz],
                             [r[1] - 0.05, r[3] + 0.05],
                         );
                     }
@@ -1025,7 +1039,7 @@ impl Home {
         deck
     }
 
-    fn draw_part(&self, s: &mut Scene, p: &Part, rooms: Option<&envelope::Walls>) {
+    fn draw_part(&self, s: &mut Scene, part_idx: usize, p: &Part, rooms: Option<&envelope::Walls>) {
         let wall = p.wall.unwrap_or(self.coat.wall);
         self.draw_roof(
             s,
@@ -1042,18 +1056,22 @@ impl Home {
             None => self.floor - 0.2,
         };
         let high = self.floor + p.eaves - 0.2;
-        for (on, a, b) in [
+        for (wall_idx, (on, a, b)) in [
             (On::Front(v0), u0, u1),
             (On::Back(v1), u0, u1),
             (On::Left(u0), v0, v1),
             (On::Right(u1), v0, v1),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let (f, flip) = self.face(on);
             let ends = if flip > 0.0 { [a, b] } else { [-b, -a] };
+            let wz = ((part_idx * 3 + wall_idx / 2) % 11) as f32 * 0.0003;
             if let Some(every) = self.coat.boards {
                 for i in 1..((high - low) / every) as usize {
                     // Not at the round heights of other edges.
-                    let y = low + every * i as f32 + 0.0037;
+                    let y = low + every * i as f32 + 0.0037 + wz;
                     let stops = rooms.map_or(Vec::new(), |w| self.stops(w, on, y));
                     for [a, b] in spans(ends, stops.into_iter()) {
                         slab(s, darker(wall), f, [a, b], [y, y + 0.014], [-0.01, 0.006]);
@@ -1084,7 +1102,7 @@ impl Home {
                         .map(|q| self.floor + q.eaves)
                         .fold(low, f32::max);
                     if from < high - 0.1 {
-                        slab(s, self.coat.trim, f, [a, b], [from, high], [-0.01, 0.0257]);
+                        slab(s, self.coat.trim, f, [a, b], [from + wz, high + wz], [-0.01, 0.0257]);
                     }
                 }
             }
@@ -1095,7 +1113,7 @@ impl Home {
                     self.coat.trim,
                     f,
                     [ends[0] - 0.03, ends[1] + 0.03],
-                    [high - 0.06, high + 0.14],
+                    [high - 0.06 + wz, high + 0.14 + wz],
                     [-0.01, 0.034],
                 );
                 if p.brackets && p.over > 0.2 {
@@ -1167,12 +1185,36 @@ impl Home {
             let j = (i + 1) % t.sides;
             let [a, b] = [edge[i], edge[j]].map(|p| vec3(p[0], low, p[1]));
             let roof = self.outdoors(t, vec![a, b, peak]);
-            if roof.len() > 2 {
-                sheet3(s, self.coat.roof, &roof, peak + Vec3::Y * 900.0);
-            }
             let under = self.outdoors(t, [a, b, peak].map(|p| p.with_y(low - 0.05)).to_vec());
-            if under.len() > 2 {
+            if roof.len() > 2 && roof.len() == under.len() {
+                sheet3(s, self.coat.roof, &roof, peak + Vec3::Y * 900.0);
                 sheet3(s, trim, &under, peak - Vec3::Y * 900.0);
+                let center = roof.iter().copied().sum::<Vec3>() / roof.len() as f32;
+                let on_radial = |p: Vec3, q: Vec3| {
+                    let p2 = vec2(p.x, p.z);
+                    let q2 = vec2(q.x, q.z);
+                    let pk = vec2(peak.x, peak.z);
+                    let on_ray = |e: [f32; 2]| {
+                        let d = Vec2::from(e) - pk;
+                        let len = d.length().max(1e-5);
+                        let u = d / len;
+                        (p2 - pk).perp_dot(u).abs() < 1e-3 && (q2 - pk).perp_dot(u).abs() < 1e-3
+                    };
+                    on_ray(edge[i]) || on_ray(edge[j])
+                };
+                for k in 0..roof.len() {
+                    let n = (k + 1) % roof.len();
+                    if on_radial(roof[k], roof[n]) {
+                        continue;
+                    }
+                    let mid = (roof[k] + roof[n]) * 0.5;
+                    let e = (roof[n] - roof[k]).with_y(0.0);
+                    let mut normal = Vec3::new(e.z, 0.0, -e.x).normalize_or_zero();
+                    if normal.dot((mid - center).with_y(0.0)) < 0.0 {
+                        normal = -normal;
+                    }
+                    quad(s, trim, [under[k], under[n], roof[n], roof[k]], normal);
+                }
             }
             let (c, d) = (Vec2::from(edge[i]), Vec2::from(edge[j]));
             let out = {
@@ -1602,13 +1644,17 @@ impl Home {
         let b = 0.24;
         // It is a little behind the wall in a gable over it.
         const IN: f32 = 0.004;
-        for r in [
+        for (i, r) in [
             [u0 + IN, v0 + IN, u1 - IN, v0 + b],
             [u0 + IN, v1 - b, u1 - IN, v1 - IN],
             [u0 + IN, v0 + b, u0 + b, v1 - b],
             [u1 - b, v0 + b, u1 - IN, v1 - b],
-        ] {
-            site.cuboid(s, trim, [r[0], r[2]], [beam, top - 0.052], [r[1], r[3]]);
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let dz = (i / 2) as f32 * 0.0004;
+            site.cuboid(s, trim, [r[0], r[2]], [beam - dz, top - 0.052 - dz], [r[1], r[3]]);
         }
         site.level(
             s,
@@ -1636,14 +1682,17 @@ impl Home {
         }
         self.parts
             .iter()
-            .for_each(|p| self.draw_part(s, p, rooms.as_ref().filter(|_| self.is_hollow(p))));
+            .enumerate()
+            .for_each(|(i, p)| self.draw_part(s, i, p, rooms.as_ref().filter(|_| self.is_hollow(p))));
         self.turrets.iter().for_each(|t| self.draw_turret(s, t));
         for w in self.wedges {
             let (plan, y) = (self.wedge(w), self.floor + w.1 + 0.01);
-            for i in 1..plan.len() - 1 {
-                let corners = [plan[0], plan[i], plan[i + 1]].map(|p| vec3(p[0], y, p[1]));
-                sheet3(s, self.coat.roof, &corners, corners[0] + Vec3::Y * 900.0);
-            }
+            let plan = super::kit::wound(plan);
+            ink(s, self.coat.roof, |batch| {
+                batch.walls(&plan, y - 0.05, y);
+                batch.sheet(&plan, y, true);
+                batch.sheet(&plan, y - 0.05, false);
+            });
         }
         for (on, holes) in self.walls {
             let (f, flip) = self.face(*on);
@@ -1759,41 +1808,38 @@ impl Home {
         }
         for a in self.awnings {
             let (f, flip) = self.face(a.on);
-            let [u0, u1] = if flip > 0.0 { a.span } else { [-a.span[1], -a.span[0]] };
-            let (top, low) = (self.floor + a.top, self.floor + a.top - a.down);
-            let sheet = [
-                f.p(u0, top, 0.02),
-                f.p(u1, top, 0.02),
-                f.p(u1, low, a.out),
-                f.p(u0, low, a.out),
-            ];
-            for far in [900.0_f32, -900.0] {
-                sheet3(
-                    s,
-                    a.ink,
-                    &sheet.map(|p| p + Vec3::Y * far.signum() * 0.006),
-                    sheet[0] + Vec3::Y * far,
-                );
-                // Not between the stripes of one awning.
-                let next = |u: f32| {
-                    self.awnings.iter().any(|b| {
-                        !std::ptr::eq(a, b)
-                            && envelope::same(a.on, b.on)
-                            && a.top == b.top
-                            && b.span.iter().any(|q| (q * flip - u).abs() < 0.01)
-                    })
-                };
-                for u in [u0, u1].into_iter().filter(|&u| !next(u)) {
-                    sheet3(
-                        s,
-                        a.ink,
-                        &[f.p(u, top, 0.02), f.p(u, low, a.out), f.p(u, low, 0.02)]
-                            .map(|p| p + f.right * far.signum() * 0.004),
-                        sheet[0] + f.right * far,
-                    );
-                }
+            let [mut u0, mut u1] = if flip > 0.0 { a.span } else { [-a.span[1], -a.span[0]] };
+            let next = |u: f32| {
+                self.awnings.iter().any(|b| {
+                    !std::ptr::eq(a, b)
+                        && envelope::same(a.on, b.on)
+                        && a.top == b.top
+                        && b.span.iter().any(|q| (q * flip - u).abs() < 0.01)
+                })
+            };
+            if next(u0) {
+                u0 += 0.001;
             }
-            slab(s, a.ink, f, [u0, u1], [low - a.edge, low], [a.out - 0.02, a.out + 0.01]);
+            if next(u1) {
+                u1 -= 0.001;
+            }
+            let (top, low) = (self.floor + a.top, self.floor + a.top - a.down);
+            let foot = low - a.edge;
+            if u1 - u0 > 1e-4 && a.out > 0.025 {
+                let back = 0.02;
+                let (p_tb0, p_tb1) = (f.p(u0, top, back), f.p(u1, top, back));
+                let (p_ef0, p_ef1) = (f.p(u0, low, a.out), f.p(u1, low, a.out));
+                let (p_ff0, p_ff1) = (f.p(u0, foot, a.out), f.p(u1, foot, a.out));
+                let (p_fb0, p_fb1) = (f.p(u0, foot, back), f.p(u1, foot, back));
+                let slope_n = ((p_tb1 - p_tb0).cross(p_ef0 - p_tb0)).normalize_or(Vec3::Y);
+                let slope_n = if slope_n.y < 0.0 { -slope_n } else { slope_n };
+                quad(s, a.ink, [p_tb0, p_tb1, p_ef1, p_ef0], slope_n);
+                quad(s, a.ink, [p_ef0, p_ef1, p_ff1, p_ff0], f.out);
+                quad(s, a.ink, [p_ff0, p_ff1, p_fb1, p_fb0], Vec3::NEG_Y);
+                quad(s, a.ink, [p_fb0, p_fb1, p_tb1, p_tb0], -f.out);
+                quad(s, a.ink, [p_tb0, p_ef0, p_ff0, p_fb0], -f.right);
+                quad(s, a.ink, [p_tb1, p_fb1, p_ff1, p_ef1], f.right);
+            }
         }
         for sign in self.signs {
             let (f, flip) = self.face(sign.on);

@@ -140,7 +140,13 @@ impl Model {
                 b + out * (proud - deep),
                 a + out * (proud - deep),
             ];
-            self.show(mat, plan.map(Into::into).to_vec(), low, high);
+            let dz = (i % 7) as f32 * 0.0004
+                + if i == outline.len() - 1 && (i % 7) == 0 {
+                    0.0002
+                } else {
+                    0.0
+                };
+            self.show(mat, plan.map(Into::into).to_vec(), low - dz, high - dz);
         }
     }
 

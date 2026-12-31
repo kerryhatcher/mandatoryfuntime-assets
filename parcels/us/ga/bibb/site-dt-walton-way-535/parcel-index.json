@@ -16,10 +16,10 @@
     "credits": "Kerry Hatcher (MIT), Macon-Bibb County GIS, \u00a9 OpenStreetMap contributors (ODbL 1.0)"
   },
   "bounds": [
-    -83.63341375112567,
+    -83.63341375086,
     32.83608372635596,
     -83.63307631809108,
-    32.83634551762321
+    32.83634551746345
   ],
   "nodes": [
     {

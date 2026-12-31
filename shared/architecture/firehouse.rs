@@ -135,6 +135,28 @@ impl Band {
                 );
             }
         }
+        if outer.len() >= 2 {
+            let last = outer.len() - 1;
+            for (end, next) in [(0, 1), (last, last - 1)] {
+                let (o, inn) = (outer[end], inner[end]);
+                let mid_end = (o + inn) * 0.5;
+                let mid_next = (outer[next] + inner[next]) * 0.5;
+                let away = (mid_end - mid_next).normalize_or_zero();
+                let corners = [
+                    site.p3(o.x, low, o.y),
+                    site.p3(inn.x, low, inn.y),
+                    site.p3(inn.x, high, inn.y),
+                    site.p3(o.x, high, o.y),
+                ];
+                let center = site.p3(mid_end.x, (low + high) * 0.5, mid_end.y);
+                sheet3(
+                    s,
+                    self.ink,
+                    &corners,
+                    center + glam::Vec3::new(away.x, 0.0, away.y) * 100.0,
+                );
+            }
+        }
     }
 }
 

@@ -89,14 +89,30 @@ impl Site {
             a.distance(b) / 2.0,
         )
     }
-    /// A moulding that runs along a line, between two distances out from it.
+    /// A closed moulding that runs along a line, between two distances out from it.
     pub fn run(&self, s: &mut Scene, paint: Ink, line: &[[f32; 2]], [near, far]: [f32; 2], [low, high]: [f32; 2]) {
-        let (a, b) = (offset(line, near), offset(line, far));
+        if line.len() < 2 || (far - near).abs() <= 1e-5 || (high - low).abs() <= 1e-5 {
+            return;
+        }
+        let mut pts = line.to_vec();
+        // Split a closed loop slightly at the seam so it remains a genus-0 closed solid.
+        if pts.len() >= 3 && Vec2::from(pts[0]).distance(Vec2::from(*pts.last().unwrap())) < 1e-4 {
+            let p0 = Vec2::from(pts[0]);
+            let p1 = Vec2::from(pts[1]);
+            let pn = Vec2::from(pts[pts.len() - 2]);
+            let eps = 0.002;
+            if p0.distance(p1) > eps * 4.0 && p0.distance(pn) > eps * 4.0 {
+                pts[0] = (p0 + (p1 - p0).normalize() * eps).to_array();
+                let last = pts.len() - 1;
+                pts[last] = (p0 + (pn - p0).normalize() * eps).to_array();
+            }
+        }
+        let (a, b) = (offset(&pts, near), offset(&pts, far));
         let at = |p: [f32; 2], y: f32| self.p3(p[0], y, p[1]);
-        for i in 1..line.len() {
+        for i in 1..pts.len() {
             let j = i - 1;
-            let middle = at(line[i], low).lerp(at(line[j], low), 0.5);
-            let out = (at(b[i], low) + at(b[j], low) - at(a[i], low) - at(a[j], low)).normalize() * FAR;
+            let middle = at(pts[i], low).lerp(at(pts[j], low), 0.5);
+            let out = (at(b[i], low) + at(b[j], low) - at(a[i], low) - at(a[j], low)).normalize_or_zero() * FAR;
             sheet3(
                 s,
                 paint,
@@ -122,30 +138,85 @@ impl Site {
                 middle - Vec3::Y * FAR,
             );
         }
+        let last = pts.len() - 1;
+        for (end, next) in [(0, 1), (last, last - 1)] {
+            let away = (at(pts[end], low) - at(pts[next], low)).normalize_or_zero() * FAR;
+            sheet3(
+                s,
+                paint,
+                &[at(a[end], low), at(b[end], low), at(b[end], high), at(a[end], high)],
+                at(pts[end], low) + away,
+            );
+        }
     }
-    /// A level sheet, seen from above or from below.
+    /// A thin closed level slab, with its face at `y` facing `up`.
     pub fn level(&self, s: &mut Scene, paint: Ink, corners: &[[f32; 2]], y: f32, up: bool) {
-        let corners: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y, v)).collect();
-        sheet3(s, paint, &corners, corners[0] + Vec3::Y * if up { FAR } else { -FAR });
+        if corners.len() < 3 {
+            return;
+        }
+        let thick = 0.04;
+        let (y_top, y_bot) = if up { (y, y - thick) } else { (y + thick, y) };
+        let top: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y_top, v)).collect();
+        let bot: Vec<_> = corners.iter().map(|&[u, v]| self.p3(u, y_bot, v)).collect();
+        let center = top.iter().copied().sum::<Vec3>() / top.len() as f32;
+        sheet3(s, paint, &top, center + Vec3::Y * FAR);
+        sheet3(s, paint, &bot, center - Vec3::Y * FAR);
+        for i in 0..top.len() {
+            let j = (i + 1) % top.len();
+            let mid = (top[i] + top[j]) * 0.5;
+            let edge = (top[j] - top[i]).with_y(0.0);
+            let mut n = Vec3::new(edge.z, 0.0, -edge.x).normalize_or_zero();
+            if n.dot(mid - center) < 0.0 {
+                n = -n;
+            }
+            quad(s, paint, [bot[i], bot[j], top[j], top[i]], n);
+        }
     }
-    /// A slope of a roof between corners `[u, y, v]`, with its underside.
+    /// A closed slope of a roof between corners `[u, y, v]`, with its underside and perimeter fascia.
     pub fn slope(&self, s: &mut Scene, [top, under]: [Ink; 2], corners: &[[f32; 3]]) {
-        let corners: Vec<_> = corners.iter().map(|&[u, y, v]| self.p3(u, y, v)).collect();
-        sheet3(s, top, &corners, corners[0] + Vec3::Y * FAR);
-        let below: Vec<_> = corners.iter().map(|c| c - Vec3::Y * 0.05).collect();
-        sheet3(s, under, &below, corners[0] - Vec3::Y * FAR);
+        if corners.len() < 3 {
+            return;
+        }
+        let pts: Vec<_> = corners.iter().map(|&[u, y, v]| self.p3(u, y, v)).collect();
+        let below: Vec<_> = pts.iter().map(|&c| c - Vec3::Y * 0.05).collect();
+        let center = pts.iter().copied().sum::<Vec3>() / pts.len() as f32;
+        sheet3(s, top, &pts, center + Vec3::Y * FAR);
+        sheet3(s, under, &below, center - Vec3::Y * FAR);
+        for i in 0..pts.len() {
+            let j = (i + 1) % pts.len();
+            let mid = (pts[i] + pts[j]) * 0.5;
+            let edge = (pts[j] - pts[i]).with_y(0.0);
+            let mut n = Vec3::new(edge.z, 0.0, -edge.x).normalize_or_zero();
+            if n.dot((mid - center).with_y(0.0)) < 0.0 {
+                n = -n;
+            }
+            quad(s, under, [below[i], below[j], pts[j], pts[i]], n);
+        }
     }
-    /// A roof with a slope on each side, from its eaves `[u0, v0, u1, v1]` up to a flat top or a ridge.
+    /// A closed hipped roof with a slope on each side, from its eaves `[u0, v0, u1, v1]` up to a flat top or ridge.
     pub fn hip(&self, s: &mut Scene, paint: Ink, eaves: [f32; 4], top: [f32; 4], [low, high]: [f32; 2]) {
-        let ring = |[u0, v0, u1, v1]: [f32; 4], y: f32| [[u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1]];
-        let (a, b) = (ring(eaves, low), ring(top, high));
+        let ring = |[u0, v0, u1, v1]: [f32; 4], y: f32| {
+            [
+                self.p3(u0, y, v0),
+                self.p3(u1, y, v0),
+                self.p3(u1, y, v1),
+                self.p3(u0, y, v1),
+            ]
+        };
+        let a = ring(eaves, low);
+        let b = ring(top, high);
+        let center = a.iter().copied().sum::<Vec3>() * 0.25;
+        let above = center.with_y(high + FAR);
         for i in 0..4 {
             let j = (i + 1) % 4;
-            self.slope(s, [paint, paint], &[a[i], a[j], b[j], b[i]]);
+            sheet3(s, paint, &[a[i], a[j], b[j], b[i]], above);
         }
-        self.level(s, paint, &b.map(|[u, _, v]| [u, v]), high + 0.002, true);
+        if (top[2] - top[0]).abs() > 1e-4 && (top[3] - top[1]).abs() > 1e-4 {
+            sheet3(s, paint, &b, above);
+        }
+        sheet3(s, paint, &a, center.with_y(low - FAR));
     }
-    /// A roof of two slopes over `[u0, v0, u1, v1]`, its edges `over` past the walls, with the wall in its two ends. Its
+    /// A closed roof of two slopes over `[u0, v0, u1, v1]`, its edges `over` past the walls, with closed wall prisms in its two ends. Its
     /// ridge runs in from the street if `deep`, and along the front if not. `ink` is for the roof, its underside and the wall.
     pub fn gable(
         &self,
@@ -156,57 +227,97 @@ impl Site {
         [low, high]: [f32; 2],
         over: f32,
     ) {
-        let place = |across: f32, y: f32, along: f32| if deep { [across, y, along] } else { [along, y, across] };
+        let place = |across: f32, y: f32, along: f32| {
+            if deep { [across, y, along] } else { [along, y, across] }
+        };
         let ([a, b], [near, far]) = if deep {
             ([u0, u1], [v0, v1])
         } else {
             ([v0, v1], [u0, u1])
         };
         let middle = (a + b) / 2.0;
-        for side in [a, b] {
-            self.slope(
-                s,
-                [ink[0], ink[1]],
-                &[
-                    place(side, low, near),
-                    place(side, low, far),
-                    place(middle, high, far),
-                    place(middle, high, near),
-                ],
-            );
-        }
+        let pt = |across: f32, y: f32, along: f32| {
+            let [u, y, v] = place(across, y, along);
+            self.p3(u, y, v)
+        };
+        let thick = 0.05;
+        let (ln, lf) = (pt(a, low, near), pt(a, low, far));
+        let (rn, rf) = (pt(b, low, near), pt(b, low, far));
+        let (mn, mf) = (pt(middle, high, near), pt(middle, high, far));
+        let (ln_b, lf_b) = (ln - Vec3::Y * thick, lf - Vec3::Y * thick);
+        let (rn_b, rf_b) = (rn - Vec3::Y * thick, rf - Vec3::Y * thick);
+        let (mn_b, mf_b) = (mn - Vec3::Y * thick, mf - Vec3::Y * thick);
+        let mid_c = (mn + mf) * 0.5;
+        // Single closed folded roof shell (zero non-manifold ridge seams).
+        sheet3(s, ink[0], &[ln, lf, mf, mn], mid_c + Vec3::Y * FAR);
+        sheet3(s, ink[0], &[rn, rf, mf, mn], mid_c + Vec3::Y * FAR);
+        sheet3(s, ink[1], &[ln_b, lf_b, mf_b, mn_b], mid_c - Vec3::Y * FAR);
+        sheet3(s, ink[1], &[rn_b, rf_b, mf_b, mn_b], mid_c - Vec3::Y * FAR);
+        let out_a = ((ln + lf) * 0.5 - mid_c).with_y(0.0).normalize_or_zero();
+        let out_b = ((rn + rf) * 0.5 - mid_c).with_y(0.0).normalize_or_zero();
+        quad(s, ink[1], [ln_b, lf_b, lf, ln], out_a);
+        quad(s, ink[1], [rn_b, rf_b, rf, rn], out_b);
+        let out_near = (mn - mf).with_y(0.0).normalize_or_zero();
+        quad(s, ink[1], [ln_b, mn_b, mn, ln], out_near);
+        quad(s, ink[1], [mn_b, rn_b, rn, mn], out_near);
+        quad(s, ink[1], [lf_b, mf_b, mf, lf], -out_near);
+        quad(s, ink[1], [mf_b, rf_b, rf, mf], -out_near);
+
         let shoulder = low + (high - low) * over / (middle - a) - 0.06;
-        for (along, way) in [(near + over, -1.0), (far - over, 1.0)] {
-            // A little before the wall below, whose top it covers.
+        for (along, way) in [(near + over, -1.0_f32), (far - over, 1.0)] {
             let along = along + way * 0.004;
-            let corners = [
-                place(a + over, low - 0.1, along),
-                place(b - over, low - 0.1, along),
-                place(b - over, shoulder, along),
-                place(middle, high - 0.06, along),
-                place(a + over, shoulder, along),
-            ]
-            .map(|[u, y, v]| self.p3(u, y, v));
-            let out = self.turned(if deep { Vec2::Y } else { Vec2::X }) * way * FAR;
-            sheet3(s, ink[2], &corners, corners[0] + out);
+            let f = if deep {
+                if way < 0.0 {
+                    self.facing(along)
+                } else {
+                    self.behind(along)
+                }
+            } else if way < 0.0 {
+                self.left(along)
+            } else {
+                self.right(along)
+            };
+            let flip = if (deep && way > 0.0) || (!deep && way < 0.0) {
+                -1.0
+            } else {
+                1.0
+            };
+            let pts2 = [
+                [(a + over) * flip, low - 0.1],
+                [(b - over) * flip, low - 0.1],
+                [(b - over) * flip, shoulder],
+                [middle * flip, high - 0.06],
+                [(a + over) * flip, shoulder],
+            ];
+            prism(s, ink[2], f, &pts2, [-0.06, 0.0]);
         }
     }
     /// A chimney with a stepped head: the middle, half its width and depth, and its foot and top.
     pub fn chimney(&self, s: &mut Scene, brick: Ink, [u, v]: [f32; 2], [w, d]: [f32; 2], [low, high]: [f32; 2]) {
-        for (more, y) in [
+        for (i, (more, y)) in [
             (0.0, [low, high - 0.5]),
-            (0.06, [high - 0.5, high - 0.38]),
-            (0.0, [high - 0.38, high - 0.24]),
-            (0.07, [high - 0.24, high - 0.12]),
-            (0.12, [high - 0.12, high]),
-        ] {
-            self.cuboid(s, brick, [u - w - more, u + w + more], y, [v - d - more, v + d + more]);
+            (0.06, [high - 0.502, high - 0.38]),
+            (0.0, [high - 0.382, high - 0.24]),
+            (0.07, [high - 0.242, high - 0.12]),
+            (0.12, [high - 0.122, high]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let e = if i == 2 { 0.001 } else { 0.0 };
+            self.cuboid(
+                s,
+                brick,
+                [u - w - more - e, u + w + more + e],
+                y,
+                [v - d - more - e, v + d + more + e],
+            );
         }
         self.cuboid(
             s,
             C(0x231e1c),
             [u - w * 0.6, u + w * 0.6],
-            [high, high + 0.012],
+            [high - 0.002, high + 0.012],
             [v - d * 0.6, v + d * 0.6],
         );
     }
@@ -279,8 +390,8 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
         trim,
         f,
         [u - half - 0.13, u + half + 0.13],
-        [foot - 0.08, foot],
-        [0.0, 0.073],
+        [foot - 0.08, foot + 0.002],
+        [-0.001, 0.073],
     );
     if sash.cornice {
         slab(
@@ -288,8 +399,8 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
             trim,
             f,
             [u - half - 0.16, u + half + 0.16],
-            [top + 0.12, top + 0.19],
-            [0.0, 0.1],
+            [top + 0.118, top + 0.19],
+            [-0.001, 0.1],
         );
     }
     let middle = (foot + top) / 2.0;
@@ -298,7 +409,7 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
         panel(s, M(Mat::Glass), f, [u - half + 0.04, u + half - 0.04], v, 0.056);
         for i in 1..across {
             let at = u - half + i as f32 * half * 2.0 / across as f32;
-            slab(s, trim, f, [at - 0.011, at + 0.011], v, [0.05, 0.066]);
+            slab(s, trim, f, [at - 0.011, at + 0.011], v, [0.048, 0.066]);
         }
         for i in 1..up {
             let at = v[0] + i as f32 * (v[1] - v[0]) / up as f32;
@@ -308,7 +419,7 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
                 f,
                 [u - half + 0.04, u + half - 0.04],
                 [at - 0.011, at + 0.011],
-                [0.05, 0.064],
+                [0.049, 0.064],
             );
         }
     }
@@ -324,7 +435,7 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
                     f,
                     [at - wide + 0.06, at + wide - 0.06],
                     v,
-                    [0.06, 0.066],
+                    [0.058, 0.066],
                 );
             }
         }
@@ -402,17 +513,20 @@ pub fn leaf(s: &mut Scene, f: Face, [u, half]: [f32; 2], [floor, top]: [f32; 2],
     );
 }
 
-/// A shaft with twenty hollow flutes that narrows toward its top.
+/// A closed shaft with twenty hollow flutes that narrows toward its top.
 fn shaft(s: &mut Scene, paint: &Paint, c: Vec3, [low, high]: [f32; 2], r: f32) {
     const FLUTES: usize = 20;
+    const RING: usize = 2 * FLUTES;
     let point = |i: usize, t: f32| {
-        let a = TAU * i as f32 / (2 * FLUTES) as f32;
+        let i = i % RING;
+        let a = TAU * i as f32 / RING as f32;
         let r = r * (1.0 - 0.1 * t - 0.13 * t * t - if i % 2 == 1 { 0.07 } else { 0.0 });
         c + Vec3::new(a.cos() * r, low + (high - low) * t, a.sin() * r)
     };
     for w in [0.0, 0.4, 0.75, 1.0].windows(2) {
-        for i in 0..2 * FLUTES {
-            let corners = [point(i, w[0]), point(i + 1, w[0]), point(i + 1, w[1]), point(i, w[1])];
+        for i in 0..RING {
+            let j = (i + 1) % RING;
+            let corners = [point(i, w[0]), point(j, w[0]), point(j, w[1]), point(i, w[1])];
             let middle = corners.iter().sum::<Vec3>() / 4.0;
             sheet3(
                 s,
@@ -421,6 +535,13 @@ fn shaft(s: &mut Scene, paint: &Paint, c: Vec3, [low, high]: [f32; 2], r: f32) {
                 middle + (middle - c).with_y(0.0) * FAR,
             );
         }
+    }
+    let bot_c = c + Vec3::Y * low;
+    let top_c = c + Vec3::Y * high;
+    for i in 0..RING {
+        let j = (i + 1) % RING;
+        tri(s, paint.trim, [bot_c, point(i, 0.0), point(j, 0.0)], Vec3::NEG_Y);
+        tri(s, paint.trim, [top_c, point(j, 1.0), point(i, 1.0)], Vec3::Y);
     }
 }
 
@@ -544,18 +665,33 @@ pub fn pillar(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [low,
             [v - half - more, v + half + more],
         )
     };
-    part(paint.trim, 0.0, [low + step, high - step * 1.6]);
+    part(paint.trim, 0.0, [low + step - 0.002, high - step * 1.6 + 0.002]);
     part(paint.trim, half * 0.18, [low, low + step]);
-    part(paint.shade, half * 0.1, [high - step * 1.6, high - step * 0.7]);
+    part(paint.shade, half * 0.1, [high - step * 1.6, high - step * 0.7 + 0.002]);
     part(paint.trim, half * 0.24, [high - step * 0.7, high]);
 }
 
 /// Balusters between two rails along a line, with the foot of the railing at `y`.
 pub fn balusters(s: &mut Scene, paint: Ink, site: &Site, line: &[[f32; 2]], y: f32) {
-    for w in line.windows(2) {
+    for (seg, w) in line.windows(2).enumerate() {
         let (f, half) = site.between(w[0], w[1]);
-        slab(s, paint, f, [-half, half], [y + 0.06, y + 0.14], [-0.05, 0.05]);
-        slab(s, paint, f, [-half, half], [y + 0.74, y + 0.84], [-0.07, 0.07]);
+        let dz = (seg % 2) as f32 * 0.0004;
+        slab(
+            s,
+            paint,
+            f,
+            [-half, half],
+            [y + 0.06 + dz, y + 0.14 + dz],
+            [-0.05, 0.05],
+        );
+        slab(
+            s,
+            paint,
+            f,
+            [-half, half],
+            [y + 0.74 + dz, y + 0.84 + dz],
+            [-0.07, 0.07],
+        );
         let count = ((half * 2.0 / 0.2).round() as usize).max(1);
         for i in 0..count {
             let p = f.p(-half + (i as f32 + 0.5) * half * 2.0 / count as f32, 0.0, 0.0);
@@ -564,12 +700,12 @@ pub fn balusters(s: &mut Scene, paint: Ink, site: &Site, line: &[[f32; 2]], y: f
                 paint,
                 [p.x, p.z],
                 &[
-                    (y + 0.14, 0.042),
+                    (y + 0.135, 0.042),
                     (y + 0.2, 0.042),
                     (y + 0.34, 0.057),
                     (y + 0.54, 0.028),
                     (y + 0.62, 0.043),
-                    (y + 0.74, 0.043),
+                    (y + 0.745, 0.043),
                 ],
                 6,
                 0.0,
@@ -610,6 +746,30 @@ pub fn arch_board(s: &mut Scene, paint: [Ink; 2], f: Face, [a, b]: [f32; 2], y: 
                 f.p(u0, y0, 0.05),
             ],
             slope.normalize(),
+        );
+        quad(
+            s,
+            paint[0],
+            [
+                f.p(u0, y[2], -0.05),
+                f.p(u1, y[2], -0.05),
+                f.p(u1, y[2], 0.05),
+                f.p(u0, y[2], 0.05),
+            ],
+            Vec3::Y,
+        );
+    }
+    for (u, y_bot, n) in [(a, y[0], -f.right), (b, y[0], f.right)] {
+        quad(
+            s,
+            paint[1],
+            [
+                f.p(u, y_bot, -0.05),
+                f.p(u, y_bot, 0.05),
+                f.p(u, y[2], 0.05),
+                f.p(u, y[2], -0.05),
+            ],
+            n,
         );
     }
 }
@@ -678,20 +838,20 @@ pub fn siding(s: &mut Scene, [board, line, trim, foot]: [Ink; 4], f: Face, acros
     let [ground, low, high] = y;
     // The boards end under the trim at the corners: ending with it, the two would flicker.
     let boards = [across[0].min(across[1]) + 0.03, across[0].max(across[1]) - 0.03];
-    slab(s, board, f, boards, [low, high - 0.03], [0.0, 0.012]);
+    slab(s, board, f, boards, [low, high - 0.03], [-0.001, 0.012]);
     clapboards(s, line, f.moved(0.0, 0.0, 0.012), boards, [low, high - 0.18], 0.13);
-    slab(s, trim, f, across, [high - 0.18, high], [0.0, 0.05]);
+    slab(s, trim, f, across, [high - 0.182, high], [-0.002, 0.05]);
     for (at, way) in [(across[0], 1.0f32), (across[1], -1.0)] {
         slab(
             s,
             trim,
             f,
             [at.min(at + way * 0.11), at.max(at + way * 0.11)],
-            [low, high - 0.18],
-            [0.0, 0.045],
+            [low - 0.001, high - 0.178],
+            [-0.0015, 0.045],
         );
     }
-    slab(s, foot, f, across, [ground, low], [0.0, 0.006]);
+    slab(s, foot, f, across, [ground, low + 0.001], [-0.0025, 0.006]);
 }
 
 /// A roof with a slope on every side, and at both ends of its ridge a small upright gable over the slope there. It runs in

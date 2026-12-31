@@ -5,9 +5,9 @@ use std::collections::HashMap;
 pub(crate) mod devices;
 pub mod layers;
 pub mod network;
-pub mod region;
 #[path = "../../../../shared/railroads/track.rs"]
 pub mod railroads;
+pub mod region;
 pub mod roads;
 #[path = "../../../../shared/lighting/street_lights.rs"]
 pub(crate) mod street_lights;
@@ -766,8 +766,9 @@ impl Scene {
         // A part that stands on a roof has no windows in the walls below that, which are another building's.
         let lowest = if b.start > 0.0 { foot + 1.2 } else { f32::NEG_INFINITY };
         let corner = b.outline == CORNER;
-        // The roof sits below the top of the walls, so they read as a parapet.
-        self.mat(Mat::Roof).sheet(b.outline, top - 0.02, true);
+        // Seal the main building shell top and bottom; roof sits flush with wall tops.
+        self.mat(Mat::Roof).sheet(b.outline, top, true);
+        self.mat(b.wall).sheet(b.outline, foot, false);
 
         let detailed = Vec2::from(b.outline[0]).distance(map::CENTRE) < DETAIL_RADIUS;
         let storey = if corner {
@@ -788,21 +789,10 @@ impl Scene {
             let probe = middle + out * 0.6;
             // How high the neighbour hides this wall.
             let hidden = neighbour_height(b.outline, Vec2::new(probe.x, probe.z));
-            // The lab reaches through the walls that the row's shops share, so those only
-            // start where they come out above the neighbour's roof.
-            let lab_front = b.outline == AWNING_SHOP && faces_plaza(out);
-            let shared = [TAVERN, AWNING_SHOP, MUSEUM].contains(&b.outline) && hidden > self.floor;
-            let bottom = if lab_front {
-                LAB_TOP
-            } else if shared {
-                hidden.min(top)
-            } else {
-                foot
-            };
             self.mat(b.wall).quad(
                 [
-                    a + Vec3::Y * bottom,
-                    z + Vec3::Y * bottom,
+                    a + Vec3::Y * foot,
+                    z + Vec3::Y * foot,
                     z + Vec3::Y * top,
                     a + Vec3::Y * top,
                 ],
@@ -878,7 +868,7 @@ impl Scene {
         }
     }
 
-    /// A window for buildings away from the plaza: two flat faces, close to the wall.
+    /// A window for buildings away from the plaza: thin closed trim and glass boxes close to the wall.
     fn flat_window(&mut self, at: Vec3, right: Vec3, out: Vec3) {
         let glass = if self.random() < 0.3 {
             Mat::LitWindow
@@ -886,9 +876,8 @@ impl Scene {
             Mat::Glass
         };
         for (mat, width, height, gap) in [(Mat::Trim, 1.3, 1.5, 0.03), (glass, 1.05, 1.25, 0.05)] {
-            let (u, v, at) = (right * width / 2.0, Vec3::Y * height / 2.0, at + out * gap);
             self.mat(mat)
-                .quad([at - u - v, at + u - v, at + u + v, at - u + v], out);
+                .block(at + out * (gap - 0.005), right, Vec3::new(width, height, 0.01));
         }
     }
 
@@ -965,9 +954,9 @@ impl Scene {
         };
         if b.outline != CORNER && b.height > 3.4 {
             self.mat(front.mat).block(
-                middle + out * 0.02 + up((b.height + 3.3) / 2.0),
+                middle + out * 0.022 + up((b.height + 3.29) / 2.0),
                 right,
-                Vec3::new(length, b.height - 3.3, 0.1),
+                Vec3::new(length, b.height - 3.29, 0.1),
             );
         }
         match front.upper {
@@ -1049,9 +1038,11 @@ impl Scene {
                 line(self, b.height - 0.55);
                 line(self, b.height - 1.15);
                 for x in spaced(length / 6.0) {
-                    let at = middle + x + out * 0.12 + up(b.height - 0.85);
-                    let (u, v) = (right * 0.17, Vec3::Y * 0.17);
-                    self.mat(Mat::Trim).quad([at - u, at - v, at + u, at + v], out);
+                    let at = middle + x + out * 0.11 + up(b.height - 0.85);
+                    let diag = (right + Vec3::Y).normalize();
+                    let up_d = (Vec3::Y - right).normalize();
+                    self.mat(Mat::Trim)
+                        .tilted_block(at, diag, up_d, Vec3::new(0.24, 0.24, 0.02));
                 }
             }
             Crown::Cornice => {
@@ -1412,13 +1403,15 @@ impl Scene {
                     .block(at + out * 0.45 + up(3.0), right, Vec3::new(width * 0.6, 0.3, 0.9));
             }
             if let Opening::Awning(cloth) = opening {
-                let wide = right * width / 2.0;
                 let (wall, lip) = (at + up(2.75), at + out * 1.2 + up(2.05));
                 let normal = (out * 0.7 + Vec3::Y * 1.2).normalize();
-                for n in [normal, -normal] {
-                    self.mat(cloth)
-                        .quad([wall - wide, wall + wide, lip + wide, lip - wide], n);
-                }
+                let slope_len = wall.distance(lip);
+                self.mat(cloth).tilted_block(
+                    (wall + lip) * 0.5 - normal * 0.02,
+                    right,
+                    normal,
+                    Vec3::new(width, 0.04, slope_len),
+                );
                 self.mat(cloth)
                     .block(lip - Vec3::Y * 0.1, right, Vec3::new(width, 0.2, 0.03));
             }
@@ -1447,18 +1440,29 @@ impl Scene {
         }
     }
 
-    /// A flat half circle standing on `at`.
+    /// A thin closed half circle standing on `at`.
     fn half_round(&mut self, mat: Mat, at: Vec3, right: Vec3, out: Vec3, radius: f32) {
+        if radius <= 1e-4 {
+            return;
+        }
+        let back = -out * 0.012;
         let rim = |i: usize| {
             let (s, c) = (i as f32 * PI / 10.0).sin_cos();
             at + (right * c + Vec3::Y * s) * radius
         };
+        let batch = self.mat(mat);
         for i in 0..10 {
-            self.mat(mat).triangle([at, rim(i), rim(i + 1)], out);
+            let (p0, p1) = (rim(i), rim(i + 1));
+            batch.triangle([at, p0, p1], out);
+            batch.triangle([at + back, p0 + back, p1 + back], -out);
+            let mid = ((p0 + p1) * 0.5 - at).normalize_or_zero();
+            batch.quad([p0 + back, p1 + back, p1, p0], mid);
         }
+        let (r0, r1) = (rim(0), rim(10));
+        batch.quad([r0 + back, r1 + back, r1, r0], Vec3::NEG_Y);
     }
 
-    /// A gable or pediment, standing on the middle of its base, `depth` thick.
+    /// A closed gable or pediment, standing on the middle of its base, `depth` thick.
     fn gable(&mut self, mat: Mat, at: Vec3, right: Vec3, out: Vec3, width: f32, rise: f32, depth: f32) {
         let (side, thick) = (right * width / 2.0, out * depth / 2.0);
         let (left, tip, end) = (at - side, at + Vec3::Y * rise, at + side);
@@ -1470,11 +1474,14 @@ impl Scene {
             self.mat(mat)
                 .quad([foot - thick, foot + thick, tip + thick, tip - thick], normal);
         }
+        self.mat(mat)
+            .quad([left - thick, end - thick, end + thick, left + thick], Vec3::NEG_Y);
     }
 
-    /// A copper dome with a lantern on top, from stacked rings.
+    /// A closed copper dome with a lantern on top, from stacked rings.
     fn dome(&mut self, centre: Vec3, radius: f32) {
-        let ring = |share: f32, turn: f32| {
+        let ring = |share: f32, side: usize| {
+            let turn = (side % 20) as f32 * PI / 10.0;
             centre
                 + Quat::from_rotation_y(turn)
                     * Vec3::new(
@@ -1483,14 +1490,26 @@ impl Scene {
                         0.0,
                     )
         };
+        let top = centre + Vec3::Y * radius;
         for level in 0..6 {
+            let (low, high) = (level as f32 / 6.0, (level + 1) as f32 / 6.0);
             for side in 0..20 {
-                let (t0, t1) = (side as f32 * PI / 10.0, (side + 1) as f32 * PI / 10.0);
-                let (low, high) = (level as f32 / 6.0, (level + 1) as f32 / 6.0);
-                let corners = [ring(low, t0), ring(low, t1), ring(high, t1), ring(high, t0)];
-                let normal = (corners.iter().sum::<Vec3>() / 4.0 - centre).normalize();
-                self.mat(Mat::Copper).quad(corners, normal);
+                let next = (side + 1) % 20;
+                if level == 5 {
+                    let (a, b) = (ring(low, side), ring(low, next));
+                    let normal = ((a + b + top) / 3.0 - centre).normalize();
+                    self.mat(Mat::Copper).triangle([a, b, top], normal);
+                } else {
+                    let corners = [ring(low, side), ring(low, next), ring(high, next), ring(high, side)];
+                    let normal = (corners.iter().sum::<Vec3>() / 4.0 - centre).normalize();
+                    self.mat(Mat::Copper).quad(corners, normal);
+                }
             }
+        }
+        for side in 0..20 {
+            let next = (side + 1) % 20;
+            self.mat(Mat::Copper)
+                .triangle([centre, ring(0.0, side), ring(0.0, next)], Vec3::NEG_Y);
         }
         self.mat(Mat::Trim)
             .block(centre + Vec3::Y * (radius + 1.0), Vec3::X, Vec3::new(1.6, 2.4, 1.6));
@@ -1498,16 +1517,18 @@ impl Scene {
             .block(centre + Vec3::Y * (radius + 2.5), Vec3::X, Vec3::new(1.9, 0.6, 1.9));
     }
 
-    /// A four-sided pointed spire standing on `base`.
+    /// A closed four-sided pointed spire standing on `base`.
     fn spire(&mut self, base: Vec3, width: f32, height: f32) {
         let tip = base + Vec3::Y * height;
+        let corner =
+            |i: usize| base + Quat::from_rotation_y((i % 4) as f32 * PI / 2.0 + PI / 4.0) * Vec3::X * width * 0.71;
         for i in 0..4 {
-            let corner =
-                |i: usize| base + Quat::from_rotation_y(i as f32 * PI / 2.0 + PI / 4.0) * Vec3::X * width * 0.71;
-            let (a, b) = (corner(i), corner(i + 1));
+            let (a, b) = (corner(i), corner((i + 1) % 4));
             let normal = ((a + b) / 2.0 - base + Vec3::Y * width * 0.1).normalize();
             self.mat(Mat::Copper).triangle([a, b, tip], normal);
         }
+        self.mat(Mat::Copper)
+            .quad([corner(0), corner(1), corner(2), corner(3)], Vec3::NEG_Y);
     }
 
     /// Glowing 5x7 pixel letters, centred on `at` and read from the side `out` points to.
@@ -1590,8 +1611,9 @@ pub fn ridge_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) 
             .fold((f32::MAX, f32::MIN), |(l, h), v| (l.min(v), h.max(v)));
         high - low
     };
+    let base = top + 0.002;
     let half = ((spread(along) - spread(across)) / 2.0).max(0.0);
-    let up = Vec3::Y * (top + rise);
+    let up = Vec3::Y * (base + rise);
     let ends = [middle - along * half + up, middle + along * half + up];
     let nearest = |p: Vec3| ends[((p - middle).dot(along) > 0.0) as usize];
     let mut slope = |a: Vec3, b: Vec3, c: Vec3| {
@@ -1600,16 +1622,18 @@ pub fn ridge_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) 
     };
     for (a, b) in edges(outline) {
         let (c, d) = (nearest(a), nearest(b));
-        let (a, b) = (a + Vec3::Y * top, b + Vec3::Y * top);
+        let (a, b) = (a + Vec3::Y * base, b + Vec3::Y * base);
         slope(a, b, c);
         if c != d {
             slope(b, d, c);
         }
     }
+    batch.sheet(outline, base, false);
 }
 
-/// A roof that slopes up from every wall at the same angle, whatever the building's shape.
+/// A closed roof that slopes up from every wall at the same angle, whatever the building's shape.
 fn hipped_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) {
+    let base = top + 0.002;
     let inwards = |p: Vec2| {
         edges(outline)
             .map(|(a, b)| map::distance_to_line(p, a.xz(), b.xz()))
@@ -1625,14 +1649,17 @@ fn hipped_roof(batch: &mut Batch, outline: &[[f32; 2]], top: f32, rise: f32) {
     for piece in pieces {
         let corners: Vec<Vec3> = piece
             .iter()
-            .map(|&(p, deep)| Vec3::new(p.x, top + rise * deep / deepest, p.y))
+            .map(|&(p, deep)| Vec3::new(p.x, base + rise * deep / deepest, p.y))
             .collect();
         // The direction of the whole piece, however thin some of its corners are.
         let turn: Vec3 = (1..corners.len() - 1)
             .map(|i| (corners[i] - corners[0]).cross(corners[i + 1] - corners[0]))
             .sum();
         let normal = turn.normalize_or(Vec3::Y);
+        let normal = if normal.y < 0.0 { -normal } else { normal };
         batch.fan(corners.into_iter().map(|at| (at, normal)));
+        let flat: Vec<Vec3> = piece.iter().map(|&(p, _)| Vec3::new(p.x, base, p.y)).collect();
+        batch.fan(flat.into_iter().map(|at| (at, Vec3::NEG_Y)));
     }
 }
 

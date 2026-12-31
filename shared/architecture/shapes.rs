@@ -112,43 +112,103 @@ impl Face {
 }
 
 pub fn panel(s: &mut Scene, paint: Ink, f: Face, [u0, u1]: [f32; 2], [v0, v1]: [f32; 2], d: f32) {
-    quad(
+    slab(
         s,
         paint,
-        [f.p(u0, v0, d), f.p(u1, v0, d), f.p(u1, v1, d), f.p(u0, v1, d)],
-        f.out,
+        f,
+        [u0.min(u1), u0.max(u1)],
+        [v0.min(v1), v0.max(v1)],
+        [d - 0.006, d],
     );
 }
 
 pub fn slab(s: &mut Scene, paint: Ink, f: Face, [u0, u1]: [f32; 2], [v0, v1]: [f32; 2], [d0, d1]: [f32; 2]) {
+    let (u0, u1) = (u0.min(u1), u0.max(u1));
+    let (v0, v1) = (v0.min(v1), v0.max(v1));
+    let (d0, d1) = (d0.min(d1), d0.max(d1));
+    if u1 - u0 <= 1e-5 || v1 - v0 <= 1e-5 || d1 - d0 <= 1e-5 {
+        return;
+    }
     let at = f.p((u0 + u1) / 2.0, (v0 + v1) / 2.0, (d0 + d1) / 2.0);
     block(s, paint, at, f.right, Vec3::new(u1 - u0, v1 - v0, d1 - d0));
 }
 
-/// A flat shape on a face.
+/// A thin closed shape on a face, with its front at `d`.
 pub fn poly(s: &mut Scene, paint: Ink, f: Face, points: &[[f32; 2]], d: f32) {
-    let mut points = points.to_vec();
-    let area: f32 = (0..points.len())
-        .map(|i| Vec2::from(points[i]).perp_dot(Vec2::from(points[(i + 1) % points.len()])))
-        .sum();
-    if area < 0.0 {
-        points.reverse();
-    }
-    for t in triangulate(&points) {
-        tri(s, paint, t.map(|i| f.p(points[i][0], points[i][1], d)), f.out);
-    }
+    prism(s, paint, f, points, [d - 0.006, d]);
 }
 
-/// A shape with thickness: its front at `d1`, and its sides back to `d0`.
-pub fn prism(s: &mut Scene, paint: Ink, f: Face, points: &[[f32; 2]], [d0, d1]: [f32; 2]) {
-    poly(s, paint, f, points, d1);
-    let middle = points.iter().map(|&p| Vec2::from(p)).sum::<Vec2>() / points.len() as f32;
-    for i in 0..points.len() {
-        let (a, b) = (Vec2::from(points[i]), Vec2::from(points[(i + 1) % points.len()]));
-        let mut n = (b - a).perp().normalize_or_zero();
-        if n.dot((a + b) / 2.0 - middle) < 0.0 {
-            n = -n;
+/// Removes duplicate and collinear vertices from a 2D polygon ring and ensures positive signed area.
+fn clean_poly(points: &[[f32; 2]]) -> Vec<[f32; 2]> {
+    let mut ring: Vec<[f32; 2]> = Vec::with_capacity(points.len());
+    for &p in points {
+        if ring
+            .last()
+            .is_none_or(|&q| Vec2::from(p).distance(Vec2::from(q)) > 1e-5)
+        {
+            ring.push(p);
         }
+    }
+    while ring.len() > 1 && Vec2::from(ring[0]).distance(Vec2::from(*ring.last().unwrap())) <= 1e-5 {
+        ring.pop();
+    }
+    let mut changed = true;
+    while changed && ring.len() >= 3 {
+        changed = false;
+        let mut next = Vec::with_capacity(ring.len());
+        let n = ring.len();
+        for i in 0..n {
+            let a = Vec2::from(ring[(i + n - 1) % n]);
+            let b = Vec2::from(ring[i]);
+            let c = Vec2::from(ring[(i + 1) % n]);
+            let ab = b - a;
+            let bc = c - b;
+            let scale = ab.length() * bc.length();
+            if scale > 0.0 && ab.perp_dot(bc).abs() > 1e-5 * scale {
+                next.push(ring[i]);
+            } else {
+                changed = true;
+            }
+        }
+        ring = next;
+    }
+    if ring.len() < 3 {
+        return Vec::new();
+    }
+    let area: f32 = (0..ring.len())
+        .map(|i| Vec2::from(ring[i]).perp_dot(Vec2::from(ring[(i + 1) % ring.len()])))
+        .sum();
+    if area.abs() <= 1e-7 {
+        return Vec::new();
+    }
+    if area < 0.0 {
+        ring.reverse();
+    }
+    ring
+}
+
+/// A closed extruded shape: front at `d1`, back at `d0`, and outward sides connecting them.
+pub fn prism(s: &mut Scene, paint: Ink, f: Face, points: &[[f32; 2]], [d0, d1]: [f32; 2]) {
+    let (d0, d1) = (d0.min(d1), d0.max(d1));
+    if d1 - d0 <= 1e-5 {
+        return;
+    }
+    let ring = clean_poly(points);
+    if ring.len() < 3 {
+        return;
+    }
+    let tris = triangulate(&ring);
+    if tris.is_empty() {
+        return;
+    }
+    for t in &tris {
+        tri(s, paint, t.map(|i| f.p(ring[i][0], ring[i][1], d1)), f.out);
+        tri(s, paint, t.map(|i| f.p(ring[i][0], ring[i][1], d0)), -f.out);
+    }
+    for i in 0..ring.len() {
+        let (a, b) = (Vec2::from(ring[i]), Vec2::from(ring[(i + 1) % ring.len()]));
+        let edge = b - a;
+        let n = Vec2::new(edge.y, -edge.x).normalize_or_zero();
         quad(
             s,
             paint,
@@ -203,14 +263,37 @@ pub fn circle(u: f32, v: f32, r: f32, from: f32, to: f32, steps: usize) -> Vec<[
         .collect()
 }
 
-/// A moulding between two curves with as many points, standing from `d0` to `d1`.
+/// A closed moulding between two curves with as many points, standing from `d0` to `d1`.
 pub fn band(s: &mut Scene, paint: Ink, f: Face, inner: &[[f32; 2]], outer: &[[f32; 2]], [d0, d1]: [f32; 2]) {
-    for i in 1..inner.len().min(outer.len()) {
-        let [a, b, c, d] = [inner[i - 1], inner[i], outer[i], outer[i - 1]];
+    let (d0, d1) = (d0.min(d1), d0.max(d1));
+    let n = inner.len().min(outer.len());
+    if n < 2 || d1 - d0 <= 1e-5 {
+        return;
+    }
+    let mut segs: Vec<([f32; 2], [f32; 2])> = Vec::with_capacity(n);
+    for i in 0..n {
+        if let Some(&(pi, po)) = segs.last() {
+            if Vec2::from(inner[i]).distance(Vec2::from(pi)) <= 1e-5
+                && Vec2::from(outer[i]).distance(Vec2::from(po)) <= 1e-5
+            {
+                continue;
+            }
+        }
+        segs.push((inner[i], outer[i]));
+    }
+    if segs.len() < 2 {
+        return;
+    }
+    for i in 1..segs.len() {
+        let [(a, d), (b, c)] = [segs[i - 1], segs[i]];
         quad(s, paint, [a, b, c, d].map(|[u, v]| f.p(u, v, d1)), f.out);
+        quad(s, paint, [a, b, c, d].map(|[u, v]| f.p(u, v, d0)), -f.out);
         for ([p, q], away) in [([a, b], d), ([d, c], a)] {
             let edge = Vec2::from(q) - Vec2::from(p);
-            let mut n = edge.perp().normalize_or_zero();
+            if edge.length_squared() <= 1e-10 {
+                continue;
+            }
+            let mut n = edge.perp().normalize();
             if n.dot(Vec2::from(p) - Vec2::from(away)) < 0.0 {
                 n = -n;
             }
@@ -227,33 +310,86 @@ pub fn band(s: &mut Scene, paint: Ink, f: Face, inner: &[[f32; 2]], outer: &[[f3
             );
         }
     }
-}
-
-pub fn ring(s: &mut Scene, paint: Ink, f: Face, [u, v]: [f32; 2], r0: f32, r1: f32, d: [f32; 2]) {
-    let steps = (8.0 + r1 * 12.0) as usize;
-    band(
-        s,
-        paint,
-        f,
-        &circle(u, v, r0, 0.0, TAU, steps),
-        &circle(u, v, r1, 0.0, TAU, steps),
-        d,
-    );
-}
-
-pub fn disc(s: &mut Scene, paint: Ink, f: Face, [u, v]: [f32; 2], r: f32, d: f32) {
-    let steps = (8.0 + r * 10.0) as usize;
-    let rim = circle(u, v, r, 0.0, TAU, steps);
-    for pair in rim.windows(2) {
-        tri(
+    // End caps closing the strip at both ends.
+    for ((a, d), (next_a, next_d)) in [(segs[0], segs[1]), (segs[segs.len() - 1], segs[segs.len() - 2])] {
+        let edge = Vec2::from(d) - Vec2::from(a);
+        if edge.length_squared() <= 1e-10 {
+            continue;
+        }
+        let mut n = edge.perp().normalize();
+        let mid_end = (Vec2::from(a) + Vec2::from(d)) * 0.5;
+        let mid_in = (Vec2::from(next_a) + Vec2::from(next_d)) * 0.5;
+        if n.dot(mid_end - mid_in) < 0.0 {
+            n = -n;
+        }
+        quad(
             s,
             paint,
             [
-                f.p(u, v, d),
-                f.p(pair[0][0], pair[0][1], d),
-                f.p(pair[1][0], pair[1][1], d),
+                f.p(a[0], a[1], d0),
+                f.p(d[0], d[1], d0),
+                f.p(d[0], d[1], d1),
+                f.p(a[0], a[1], d1),
             ],
+            f.right * n.x + Vec3::Y * n.y,
+        );
+    }
+}
+
+pub fn ring(s: &mut Scene, paint: Ink, f: Face, [u, v]: [f32; 2], r0: f32, r1: f32, d: [f32; 2]) {
+    // Two closed half-rings avoid a genus-1 torus shell while reading as one ring.
+    let steps = ((4.0 + r1 * 6.0) as usize).max(4);
+    let gap = 0.001;
+    for (from, to) in [(gap, PI - gap), (PI + gap, TAU - gap)] {
+        band(
+            s,
+            paint,
+            f,
+            &circle(u, v, r0, from, to, steps),
+            &circle(u, v, r1, from, to, steps),
+            d,
+        );
+    }
+}
+
+pub fn disc(s: &mut Scene, paint: Ink, f: Face, [u, v]: [f32; 2], r: f32, d: f32) {
+    if r <= 1e-4 {
+        return;
+    }
+    let steps = ((8.0 + r * 10.0) as usize).max(6);
+    let d0 = d - 0.006;
+    let rim: Vec<[f32; 2]> = (0..steps)
+        .map(|i| {
+            let a = TAU * i as f32 / steps as f32;
+            [u + r * a.cos(), v + r * a.sin()]
+        })
+        .collect();
+    for i in 0..steps {
+        let j = (i + 1) % steps;
+        let (p0, p1) = (rim[i], rim[j]);
+        tri(
+            s,
+            paint,
+            [f.p(u, v, d), f.p(p0[0], p0[1], d), f.p(p1[0], p1[1], d)],
             f.out,
+        );
+        tri(
+            s,
+            paint,
+            [f.p(u, v, d0), f.p(p0[0], p0[1], d0), f.p(p1[0], p1[1], d0)],
+            -f.out,
+        );
+        let mid = ((Vec2::from(p0) + Vec2::from(p1)) * 0.5 - Vec2::new(u, v)).normalize_or_zero();
+        quad(
+            s,
+            paint,
+            [
+                f.p(p0[0], p0[1], d0),
+                f.p(p1[0], p1[1], d0),
+                f.p(p1[0], p1[1], d),
+                f.p(p0[0], p0[1], d),
+            ],
+            f.right * mid.x + Vec3::Y * mid.y,
         );
     }
 }
@@ -276,7 +412,7 @@ pub fn bar(s: &mut Scene, paint: Ink, f: Face, a: [f32; 2], b: [f32; 2], width: 
     );
 }
 
-/// A many-sided drum, cone or bulb: `r0` at the foot and `r1` at the head, which is closed. `turn` is where the
+/// A many-sided closed drum, cone or bulb: `r0` at the foot and `r1` at the head. `turn` is where the
 /// first corner is, in radians.
 pub fn drum(
     s: &mut Scene,
@@ -287,30 +423,108 @@ pub fn drum(
     sides: usize,
     turn: f32,
 ) {
-    let corner = |i: usize, r: f32, y: f32| {
-        let a = turn + i as f32 / sides as f32 * TAU;
-        Vec3::new(x + r * a.cos(), y, z + r * a.sin())
-    };
-    for i in 0..sides {
-        let [a, b, c, d] = [
-            corner(i, r0, y0),
-            corner(i + 1, r0, y0),
-            corner(i + 1, r1, y1),
-            corner(i, r1, y1),
-        ];
-        let mid = turn + (i as f32 + 0.5) / sides as f32 * TAU;
-        let normal = (Vec3::new(mid.cos(), 0.0, mid.sin()) * (y1 - y0) + Vec3::Y * (r0 - r1)).normalize_or_zero();
-        quad(s, paint, [a, b, c, d], normal);
-        if r1 > 0.02 {
-            tri(s, paint, [Vec3::new(x, y1, z), d, c], Vec3::Y);
-        }
-    }
+    lathe(s, paint, [x, z], &[(y0, r0), (y1, r1)], sides, turn);
 }
 
-/// A stack of drums: each point is a height and a radius.
+/// A closed solid of revolution: each point is a height and a radius.
 pub fn lathe(s: &mut Scene, paint: Ink, at: [f32; 2], profile: &[(f32, f32)], sides: usize, turn: f32) {
-    for pair in profile.windows(2) {
-        drum(s, paint, at, pair[0], pair[1], sides, turn);
+    if sides < 3 || profile.len() < 2 {
+        return;
+    }
+    let mut clean: Vec<(f32, f32)> = Vec::with_capacity(profile.len());
+    for &(y, r) in profile {
+        let r = r.max(0.0);
+        if clean
+            .last()
+            .is_none_or(|&(py, pr)| (y - py).abs() > 1e-5 || (r - pr).abs() > 1e-5)
+        {
+            clean.push((y, r));
+        }
+    }
+    if clean.len() < 2 {
+        return;
+    }
+    let [x, z] = at;
+    let ring: Vec<(f32, f32)> = (0..sides)
+        .map(|i| {
+            let a = turn + i as f32 / sides as f32 * TAU;
+            (a.cos(), a.sin())
+        })
+        .collect();
+    let corner = |i: usize, r: f32, y: f32| {
+        let (c, sn) = ring[i % sides];
+        Vec3::new(x + r * c, y, z + r * sn)
+    };
+    let sign = if clean.last().unwrap().0 >= clean[0].0 {
+        1.0_f32
+    } else {
+        -1.0
+    };
+    for pair in clean.windows(2) {
+        let [(y0, r0), (y1, r1)] = [pair[0], pair[1]];
+        let dy = (y1 - y0) * sign;
+        let dr = (r0 - r1) * sign;
+        if r0 <= 1e-5 && r1 <= 1e-5 {
+            continue;
+        }
+        for i in 0..sides {
+            let j = (i + 1) % sides;
+            let mid = turn + (i as f32 + 0.5) / sides as f32 * TAU;
+            let normal = (Vec3::new(mid.cos(), 0.0, mid.sin()) * dy + Vec3::Y * dr).normalize_or_zero();
+            if r0 <= 1e-5 {
+                tri(
+                    s,
+                    paint,
+                    [Vec3::new(x, y0, z), corner(j, r1, y1), corner(i, r1, y1)],
+                    normal,
+                );
+            } else if r1 <= 1e-5 {
+                tri(
+                    s,
+                    paint,
+                    [corner(i, r0, y0), corner(j, r0, y0), Vec3::new(x, y1, z)],
+                    normal,
+                );
+            } else {
+                quad(
+                    s,
+                    paint,
+                    [
+                        corner(i, r0, y0),
+                        corner(j, r0, y0),
+                        corner(j, r1, y1),
+                        corner(i, r1, y1),
+                    ],
+                    normal,
+                );
+            }
+        }
+    }
+    let (y_bot, r_bot) = clean[0];
+    if r_bot > 1e-5 {
+        let center = Vec3::new(x, y_bot, z);
+        for i in 0..sides {
+            let j = (i + 1) % sides;
+            tri(
+                s,
+                paint,
+                [center, corner(i, r_bot, y_bot), corner(j, r_bot, y_bot)],
+                -Vec3::Y * sign,
+            );
+        }
+    }
+    let (y_top, r_top) = *clean.last().unwrap();
+    if r_top > 1e-5 {
+        let center = Vec3::new(x, y_top, z);
+        for i in 0..sides {
+            let j = (i + 1) % sides;
+            tri(
+                s,
+                paint,
+                [center, corner(j, r_top, y_top), corner(i, r_top, y_top)],
+                Vec3::Y * sign,
+            );
+        }
     }
 }
 
@@ -509,6 +723,12 @@ pub fn wall(
         [p(a, 0.0, y1), p(b, 0.0, y1), p(b, thick, y1), p(a, thick, y1)],
         Vec3::Y,
     );
+    quad(
+        s,
+        outer,
+        [p(a, 0.0, y0), p(b, 0.0, y0), p(b, thick, y0), p(a, thick, y0)],
+        Vec3::NEG_Y,
+    );
     let along = Vec3::new(b.x - a.x, 0.0, b.y - a.y).normalize();
     for (q, way) in [(a, -along), (b, along)] {
         quad(
@@ -559,7 +779,7 @@ pub fn sash(s: &mut Scene, f: Face, u: f32, v: f32, width: f32, height: f32) {
     );
 }
 
-/// A hipped roof over `[x0, x1, z0, z1]`, from the eaves up to a flat deck or a ridge, `inset` metres in.
+/// A closed hipped roof over `[x0, x1, z0, z1]`, from the eaves up to a flat deck or a ridge, `inset` metres in.
 pub fn hip(s: &mut Scene, paint: Ink, [x0, x1, z0, z1]: [f32; 4], (eave, top): (f32, f32), inset: [f32; 2]) {
     let ring = |dx: f32, dz: f32, y: f32| {
         [
@@ -570,12 +790,17 @@ pub fn hip(s: &mut Scene, paint: Ink, [x0, x1, z0, z1]: [f32; 4], (eave, top): (
         ]
         .map(|[x, z]| Vec3::new(x, y, z))
     };
-    let (low, high) = (ring(-0.35, -0.35, eave), ring(inset[0], inset[1], top));
-    let above = Vec3::new((x0 + x1) / 2.0, top + 40.0, (z0 + z1) / 2.0);
+    let dx = inset[0].min((x1 - x0) * 0.5 - 1e-4);
+    let dz = inset[1].min((z1 - z0) * 0.5 - 1e-4);
+    let (low, high) = (ring(-0.35, -0.35, eave), ring(dx, dz, top));
+    let mid_x = (x0 + x1) / 2.0;
+    let mid_z = (z0 + z1) / 2.0;
+    let above = Vec3::new(mid_x, top + 40.0, mid_z);
     for i in 0..4 {
         sheet3(s, paint, &[low[i], low[(i + 1) % 4], high[(i + 1) % 4], high[i]], above);
     }
     sheet3(s, paint, &high, above);
+    sheet3(s, paint, &low, Vec3::new(mid_x, eave - 40.0, mid_z));
     cube(
         s,
         MARBLE,

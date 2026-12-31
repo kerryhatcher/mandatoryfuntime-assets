@@ -742,6 +742,26 @@ impl Set {
                     beam(s, post, site.up(a, b, foot - 0.2), site.up(a, b, eave), 0.14, 0.14);
                 }
                 let (a, b) = (long / 2.0, wide / 2.0);
+                let drop = (ridge - eave) * 0.4 / (b - 0.4);
+                let (ln, lf) = (site.up(-a, -b, eave - drop + 0.05), site.up(a, -b, eave - drop + 0.05));
+                let (rn, rf) = (site.up(-a, b, eave - drop + 0.05), site.up(a, b, eave - drop + 0.05));
+                let (mn, mf) = (site.up(-a, 0.0, ridge), site.up(a, 0.0, ridge));
+                let t = Vec3::Y * 0.06;
+                let (ln_b, lf_b, rn_b, rf_b, mn_b, mf_b) = (ln - t, lf - t, rn - t, rf - t, mn - t, mf - t);
+                let center = (mn + mf) * 0.5;
+                sheet3(s, roof, &[ln, lf, mf, mn], center + Vec3::Y * 9.0);
+                sheet3(s, roof, &[rn, rf, mf, mn], center + Vec3::Y * 9.0);
+                sheet3(s, C(0xa89c84), &[ln_b, lf_b, mf_b, mn_b], center - Vec3::Y * 9.0);
+                sheet3(s, C(0xa89c84), &[rn_b, rf_b, mf_b, mn_b], center - Vec3::Y * 9.0);
+                let out_l = ((ln + lf) * 0.5 - center).with_y(0.0);
+                let out_r = ((rn + rf) * 0.5 - center).with_y(0.0);
+                let out_n = (mn - mf).with_y(0.0);
+                sheet3(s, C(0xa89c84), &[ln_b, lf_b, lf, ln], (ln + lf) * 0.5 + out_l * 9.0);
+                sheet3(s, C(0xa89c84), &[rn_b, rf_b, rf, rn], (rn + rf) * 0.5 + out_r * 9.0);
+                sheet3(s, C(0xa89c84), &[ln_b, mn_b, mn, ln], mn + out_n * 9.0);
+                sheet3(s, C(0xa89c84), &[mn_b, rn_b, rn, mn], mn + out_n * 9.0);
+                sheet3(s, C(0xa89c84), &[lf_b, mf_b, mf, lf], mf - out_n * 9.0);
+                sheet3(s, C(0xa89c84), &[mf_b, rf_b, rf, mf], mf - out_n * 9.0);
                 for d in [-1.0, 1.0] {
                     beam(
                         s,
@@ -750,21 +770,6 @@ impl Set {
                         site.up(a - 0.2, d * (b - 0.4), eave - 0.08),
                         0.2,
                         0.1,
-                    );
-                    let drop = (ridge - eave) * 0.4 / (b - 0.4);
-                    let face = [
-                        site.up(-a, d * b, eave - drop + 0.05),
-                        site.up(a, d * b, eave - drop + 0.05),
-                        site.up(a, 0.0, ridge),
-                        site.up(-a, 0.0, ridge),
-                    ];
-                    let middle = (face[0] + face[2]) / 2.0;
-                    sheet3(s, roof, &face, middle + Vec3::Y * 9.0);
-                    sheet3(
-                        s,
-                        C(0xa89c84),
-                        &face.map(|p| p - Vec3::Y * 0.06),
-                        middle - Vec3::Y * 9.0,
                     );
                     for side in [-a, a] {
                         beam(
@@ -1109,17 +1114,31 @@ fn tower(s: &mut Scene, site: &Site, posts: Ink, roof: Ink, slide: Ink) {
         site.up(2.9, 0.4, end + 0.02),
         site.up(2.9, -0.4, end + 0.02),
     ];
-    sheet3(s, slide, &bed, bed[0] + Vec3::Y * 9.0);
-    // The roof: four slopes to a point.
+    let bed_bot = bed.map(|p| p - Vec3::Y * 0.04);
+    let bed_mid = (bed[0] + bed[2]) * 0.5;
+    sheet3(s, slide, &bed, bed_mid + Vec3::Y * 9.0);
+    sheet3(s, slide, &bed_bot, bed_mid - Vec3::Y * 9.0);
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        let mid = (bed[i] + bed[j]) * 0.5;
+        sheet3(
+            s,
+            slide,
+            &[bed_bot[i], bed_bot[j], bed[j], bed[i]],
+            mid + (mid - bed_mid).with_y(0.0) * 9.0,
+        );
+    }
+    // The roof: closed four-sided pyramid with bottom cap.
     let top = site.up(0.0, 0.0, DECK + 2.75);
+    let base_c = site.up(0.0, 0.0, DECK + 1.97);
     let edge = [[-0.95, -0.95], [0.95, -0.95], [0.95, 0.95], [-0.95, 0.95]].map(|[a, b]| site.up(a, b, DECK + 1.97));
     for i in 0..4 {
         let face = [edge[i], edge[(i + 1) % 4], top];
         let middle = (face[0] + face[1]) / 2.0;
-        let out = middle - site.up(0.0, 0.0, DECK + 1.97);
+        let out = middle - base_c;
         sheet3(s, roof, &face, top + out * 9.0 + Vec3::Y * 9.0);
-        sheet3(s, C(0x5a5f62), &face, site.up(0.0, 0.0, 0.0));
     }
+    sheet3(s, C(0x5a5f62), &edge, base_c - Vec3::Y * 9.0);
 }
 
 fn line(points: &[[f32; 2]]) -> Vec<Vec2> {

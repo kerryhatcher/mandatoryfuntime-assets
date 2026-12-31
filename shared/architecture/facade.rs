@@ -83,35 +83,29 @@ pub fn side(a: Vec2, b: Vec2) -> (Face, f32) {
     )
 }
 
-/// An awning of cloth between two places on a wall: the heights of its top, of its front edge and of the foot of its fringe.
+/// A closed awning of cloth between two places on a wall: the heights of its top, of its front edge and of the foot of its fringe.
 pub fn cloth(s: &mut Scene, paint: Ink, f: Face, [a, b]: [f32; 2], [top, edge, foot]: [f32; 3], out: f32) {
-    let (up, down) = (Vec3::Y * 50.0, Vec3::Y * -50.0);
-    for (d, toward) in [(0.0, f.out * 50.0 + up), (-0.02, f.out * -50.0 + down)] {
-        let slope = [
-            f.p(a, top + d, 0.01),
-            f.p(b, top + d, 0.01),
-            f.p(b, edge + d, out),
-            f.p(a, edge + d, out),
-        ];
-        sheet3(s, paint, &slope, slope[0] + toward);
+    let (a, b) = (a.min(b), a.max(b));
+    if b - a <= 1e-4 || out <= 0.02 {
+        return;
     }
-    slab(s, paint, f, [a, b], [foot, edge], [out - 0.02, out]);
-    for (u, way) in [(a, -1.0), (b, 1.0)] {
-        for turn in [way, -way] {
-            let inset = u - way * if turn == way { 0.0 } else { 0.015 };
-            sheet3(
-                s,
-                paint,
-                &[
-                    f.p(inset, top, 0.01),
-                    f.p(inset, edge, out),
-                    f.p(inset, foot, out),
-                    f.p(inset, foot, 0.01),
-                ],
-                f.p(inset, top, 0.01) + f.right * turn * 50.0,
-            );
-        }
-    }
+    let back = 0.01;
+    let p_tb_a = f.p(a, top, back);
+    let p_tb_b = f.p(b, top, back);
+    let p_ef_a = f.p(a, edge, out);
+    let p_ef_b = f.p(b, edge, out);
+    let p_ff_a = f.p(a, foot, out);
+    let p_ff_b = f.p(b, foot, out);
+    let p_fb_a = f.p(a, foot, back);
+    let p_fb_b = f.p(b, foot, back);
+    let slope_n = ((p_tb_b - p_tb_a).cross(p_ef_a - p_tb_a)).normalize_or(Vec3::Y);
+    let slope_n = if slope_n.y < 0.0 { -slope_n } else { slope_n };
+    quad(s, paint, [p_tb_a, p_tb_b, p_ef_b, p_ef_a], slope_n);
+    quad(s, paint, [p_ef_a, p_ef_b, p_ff_b, p_ff_a], f.out);
+    quad(s, paint, [p_ff_a, p_ff_b, p_fb_b, p_fb_a], Vec3::NEG_Y);
+    quad(s, paint, [p_fb_a, p_fb_b, p_tb_b, p_tb_a], -f.out);
+    quad(s, paint, [p_tb_a, p_ef_a, p_ff_a, p_fb_a], -f.right);
+    quad(s, paint, [p_tb_b, p_fb_b, p_ff_b, p_ef_b], f.right);
 }
 
 /// The outer face of a wall, `thick` metres deep, with openings through it.

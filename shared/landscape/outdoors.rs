@@ -48,9 +48,18 @@ pub fn from_line(p: Vec2, line: &[Vec2]) -> f32 {
         .fold(f32::MAX, f32::min)
 }
 
-/// A flight of steps: a ramp to walk on, and the treads that show over it.
+/// A flight of steps: a ramp to walk on, and closed treads that show over it without shared non-manifold edges.
 pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32; 2], mat: Mat) {
-    m.ramp(foot, head, wide, low, high, 0.05, mat, mat);
+    m.ramp(
+        foot,
+        head,
+        (wide - 0.02).max(0.05),
+        low - 0.004,
+        high - 0.004,
+        0.05,
+        mat,
+        mat,
+    );
     let count = ((high - low) / 0.16).round().max(1.0) as usize;
     let level = |i: usize| low + (high - low) * i as f32 / count as f32;
     for i in 0..count {
@@ -58,7 +67,7 @@ pub fn steps(m: &mut Model, foot: Vec2, head: Vec2, wide: f32, [low, high]: [f32
         m.show(
             mat,
             Model::band(from, head, wide),
-            if i == 0 { low - 0.8 } else { level(i) },
+            if i == 0 { low - 0.8 } else { level(i) - 0.002 },
             level(i + 1),
         );
     }
@@ -112,18 +121,8 @@ pub fn bike_rack(s: &mut Scene, at: Vec2, along: Vec2) {
         });
         // The round marks on the panel, four in the corners and one in the middle, on both faces.
         let marks = s.mat(Mat::Metal);
-        for (x, y) in [
-            (-0.13, 0.24),
-            (0.13, 0.24),
-            (0.0, 0.38),
-            (-0.13, 0.52),
-            (0.13, 0.52),
-        ] {
-            marks.block(
-                base + level * x + Vec3::Y * y,
-                level,
-                Vec3::new(0.06, 0.06, 0.016),
-            );
+        for (x, y) in [(-0.13, 0.24), (0.13, 0.24), (0.0, 0.38), (-0.13, 0.52), (0.13, 0.52)] {
+            marks.block(base + level * x + Vec3::Y * y, level, Vec3::new(0.06, 0.06, 0.016));
         }
     });
 }
@@ -371,16 +370,18 @@ pub fn tuft(s: &mut Scene, p: Vec2, high: f32, turn: f32, ink: super::shapes::In
     let y = map::ground(p) - 0.05;
     for k in 0..3 {
         let d = Vec2::from_angle(turn + 2.1 * k as f32);
-        let (a, b) = (p + d.perp() * 0.15, p - d.perp() * 0.15);
+        let a = p + d.perp() * 0.15;
+        let b = p - d.perp() * 0.15;
+        let back = p - d * 0.03;
         let tip = p + d * 0.3;
-        let corners = [vec3(a.x, y, a.y), vec3(b.x, y, b.y), vec3(tip.x, y + high, tip.y)];
-        for way in [1.0, -1.0] {
-            super::shapes::sheet3(
-                s,
-                ink,
-                &corners,
-                vec3(p.x + d.x * 9.0 * way, y + 1.0, p.y + d.y * 9.0 * way),
-            );
+        let v0 = vec3(a.x, y, a.y);
+        let v1 = vec3(b.x, y, b.y);
+        let v2 = vec3(back.x, y, back.y);
+        let v3 = vec3(tip.x, y + high, tip.y);
+        let center = (v0 + v1 + v2 + v3) * 0.25;
+        for tri in [[v0, v1, v2], [v0, v1, v3], [v1, v2, v3], [v2, v0, v3]] {
+            let mid = (tri[0] + tri[1] + tri[2]) / 3.0;
+            super::shapes::sheet3(s, ink, &tri, mid + (mid - center) * 100.0);
         }
     }
 }
