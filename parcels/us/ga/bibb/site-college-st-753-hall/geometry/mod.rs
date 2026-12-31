@@ -32,12 +32,12 @@ pub static PARCEL: Parcel = Parcel {
             from: "Photos in the packets of Macon-Bibb County's planning commission of 2024 and 2025",
         },
         Evidence {
-            what: "Small slide and picnic table",
+            what: "Second roofed play tower with red slides, bench and picnic table",
             known: Known::Seen,
-            from: "County aerial photo of 2025",
+            from: "County aerial photo of 2025 and street view supplied December 30, 2026",
         },
         Evidence {
-            what: "How the play tower and the slides are made in detail",
+            what: "How the play towers and the slides are made in detail",
             known: Known::Guess,
             from: "",
         },
@@ -56,7 +56,8 @@ pub static PARCEL: Parcel = Parcel {
     ..Parcel::EMPTY
 };
 
-static MODEL: std::sync::LazyLock<crate::city::world::kit::Model> = std::sync::LazyLock::new(|| HOME.model());
+static MODEL: std::sync::LazyLock<crate::city::world::kit::Model> =
+    std::sync::LazyLock::new(|| HOME.model());
 static DETAIL: Detail = Detail {
     at: Vec2::new(-890.8, 903.8),
     open_ground: false,
@@ -274,16 +275,32 @@ pub static HOME: Home = Home {
         paths: &[
             (
                 Mat::Concrete,
-                &[[-1.8, 0.2], [10.4, 0.2], [12.0, -2.2], [14.0, -3.5], [17.2, -4.3]],
+                &[
+                    [-1.8, 0.2],
+                    [10.4, 0.2],
+                    [12.0, -2.2],
+                    [14.0, -3.5],
+                    [17.2, -4.3],
+                ],
                 1.1,
             ),
             (
                 Mat::Concrete,
-                &[[21.6, -4.3], [25.5, -3.3], [28.6, -1.2], [30.8, -0.6], [42.2, -0.6]],
+                &[
+                    [21.6, -4.3],
+                    [25.5, -3.3],
+                    [28.6, -1.2],
+                    [30.8, -0.6],
+                    [42.2, -0.6],
+                ],
                 1.1,
             ),
             (Mat::Concrete, &[[31.8, -0.2], [31.8, 1.4]], 1.4),
-            (Mat::RedPaver, &[[42.7, 13.1], [42.3, 18.4], [42.0, 25.4]], 1.2),
+            (
+                Mat::RedPaver,
+                &[[42.7, 13.1], [42.3, 18.4], [42.0, 25.4]],
+                1.2,
+            ),
             (Mat::WhitePaint, &[[-23.5, 62.7], [2.7, 46.9]], 0.1),
             (Mat::WhitePaint, &[[-17.1, 61.6], [-18.4, 59.3]], 0.1),
             (Mat::WhitePaint, &[[-11.8, 58.4], [-13.0, 56.1]], 0.1),

@@ -1,6 +1,9 @@
+// Adapted from mandatoryfuntime f548ee41, copyright 2026 Kerry Hatcher (MIT).
 //! 1262 Forsyth St: the main parking rows between the pipe rail and the bank, with painted curbs at the entrance.
 //!
 //! Sources are in `notes/forsyth-open-lots.md` in the research cache.
+
+mod bank;
 
 use glam::Vec2;
 
@@ -13,6 +16,16 @@ pub static PARCEL: Parcel = Parcel {
     numbers: &["Q073-0406"],
     address: "1262 Forsyth St",
     evidence: &[
+        Evidence {
+            what: "The lower mesh fence, gate, steel steps, brick edge and concrete stair to the church",
+            known: Known::Seen,
+            from: "County aerial surveys of 2025 and 2026, 2025 planning packet and owner-marked street view of December 30, 2026",
+        },
+        Evidence {
+            what: "Height of both fences, hidden ends, terrace return, swing positions, gate swing and chain posts",
+            known: Known::Guess,
+            from: "",
+        },
         Evidence {
             what: "The lot and its trees",
             known: Known::Measured,
@@ -33,7 +46,20 @@ pub static PARCEL: Parcel = Parcel {
     ..Parcel::EMPTY
 };
 
-crate::home_detail!(Vec2::new(-935.9, 855.6), true);
+static MODEL: std::sync::LazyLock<crate::city::world::kit::Model> =
+    std::sync::LazyLock::new(bank::model);
+static DETAIL: Detail = Detail {
+    at: Vec2::new(-935.9, 855.6),
+    open_ground: true,
+    cellars: || HOME.cellars(),
+    doors: || HOME.doors(),
+    tops: || HOME.tops(),
+    contents: |s| {
+        HOME.draw(s, &MODEL);
+        bank::draw(s);
+    },
+    ground: |s, tile| HOME.ground(s, tile),
+};
 
 pub static HOME: Home = Home {
     at: [-901.69, 862.25, -102.7],
@@ -42,7 +68,15 @@ pub static HOME: Home = Home {
         paved: &[(
             Mat::Asphalt,
             &[
-                [0.3, 0.2],
+                // The stalls run past the stair to the edge of 1240's asphalt.
+                [0.34, 1.27],
+                [0.0, -1.27],
+                [-0.39, -1.28],
+                [-0.39, -2.55],
+                [0.07, -5.85],
+                [0.55, -10.06],
+                [5.97, -10.06],
+                [6.08, 0.2],
                 [34.6, 0.2],
                 [35.0, 67.8],
                 [6.7, 67.2],
@@ -50,7 +84,18 @@ pub static HOME: Home = Home {
                 [0.3, 27.5],
             ],
         )],
+        // Leaf litter on the bank between the brick edge and the lower fence.
+        beds: &[&[
+            [0.65, 24.8],
+            [0.65, -10.06],
+            [-3.25, -10.06],
+            [-3.5, -2.0],
+            [-3.9, 24.8],
+        ]],
         paths: &[
+            (Mat::WhitePaint, &[[0.52, -9.45], [5.4, -6.0]], 0.11),
+            (Mat::WhitePaint, &[[0.15, -6.25], [5.4, -2.6]], 0.11),
+            (Mat::WhitePaint, &[[-0.1, -3.05], [5.4, 0.8]], 0.11),
             (Mat::YellowPaint, &[[0.3, 2.1], [5.4, 5.67]], 0.11),
             (Mat::YellowPaint, &[[0.3, 5.35], [5.4, 8.92]], 0.11),
             (Mat::YellowPaint, &[[0.3, 8.6], [5.4, 12.17]], 0.11),
@@ -111,10 +156,6 @@ pub static HOME: Home = Home {
             (Mat::YellowPaint, &[[29.9, 60.67], [34.3, 63.83]], 0.11),
             (Mat::YellowPaint, &[[29.9, 63.96], [34.3, 67.12]], 0.11),
             (Mat::YellowPaint, &[[18.55, 2.9], [18.65, 66.8]], 0.12),
-        ],
-        fences: &[
-            (&[[36.34, 66.97], [35.60, 36.38], [35.36, 5.69]], 0.85, Fence::Iron),
-            (&[[-3.22, 24.62], [-4.13, 11.5], [-4.35, 2.32]], 1.8, Fence::Mesh),
         ],
         lot: &[
             [-909.5, 828.5],

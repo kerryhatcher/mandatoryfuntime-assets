@@ -1,3 +1,4 @@
+// Adapted from mandatoryfuntime f548ee41, copyright 2026 Kerry Hatcher (MIT).
 //! 556 College Street: a pool house in pale stucco under a red metal roof, on a wooded lot behind a long swimming pool. Its porch has a row of tall glass doors under an arched window.
 //!
 //! Sources are in `notes/college-street-406-676.md` in the research cache.
@@ -65,7 +66,12 @@ pub static HOME: Home = Home {
     },
     parts: &[
         Part::new([4.4, 1.0, 14.4, 12.6], 2.3, 0.35, Crown::Deep(4.0)),
-        Part::new([14.4, 1.0, 16.8, 12.6], 2.1, 0.1, Crown::Shed(On::Left(0.0), 2.7)),
+        Part::new(
+            [14.4, 1.0, 16.8, 12.6],
+            2.1,
+            0.1,
+            Crown::Shed(On::Left(0.0), 2.7),
+        ),
         Part::new([0.0, 12.6, 5.3, 18.6], 2.1, 0.12, Crown::Flat(0.0)),
         Part::new([6.6, -0.7, 12.2, 4.0], 3.0, 0.35, Crown::Deep(4.3)).on(2.7),
     ],
@@ -78,12 +84,18 @@ pub static HOME: Home = Home {
             On::Left(4.4),
             &[sash(&[2.45, 5.35, 8.25, 11.15], 0.42, [0.65, 1.95]).panes([3, 4])],
         ),
-        (On::Back(12.6), &[sash(&[15.6], 0.42, [0.65, 1.75]).panes([3, 4])]),
+        (
+            On::Back(12.6),
+            &[sash(&[15.6], 0.42, [0.65, 1.75]).panes([3, 4])],
+        ),
         (
             On::Right(16.8),
             &[sash(&[2.45, 5.35, 8.25, 11.15], 0.42, [0.65, 1.75]).panes([3, 4])],
         ),
-        (On::Front(12.6), &[sash(&[2.1], 0.42, [0.65, 1.75]).panes([3, 4])]),
+        (
+            On::Front(12.6),
+            &[sash(&[2.1], 0.42, [0.65, 1.75]).panes([3, 4])],
+        ),
         (
             On::Back(18.6),
             &[
@@ -91,8 +103,14 @@ pub static HOME: Home = Home {
                 sash(&[1.32], 0.42, [0.65, 1.75]).panes([3, 4]),
             ],
         ),
-        (On::Left(0.0), &[sash(&[14.1, 17.1], 0.42, [0.65, 1.75]).panes([3, 4])]),
-        (On::Right(5.3), &[sash(&[14.1, 17.1], 0.42, [0.65, 1.75]).panes([3, 4])]),
+        (
+            On::Left(0.0),
+            &[sash(&[14.1, 17.1], 0.42, [0.65, 1.75]).panes([3, 4])],
+        ),
+        (
+            On::Right(5.3),
+            &[sash(&[14.1, 17.1], 0.42, [0.65, 1.75]).panes([3, 4])],
+        ),
         (
             On::Front(1.0),
             &[
@@ -128,6 +146,7 @@ pub static HOME: Home = Home {
         },
     ],
     yard: Yard {
+        // The 2025 aerial shows the tiled rim inside the concrete walk.
         paved: &[
             (Mat::Concrete, &rect(5.8, -17.9, 12.7, -17.1)),
             (Mat::Concrete, &rect(5.8, -1.1, 12.7, -0.2)),
@@ -159,7 +178,12 @@ pub static HOME: Home = Home {
             [-858.5, 528.0, 2.5, 7.5],
             [-820.5, 522.0, 2.0, 3.8],
         ],
-        lot: &[[-824.0, 506.2], [-870.3, 519.9], [-861.5, 551.7], [-815.3, 538.6]],
+        lot: &[
+            [-824.0, 506.2],
+            [-870.3, 519.9],
+            [-861.5, 551.7],
+            [-815.3, 538.6],
+        ],
         ..Yard::EMPTY
     },
     ..Home::EMPTY
@@ -170,15 +194,18 @@ const fn rect(a: f32, b: f32, c: f32, d: f32) -> [[f32; 2]; 4] {
 }
 
 /// The 2019–20 returns on either long side cluster at 139.9 m above sea level.
-/// Set just the grid under the pool and its rim. A metre square projects at
+/// Level every grid corner feeding the concrete too. A meter square projects at
 /// most 1.24 m on either local axis. Yard surfaces are 3 cm above the grid.
 pub fn level(p: Vec2, natural: f32) -> f32 {
-    if !(-834.0..=-819.0).contains(&p.x) || !(507.0..=529.0).contains(&p.y) {
+    if !(-834.0..=-818.0).contains(&p.x) || !(507.0..=530.0).contains(&p.y) {
         return natural;
     }
     let frame = HOME.site().0;
     let delta = p - frame.origin;
-    if (5.55..=12.45).contains(&delta.dot(frame.u)) && (-18.15..=-0.05).contains(&delta.dot(frame.v)) {
+    let margin = crate::map::FINE * (frame.u.x.abs() + frame.u.y.abs());
+    if (5.8 - margin..=12.7 + margin).contains(&delta.dot(frame.u))
+        && (-17.9 - margin..=-0.2 + margin).contains(&delta.dot(frame.v))
+    {
         36.87
     } else {
         natural
@@ -204,4 +231,27 @@ fn library_pool_has_one_level_and_no_paving_under_water() {
     }
     // The library parking lot is lower than the coping.
     assert!(crate::map::ground(Vec2::new(-821.0, 512.0)) < 36.0);
+}
+
+#[test]
+fn library_pool_concrete_meets_the_bank_in_four_straight_lines() {
+    let site = HOME.site();
+    for (mat, outline) in HOME.yard.paved {
+        if !matches!(mat, Mat::Concrete) {
+            continue;
+        }
+        for i in 0..outline.len() {
+            let a = Vec2::from(outline[i]);
+            let b = Vec2::from(outline[(i + 1) % outline.len()]);
+            let steps = (a.distance(b) / 0.05).ceil() as usize;
+            for j in 0..=steps {
+                let p = a.lerp(b, j as f32 / steps as f32);
+                let height = crate::map::ground(site.at(p.x, p.y));
+                assert!(
+                    (height - 36.87).abs() < 0.005,
+                    "concrete at {p} rests on {height}"
+                );
+            }
+        }
+    }
 }
