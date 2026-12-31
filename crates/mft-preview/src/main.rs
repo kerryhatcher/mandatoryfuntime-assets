@@ -149,6 +149,7 @@ fn default_site(game: &Path, dist: &Path, parcel: &str) -> Result<(PathBuf, Stri
     if game == Path::new("target/game")
         && let Some(dir) = watch::street_target(Path::new("."), parcel)
             .or_else(|| watch::rail_target(Path::new("."), parcel))
+            .or_else(|| watch::region_target(Path::new("."), parcel))
     {
         if !dir.join("scene.json").is_file() {
             watch::build_missing(parcel)?;

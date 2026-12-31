@@ -207,3 +207,56 @@ pub(super) fn streets(dir: &Path) -> Result<Vec<Street>> {
     }
     Ok(streets)
 }
+
+/// Regional tile outlines use the same fitted rotation as the street backdrop.
+pub(super) fn regions(root: &Path, layer: &str) -> Result<Vec<Place>> {
+    let path = root.join(layer).join("us/ga/bibb/index.json");
+    if !path.exists() {
+        return Ok(vec![]);
+    }
+    let data: serde_json::Value = serde_json::from_slice(&fs::read(path)?)?;
+    let mut places = vec![];
+    for (id, meta) in data["tiles"].as_object().context("regional tile index")? {
+        let count = meta["active"].as_u64().context("regional record count")?;
+        if layer == "buildings" && count == 0 {
+            continue;
+        }
+        let (x, z) = id
+            .split_once("-x")
+            .and_then(|(_, v)| v.split_once("-z"))
+            .context("tile coordinates")?;
+        let (left, top) = (x.parse::<f32>()? * 1000., z.parse::<f32>()? * 1000.);
+        let point = |x: f32, z: f32| {
+            let (east, south) = (
+                x.clamp(-10250., 10250.) - 3.1,
+                z.clamp(-10250., 10250.) + 3.1,
+            );
+            pos2(
+                east * 0.814_233 - south * 0.580_538_2,
+                east * 0.580_538_2 + south * 0.814_233,
+            )
+        };
+        let ring = vec![
+            point(left, top),
+            point(left + 1000., top),
+            point(left + 1000., top + 1000.),
+            point(left, top + 1000.),
+            point(left, top),
+        ];
+        let noun = if layer == "buildings" {
+            "buildings"
+        } else {
+            "cover polygons"
+        };
+        places.push(Place {
+            id: id.clone(),
+            title: id.clone(),
+            address: format!("{count} {noun}"),
+            search: normalize(id),
+            bounds: Rect::from_points(&ring),
+            authored: true,
+            rings: vec![ring],
+        });
+    }
+    Ok(places)
+}

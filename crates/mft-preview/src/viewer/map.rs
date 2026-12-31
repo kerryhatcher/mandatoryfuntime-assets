@@ -59,6 +59,8 @@ impl Camera {
 
 pub(super) struct Picker {
     places: Vec<Place>,
+    layers: [Vec<Place>; 3],
+    active_layer: usize,
     streets: Vec<Street>,
     query: String,
     matches: Vec<usize>,
@@ -76,6 +78,12 @@ impl Picker {
         let streets = data::streets(&root.join("tools/exteriors/rust/data/map"))?;
         let mut picker = Self {
             places,
+            layers: [
+                vec![],
+                data::regions(root, "buildings")?,
+                data::regions(root, "landcover")?,
+            ],
+            active_layer: 0,
             streets,
             query: String::new(),
             matches: vec![],
@@ -107,7 +115,13 @@ impl Picker {
             .places
             .iter()
             .enumerate()
-            .filter(|(_, p)| terms.iter().all(|term| p.search.contains(term)))
+            .filter(|(_, p)| {
+                if self.active_layer != 0 && self.query.contains("-x") {
+                    p.id == self.query.trim()
+                } else {
+                    terms.iter().all(|term| p.search.contains(term))
+                }
+            })
             .map(|(i, _)| i)
             .collect();
         self.selected = match self.matches.as_slice() {
@@ -129,12 +143,36 @@ impl Picker {
         self.error = None;
     }
 
-    fn sidebar(&mut self, ui: &mut Ui) -> bool {
+    fn switch_layer(&mut self, layer: usize) {
+        std::mem::swap(&mut self.places, &mut self.layers[self.active_layer]);
+        std::mem::swap(&mut self.places, &mut self.layers[layer]);
+        self.active_layer = layer;
+        self.query.clear();
+        self.filter();
+        self.fit = None;
+    }
+
+    fn search(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            for (i, label) in ["Parcels", "Buildings", "Land cover"].iter().enumerate() {
+                if ui
+                    .selectable_label(self.active_layer == i, *label)
+                    .clicked()
+                    && self.active_layer != i
+                {
+                    self.switch_layer(i);
+                }
+            }
+        });
         let input = ui.add(
             egui::TextEdit::singleline(&mut self.query)
                 .font(FontId::proportional(15.))
                 .margin(9)
-                .hint_text("Name, address or parcel ID")
+                .hint_text(if self.active_layer == 0 {
+                    "Name, address or parcel ID"
+                } else {
+                    "Search by tile ID"
+                })
                 .desired_width(f32::INFINITY),
         );
         if self.camera.scale == 0. {
@@ -143,12 +181,21 @@ impl Picker {
         if input.changed() {
             self.filter();
         }
+    }
+
+    fn sidebar(&mut self, ui: &mut Ui) -> bool {
+        self.search(ui);
         ui.add_space(4.);
         ui.horizontal(|ui| {
             ui.label(format!(
-                "{} of {} parcels",
+                "{} of {} {}",
                 self.matches.len(),
-                self.places.len()
+                self.places.len(),
+                if self.active_layer == 0 {
+                    "parcels"
+                } else {
+                    "tiles"
+                }
             ));
             if ui.button("Show all").clicked() {
                 self.query.clear();
@@ -269,7 +316,7 @@ impl Picker {
         }
     }
 
-    fn canvas(&mut self, ui: &mut Ui) -> bool {
+    fn navigate(&mut self, ui: &mut Ui) -> (Rect, egui::Response) {
         self.toolbar(ui);
         let (area, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if let Some(bounds) = self.fit.take() {
@@ -283,6 +330,12 @@ impl Picker {
             let factor = ui.input(|i| (i.smooth_scroll_delta.y * 0.01).exp() * i.zoom_delta());
             self.camera.zoom(pointer - area.center(), factor);
         }
+        (area, response)
+    }
+
+    fn canvas(&mut self, ui: &mut Ui) -> bool {
+        let (area, response) = self.navigate(ui);
+        let mouse = response.hover_pos();
         let painter = ui.painter_at(area);
         let scale = self.camera.scale;
         let screen = |p| self.camera.screen(p, area);
@@ -313,7 +366,7 @@ impl Picker {
             } else {
                 COUNTY
             };
-            if scale < 0.6 || r.size().max_elem() < 8. {
+            if (scale < 0.6 && self.active_layer == 0) || r.size().max_elem() < 8. {
                 let radius = if p.rings.is_empty() {
                     if scale < 0.1 { 2. } else { 3. }
                 } else {
@@ -342,7 +395,10 @@ impl Picker {
             }
             if let Some(pos) = mouse {
                 let d = pos.distance(r.center());
-                let hit = if p.authored && scale >= 0.6 && r.size().max_elem() >= 8. {
+                let hit = if p.authored
+                    && (scale >= 0.6 || self.active_layer != 0)
+                    && r.size().max_elem() >= 8.
+                {
                     r.contains(pos)
                         && contains_site(
                             &p.rings,
@@ -518,6 +574,24 @@ mod tests {
         map.query = "unknown address not on the map".into();
         map.filter();
         assert!(map.matches.is_empty() && map.selected.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn regional_picker_preserves_signed_coordinates_and_returns_to_parcels() -> Result<()> {
+        let mut picker = checkout()?;
+        let count = picker.places.len();
+        picker.switch_layer(1);
+        picker.query = "buildings-x-1-z0".into();
+        picker.filter();
+        assert_eq!(
+            picker.places[picker.selected.expect("one tile")].id,
+            "buildings-x-1-z0"
+        );
+        picker.switch_layer(2);
+        assert_eq!(picker.places.len(), 484);
+        picker.switch_layer(0);
+        assert_eq!(picker.places.len(), count);
         Ok(())
     }
 
