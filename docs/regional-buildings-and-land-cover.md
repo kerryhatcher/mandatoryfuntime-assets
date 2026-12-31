@@ -1,6 +1,6 @@
 # Regional buildings and land cover for Macon
 
-**Status** — Proposed implementation on `content`. The commands and paths marked as proposed below describe future work.
+**Status** — This is the original design. The [implementation guide and local verification report](regional-scenery.md) cover the regional build, package format, downtown review and remaining release work.
 
 The first deliverable is a downtown scene where a reviewer can fly from Washington Park past the library to Triangle Plaza and Terminal Station, then turn north toward the river. Buildings between authored parcels should stand on the same ground as their neighbors. Switching on the street, rail and parcel packages should add detail without a second shell, a buried sidewalk or a second water surface.
 
