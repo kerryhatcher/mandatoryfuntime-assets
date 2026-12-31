@@ -45,11 +45,17 @@ const SWINGS: [(Vec2, Vec2); 2] = [
     (vec2(-1048.8, 1495.2), vec2(-1041.2, 1498.0)),
     (vec2(-1029.8, 1486.4), vec2(-1028.0, 1493.6)),
 ];
-/// The decks of the climbing frame, and the colours of their roofs. The frog sits on the second.
-const DECKS: [(Vec2, u32); 3] = [
-    (vec2(-1048.8, 1476.0), 0x3f7d3c),
-    (vec2(-1045.4, 1478.6), 0x4c9a45),
-    (vec2(-1042.4, 1481.6), 0x3f7d3c),
+/// Modernized Tattnall Square Park playground towers: position, deck height, roof height (IMG_0433, IMG_4448).
+const DECKS: [(Vec2, f32, f32); 3] = [
+    (vec2(-1048.6, 1476.4), 1.35, 3.05),
+    (vec2(-1045.8, 1478.6), 1.65, 0.0),
+    (vec2(-1043.0, 1480.8), 2.15, 3.95),
+];
+/// Dual-height teal cast-metal pedestal drinking fountains with dog bowls along the walks (IMG_6757, IMG_6474).
+const DRINKING_FOUNTAINS: [Vec2; 3] = [
+    vec2(-1056.8, 1476.5),
+    vec2(-1078.0, 1368.0),
+    vec2(-1026.5, 1354.0),
 ];
 const GOALS: [(Vec2, f32); 2] = [(vec2(-1147.5, 1526.0), 1.0), (vec2(-1092.9, 1523.0), -1.0)];
 const BOULDERS: [(Vec2, f32); 8] = [
@@ -96,7 +102,7 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
                 .map(|p| [at.x + p[0] * (wide + grow), at.y + p[1] * (deep + grow)])
                 .collect()
         };
-        s.lay(tile, Mat::Asphalt, &edge(0.9), 2);
+        s.lay(tile, Mat::Concrete, &edge(1.15), 2);
         s.lay(tile, Mat::Mulch, &edge(0.0), 3);
     }
     s.lay(
@@ -208,24 +214,32 @@ pub fn draw(s: &mut Scene) {
             0.0,
         );
     }
+    // Terracotta-orange steel A-frame swing sets matching IMG_0433.
+    const ORANGE_STEEL: Ink = C(0xc95a32);
     for (a, b) in SWINGS {
         let level = (b - a).normalize();
         let along = Vec3::new(level.x, 0.0, level.y);
         let across = Vec3::new(-level.y, 0.0, level.x);
-        let top = 2.5;
-        s.mat(Mat::Ivy).block(
-            (up(a, top) + up(b, top)) / 2.0,
-            along,
-            Vec3::new(a.distance(b), 0.1, 0.1),
-        );
-        for p in [a, b] {
-            for lean in [-0.7, 0.7] {
-                let (from, to) = (up(p, 0.0) + across * lean, up(p, top));
-                let way = (to - from).normalize();
-                s.mat(Mat::Ivy)
-                    .tilted_block((from + to) / 2.0, way, along, Vec3::new(from.distance(to), 0.09, 0.09));
+        let top = 2.55;
+        ink(s, ORANGE_STEEL, |batch| {
+            batch.block(
+                (up(a, top) + up(b, top)) / 2.0,
+                along,
+                Vec3::new(a.distance(b), 0.1, 0.1),
+            );
+            for p in [a, b] {
+                for lean in [-0.75, 0.75] {
+                    let (from, to) = (up(p, 0.0) + across * lean, up(p, top));
+                    let way = (to - from).normalize();
+                    batch.tilted_block(
+                        (from + to) / 2.0,
+                        way,
+                        along,
+                        Vec3::new(from.distance(to), 0.09, 0.09),
+                    );
+                }
             }
-        }
+        });
         for i in 0..4 {
             let p = a.lerp(b, (i as f32 + 0.5) / 4.0);
             for side in [-0.24, 0.24] {
@@ -236,66 +250,135 @@ pub fn draw(s: &mut Scene) {
                 .block(up(p, 0.47), along, Vec3::new(0.5, 0.04, 0.18));
         }
     }
-    for (n, (p, roof)) in DECKS.into_iter().enumerate() {
+
+    // Modernized charcoal-slate steel & terracotta-orange play structure with twin dome canopies,
+    // double straight slides, wavy front slide, and curved enclosed tube slide (IMG_0433, IMG_4448).
+    const SLATE_POST: Ink = C(0x3c434a);
+    const SLATE_CANOPY: Ink = C(0x6b747d);
+    const SILVER_SLIDE: Ink = C(0x8e959c);
+    const TUBE_SLIDE: Ink = C(0x4e555c);
+    for (p, deck_h, roof_h) in DECKS {
         let y = map::ground(p);
-        for (dx, dz) in [(-0.9, -0.9), (0.9, -0.9), (0.9, 0.9), (-0.9, 0.9)] {
+        let post_top = if roof_h > 0.0 { roof_h } else { deck_h + 1.15 };
+        for (dx, dz) in [(-0.92, -0.92), (0.92, -0.92), (0.92, 0.92), (-0.92, 0.92)] {
             cube(
                 s,
-                C(0x5a4a38),
+                SLATE_POST,
                 [p.x + dx - 0.06, p.x + dx + 0.06],
-                [y - 0.2, y + 3.0],
+                [y - 0.2, y + post_top],
                 [p.y + dz - 0.06, p.y + dz + 0.06],
             );
         }
+        // Dark steel perforated platform deck & terracotta-orange guard panels.
         cube(
             s,
-            C(0x5a4a38),
-            [p.x - 0.95, p.x + 0.95],
-            [y + 1.3, y + 1.4],
-            [p.y - 0.95, p.y + 0.95],
+            SLATE_POST,
+            [p.x - 0.96, p.x + 0.96],
+            [y + deck_h - 0.08, y + deck_h + 0.05],
+            [p.y - 0.96, p.y + 0.96],
         );
-        if n == 1 {
-            // A frog as the roof: a body, eyes and a pale belly.
-            let at = Vec3::new(p.x, y + 3.35, p.y);
-            ink(s, C(roof), |b| {
-                b.tuft(at, Vec3::new(1.45, 0.62, 1.25));
-                for side in [-0.5, 0.5] {
-                    b.tuft(at + Vec3::new(side, 0.55, -0.55), Vec3::splat(0.3));
-                    b.tuft(at + Vec3::new(side * 2.3, -0.35, 0.3), Vec3::new(0.45, 0.28, 0.6));
-                }
+        for dz in [-0.94_f32, 0.94] {
+            cube(
+                s,
+                ORANGE_STEEL,
+                [p.x - 0.86, p.x + 0.86],
+                [y + deck_h + 0.05, y + deck_h + 0.72],
+                [p.y + dz - 0.04, p.y + dz + 0.04],
+            );
+            cube(
+                s,
+                SLATE_POST,
+                [p.x - 0.92, p.x + 0.92],
+                [y + deck_h + 0.72, y + deck_h + 0.96],
+                [p.y + dz - 0.03, p.y + dz + 0.03],
+            );
+        }
+        if roof_h > 0.0 {
+            // Scalloped slate-grey dome canopy roof.
+            ink(s, SLATE_CANOPY, |b| {
+                b.cone(Vec3::new(p.x, y + roof_h - 0.08, p.y), 1.48, 0.78);
             });
-            ink(s, C(0x1d1d1d), |b| {
-                [-0.5, 0.5]
-                    .iter()
-                    .for_each(|side| b.tuft(at + Vec3::new(*side, 0.6, -0.78), Vec3::splat(0.12)))
-            });
-        } else {
-            ink(s, C(roof), |b| b.cone(Vec3::new(p.x, y + 2.95, p.y), 1.5, 0.9));
         }
     }
-    for (a, b) in [
-        (vec2(-1049.8, 1475.6), vec2(-1052.4, 1474.8)),
-        (vec2(-1041.4, 1482.2), vec2(-1039.6, 1484.2)),
+    // Connecting charcoal bridge spans between the three decks.
+    for (a, b, h) in [
+        (DECKS[0].0, DECKS[1].0, 1.48),
+        (DECKS[1].0, DECKS[2].0, 1.88),
     ] {
-        let (from, to) = (up(a, 1.35), up(b, 0.2));
+        let from = up(a, h);
+        let to = up(b, h);
         let along = (to - from).normalize();
         let side = along.cross(Vec3::Y).normalize();
-        ink(s, C(0xcbb98f), |batch| {
+        ink(s, SLATE_POST, |batch| {
             batch.tilted_block(
-                (from + to) / 2.0,
+                (from + to) * 0.5,
                 along,
                 side.cross(along),
-                Vec3::new(from.distance(to), 0.06, 0.6),
+                Vec3::new(from.distance(to), 0.12, 1.1),
             );
-            for edge in [-0.3, 0.3] {
+        });
+    }
+    // Twin parallel straight silver slides off the left deck + wavy front slide off the tall tower.
+    for (a, b, h_start) in [
+        (vec2(-1049.4, 1475.8), vec2(-1051.6, 1473.6), 1.35_f32),
+        (vec2(-1048.4, 1474.9), vec2(-1050.6, 1472.7), 1.35_f32),
+        (vec2(-1043.6, 1479.8), vec2(-1046.5, 1474.8), 2.15_f32),
+    ] {
+        let (from, to) = (up(a, h_start), up(b, 0.25));
+        let along = (to - from).normalize();
+        let side = along.cross(Vec3::Y).normalize();
+        ink(s, SILVER_SLIDE, |batch| {
+            batch.tilted_block(
+                (from + to) * 0.5,
+                along,
+                side.cross(along),
+                Vec3::new(from.distance(to), 0.08, 0.58),
+            );
+            for edge in [-0.28_f32, 0.28] {
                 batch.tilted_block(
-                    (from + to) / 2.0 + side * edge + Vec3::Y * 0.1,
+                    (from + to) * 0.5 + side * edge + Vec3::Y * 0.12,
                     along,
                     side.cross(along),
-                    Vec3::new(from.distance(to), 0.22, 0.05),
+                    Vec3::new(from.distance(to), 0.24, 0.055),
                 );
             }
         });
+    }
+    // Large curved enclosed charcoal-grey tube slide sweeping out from the tall tower (IMG_0433).
+    let tube_pts = [
+        up(vec2(-1042.1, 1480.8), 2.35),
+        up(vec2(-1040.5, 1481.4), 2.10),
+        up(vec2(-1039.2, 1482.5), 1.55),
+        up(vec2(-1038.6, 1483.9), 0.92),
+        up(vec2(-1038.8, 1485.1), 0.42),
+    ];
+    for w in tube_pts.windows(2) {
+        let (p0, p1) = (w[0], w[1]);
+        let along = (p1 - p0).normalize();
+        let side = along.cross(Vec3::Y).normalize_or(Vec3::X);
+        ink(s, TUBE_SLIDE, |batch| {
+            batch.tilted_block(
+                (p0 + p1) * 0.5,
+                along,
+                side.cross(along),
+                Vec3::new(p0.distance(p1) + 0.18, 0.78, 0.78),
+            );
+        });
+    }
+    // Teal-green cast-metal pedestal drinking fountains with ground-level dog bowls (IMG_6757).
+    const FOUNTAIN_TEAL: Ink = C(0x3a6462);
+    for p in DRINKING_FOUNTAINS {
+        let y = map::ground(p);
+        lathe(s, FOUNTAIN_TEAL, [p.x, p.y], &[(y - 0.15, 0.15), (y + 1.05, 0.13)], 10, 0.0);
+        // Upper drinking basin arm.
+        let arm_hi = p + vec2(0.28, 0.0);
+        lathe(s, FOUNTAIN_TEAL, [arm_hi.x, arm_hi.y], &[(y + 0.86, 0.16), (y + 0.98, 0.18)], 10, 0.0);
+        // Lower accessible basin arm.
+        let arm_lo = p + vec2(-0.28, 0.0);
+        lathe(s, FOUNTAIN_TEAL, [arm_lo.x, arm_lo.y], &[(y + 0.62, 0.16), (y + 0.74, 0.18)], 10, 0.0);
+        // Ground-level pet bowl beside pedestal base.
+        let bowl = p + vec2(0.0, 0.30);
+        lathe(s, FOUNTAIN_TEAL, [bowl.x, bowl.y], &[(y - 0.05, 0.14), (y + 0.11, 0.16)], 10, 0.0);
     }
     // Goals of white pipe.
     for (p, back) in GOALS {

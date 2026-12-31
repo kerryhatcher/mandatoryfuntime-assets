@@ -904,6 +904,67 @@ pub fn draw(s: &mut Scene) {
             batch.tuft(up(FOUNTAIN + way * 0.4, 1.3), Vec3::splat(0.045));
         }
     });
+
+    // Stone-arched culvert mouth, sloped concrete bank apron, and single-course fieldstone borders
+    // along the upper open drainage flume (IMG_2151, IMG_0045).
+    s.group("stream-culvert");
+    let mouth = STREAM[0].0[0];
+    let flow = (STREAM[0].0[1] - mouth).normalize();
+    let across = flow.perp();
+    let flow3 = Vec3::new(flow.x, 0.0, flow.y);
+    let across3 = Vec3::new(across.x, 0.0, across.y);
+    let mouth_y = map::ground(mouth) - 0.12;
+    // Dark recessed tunnel interior shadow under the stone crossing.
+    s.tinted(0x161719, |batch| {
+        batch.block(
+            Vec3::new(mouth.x, mouth_y + 0.24, mouth.y) - flow3 * 0.35,
+            across3,
+            Vec3::new(1.18, 0.56, 0.52),
+        );
+    });
+    // Arched rubble stone culvert voussoirs & low wing cheeks framing the portal.
+    const ARCH_STONES: usize = 7;
+    for i in 0..ARCH_STONES {
+        let a = std::f32::consts::PI * (i as f32 + 0.5) / ARCH_STONES as f32;
+        let offset = across * (a.cos() * 0.70);
+        let p = mouth + offset - flow * 0.10;
+        let y = mouth_y + 0.06 + a.sin() * 0.62;
+        let rgb = stonework::STONES[i % stonework::STONES.len()];
+        let seed = seed(s);
+        s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+            rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.24, 0.19, 0.28), seed);
+        });
+    }
+    // Sloped flat concrete lawn-lip apron along the left/south bank and single-course fieldstone borders.
+    for (idx, w) in STREAM[0].0.windows(2).enumerate() {
+        let (a, b) = (w[0], w[1]);
+        let seg_dir = (b - a).normalize();
+        let seg_side = seg_dir.perp();
+        let seg_len = a.distance(b);
+        let mid = a.lerp(b, 0.5);
+        // Flat concrete lip slab bordering the left bank of the shallow flume (IMG_2151).
+        let lip = mid + seg_side * 0.88;
+        let lip_y = map::ground(lip);
+        s.real(Mat::RealConcrete, [0.95, 0.94, 0.90], seg_dir, |batch| {
+            batch.block(
+                Vec3::new(lip.x, lip_y - 0.02, lip.y),
+                Vec3::new(seg_dir.x, 0.0, seg_dir.y),
+                Vec3::new(seg_len + 0.08, 0.10, 0.42),
+            );
+        });
+        // Low single-course fieldstone edging tucked along both banks of the flume.
+        for side in [-0.66_f32, 0.66] {
+            for k in 0..3 {
+                let p = a.lerp(b, (k as f32 + 0.5) / 3.0) + seg_side * side;
+                let y = map::ground(p) - 0.03;
+                let rgb = stonework::STONES[(idx * 3 + k) % stonework::STONES.len()];
+                let seed = seed(s);
+                s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
+                    rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.18, 0.11, 0.16), seed);
+                });
+            }
+        }
+    }
 }
 
 fn basin_id(i: usize) -> String {

@@ -255,6 +255,22 @@ fn back_wall(m: &mut Site, k: usize, bay: &Bay) {
     }
     m.sign("WOMEN", Mat::Trim, bay.at(14.15, face - 0.05), 2.45, -bay.v, 0.035);
     m.sign("MEN", Mat::Trim, bay.at(9.15, face - 0.05), 2.45, -bay.v, 0.035);
+    // Blank architectural Wall of Fame display frames flanking the center concourse tunnel
+    // (copyrighted/trademarked plaques and artwork live in the private appearance layer, IMG_0411-0415).
+    for s_mid in [17.4_f32, 19.6, 28.0, 30.2] {
+        m.show(
+            Mat::Charcoal,
+            bay.rect([s_mid - 0.82, face - 0.06, s_mid + 0.82, face + 0.02]),
+            1.15,
+            2.35,
+        );
+        m.show(
+            Mat::Trim,
+            bay.rect([s_mid - 0.75, face - 0.08, s_mid + 0.75, face - 0.05]),
+            1.22,
+            2.28,
+        );
+    }
 }
 
 /// The steps that the seats stand on, the benches with their backs, and the wall to the field.
