@@ -4,7 +4,7 @@
 use super::*;
 
 /// Trees: place, radius of the crown, height, and leaves.
-const TREES: [(Vec2, f32, f32, Mat); 26] = [
+const TREES: [(Vec2, f32, f32, Mat); 27] = [
     // The great magnolias over the stream and the pool.
     (vec2(-828.2, 380.4), 6.5, 16.0, Mat::DarkLeaf),
     (vec2(-821.4, 375.6), 7.0, 17.0, Mat::DarkLeaf),
@@ -37,6 +37,8 @@ const TREES: [(Vec2, f32, f32, Mat); 26] = [
     (vec2(-827.3, 414.9), 1.5, 4.2, Mat::DarkLeaf),
     (vec2(-831.8, 417.0), 1.5, 4.6, Mat::DarkLeaf),
     (vec2(-834.6, 416.6), 1.2, 3.2, Mat::DarkLeaf),
+    // Large ivy-clad tree on the south-west bank beside the east terraced playground approach (18.8 m lidar canopy).
+    (vec2(-782.0, 395.5), 4.9, 16.0, Mat::DarkLeaf),
 ];
 const PALMS: [(Vec2, f32); 3] = [
     (vec2(-863.8, 392.2), 8.5),
@@ -148,7 +150,10 @@ fn grass(s: &mut Scene) {
         if rough::noise(Vec3::new(p.x, 0.0, p.y) * 0.9, 8) < 0.42 {
             continue;
         }
-        let skip = water::on_pool_walk(p) || east::on_house(p) || east::on_garden_feature(p);
+        let skip = water::on_pool_walk(p)
+            || east::on_house(p)
+            || east::on_garden_feature(p)
+            || east::on_playground(p);
         let foot = up(p, 0.0);
         for _ in 0..4 {
             let way = Vec2::from_angle(s.random() * 6.28);

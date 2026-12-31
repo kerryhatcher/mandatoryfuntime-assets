@@ -225,13 +225,40 @@ const ROW: [(Vec2, f32); 7] = [
     (vec2(-792.5, 372.2), 0.6),
     (vec2(-790.0, 377.6), 1.1),
 ];
-/// The black fence by the garden, down from the walk.
+/// The black iron fence by the garden and along the north retaining wall of the east terraced playground.
 const FENCE: &[Vec2] = &[
     vec2(-788.2, 385.0),
     vec2(-787.4, 389.0),
-    vec2(-784.4, 392.6),
-    vec2(-782.6, 397.4),
+    vec2(-785.6, 390.8),
+    vec2(-781.5, 389.3),
+    vec2(-776.5, 387.5),
+    vec2(-772.5, 386.0),
 ];
+/// Retaining wall separating the lower east garden from the upper playground terrace (`[west, east]`).
+const PLAYGROUND_WALL: [Vec2; 2] = [vec2(-785.4, 390.4), vec2(-772.5, 385.7)];
+/// Ivy-draped east back bank along the playground's east edge (strictly inside `site-boundary.geojson`).
+const PLAYGROUND_BACK_HEDGE: [Vec2; 2] = [vec2(-772.5, 386.4), vec2(-769.6, 394.0)];
+/// Narrow mossy red-brick walk off `east::WALK` up into the east terraced playground.
+pub const PLAYGROUND_PATH: &[Vec2] = &[vec2(-787.4, 392.4), vec2(-781.4, 390.4)];
+/// Worn earth/leaf-litter clearing inside the east terraced playground (disjoint from `PLAYGROUND_PATH`).
+const PLAYGROUND_CLEARING: &[[f32; 2]] = &[
+    [-780.6, 389.7],
+    [-772.8, 386.9],
+    [-770.2, 393.8],
+    [-779.2, 394.6],
+];
+/// Center of the twin decorative black-iron sunburst gate panels flanking the playground entrance.
+const PLAYGROUND_GATE_CENTER: Vec2 = vec2(-781.2, 390.3);
+/// Playground park bench tucked just inside the north/left sunburst gate, and the direction it faces.
+const PLAYGROUND_BENCH: (Vec2, Vec2) = (vec2(-779.6, 389.6), vec2(0.32, 0.95));
+/// Centerpiece spinning teeter-totter / seesaw carousel on the playground terrace.
+const PLAYGROUND_SEESAW: Vec2 = vec2(-776.6, 391.2);
+/// Small upright spring rider behind the left arm of the seesaw.
+const PLAYGROUND_RIDER: Vec2 = vec2(-775.4, 388.8);
+/// Vertical yellow diamond-arch metal climber on arched base rails.
+const PLAYGROUND_CLIMBER: Vec2 = vec2(-773.4, 391.2);
+/// Compact rear dark tubular metal play frame on the south-east side of the clearing.
+const PLAYGROUND_FRAME: Vec2 = vec2(-772.2, 393.0);
 
 pub fn cellars() -> Vec<(Vec<[f32; 2]>, f32)> {
     let [a0, b0, a1, b1] = APRON;
@@ -264,15 +291,21 @@ pub fn on_house(p: Vec2) -> bool {
         || (p.x >= a0 && p.x <= a1 + 0.14 && p.y >= b0 - 0.14 && p.y <= b1 + 0.14)
 }
 
+/// Whether `p` falls on the east terraced playground approach, retaining wall, or play clearing.
+pub fn on_playground(p: Vec2) -> bool {
+    contains(PLAYGROUND_CLEARING, p)
+        || map::distance_to_line(p, PLAYGROUND_PATH[0], PLAYGROUND_PATH[1]) < 0.85
+        || map::distance_to_line(p, PLAYGROUND_WALL[0], PLAYGROUND_WALL[1]) < 0.65
+        || map::distance_to_line(p, PLAYGROUND_BACK_HEDGE[0], PLAYGROUND_BACK_HEDGE[1]) < 0.65
+}
+
 /// Whether `p` falls on the east terraced garden patio, fountain, stone steps, bench, or memorial markers.
 pub fn on_garden_feature(p: Vec2) -> bool {
     p.distance(GARDEN_PATIO_CENTER) < GARDEN_PATIO_RADIUS + 0.2
         || map::distance_to_line(p, GARDEN_STEPS[0], GARDEN_STEPS[1])
             < GARDEN_STEPS_WIDE / 2.0 + 0.45
         || map::distance_to_line(p, GARDEN_BENCH[0], GARDEN_BENCH[1]) < 0.55
-        || GARDEN_MARKERS
-            .iter()
-            .any(|(at, _)| p.distance(*at) < 0.55)
+        || GARDEN_MARKERS.iter().any(|(at, _)| p.distance(*at) < 0.55)
 }
 
 pub fn build(m: &mut Model) {
@@ -330,6 +363,29 @@ pub fn build(m: &mut Model) {
     build_garden_bench(m);
     m.group("garden-fountain");
     build_garden_fountain(m);
+    m.group("east-playground-wall");
+    build_playground_wall(m);
+}
+
+/// Rubble masonry retaining wall along the north drop-off of the east terraced playground.
+fn build_playground_wall(m: &mut Model) {
+    let [west, east] = PLAYGROUND_WALL;
+    let along = (east - west).normalize();
+    let north = {
+        let p = along.perp();
+        if p.y < 0.0 { p } else { -p }
+    };
+    const SEGS: usize = 8;
+    for i in 0..SEGS {
+        let t0 = i as f32 / SEGS as f32;
+        let t1 = (i + 1) as f32 / SEGS as f32;
+        let a = west.lerp(east, t0);
+        let b = west.lerp(east, t1);
+        let mid = a.lerp(b, 0.5);
+        let top_y = graded_ground(mid - north * 0.6) + 0.05;
+        let foot_y = graded_ground(mid + north * 1.4).min(graded_ground(mid)) - 0.35;
+        m.show(Mat::RealRubble, Model::band(a, b, 0.42), foot_y, top_y);
+    }
 }
 
 /// Five rough stone steps descending from `east::WALK` to the terraced garden, between low rubble cheek walls.
@@ -369,7 +425,8 @@ fn build_garden_steps(m: &mut Model) {
             let t1 = (i + 1) as f32 / TREADS as f32;
             let a = wall_head.lerp(wall_foot, t0);
             let b = wall_head.lerp(wall_foot, t1);
-            let wall_top = top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
+            let wall_top =
+                top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
             let wall_low = graded_ground(a).min(graded_ground(b)).min(foot_y) - 0.55;
             m.show(Mat::RealRubble, Model::band(a, b, 0.24), wall_low, wall_top);
         }
@@ -500,9 +557,13 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
         1.3,
         2,
     );
+    s.lay_real(tile, Mat::RealPaving, PLAIN, PLAYGROUND_PATH, 1.0, 2);
     s.lay_real(tile, Mat::RealConcrete, PLAIN, TO_STAIR, 1.5, 2);
     s.lay_real(tile, Mat::RealConcrete, PLAIN, BETWEEN, 1.5, 2);
     s.lay_real(tile, Mat::RealConcrete, PLAIN, TOP_LANDING, 1.72, 2);
+    s.group("east-playground-ground");
+    s.lay(tile, Mat::RealLitter, PLAYGROUND_CLEARING, 2);
+    s.real(Mat::RealLitter, PLAIN, Vec2::X, |_| {});
 }
 
 pub fn draw(s: &mut Scene) {
@@ -565,6 +626,22 @@ pub fn draw(s: &mut Scene) {
     draw_garden_fountain(s);
     s.group("east-garden-markers");
     draw_garden_markers(s);
+    s.group("east-playground-wall");
+    draw_playground_wall_ivy(s);
+    s.group("playground-gates");
+    draw_playground_gates(s);
+    s.group("playground-bench");
+    shared::furniture::benches::slatted(s, PLAYGROUND_BENCH.0, PLAYGROUND_BENCH.1, Mat::Metal);
+    s.group("playground-steps");
+    draw_playground_steps(s);
+    s.group("playground-seesaw");
+    draw_playground_seesaw(s);
+    s.group("playground-rider");
+    draw_playground_rider(s);
+    s.group("playground-climber");
+    draw_playground_climber(s);
+    s.group("playground-frame");
+    draw_playground_frame(s);
 
     s.group("utility-pole");
     shared::utilities::boxes::paired(s, POLE);
@@ -610,7 +687,8 @@ fn draw_garden_steps(s: &mut Scene) {
             let t1 = (i + 1) as f32 / TREADS as f32;
             let mid = wall_head.lerp(wall_foot, (t0 + t1) * 0.5);
             let len = wall_head.distance(wall_foot) / TREADS as f32;
-            let wall_top = top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
+            let wall_top =
+                top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
             let rgb = STONES[(s.random() * 5.0) as usize % 5];
             let seed = seed(s);
             s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
@@ -673,7 +751,11 @@ fn frustum(batch: &mut Batch, c: Vec2, y0: f32, y1: f32, r0: f32, r1: f32, sides
         let (q0, q1) = (pt(i, y1, r1), pt(j, y1, r1));
         let side_n = (p1 - p0).cross(q0 - p0).normalize_or(Vec3::X);
         let mid_out = Vec3::new((p0.x + p1.x) * 0.5 - c.x, 0.0, (p0.z + p1.z) * 0.5 - c.y);
-        let side_n = if side_n.dot(mid_out) >= 0.0 { side_n } else { -side_n };
+        let side_n = if side_n.dot(mid_out) >= 0.0 {
+            side_n
+        } else {
+            -side_n
+        };
         batch.quad([p0, p1, q1, q0], side_n);
         if r1 > 1e-4 {
             batch.triangle([top_center, q1, q0], Vec3::Y);
@@ -753,7 +835,9 @@ fn draw_garden_markers(s: &mut Scene) {
         let center_y = graded_ground(at);
         let mut min_y = center_y;
         for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-            min_y = min_y.min(graded_ground(at + right * (su * half_w) + fwd * (sv * half_d)));
+            min_y = min_y.min(graded_ground(
+                at + right * (su * half_w) + fwd * (sv * half_d),
+            ));
         }
         let bot_y = min_y - 0.12;
         let front_y = center_y + 0.07;
@@ -806,5 +890,419 @@ fn draw_garden_markers(s: &mut Scene) {
                 Vec3::new(0.35, 0.012, 0.23),
             );
         });
+    }
+}
+
+/// Thick sheared English ivy blanketing the north playground retaining wall, the ivy-draped east back bank,
+/// and weathered fieldstones bordering the grassy playground approach ramp.
+fn draw_playground_wall_ivy(s: &mut Scene) {
+    let [west, east] = PLAYGROUND_WALL;
+    let along = (east - west).normalize();
+    let north = {
+        let p = along.perp();
+        if p.y < 0.0 { p } else { -p }
+    };
+    let len = west.distance(east);
+    let level = Vec3::new(along.x, 0.0, along.y);
+    let steps = (len / 0.55).ceil() as usize;
+    for i in 0..steps {
+        let t = (i as f32 + 0.5) / steps as f32;
+        let p = west.lerp(east, t);
+        let top_y = graded_ground(p - north * 0.6) + 0.08;
+        let foot_y = graded_ground(p + north * 1.4).min(graded_ground(p));
+        let h = (top_y - foot_y).max(0.6);
+        let mid_y = foot_y + h * 0.5;
+        // Leave subtle weathered stone showing near the far-east end as seen in IMG_7013.HEIC.
+        if i + 1 < steps {
+            let face_pos = p + north * 0.24;
+            s.mat(if i % 3 == 0 { Mat::DarkLeaf } else { Mat::Ivy })
+                .block(
+                    Vec3::new(face_pos.x, mid_y, face_pos.y),
+                    level,
+                    Vec3::new(len / steps as f32 + 0.08, h + 0.12, 0.22),
+                );
+            // Soft rounded ivy crest overhanging the top edge of the wall.
+            let crest = p + north * 0.10;
+            s.mat(Mat::Ivy).tuft(
+                Vec3::new(crest.x, top_y - 0.04, crest.y),
+                Vec3::new(0.42, 0.24, 0.34),
+            );
+        }
+    }
+    // Ivy-draped east back retaining bank along the east edge of the playground.
+    let [bn, bs] = PLAYGROUND_BACK_HEDGE;
+    let back_len = bn.distance(bs);
+    let back_steps = (back_len / 0.75).ceil() as usize;
+    for i in 0..back_steps {
+        let t = (i as f32 + 0.5) / back_steps as f32;
+        let p = bn.lerp(bs, t);
+        let y = graded_ground(p);
+        let r = 0.58 + 0.18 * s.random();
+        let dy = 0.65 + 0.15 * s.random();
+        let ry = 0.85 + 0.25 * s.random();
+        s.mat(if i % 2 == 0 { Mat::Ivy } else { Mat::DarkLeaf })
+            .tuft(
+                Vec3::new(p.x, y + dy, p.y),
+                Vec3::new(r * 0.85, ry, r * 1.05),
+            );
+    }
+    // Weathered fieldstones lining both edges of the grassy approach ramp off `east::WALK`.
+    for (p, size) in [
+        (vec2(-786.8, 391.4), 0.24),
+        (vec2(-785.6, 391.0), 0.22),
+        (vec2(-784.4, 390.6), 0.20),
+        (vec2(-783.2, 390.2), 0.21),
+        (vec2(-786.2, 393.8), 0.28),
+        (vec2(-785.0, 393.4), 0.24),
+        (vec2(-783.6, 392.9), 0.22),
+        (vec2(-782.4, 392.5), 0.25),
+    ] {
+        boulder(s, up(p, size * 0.28), size);
+    }
+}
+
+/// Twin decorative black-iron rectangular gate panels with concentric semicircular sunburst/fan-wheel bars
+/// framing the brick path into the east terraced playground.
+fn draw_playground_gates(s: &mut Scene) {
+    let along = (PLAYGROUND_PATH[1] - PLAYGROUND_PATH[0]).normalize();
+    let side = along.perp();
+    let panel_dir = Vec3::new(side.x, 0.0, side.y);
+    let forward = Vec3::new(along.x, 0.0, along.y);
+    let panel_w = 1.05_f32;
+    let panel_h = 1.05_f32;
+    let half_gap = 0.575_f32;
+    let batch = s.mat(Mat::Metal);
+    for sign in [-1.0_f32, 1.0] {
+        let center2 = PLAYGROUND_GATE_CENTER + side * sign * (half_gap + panel_w * 0.5);
+        let y_base = graded_ground(center2);
+        let min_y = graded_ground(center2 - side * (panel_w * 0.5))
+            .min(graded_ground(center2 + side * (panel_w * 0.5)))
+            .min(y_base);
+        let foot = min_y - 0.16;
+        let top = y_base + panel_h;
+        let c = |u: f32, y: f32| {
+            let p = center2 + side * u;
+            Vec3::new(p.x, y, p.y)
+        };
+        // Side posts anchored below grade and top/bottom frame rails.
+        for u in [-panel_w * 0.5, panel_w * 0.5] {
+            batch.block(
+                c(u, (foot + top) * 0.5),
+                panel_dir,
+                Vec3::new(0.045, top - foot, 0.045),
+            );
+        }
+        for y in [y_base + 0.03, top - 0.02] {
+            batch.block(c(0.0, y), panel_dir, Vec3::new(panel_w, 0.04, 0.035));
+        }
+        // Concentric semicircular rings centered at the bottom middle of each panel.
+        let hub_y = y_base + 0.03;
+        let segs = 16usize;
+        for r in [0.14_f32, 0.28, 0.42, 0.52] {
+            for k in 0..segs {
+                let a0 = k as f32 * std::f32::consts::PI / segs as f32;
+                let a1 = (k + 1) as f32 * std::f32::consts::PI / segs as f32;
+                let p0 = c(a0.cos() * r, hub_y + a0.sin() * r);
+                let p1 = c(a1.cos() * r, hub_y + a1.sin() * r);
+                let way = (p1 - p0).normalize();
+                batch.tilted_block(
+                    (p0 + p1) * 0.5,
+                    way,
+                    forward.cross(way).normalize(),
+                    Vec3::new(p0.distance(p1) + 0.008, 0.022, 0.024),
+                );
+            }
+        }
+        // 15 radial spokes fanning from the bottom-center hub to the outer frame.
+        let spokes = 15usize;
+        for k in 0..spokes {
+            let a = (k as f32 + 0.5) * std::f32::consts::PI / spokes as f32;
+            let (ca, sa) = (a.cos(), a.sin());
+            let max_r_u = if ca.abs() > 1e-4 {
+                (panel_w * 0.49) / ca.abs()
+            } else {
+                f32::MAX
+            };
+            let max_r_v = if sa > 1e-4 {
+                (panel_h - 0.05) / sa
+            } else {
+                f32::MAX
+            };
+            let r_end = max_r_u.min(max_r_v);
+            let p0 = c(ca * 0.12, hub_y + sa * 0.12);
+            let p1 = c(ca * r_end, hub_y + sa * r_end);
+            let way = (p1 - p0).normalize();
+            batch.tilted_block(
+                (p0 + p1) * 0.5,
+                way,
+                forward.cross(way).normalize(),
+                Vec3::new(p0.distance(p1), 0.020, 0.022),
+            );
+        }
+    }
+}
+
+/// Curved balance stepping-pod climber (6 low pale-yellow platforms on dark green metal posts)
+/// in the front-left foreground of the playground clearing.
+fn draw_playground_steps(s: &mut Scene) {
+    const PODS: [(Vec2, f32); 6] = [
+        (vec2(-778.85, 391.45), 0.24),
+        (vec2(-778.42, 391.10), 0.29),
+        (vec2(-777.98, 390.75), 0.34),
+        (vec2(-777.52, 390.46), 0.38),
+        (vec2(-777.04, 390.24), 0.42),
+        (vec2(-776.55, 390.10), 0.35),
+    ];
+    for (at, h) in PODS {
+        let g = graded_ground(at);
+        let top = g + h;
+        // Dark green tubular steel support post anchored below grade.
+        s.tinted(0x2E5A36, |batch| {
+            frustum(batch, at, g - 0.18, top - 0.04, 0.042, 0.042, 8);
+        });
+        // Pale yellow/cream circular stepping platform cap.
+        s.tinted(0xE5DF9A, |batch| {
+            frustum(batch, at, top - 0.045, top, 0.185, 0.185, 10);
+        });
+    }
+}
+
+/// Centerpiece 4-seat spinning teeter-totter / seesaw carousel: terracotta dome hub,
+/// dark-steel cross arms, and yellow curved saddle seats with U-shaped handlebars.
+fn draw_playground_seesaw(s: &mut Scene) {
+    let c = PLAYGROUND_SEESAW;
+    let g = graded_ground(c);
+    let hub_y = g + 0.56;
+    // Central steel pedestal anchored below grade.
+    s.mat(Mat::Metal);
+    frustum(s.mat(Mat::Metal), c, g - 0.22, hub_y, 0.13, 0.10, 10);
+    // Rounded terracotta/rust dome hub capping the central pivot.
+    s.tinted(0x8F4938, |batch| {
+        frustum(batch, c, hub_y - 0.04, hub_y + 0.09, 0.42, 0.36, 14);
+        frustum(batch, c, hub_y + 0.09, hub_y + 0.17, 0.36, 0.18, 14);
+        frustum(batch, c, hub_y + 0.17, hub_y + 0.20, 0.18, 0.02, 14);
+    });
+    // Two perpendicular horizontal cross arms (4-seat carousel) tipped with yellow seats & handlebars.
+    let base_angle = 0.22_f32;
+    let arm_r = 1.42_f32;
+    for arm_idx in 0..2 {
+        let a = base_angle + arm_idx as f32 * std::f32::consts::FRAC_PI_2;
+        let dir2 = Vec2::from_angle(a);
+        let dir3 = Vec3::new(dir2.x, 0.0, dir2.y);
+        let side3 = Vec3::new(-dir2.y, 0.0, dir2.x);
+        // Main horizontal tubular steel crossbeam.
+        s.mat(Mat::Metal).block(
+            Vec3::new(c.x, hub_y + 0.02, c.y),
+            dir3,
+            Vec3::new(arm_r * 2.0, 0.075, 0.075),
+        );
+        for end in [-1.0_f32, 1.0] {
+            let tip = c + dir2 * (end * arm_r);
+            let out3 = dir3 * end;
+            // Curved yellow saddle seat + backrest + U-shaped handlebar inward from the seat.
+            s.tinted(0xE3C443, |batch| {
+                // Seat pan.
+                batch.block(
+                    Vec3::new(tip.x, hub_y + 0.09, tip.y),
+                    out3,
+                    Vec3::new(0.32, 0.045, 0.28),
+                );
+                // Seat back shell.
+                let back = tip + dir2 * (end * 0.14);
+                batch.tilted_block(
+                    Vec3::new(back.x, hub_y + 0.22, back.y),
+                    (Vec3::Y - out3 * 0.25).normalize(),
+                    (out3 + Vec3::Y * 0.25).normalize(),
+                    Vec3::new(0.24, 0.04, 0.26),
+                );
+                // U-shaped yellow handlebar in front of the rider.
+                let bar_p = tip - dir2 * (end * 0.24);
+                for s_sign in [-1.0_f32, 1.0] {
+                    batch.block(
+                        Vec3::new(bar_p.x, hub_y + 0.22, bar_p.y) + side3 * (s_sign * 0.11),
+                        out3,
+                        Vec3::new(0.032, 0.30, 0.032),
+                    );
+                }
+                batch.block(
+                    Vec3::new(bar_p.x, hub_y + 0.36, bar_p.y),
+                    side3,
+                    Vec3::new(0.25, 0.032, 0.032),
+                );
+            });
+            // Small rubber bumper under each seat end.
+            s.mat(Mat::Rubber).block(
+                Vec3::new(tip.x, hub_y - 0.05, tip.y),
+                out3,
+                Vec3::new(0.10, 0.08, 0.10),
+            );
+        }
+    }
+}
+
+/// Compact blue-grey upright spring rider behind the seesaw.
+fn draw_playground_rider(s: &mut Scene) {
+    let c = PLAYGROUND_RIDER;
+    let g = graded_ground(c);
+    let fwd = Vec3::new(-0.3, 0.0, 0.95).normalize();
+    let side = Vec3::Y.cross(fwd);
+    // Coiled dark-metal spring base anchored below grade.
+    let metal = s.mat(Mat::Metal);
+    frustum(metal, c, g - 0.18, g + 0.06, 0.14, 0.14, 10);
+    for k in 0..5 {
+        let y = g + 0.09 + k as f32 * 0.065;
+        frustum(metal, c, y, y + 0.032, 0.10, 0.10, 10);
+    }
+    // Contoured blue-grey upright rider body and seat.
+    s.tinted(0x5F7080, |batch| {
+        batch.block(
+            Vec3::new(c.x, g + 0.48, c.y),
+            fwd,
+            Vec3::new(0.56, 0.24, 0.18),
+        );
+        batch.block(
+            Vec3::new(c.x, g + 0.68, c.y) + fwd * 0.18,
+            fwd,
+            Vec3::new(0.20, 0.30, 0.16),
+        );
+    });
+    // Small black side handgrips and footrests.
+    let grips = s.mat(Mat::Metal);
+    grips.block(
+        Vec3::new(c.x, g + 0.72, c.y) + fwd * 0.18,
+        side,
+        Vec3::new(0.36, 0.028, 0.028),
+    );
+    grips.block(
+        Vec3::new(c.x, g + 0.36, c.y) + fwd * 0.12,
+        side,
+        Vec3::new(0.34, 0.028, 0.028),
+    );
+}
+
+/// Vertical yellow diamond/hex-arch metal climber on arched dark-steel base rails.
+fn draw_playground_climber(s: &mut Scene) {
+    let c = PLAYGROUND_CLIMBER;
+    let g = graded_ground(c);
+    let along2 = vec2(0.34, 0.94).normalize();
+    let side2 = along2.perp();
+    let along3 = Vec3::new(along2.x, 0.0, along2.y);
+    let side3 = Vec3::new(side2.x, 0.0, side2.y);
+    let p3 = |u: f32, v: f32, y: f32| {
+        let p = c + along2 * u + side2 * v;
+        Vec3::new(p.x, g + y, p.y)
+    };
+    let bar = |batch: &mut Batch, a: Vec3, b: Vec3, thick: f32| {
+        let way = (b - a).normalize();
+        let up_v = if way.cross(side3).length_squared() > 1e-4 {
+            way.cross(side3).normalize()
+        } else {
+            way.cross(along3).normalize()
+        };
+        batch.tilted_block(
+            (a + b) * 0.5,
+            way,
+            up_v,
+            Vec3::new(a.distance(b) + thick * 0.4, thick, thick),
+        );
+    };
+    // Low arched dark-steel base rails anchored below grade.
+    let metal = s.mat(Mat::Metal);
+    for v in [-0.28_f32, 0.28] {
+        let pts = [
+            p3(-0.66, v, -0.18),
+            p3(-0.56, v, 0.28),
+            p3(-0.28, v, 0.46),
+            p3(0.0, v, 0.36),
+            p3(0.28, v, 0.46),
+            p3(0.56, v, 0.28),
+            p3(0.66, v, -0.18),
+        ];
+        for w in pts.windows(2) {
+            bar(metal, w[0], w[1], 0.042);
+        }
+    }
+    for u in [-0.42_f32, 0.0, 0.42] {
+        bar(metal, p3(u, -0.28, 0.36), p3(u, 0.28, 0.36), 0.036);
+    }
+    // Tall yellow diamond-hexagonal climbing hoop rising ~1.55 m in the center.
+    s.tinted(0xE3C443, |batch| {
+        for sign in [-1.0_f32, 1.0] {
+            let pts = [
+                p3(sign * 0.08, 0.0, 0.34),
+                p3(sign * 0.26, 0.0, 0.88),
+                p3(sign * 0.14, 0.0, 1.48),
+            ];
+            for w in pts.windows(2) {
+                bar(batch, w[0], w[1], 0.048);
+            }
+        }
+        // Horizontal rungs across the yellow arch.
+        bar(batch, p3(-0.22, 0.0, 0.72), p3(0.22, 0.0, 0.72), 0.034);
+        bar(batch, p3(-0.21, 0.0, 1.12), p3(0.21, 0.0, 1.12), 0.034);
+    });
+    // Small red top cap bar matching photo 0.
+    s.tinted(0xB53E32, |batch| {
+        batch.block(p3(0.0, 0.0, 1.50), along3, Vec3::new(0.32, 0.06, 0.08));
+    });
+}
+
+/// Compact dark tubular metal play frame on the back-right of the clearing (omitting the temporary draped sheet).
+fn draw_playground_frame(s: &mut Scene) {
+    let c = PLAYGROUND_FRAME;
+    let along2 = vec2(0.34, 0.94).normalize();
+    let side2 = along2.perp();
+    let along3 = Vec3::new(along2.x, 0.0, along2.y);
+    let side3 = Vec3::new(side2.x, 0.0, side2.y);
+    let half_u = 0.90_f32;
+    let half_v = 0.68_f32;
+    let mut min_g = graded_ground(c);
+    let mut max_g = min_g;
+    for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+        let g = graded_ground(c + along2 * (su * half_u) + side2 * (sv * half_v));
+        min_g = min_g.min(g);
+        max_g = max_g.max(g);
+    }
+    let foot = min_g - 0.20;
+    let top = max_g + 1.55;
+    let mid_y = (foot + top) * 0.5;
+    let p3 = |u: f32, v: f32, y: f32| {
+        let p = c + along2 * u + side2 * v;
+        Vec3::new(p.x, y, p.y)
+    };
+    let batch = s.mat(Mat::Metal);
+    // Four corner upright posts anchored below grade.
+    for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+        batch.block(
+            p3(su * half_u, sv * half_v, mid_y),
+            along3,
+            Vec3::new(0.055, top - foot, 0.055),
+        );
+    }
+    // Top perimeter rails and central crossbars.
+    for sv in [-1.0_f32, 1.0] {
+        batch.block(
+            p3(0.0, sv * half_v, top),
+            along3,
+            Vec3::new(half_u * 2.0 + 0.05, 0.055, 0.055),
+        );
+    }
+    for su in [-1.0_f32, 0.0, 1.0] {
+        batch.block(
+            p3(su * half_u, 0.0, top),
+            side3,
+            Vec3::new(half_v * 2.0 + 0.05, 0.055, 0.055),
+        );
+    }
+    // Horizontal side climbing rungs on the two narrow ends.
+    for su in [-1.0_f32, 1.0] {
+        for frac in [0.32_f32, 0.56, 0.78] {
+            let y = max_g + frac * 1.55;
+            batch.block(
+                p3(su * half_u, 0.0, y),
+                side3,
+                Vec3::new(half_v * 2.0, 0.036, 0.036),
+            );
+        }
     }
 }
