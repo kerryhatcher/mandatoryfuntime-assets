@@ -14,6 +14,7 @@ jobs:
         env:
           ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ vars.CLOUDFLARE_R2_ACCESS_KEY_ID }}
         run: |
           set -euo pipefail
           : "${ACCOUNT:?Missing CLOUDFLARE_ACCOUNT_ID}" "${TOKEN:?Missing CLOUDFLARE_API_TOKEN}"
@@ -24,3 +25,8 @@ jobs:
               "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/$endpoint" |
               jq -e '.success == true' >/dev/null
           done
+          : "${AWS_ACCESS_KEY_ID:?Missing release account token ID}"
+          AWS_SECRET_ACCESS_KEY=$(printf '%s' "$TOKEN" | sha256sum | cut -d' ' -f1)
+          export AWS_SECRET_ACCESS_KEY
+          aws s3api list-objects-v2 --region auto --no-paginate --max-keys 1 \
+            --bucket mandatoryfun-assets --endpoint-url "https://$ACCOUNT.r2.cloudflarestorage.com" >/dev/null

@@ -1,7 +1,7 @@
 {
   "id": "us/ga/bibb/Q073-0248",
   "name": "Washington Memorial Library, Macon, Georgia",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "snapshot_utc": "2026-12-29T00:00:00.000Z",
   "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
   "crop_sha256": "32baddb8d2d5e64c25da1ce8b43d18359ba77c20de338f8d9a795d4ab30123fa",

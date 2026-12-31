@@ -3,7 +3,7 @@
   "parcel": {
     "id": "us/ga/bibb/Q073-0648",
     "name": "Washington Park, Macon, Georgia",
-    "version": "0.1.1",
+    "version": "0.1.4",
     "snapshot_utc": "2026-12-29T00:00:00.000Z",
     "game_commit": "4efa1650847b3f1777ecf293fd1416aa99fdca5e",
     "game_grid": "data/ground/1m/x-1000_z0.bin",

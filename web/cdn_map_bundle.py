@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import struct
+from tempfile import TemporaryFile
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
@@ -15,6 +16,50 @@ DIST = ROOT.parent / "dist"
 CDN = ROOT / "release"
 TILES = ROOT.parent / "target/map-tiles"
 BUNDLE = "map-xyz.zip"
+
+
+def is_bundle(name):
+    return name == BUNDLE or bool(re.fullmatch(r"map-xyz\.zip\.[0-9]{3}", name))
+
+
+def package(archive, limit=1536 * 1024**2):
+    """Keep small archives intact. Split larger ZIPs below GitHub's 2 GiB limit."""
+    files = {}
+    size = archive.stat().st_size
+    if size <= limit:
+        files[archive.name] = sha(archive)
+    else:
+        with archive.open("rb") as source:
+            for number, offset in enumerate(range(0, size, limit), 1):
+                part = archive.with_name(f"{archive.name}.{number:03d}")
+                remaining = min(limit, size - offset)
+                with part.open("wb") as output:
+                    while remaining:
+                        chunk = source.read(min(remaining, 1024**2))
+                        if not chunk:
+                            raise ValueError("Truncated map archive")
+                        output.write(chunk)
+                        remaining -= len(chunk)
+                files[part.name] = sha(part)
+        archive.unlink()
+    for old in archive.parent.glob(BUNDLE + ".*"):
+        if is_bundle(old.name) and old.name not in files:
+            old.unlink()
+    return files
+
+
+def expand_parts(directory, parts, destination, base):
+    """Only consume parts already verified against the release checksum list."""
+    if parts == [BUNDLE]:
+        return expand(directory / BUNDLE, destination, base)
+    if not parts or sorted(parts) != [f"{BUNDLE}.{n:03d}" for n in range(1, len(parts) + 1)]:
+        raise ValueError("Missing or mixed map archive parts")
+    with TemporaryFile(dir=directory) as archive:
+        for name in sorted(parts):
+            with (directory / name).open("rb") as source:
+                shutil.copyfileobj(source, archive, length=1024**2)
+        archive.seek(0)
+        return expand(archive, destination, base)
 
 
 def sha(path):
@@ -115,7 +160,7 @@ def stage(vectors):
             add(name, ROOT / source)
     temporary.replace(transport)
 
-    # The transport zip is a single GitHub release artifact. R2 receives each
+    # The transport ZIP is for the GitHub release. R2 receives each
     # independently addressable XYZ tile and vector, not the archive.
     prior = CDN / "SHA256SUMS"
     for line in prior.read_text().splitlines():
@@ -123,7 +168,7 @@ def stage(vectors):
         if valid_map_key(name) and name not in names:
             (CDN / name).unlink(missing_ok=True)
     set_checksums(prior, names, valid_map_key)
-    set_checksums(DIST / "SHA256SUMS", {BUNDLE: sha(transport)}, lambda name: name == BUNDLE)
+    set_checksums(DIST / "SHA256SUMS", package(transport), is_bundle)
     print(f"Staged {count} PNG tiles and {len(vectors)} vectors at {base}{prefix}/", flush=True)
 
 
