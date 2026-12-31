@@ -561,6 +561,7 @@ fn stairs(m: &mut Model) {
             (up, [WELL[3], TURN], from, half),
             (back, [TURN, WELL[3]], half, to),
         ] {
+            m.stairs.push(m.slabs.len());
             m.ramp(
                 FRAME.at(u, v0),
                 FRAME.at(u, v1),

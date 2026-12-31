@@ -586,6 +586,7 @@ struct Appearance {
 
 #[derive(Default)]
 pub struct Scene {
+    gameplay: crate::gameplay::Gameplay,
     appearance: Option<Box<Appearance>>,
     batches: Batches,
     model: Option<&'static str>,
@@ -755,6 +756,9 @@ impl Scene {
     }
 
     fn building(&mut self, b: &Building) {
+        if b.start == 0.0 {
+            self.gameplay.solids.push(b.outline.to_vec());
+        }
         self.floor = b.floor();
         let top = self.floor + b.height;
         // The walls go down into the ground, however it slopes.

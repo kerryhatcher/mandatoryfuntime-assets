@@ -126,6 +126,13 @@ impl Scene {
         thick: f32,
     ) {
         let middle = face.at(aside, (low + high) / 2.0, back + thick / 2.0);
+        if matches!(mat, Mat::LitWindow) {
+            self.gameplay
+                .lights
+                .push(json!({"kind":"window","at":middle.to_array(),
+                "out":face.out.to_array(),"size":[wide,high-low,thick],
+                "srgb":mat.rgb(),"when":"windows","paint":"LitWindow"}));
+        }
         self.mat(mat)
             .block(middle, face.right, Vec3::new(wide, high - low, thick));
     }

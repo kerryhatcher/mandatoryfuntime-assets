@@ -570,6 +570,7 @@ fn contents(s: &mut Scene) {
 pub fn collect(s: &mut Scene) {
     s.group("library");
     contents(s);
+    s.gameplay.civic(&MODEL, rooms::doors());
     s.tops = tops();
     s.cuts = rooms::cellars();
     s.group("library-paths");

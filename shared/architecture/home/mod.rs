@@ -1629,6 +1629,11 @@ impl Home {
 
     pub(in crate::city) fn draw(&self, s: &mut Scene, model: &Model) {
         let site = self.site();
+        // The public house is closed, including parts hollowed for a separate interior.
+        // As in Home::solids, exclude elevated parts and keep porches walkable.
+        s.gameplay.solids.extend(self.parts.iter().filter(|p| p.from.is_none()).map(|p| site.plan(p.plan)));
+        s.gameplay.solids.extend(self.turrets.iter().filter(|t| t.from.is_none()).map(|t| self.round(t, 0.1)));
+        s.gameplay.solids.extend(self.wedges.iter().map(|w| self.wedge(w)));
         campus::draw_walls(s, &self.masses());
         let rooms = self.outer_walls();
         if let Some(rooms) = &rooms {

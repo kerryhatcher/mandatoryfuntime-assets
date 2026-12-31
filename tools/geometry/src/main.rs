@@ -12,6 +12,11 @@ use std::{
 };
 mod batch;
 mod civic;
+#[path = "../../gameplay.rs"]
+mod gameplay;
+mod public_sites;
+use civic::Model as GameplayModel;
+use kit::Slab as GameplaySlab;
 #[path = "../../../parcels/us/ga/bibb/Q073-0248/geometry/mod.rs"]
 mod library;
 mod masonry;
@@ -159,6 +164,7 @@ palette!(
 
 #[derive(Default)]
 struct Scene {
+    gameplay: gameplay::Gameplay,
     name: String,
     shared_models: BTreeMap<String, &'static str>,
     meshes: BTreeMap<String, BTreeMap<Mat, Batch>>,
@@ -298,6 +304,7 @@ fn main() -> std::io::Result<()> {
     }
     stream.flush()?;
     let metadata = json!({
+        "gameplay": scene.gameplay_data(),
         "shared_models": scene.shared_models,
         "tops": scene.tops,
         "batches": index,

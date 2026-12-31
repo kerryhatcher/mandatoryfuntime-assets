@@ -606,6 +606,14 @@ fn surface(s: &mut Scene, basin: &Basin) {
         .iter()
         .map(|[a, b]| (Vec2::from(*a) + Vec2::from(*b)) / 2.0)
         .collect();
+    s.gameplay
+        .motions
+        .push(json!({"kind":"water","fallback":"static","group":s.name,
+        "banks":basin.banks,"height":basin.water,"speed":0.55,
+        "flow":middle.iter().map(|v|v.to_array()).collect::<Vec<_>>(),
+        "falls":FALLS.iter().filter(|f|(f.3[1]-basin.water).abs()<0.05)
+            .map(|f|((f.0+f.1)/2.0).to_array()).collect::<Vec<_>>(),
+        "fall_radius":2.6,"fall_boost":1.7}));
     let batch = s.mat(Mat::RealWater);
     batch.tint(LinearRgba::WHITE);
     // In small pieces, as each corner says how lively it is.
@@ -673,7 +681,10 @@ pub fn draw(s: &mut Scene) {
         }
     }
     s.group("stream");
-    for (run, (line, _)) in CHANNEL.iter().zip(STREAM) {
+    for (run, (line, width)) in CHANNEL.iter().zip(STREAM) {
+        s.gameplay.motions.push(json!({"kind":"water","fallback":"static","group":s.name,
+            "flow":line.iter().map(|v|v.to_array()).collect::<Vec<_>>(),"width":width,
+            "segments":dug(run).into_iter().map(|(plan,_,heights)|(plan,heights)).collect::<Vec<_>>(),"speed":1.25}));
         let batch = s.mat(Mat::RealWater);
         batch.tint(LinearRgba::WHITE);
         for (plan, _, [from, to]) in dug(run) {
@@ -1010,4 +1021,13 @@ fn basin_id(i: usize) -> String {
         7 => "fountain-pool".into(),
         _ => format!("basin-{:02}", i + 1),
     }
+}
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn solids() -> Vec<Vec<[f32; 2]>> {
+    let stream = STREAM.iter().flat_map(|(line, wide)| {
+        line.windows(2)
+            .map(move |w| wound(Model::band(w[0], w[1], wide * 0.8)))
+    });
+    all().flat_map(Basin::parts).chain(stream).collect()
 }

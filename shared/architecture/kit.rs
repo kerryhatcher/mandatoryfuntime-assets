@@ -83,6 +83,7 @@ pub struct Sign {
 pub struct Model {
     pub parts: Vec<Part>,
     pub slabs: Vec<Slab>,
+    pub stairs: Vec<usize>,
     pub signs: Vec<Sign>,
     /// Where each lamp is, its brightness in lumens, and how far it reaches.
     pub lights: Vec<(Vec3, f32, f32)>,
@@ -261,6 +262,7 @@ impl Model {
 
     /// Draws all of it.
     pub(in crate::city) fn draw(&self, s: &mut Scene) {
+        s.gameplay.model(self);
         for part in &self.parts {
             let batch = s.mat(part.mat);
             batch.walls(&part.plan, part.low, part.high);

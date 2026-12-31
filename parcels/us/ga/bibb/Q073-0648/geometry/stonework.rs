@@ -701,3 +701,41 @@ fn cut(wall: &Rubble) -> Vec<(Vec2, Vec2, [f32; 2])> {
         })
         .collect()
 }
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn felt() -> Vec<(Plan, f32, f32)> {
+    let around = |a: Vec2, b: Vec2| {
+        let (middle, side) = ((a + b) / 2.0, (b - a).normalize().perp());
+        let heights = [
+            a,
+            b,
+            middle + side,
+            middle - side,
+            a + side,
+            a - side,
+            b + side,
+            b - side,
+        ]
+        .map(map::ground);
+        heights
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(low, high), &y| {
+                (low.min(y), high.max(y))
+            })
+    };
+    let all = low_walls();
+    let low = all.iter().flat_map(|(line, _)| pieces(line)).map(|(a, b)| {
+        let (low, high) = around(a, b);
+        (wound(Model::band(a, b, 0.4)), low - 1.0, high + 1.4)
+    });
+    let high = rubble()
+        .flat_map(|wall| cut(wall).into_iter().map(|piece| (piece, wall.1)))
+        .map(|((a, b, top), foot)| {
+            (
+                wound(Model::band(a, b, 0.42)),
+                foot,
+                around(a, b).1.max(top[0]).max(top[1]) + 1.2,
+            )
+        });
+    low.chain(high).collect()
+}

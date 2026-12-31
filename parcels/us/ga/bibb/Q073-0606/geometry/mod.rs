@@ -749,6 +749,7 @@ fn dish(s: &mut Scene, at: Vec2) {
 pub fn collect(s: &mut Scene) {
     s.group("usps");
     contents(s);
+    s.gameplay.civic(&MODEL, inside::doors());
     s.tops = tops();
     s.cuts = inside::cellars();
     s.group("usps-paths");
