@@ -52,6 +52,30 @@
       ]
     },
     {
+      "id": "mb-0c068eaf7e",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-0c068eaf7e.glb",
+      "xyz_m": [
+        -10.20001220703125,
+        39.89799499511719,
+        -29.5999755859375
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-a94fa610ed",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-a94fa610ed.glb",
+      "xyz_m": [
+        -8.0999755859375,
+        39.89799499511719,
+        -28.5
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +87,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/vent": "Weather hood on a roof vent"
+  },
   "terrain_coverage": "parcel"
 }

@@ -82,10 +82,16 @@ def generate(pack, raw):
         info[k] != meta[k] for k in ("module", "parcel_ids", "address")
     ):
         raise ValueError(f"Recipe mismatch in {pack}")
-    return assemble(meta, groups, instances)
+    anchors = {
+        r["id"]: r["xz"][0] for r in observations.read(pack)
+        if r["representation"] == "generate"
+    }
+    if anchors.keys() - instances.keys():
+        raise ValueError(f"Missing generated equipment in {pack}")
+    return assemble(meta, groups, instances, anchors)
 
 
-def assemble(meta, groups, instances):
+def assemble(meta, groups, instances, anchors=None):
     """Make pivot-relative meshes and placements for a single game asset pack."""
     origin = np.array(
         [meta["origin_game_xz"][0], 0, meta["origin_game_xz"][1]], dtype=np.float32
@@ -102,6 +108,9 @@ def assemble(meta, groups, instances):
         vertices = np.concatenate(pos)
         pivot = (vertices.min(axis=0) + vertices.max(axis=0)) / 2
         pivot[1] = vertices[:, 1].min()
+        # A projecting lamp arm or handle should not shift the survey pivot.
+        if anchors and name in anchors:
+            pivot[[0, 2]] = anchors[name]
         # Replacements have different extents. Both variants share the parcel
         # origin so a different inscription never shifts the sign on the wall.
         if name in APPEARANCE:
@@ -261,6 +270,12 @@ def export(packs):
     if not recipes:
         return
     with TemporaryDirectory() as directory:
+        # Keep survey input local to the requested packages. The renderer never
+        # needs the game repository or the aggregate observation inventory.
+        save(Path(directory) / "equipment.json", {
+            name: [r for r in observations.read(pack) if r["representation"] == "generate"]
+            for name, pack in zip(recipes, packs, strict=True)
+        })
         cargo = Path(__file__).parent / "rust/Cargo.toml"
         subprocess.run(
             [

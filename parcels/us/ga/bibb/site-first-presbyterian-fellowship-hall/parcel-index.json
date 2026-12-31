@@ -50,6 +50,42 @@
       ]
     },
     {
+      "id": "mb-427bf069c0",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-427bf069c0.glb",
+      "xyz_m": [
+        14.699996948242188,
+        10.508000373840332,
+        4.799999237060547
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-9f2d36bcc6",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-9f2d36bcc6.glb",
+      "xyz_m": [
+        11.199996948242188,
+        10.508000373840332,
+        14.0
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-ce9a6390e6",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-ce9a6390e6.glb",
+      "xyz_m": [
+        15.199996948242188,
+        10.49000072479248,
+        11.700000762939453
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +97,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/package": "Packaged air conditioner with fan and louvres",
+    "utilities/hvac/vent": "Weather hood on a roof vent"
+  },
   "terrain_coverage": "model-extent"
 }

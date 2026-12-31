@@ -635,6 +635,14 @@ impl Scene {
 
     /// Give each placement its own local pivot, model ID and selectable node.
     pub(crate) fn instance(&mut self, family: &'static str, draw: impl FnOnce(&mut Scene)) {
+        let count = self.counters.entry(family).or_default();
+        *count += 1;
+        let id = format!("{family}-{count:02}");
+        self.named_instance(id, draw);
+    }
+
+    /// Survey placements have a stable ID independent of the family counters.
+    fn named_instance(&mut self, id: String, draw: impl FnOnce(&mut Scene)) {
         let mut object = Scene {
             fine: self.fine,
             one_tile: self.one_tile,
@@ -642,10 +650,7 @@ impl Scene {
         };
         draw(&mut object);
         let model = object.model.expect("shared model ID");
-        assert!(object.instances.is_empty(), "nested placement in {family}");
-        let count = self.counters.entry(family).or_default();
-        *count += 1;
-        let id = format!("{family}-{count:02}");
+        assert!(object.instances.is_empty(), "nested placement in {id}");
         self.instances.push((id, model, object.batches));
     }
 

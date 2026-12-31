@@ -65,6 +65,45 @@ class Observations(unittest.TestCase):
             self.assertEqual(len(links), len(set(links)), folder)
             obs.layer(folder, nodes)
 
+    def test_rendering_requires_a_supported_reviewed_point(self):
+        row = dict(kind="hvac", xz=[[1, 2]], on="roof", known="seen", id="a", node="a")
+        obs.validate_equipment(row)
+        for change in [
+            dict(node="b"), dict(kind="wall"), dict(on="wall"), dict(known="guess"),
+            dict(xz=[[1, 2], [3, 4]]), dict(kind="yard-light", on="ground", heads=2),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                obs.validate_equipment(row | change)
+
+    def test_survey_placements_use_the_observed_anchor_once(self):
+        from collections import Counter
+
+        models = {
+            "hvac": "utilities/hvac/package",
+            "vent": "utilities/hvac/vent",
+            "cabinet": "utilities/boxes/field",
+            "yard-light": "lighting/posts/site",
+        }
+        counts = Counter()
+        for folder in obs.packages():
+            if folder.parents[3].name != "parcels":
+                continue
+            index = json.loads((folder / "parcel-index.json").read_bytes())
+            nodes = {n["id"]: n for n in index["nodes"] if n["id"].startswith("mb-")}
+            for row in obs.read(folder):
+                if row["representation"] != "generate":
+                    continue
+                node = nodes.pop(row["id"])
+                self.assertEqual(node["model"], models[row["kind"]])
+                self.assertEqual(node["asset"], row["id"] + ".glb")
+                x, _, z = node["xyz_m"]
+                ox, oz = index["parcel"]["origin_game_xz"]
+                self.assertAlmostEqual(x + ox, row["xz"][0][0], delta=0.001)
+                self.assertAlmostEqual(z + oz, row["xz"][0][1], delta=0.001)
+                counts[row["kind"]] += 1
+            self.assertFalse(nodes, folder)
+        self.assertEqual(counts, {"hvac": 19, "vent": 14, "cabinet": 2, "yard-light": 1})
+
     def test_archive_layers_survive_without_the_source_checkout(self):
         from tempfile import TemporaryDirectory
         from zipfile import ZipFile

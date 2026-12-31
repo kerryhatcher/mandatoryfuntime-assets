@@ -100,6 +100,42 @@
       "model": "utilities/hvac/condenser"
     },
     {
+      "id": "mb-08541cb772",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-08541cb772.glb",
+      "xyz_m": [
+        5.29998779296875,
+        24.43000030517578,
+        -12.0
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
+      "id": "mb-97464c1893",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-97464c1893.glb",
+      "xyz_m": [
+        -3.0,
+        24.43000030517578,
+        -12.800003051757812
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
+      "id": "mb-d8411fc7e7",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-d8411fc7e7.glb",
+      "xyz_m": [
+        -1.5,
+        24.43000030517578,
+        -12.800003051757812
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -112,7 +148,8 @@
     }
   ],
   "shared_models": {
-    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "utilities/hvac/package": "Packaged air conditioner with fan and louvres"
   },
   "terrain_coverage": "parcel"
 }

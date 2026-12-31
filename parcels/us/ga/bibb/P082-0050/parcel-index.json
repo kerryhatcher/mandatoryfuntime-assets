@@ -52,6 +52,54 @@
       ]
     },
     {
+      "id": "mb-652763461f",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-652763461f.glb",
+      "xyz_m": [
+        7.800048828125,
+        40.38999938964844,
+        4.4000244140625
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
+      "id": "mb-bd0c4ca6cb",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-bd0c4ca6cb.glb",
+      "xyz_m": [
+        17.9000244140625,
+        40.40999984741211,
+        23.699951171875
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
+      "id": "mb-f6651ddf43",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-f6651ddf43.glb",
+      "xyz_m": [
+        8.4000244140625,
+        40.40999984741211,
+        23.699951171875
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
+      "id": "mb-fb968d016a",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-fb968d016a.glb",
+      "xyz_m": [
+        12.800048828125,
+        40.40999984741211,
+        23.800048828125
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +111,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/hvac/package": "Packaged air conditioner with fan and louvres"
+  },
   "terrain_coverage": "parcel"
 }

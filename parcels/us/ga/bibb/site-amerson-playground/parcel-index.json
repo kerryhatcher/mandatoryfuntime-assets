@@ -50,6 +50,18 @@
       ]
     },
     {
+      "id": "mb-6e39039bc8",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-6e39039bc8.glb",
+      "xyz_m": [
+        28.0,
+        -4.34580135345459,
+        2.4000244140625
+      ],
+      "model": "utilities/boxes/field"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -61,5 +73,8 @@
       ]
     }
   ],
+  "shared_models": {
+    "utilities/boxes/field": "Outdoor utility enclosure with service doors"
+  },
   "terrain_coverage": "model-extent"
 }
