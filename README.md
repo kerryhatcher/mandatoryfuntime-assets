@@ -406,7 +406,7 @@ Install stable Rust with rustfmt and Clippy, just, uv, Python 3.12 and GNU coreu
 
 ```sh
 just ci
-just release v0.1.5
+just release v0.1.6
 ```
 
 The second command builds into `dist/`, verifies checksums, rebuilds the game and GIS files from the source ZIP and runs the consumer against a temporary local server. The generated catalog always points to the corresponding GitHub release. Before a tag exists, use the local smoke test to exercise downloads.
