@@ -784,11 +784,12 @@
   "representations": {
     "existing": 360,
     "generate": 36,
-    "nearby": 2899,
-    "review": 854,
+    "nearby": 2202,
+    "recipe": 724,
+    "review": 827,
     "survey": 8
   },
   "revision": "2925ef0a275a4cbcfa629482e34d468643c5a0de",
-  "sha256": "a2775326c4312ab952b320e88ef9b9f43e0470646f4a647945f83ed7196b0a19",
+  "sha256": "86fbaf64f2292a87d1f264fa727f28595e8afaa467cff3d215b3801802ee4883",
   "withheld": 1012
 }

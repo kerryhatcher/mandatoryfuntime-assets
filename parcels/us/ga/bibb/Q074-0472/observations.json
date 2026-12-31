@@ -1,3 +1,3 @@
 {"owner":"us/ga/bibb/Q074-0472","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
-  {"basis":["web-photo"],"date":"2023","id":"mb-bcb16fe0b3","kind":"bollard","known":"seen","line":20,"note_ref":"00c69a93cd6ae3ab67bc92dcf122885aaa4fba1ae8340ae257ba1f4e743dc9ce","representation":"nearby","source_blob":"3cc11df7da297508921313f9dde66dbe5d429851","withheld":true}
+  {"basis":["web-photo"],"date":"2023","id":"mb-bcb16fe0b3","kind":"bollard","known":"seen","line":20,"note_ref":"00c69a93cd6ae3ab67bc92dcf122885aaa4fba1ae8340ae257ba1f4e743dc9ce","recipe":"geometry/mod.rs","representation":"recipe","source_blob":"3cc11df7da297508921313f9dde66dbe5d429851","withheld":true}
 ]}

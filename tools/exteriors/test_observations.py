@@ -1,19 +1,21 @@
 """Offline inventory and package ownership invariants."""
 
 import json
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import observations as obs
 import import_observations as importer
+
+import observations as obs
 
 
 class Observations(unittest.TestCase):
     def test_complete_inventory_has_no_duplicate_street_devices(self):
         result = importer.verify()
         self.assertEqual(result["records"], 4157)
+        self.assertEqual(result["withheld"], 1012)
         self.assertEqual(len(result["kinds"]), 51)
         self.assertEqual(result["kinds"]["hvac"], 885)
         self.assertEqual(result["kinds"]["kerb"], 576)
@@ -31,6 +33,48 @@ class Observations(unittest.TestCase):
             obs.shape_type("cabinet", corners[:-1])
         with self.assertRaises(ValueError):
             obs.shape_type("kerb", [[1, 2]])
+
+    def test_geojson_footprints_wind_counterclockwise_in_both_source_orders(self):
+        from shapely.geometry import shape
+
+        ring = [[0, 0], [3, 0], [3, 1], [0, 0]]
+        for path in (ring, ring[::-1]):
+            before = list(path)
+            row = {"id": "box", "kind": "cabinet", "xz": path}
+            polygon = shape(obs.feature("owner", row)["geometry"])
+            self.assertTrue(polygon.exterior.is_ccw)
+            self.assertEqual(path, before)
+        row["xz"] = [[0, 0], [1, 1], [2, 2], [0, 0]]
+        with self.assertRaisesRegex(ValueError, "Invalid footprint"):
+            obs.feature("owner", row)
+
+    def test_mixed_and_unknown_sources_keep_only_public_references(self):
+        line = (
+            "hvac 4.0 6.0 wide=2.0 on=roof from=source "
+            "known=seen date=2026 basis=county-aerial,web-photo id=mb-0123456789"
+        )
+        row = importer.parse(line, "a" * 40, 2)
+        for basis in [row["basis"], ["drawing"], ["unknown"]]:
+            ref = obs.public_record(row | {"basis": basis})
+            self.assertTrue(ref["withheld"])
+            self.assertEqual(ref["basis"], basis)
+            self.assertFalse({"xz", "wide", "on"} & ref.keys())
+            self.assertIsNone(obs.feature("example", ref)["geometry"])
+        self.assertIsNotNone(obs.feature("example", row)["geometry"])
+
+    def test_unsafe_source_details_are_rejected_before_export(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            relative = Path("parcels/us/ga/bibb/Q073-0648")
+            folder = Path(tmp) / relative
+            folder.mkdir(parents=True)
+            data = json.loads((obs.ROOT / relative / obs.SOURCE).read_bytes())
+            row = next(r for r in data["records"] if r.get("withheld"))
+            row["xz"] = [[4, 6]]
+            (folder / obs.SOURCE).write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "Non-public"):
+                obs.layer(folder)
 
     def test_coordinates_and_label_separation(self):
         line = (
@@ -66,11 +110,22 @@ class Observations(unittest.TestCase):
             obs.layer(folder, nodes)
 
     def test_rendering_requires_a_supported_reviewed_point(self):
-        row = dict(kind="hvac", xz=[[1, 2]], on="roof", known="seen", id="a", node="a")
+        row = {
+            "kind": "hvac",
+            "xz": [[1, 2]],
+            "on": "roof",
+            "known": "seen",
+            "id": "a",
+            "node": "a",
+        }
         obs.validate_equipment(row)
         for change in [
-            dict(node="b"), dict(kind="wall"), dict(on="wall"), dict(known="guess"),
-            dict(xz=[[1, 2], [3, 4]]), dict(kind="yard-light", on="ground", heads=2),
+            {"node": "b"},
+            {"kind": "wall"},
+            {"on": "wall"},
+            {"known": "guess"},
+            {"xz": [[1, 2], [3, 4]]},
+            {"kind": "yard-light", "on": "ground", "heads": 2},
         ]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 obs.validate_equipment(row | change)
@@ -102,7 +157,40 @@ class Observations(unittest.TestCase):
                 self.assertAlmostEqual(z + oz, row["xz"][0][1], delta=0.001)
                 counts[row["kind"]] += 1
             self.assertFalse(nodes, folder)
-        self.assertEqual(counts, {"hvac": 19, "vent": 14, "cabinet": 2, "yard-light": 1})
+        self.assertEqual(
+            counts, {"hvac": 19, "vent": 14, "cabinet": 2, "yard-light": 1}
+        )
+
+    def test_literal_paths_are_contiguous_and_specific_to_one_recipe(self):
+        from tempfile import TemporaryDirectory
+
+        row = {"id": "a", "xz": [[1, 2], [3, 4]], "representation": "nearby"}
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            source = folder / "geometry" / "mod.rs"
+            source.parent.mkdir()
+            source.write_text(
+                "// [[1, 2], [3, 4]]\nlet a = [1., 2.]; let b = [3., 4.];"
+            )
+            self.assertEqual(importer.recipe_matches(folder, [row]), {})
+            source.write_text("let line = [[3., 4.], [1., 2.]];")
+            self.assertEqual(
+                importer.recipe_matches(folder, [row]), {"a": "geometry/mod.rs"}
+            )
+            (source.parent / "other.rs").write_text(source.read_text())
+            self.assertEqual(importer.recipe_matches(folder, [row]), {})
+
+    def test_existing_placements_cannot_move_or_be_claimed_twice(self):
+        folder = obs.ROOT / "parcels" / obs.SCOPE / "Q073-0648"
+        row = next(
+            r
+            for r in obs.read(folder)
+            if r["representation"] == "existing" and "xz" in r
+        )
+        with self.assertRaisesRegex(ValueError, "moved placement"):
+            importer.check_placements(folder, [row | {"xz": [[0, 0]]}])
+        with self.assertRaisesRegex(ValueError, "repeated node"):
+            importer.check_placements(folder, [row, row])
 
     def test_archive_layers_survive_without_the_source_checkout(self):
         from tempfile import TemporaryDirectory
@@ -129,7 +217,9 @@ class Observations(unittest.TestCase):
                     data = bundle.read(f"{owner}/{obs.LAYER}")
                     features = json.loads(data)["features"]
                     self.assertTrue(features)
-                    self.assertTrue(all(f["properties"]["owner"] == owner for f in features))
+                    self.assertTrue(
+                        all(f["properties"]["owner"] == owner for f in features)
+                    )
             dest = root / "target/gis/places/outlying-west"
             (dest / obs.LAYER).write_bytes(b"stale")
             with self.assertRaisesRegex(ValueError, "stale observations"):
