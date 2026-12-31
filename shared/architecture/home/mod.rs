@@ -836,12 +836,12 @@ impl Home {
     }
 
     /// A roof with its edge: a board all round, and a ceiling under what goes past the walls.
-    fn draw_roof(&self, s: &mut Scene, plan: [f32; 4], eaves: f32, over: f32, roof: Crown, wall: Ink) {
+    fn draw_roof(&self, s: &mut Scene, roof_idx: usize, plan: [f32; 4], eaves: f32, over: f32, roof: Crown, wall: Ink) {
         let (site, trim, low) = (self.site(), self.coat.trim, self.floor + eaves);
         let [u0, v0, u1, v1] = plan;
         let [a, b, c, d] = [u0 - over, v0 - over, u1 + over, v1 + over];
         for (idx, sheet) in self.slopes(plan, eaves, over, roof).into_iter().enumerate() {
-            let shift = (idx % 7) as f32 * 0.0003;
+            let shift = ((roof_idx * 5 + idx) % 19) as f32 * 0.0003;
             let shifted: Vec<[f32; 3]> = sheet.into_iter().map(|[u, y, v]| [u, y + shift, v]).collect();
             site.slope(s, [self.coat.roof, trim], &shifted);
         }
@@ -853,7 +853,7 @@ impl Home {
         let soffit = matches!(roof, Crown::Shed(..)) || gable && over > 0.04;
         let bottom = low - if soffit { 0.064 } else { 0.17 };
         let edge = |s: &mut Scene, r: [f32; 4], idx: usize| {
-            let dz = (idx % 4) as f32 * 0.0004;
+            let dz = ((roof_idx * 4 + idx) % 17) as f32 * 0.0004;
             site.cuboid(
                 s,
                 trim,
@@ -862,6 +862,7 @@ impl Home {
                 [r[1] - 0.005, r[3] + 0.005],
             )
         };
+        let gz = (roof_idx % 13) as f32 * 0.0004;
         let depth = if gable { over.max(0.04) } else { 0.04 };
         let (front, back) = ([a, b, c, b + depth], [a, d - depth, c, d]);
         let (left, right) = ([a, b + 0.04, a + depth, d - 0.04], [c - depth, b + 0.04, c, d - 0.04]);
@@ -880,8 +881,8 @@ impl Home {
                         line.reverse();
                     }
                     let mut field = line.clone();
-                    field.extend([[line[12][0], low - 0.12], [line[0][0], low - 0.12]]);
-                    prism(s, wall, f, &field, [-0.08, 0.0]);
+                    field.extend([[line[12][0], low - 0.12 - gz], [line[0][0], low - 0.12 - gz]]);
+                    prism(s, wall, f, &field, [-0.08 - gz, -gz]);
                     line.windows(2)
                         .for_each(|w| bar(s, trim, f, w[0], w[1], 0.2, [-0.01, over]));
                     slab(
@@ -921,13 +922,13 @@ impl Home {
                         wall,
                         f,
                         &[
-                            [m - inner, low - 0.12],
-                            [m + inner, low - 0.12],
+                            [m - inner, low - 0.12 - gz],
+                            [m + inner, low - 0.12 - gz],
                             [m + inner, shoulder],
                             [m, high - 0.06],
                             [m - inner, shoulder],
                         ],
-                        [-0.08, 0.0],
+                        [-0.08 - gz, -gz],
                     );
                     if let Some(every) = self.coat.boards {
                         let count = ((high - low - 0.3) / every) as usize;
@@ -1043,6 +1044,7 @@ impl Home {
         let wall = p.wall.unwrap_or(self.coat.wall);
         self.draw_roof(
             s,
+            part_idx,
             self.up_to_walls(p.plan, p.over, p.eaves + 0.6, 1),
             p.eaves,
             p.over,
@@ -1067,7 +1069,7 @@ impl Home {
         {
             let (f, flip) = self.face(on);
             let ends = if flip > 0.0 { [a, b] } else { [-b, -a] };
-            let wz = ((part_idx * 3 + wall_idx / 2) % 11) as f32 * 0.0003;
+            let wz = ((part_idx * 5 + wall_idx) % 17) as f32 * 0.0003;
             if let Some(every) = self.coat.boards {
                 for i in 1..((high - low) / every) as usize {
                     // Not at the round heights of other edges.
@@ -1078,10 +1080,13 @@ impl Home {
                     }
                 }
                 // Round the corner, over the end of the one on the next wall.
-                for ([a, b], end) in [
+                for (end_idx, ([a, b], end)) in [
                     ([ends[0] - 0.02, ends[0] + 0.12], ends[0]),
                     ([ends[1] - 0.12, ends[1] + 0.02], ends[1]),
-                ] {
+                ]
+                .into_iter()
+                .enumerate()
+                {
                     // A corner inside another part, as that of a bay, only shows over that part.
                     let along = end * flip;
                     let [u, v] = match on {
@@ -1102,7 +1107,8 @@ impl Home {
                         .map(|q| self.floor + q.eaves)
                         .fold(low, f32::max);
                     if from < high - 0.1 {
-                        slab(s, self.coat.trim, f, [a, b], [from + wz, high + wz], [-0.01, 0.0257]);
+                        let cz = wz + (end_idx as f32) * 0.00015;
+                        slab(s, self.coat.trim, f, [a, b], [from + cz, high + cz], [-0.01, 0.0257]);
                     }
                 }
             }
@@ -1126,8 +1132,8 @@ impl Home {
                             self.coat.trim,
                             f,
                             [u - 0.05, u + 0.05],
-                            [high - 0.1, high + 0.14],
-                            [0.0, p.over * 0.75],
+                            [high - 0.1, high + 0.138 + wz],
+                            [-0.002, p.over * 0.75],
                         );
                     }
                 }
@@ -1224,7 +1230,12 @@ impl Home {
             let f = Face::new(up_to((c + d) / 2.0), vec3(out.x, 0.0, out.y));
             let half = c.distance(d) / 2.0;
             if self.outdoors(t, vec![f.p(0.0, low, 0.0)]).len() == 1 {
-                slab(s, trim, f, [-half, half], [low - 0.17, low - 0.004], [-0.04, 0.0]);
+                let dz = if i + 1 == t.sides && i % 2 == 0 {
+                    0.0008
+                } else {
+                    (i % 2) as f32 * 0.0004
+                };
+                slab(s, trim, f, [-half, half], [low - 0.17, low - 0.004], [-0.04 - dz, -dz]);
             }
             for (_, y) in t.windows.iter().filter(|w| w.0 == j) {
                 let (c, d) = (Vec2::from(wall[i]), Vec2::from(wall[j]));
@@ -1315,8 +1326,8 @@ impl Home {
                     trim,
                     f,
                     [u - half - 0.15, u + half + 0.15],
-                    [low - 0.07, low],
-                    [-0.01, 0.09],
+                    [low - 0.07, low + 0.002],
+                    [-0.012, 0.09],
                 );
                 panel(s, M(Mat::Glass), f, [u - half, u + half], [low + 0.05, high], 0.056);
                 bars(s, trim, f, [u - half, u + half], [low + 0.05, high], [across, rows]);
@@ -1335,8 +1346,8 @@ impl Home {
                     trim,
                     f,
                     [u - half - 0.16, u + half + 0.16],
-                    [low - 0.08, low],
-                    [-0.01, 0.1],
+                    [low - 0.08, low + 0.002],
+                    [-0.012, 0.1],
                 );
                 arch(s);
                 panel(
@@ -1363,7 +1374,7 @@ impl Home {
             }
             Kind::Glazed => {
                 frame(s);
-                slab(s, door[0], f, [u - half, u + half], [low + 0.02, high], [0.05, 0.062]);
+                slab(s, door[0], f, [u - half, u + half], [low + 0.02, high], [0.048, 0.062]);
                 panel(
                     s,
                     M(Mat::Glass),
@@ -1378,7 +1389,7 @@ impl Home {
                     f,
                     [u - half + 0.14, u + half - 0.14],
                     [low + 0.2, low + (high - low) * 0.36],
-                    [0.062, 0.07],
+                    [0.06, 0.07],
                 );
                 slab(
                     s,
@@ -1386,12 +1397,12 @@ impl Home {
                     f,
                     [u + half - 0.1, u + half - 0.05],
                     [low + 0.95, low + 1.05],
-                    [0.062, 0.1],
+                    [0.06, 0.1],
                 );
             }
             Kind::Garage => {
                 frame(s);
-                slab(s, door[0], f, [u - half, u + half], [low, high], [0.05, 0.062]);
+                slab(s, door[0], f, [u - half, u + half], [low, high], [0.048, 0.062]);
                 for i in 1..4 {
                     let y = low + (high - low) * i as f32 / 4.0;
                     slab(
@@ -1400,14 +1411,14 @@ impl Home {
                         f,
                         [u - half, u + half],
                         [y - 0.012, y + 0.012],
-                        [0.05, 0.066],
+                        [0.049, 0.066],
                     );
                 }
             }
             Kind::Shop => {
                 frame(s);
                 for [a, b] in [[u - half, u - 0.01], [u + 0.01, u + half]] {
-                    slab(s, door[0], f, [a, b], [low + 0.01, high], [0.05, 0.062]);
+                    slab(s, door[0], f, [a, b], [low + 0.01, high], [0.048, 0.062]);
                     panel(
                         s,
                         M(Mat::Glass),
@@ -1425,7 +1436,7 @@ impl Home {
                         f,
                         [at - 0.015, at + 0.015],
                         [low + 0.85, low + 1.25],
-                        [0.07, 0.11],
+                        [0.068, 0.11],
                     );
                 }
             }
@@ -1441,7 +1452,7 @@ impl Home {
                 );
                 for i in 0..((high - low - 0.1) / 0.09) as usize {
                     let y = low + 0.08 + 0.09 * i as f32;
-                    slab(s, trim, f, [u - half, u + half], [y, y + 0.045], [0.05, 0.066]);
+                    slab(s, trim, f, [u - half, u + half], [y, y + 0.045], [0.048, 0.066]);
                 }
             }
         }
@@ -1560,10 +1571,10 @@ impl Home {
                         s,
                         trim,
                         [u - half, u + half],
-                        [floor, floor + high],
+                        [floor - 0.002, floor + high + 0.002],
                         [v - half, v + half],
                     );
-                    for (low, tall) in [(0.0, 0.14), (high - 0.1, 0.1)] {
+                    for (low, tall) in [(-0.001, 0.141), (high - 0.1, 0.101)] {
                         site.cuboid(
                             s,
                             trim,
@@ -1588,8 +1599,8 @@ impl Home {
                 Post::Turned(r) => {
                     let p = site.at(u, v);
                     let tall = beam - floor;
-                    site.cuboid(s, trim, [u - r, u + r], [floor, floor + 0.85], [v - r, v + r]);
-                    site.cuboid(s, trim, [u - r, u + r], [beam - 0.45, beam], [v - r, v + r]);
+                    site.cuboid(s, trim, [u - r, u + r], [floor, floor + 0.852], [v - r, v + r]);
+                    site.cuboid(s, trim, [u - r, u + r], [beam - 0.452, beam], [v - r, v + r]);
                     let line: Vec<(f32, f32)> = [
                         (0.0, 0.95),
                         (0.04, 0.6),
@@ -1617,9 +1628,9 @@ impl Home {
                     site.cuboid(
                         s,
                         trim,
-                        [u - more - 0.05, u + more + 0.05],
-                        [floor + high, floor + high + 0.08],
-                        [v - more - 0.05, v + more + 0.05],
+                        [u - more - 0.049, u + more + 0.049],
+                        [floor + high - 0.002, floor + high + 0.082],
+                        [v - more - 0.049, v + more + 0.049],
                     );
                     pillar(
                         s,
@@ -1666,7 +1677,16 @@ impl Home {
         // Its eaves end at a house with rooms, and do not hang into them.
 
         let deck = self.porch_roof_plan(porch);
-        self.draw_roof(s, deck, porch.y[1] + porch.beam, porch.over, porch.roof, self.coat.wall);
+        let porch_idx = self.parts.len() + 1 + ((porch.deck[0].to_bits() as usize) % 7);
+        self.draw_roof(
+            s,
+            porch_idx,
+            deck,
+            porch.y[1] + porch.beam,
+            porch.over,
+            porch.roof,
+            self.coat.wall,
+        );
         porch
             .crest
             .iter()
@@ -1677,8 +1697,18 @@ impl Home {
         let site = self.site();
         // The public house is closed, including parts hollowed for a separate interior.
         // As in Home::solids, exclude elevated parts and keep porches walkable.
-        s.gameplay.solids.extend(self.parts.iter().filter(|p| p.from.is_none()).map(|p| site.plan(p.plan)));
-        s.gameplay.solids.extend(self.turrets.iter().filter(|t| t.from.is_none()).map(|t| self.round(t, 0.1)));
+        s.gameplay.solids.extend(
+            self.parts
+                .iter()
+                .filter(|p| p.from.is_none())
+                .map(|p| site.plan(p.plan)),
+        );
+        s.gameplay.solids.extend(
+            self.turrets
+                .iter()
+                .filter(|t| t.from.is_none())
+                .map(|t| self.round(t, 0.1)),
+        );
         s.gameplay.solids.extend(self.wedges.iter().map(|w| self.wedge(w)));
         campus::draw_walls(s, &self.masses());
         let rooms = self.outer_walls();
@@ -2058,6 +2088,7 @@ fn shed_closes_the_high_wall_without_lowering_the_soffit() {
     let mut s = Scene::default();
     Home::EMPTY.draw_roof(
         &mut s,
+        0,
         [0., 0., 4., 6.],
         3.,
         0.5,

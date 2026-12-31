@@ -321,7 +321,9 @@ impl Home {
                     }
                 }
                 let line = if e.outer() { e.line } else { e.line - INNER / 2.0 };
-                let place = |along: f32| if e.across { [along, line] } else { [line, along] };
+                let place = |along: f32| {
+                    if e.across { [along, line] } else { [line, along] }
+                };
                 // From left to right as seen from its front.
                 let forward = e.across != turned;
                 let ends = if forward { span } else { [span[1], span[0]] };
@@ -424,7 +426,7 @@ impl Home {
                 }
                 let foot = match (e.outer(), e.level) {
                     (true, 0) => self.foot(&site.plan(i.rooms[e.rooms.iter().flatten().next().copied().unwrap()].plan)),
-                    (true, _) => self.floor + floor - SEAM,
+                    (true, _) => self.floor + floor - SEAM - 0.002,
                     _ => self.floor + floor - 0.1,
                 };
                 let [a, b] = ends.map(|p| {
@@ -459,7 +461,9 @@ impl Home {
 
     /// Where boards on a wall of a hollow part must stop at a height: at openings, and where rooms are on both sides.
     pub(super) fn stops(&self, walls: &Walls, on: On, y: f32) -> Vec<[f32; 2]> {
-        let Some(i) = self.envelope else { return Vec::new() };
+        let Some(i) = self.envelope else {
+            return Vec::new();
+        };
         let y = y - self.floor;
         let flip = match on {
             On::Front(_) | On::Right(_) => 1.0,
@@ -502,10 +506,18 @@ impl Home {
         for ([a, b], [low, high]) in self.bays() {
             let (f, half) = site.between(a, b);
             let sill = (self.floor - 0.22).clamp(low, high);
-            for (ink, y) in [(self.coat.base, [low, sill]), (self.coat.wall, [sill, high])] {
-                if y[1] - y[0] > 0.01 {
-                    slab(s, ink, f, [-half, half], y, [-0.06, 0.0]);
-                }
+            if sill - low > 0.01 {
+                slab(
+                    s,
+                    self.coat.base,
+                    f,
+                    [-half, half],
+                    [low, sill + 0.002],
+                    [-0.062, 0.002],
+                );
+            }
+            if high - sill > 0.01 {
+                slab(s, self.coat.wall, f, [-half, half], [sill, high], [-0.06, 0.0]);
             }
         }
         // What is behind the windows and doors while the rooms are not there: a little within the outer walls.
@@ -591,8 +603,8 @@ impl Home {
                             ink,
                             f,
                             [along - 0.012, along + 0.012],
-                            [run.foot, top],
-                            [-0.04, 0.018],
+                            [run.foot - 0.002, top],
+                            [-0.042, 0.018],
                         );
                     }
                 }

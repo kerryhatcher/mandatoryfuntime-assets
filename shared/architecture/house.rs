@@ -177,9 +177,16 @@ impl Site {
         if corners.len() < 3 {
             return;
         }
-        let pts: Vec<_> = corners.iter().map(|&[u, y, v]| self.p3(u, y, v)).collect();
+        let raw: Vec<_> = corners.iter().map(|&[u, y, v]| self.p3(u, y, v)).collect();
+        let center = raw.iter().copied().sum::<Vec3>() / raw.len() as f32;
+        let hash = ((center.x * 13.0).round() as i32)
+            .wrapping_mul(31)
+            .wrapping_add(((center.z * 17.0).round() as i32).wrapping_mul(17))
+            .wrapping_add((center.y * 23.0).round() as i32);
+        let dy = (hash.unsigned_abs() % 7) as f32 * 0.0004;
+        let pts: Vec<_> = raw.into_iter().map(|c| c + Vec3::Y * dy).collect();
         let below: Vec<_> = pts.iter().map(|&c| c - Vec3::Y * 0.05).collect();
-        let center = pts.iter().copied().sum::<Vec3>() / pts.len() as f32;
+        let center = center + Vec3::Y * dy;
         sheet3(s, top, &pts, center + Vec3::Y * FAR);
         sheet3(s, under, &below, center - Vec3::Y * FAR);
         for i in 0..pts.len() {
@@ -447,8 +454,15 @@ pub fn window(s: &mut Scene, paint: &Paint, f: Face, [u, half]: [f32; 2], [foot,
 pub fn entrance(s: &mut Scene, paint: &Paint, f: Face, u: f32, [floor, top]: [f32; 2], door: [Ink; 2]) {
     let trim = paint.trim;
     slab(s, trim, f, [u - 1.1, u + 1.1], [floor, top + 0.55], [0.0, 0.05]);
-    slab(s, trim, f, [u - 1.22, u + 1.22], [top + 0.55, top + 0.72], [0.0, 0.14]);
-    slab(s, trim, f, [u - 1.1, u + 1.1], [top + 0.02, top + 0.1], [0.05, 0.11]);
+    slab(
+        s,
+        trim,
+        f,
+        [u - 1.22, u + 1.22],
+        [top + 0.548, top + 0.72],
+        [-0.001, 0.14],
+    );
+    slab(s, trim, f, [u - 1.1, u + 1.1], [top + 0.02, top + 0.1], [0.048, 0.11]);
     for way in [-1.0, 1.0] {
         for at in [0.55, 1.02] {
             slab(
@@ -456,8 +470,8 @@ pub fn entrance(s: &mut Scene, paint: &Paint, f: Face, u: f32, [floor, top]: [f3
                 trim,
                 f,
                 [u + way * at - 0.07, u + way * at + 0.07],
-                [floor, top + 0.02],
-                [0.05, 0.1],
+                [floor, top + 0.022],
+                [0.046, 0.1],
             );
         }
         for i in 0..4 {
@@ -488,7 +502,7 @@ pub fn entrance(s: &mut Scene, paint: &Paint, f: Face, u: f32, [floor, top]: [f3
 
 /// A door with four sunk panels and a knob.
 pub fn leaf(s: &mut Scene, f: Face, [u, half]: [f32; 2], [floor, top]: [f32; 2], [door, shade]: [Ink; 2]) {
-    slab(s, door, f, [u - half, u + half], [floor + 0.02, top], [0.05, 0.065]);
+    slab(s, door, f, [u - half, u + half], [floor + 0.02, top], [0.048, 0.065]);
     let tall = top - floor;
     for way in [-1.0, 1.0] {
         for v in [[0.09, 0.4], [0.47, 0.93]] {
@@ -499,7 +513,7 @@ pub fn leaf(s: &mut Scene, f: Face, [u, half]: [f32; 2], [floor, top]: [f32; 2],
                 f,
                 [at - half * 0.32, at + half * 0.32],
                 v.map(|t| floor + tall * t),
-                [0.065, 0.074],
+                [0.063, 0.074],
             );
         }
     }
@@ -509,7 +523,7 @@ pub fn leaf(s: &mut Scene, f: Face, [u, half]: [f32; 2], [floor, top]: [f32; 2],
         f,
         [u + half - 0.12, u + half - 0.07],
         [floor + 0.98, floor + 1.1],
-        [0.065, 0.1],
+        [0.063, 0.1],
     );
 }
 
@@ -549,7 +563,7 @@ fn shaft(s: &mut Scene, paint: &Paint, c: Vec3, [low, high]: [f32; 2], r: f32) {
 pub fn doric(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [low, high]: [f32; 2], r: f32) {
     let c = site.p3(u, 0.0, v);
     let neck = high - r;
-    shaft(s, paint, c, [low, neck], r);
+    shaft(s, paint, c, [low, neck + 0.002], r);
     lathe(
         s,
         paint.trim,
@@ -569,7 +583,7 @@ pub fn doric(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [low, 
         s,
         paint.trim,
         [u - r * 1.17, u + r * 1.17],
-        [neck + 0.6 * r, high],
+        [neck + 0.6 * r - 0.002, high],
         [v - r * 1.17, v + r * 1.17],
     );
 }
@@ -582,7 +596,7 @@ pub fn corinthian(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [
         s,
         paint.trim,
         [u - r * 1.32, u + r * 1.32],
-        [low, low + 0.25 * r],
+        [low, low + 0.25 * r + 0.002],
         [v - r * 1.32, v + r * 1.32],
     );
     lathe(
@@ -601,7 +615,7 @@ pub fn corinthian(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [
         20,
         0.0,
     );
-    shaft(s, paint, c, [foot, neck], r);
+    shaft(s, paint, c, [foot - 0.002, neck + 0.002], r);
     lathe(
         s,
         paint.shade,
@@ -648,7 +662,7 @@ pub fn corinthian(s: &mut Scene, paint: &Paint, site: &Site, [u, v]: [f32; 2], [
         s,
         paint.trim,
         [u - r * 1.22, u + r * 1.22],
-        [neck + 1.95 * r, high],
+        [neck + 1.95 * r - 0.002, high],
         [v - r * 1.22, v + r * 1.22],
     );
 }

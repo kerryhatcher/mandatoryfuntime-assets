@@ -96,8 +96,9 @@ impl Row {
                 let (a, b) = (place(i), place(i + 1));
                 let u: [f32; 2] = if way > 0.0 { [a, b] } else { [-b, -a] };
                 let top = (self.at(a) + self.over).min(front - 0.1);
-                slab(s, brick, f, u, [self.foot, top], [-0.3, 0.0]);
-                slab(s, cap, f, u, [top, top + 0.07], [-0.32, 0.03]);
+                let dz = (i % 2) as f32 * 0.0004;
+                slab(s, brick, f, u, [self.foot, top], [-0.3 - dz, -dz]);
+                slab(s, cap, f, u, [top - 0.002, top + 0.07], [-0.32 - dz, 0.03 - dz]);
             }
         }
         // The back of the front wall, over the roof.
@@ -112,7 +113,14 @@ impl Row {
         let f = site.behind(rear);
         let top = self.roof[1] + 0.12;
         brickwork(s, brick, f, [0.31 - wide, -0.33], [self.foot, top], 0.3, windows);
-        slab(s, cap, f, [0.33 - wide, -0.36], [top, top + 0.06], [-0.32, 0.05]);
+        slab(
+            s,
+            cap,
+            f,
+            [0.33 - wide, -0.36],
+            [top - 0.002, top + 0.06],
+            [-0.32, 0.05],
+        );
         for w in windows {
             glazed(
                 s,

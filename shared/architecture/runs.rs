@@ -202,10 +202,12 @@ impl Run {
             })
             .collect();
         let turned: Vec<_> = through.iter().map(|g| Gap { u: long - g.u, ..*g }).collect();
+        let run_dz =
+            (((self.a.x * 13.0 + self.a.y * 7.0 + self.foot * 31.0).round().abs() as usize) % 11) as f32 * 0.0003;
         // Both sides are a little shorter, so that their ends don't lie in the face of the next wall.
         for (i, (f, gaps, ends)) in [
-            (front, &through, [0.007, long - 0.007]),
-            (back, &turned, [0.012, long - 0.012]),
+            (front.moved(0.0, 0.0, -run_dz), &through, [0.007, long - 0.007]),
+            (back.moved(0.0, 0.0, -run_dz), &turned, [0.012, long - 0.012]),
         ]
         .into_iter()
         .enumerate()
@@ -257,43 +259,35 @@ impl Run {
             .collect();
         cuts.sort_by(f32::total_cmp);
         cuts.dedup_by(|a, b| (*a - *b).abs() < 0.01);
-        for w in cuts.windows(2) {
+        for (w_idx, w) in cuts.windows(2).enumerate() {
             let middle = (w[0] + w[1]) / 2.0;
             let glass = lights.iter().any(|l| middle > l[0] && middle < l[1]);
             let (a, b) = (top(w[0]), top(w[1]));
             let foot = if glass {
                 [a - 0.12, b - 0.12]
             } else {
-                [self.high, self.high]
+                [self.high - 0.001, self.high - 0.001]
             };
             if a - foot[0] > 0.01 || b - foot[1] > 0.01 {
+                let dz = 0.0003 + (w_idx % 5) as f32 * 0.0002;
                 prism(
                     s,
                     self.sides[i].wall,
                     f,
                     &[[w[0], foot[0]], [w[1], foot[1]], [w[1], b], [w[0], a]],
-                    [-self.thick[i], 0.0],
+                    [-self.thick[i] - dz, -dz],
                 );
             }
             if glass && i == 0 {
                 let d = -self.deep() / 2.0;
                 let inks = self.sides.map(|l| l.trim);
-                for k in 0..2 {
-                    let turned = if k == 0 { front_of(f, d) } else { behind(f, d) };
-                    let place = |u: f32| if k == 0 { u } else { -u };
-                    poly(
-                        s,
-                        M(Mat::ClearGlass),
-                        turned,
-                        &[
-                            [place(w[0]), self.high],
-                            [place(w[1]), self.high],
-                            [place(w[1]), foot[1]],
-                            [place(w[0]), foot[0]],
-                        ],
-                        0.004,
-                    );
-                }
+                prism(
+                    s,
+                    M(Mat::ClearGlass),
+                    f,
+                    &[[w[0], self.high], [w[1], self.high], [w[1], foot[1]], [w[0], foot[0]]],
+                    [d - 0.004, d + 0.004],
+                );
                 member(
                     s,
                     f,
@@ -323,7 +317,7 @@ impl Run {
                     s,
                     f,
                     [u - 0.03, u + 0.03],
-                    [self.high + 0.03, self.top(u) - 0.13],
+                    [self.high + 0.028, self.top(u) - 0.13],
                     d,
                     0.04,
                     inks,
@@ -332,7 +326,7 @@ impl Run {
             for w in places.windows(2) {
                 let y = self.high + 0.55;
                 if self.top(w[0]).min(self.top(w[1])) > y + 0.45 {
-                    member(s, f, [w[0] + 0.03, w[1] - 0.03], [y - 0.03, y + 0.03], d, 0.036, inks);
+                    member(s, f, [w[0] + 0.028, w[1] - 0.028], [y - 0.03, y + 0.03], d, 0.036, inks);
                 }
             }
         }
@@ -442,7 +436,7 @@ impl Run {
                         .filter(|g| g.foot < top)
                         .map(|g| [g.u - g.half - 0.07, g.u + g.half + 0.07]),
                 ) {
-                    slab(s, ink, f, [a, b], [low - 0.003, top], [-0.01, 0.018]);
+                    slab(s, ink, f, [a, b], [low - 0.003, top - 0.0006], [-0.01, 0.0176]);
                 }
             }
             _ => {}
@@ -471,12 +465,12 @@ impl Run {
             member(s, f, [a, b], y, d, 0.04, inks);
         }
         for i in 0..=cols {
-            let u = (a + (b - a) * i as f32 / cols as f32).clamp(a + FRAME / 2.0, b - FRAME / 2.0);
+            let u = (a + (b - a) * i as f32 / cols as f32).clamp(a + FRAME / 2.0 + 0.0006, b - FRAME / 2.0 - 0.0006);
             member(
                 s,
                 f,
                 [u - FRAME / 2.0, u + FRAME / 2.0],
-                [low + FRAME, high - FRAME],
+                [low + FRAME - 0.002, high - FRAME + 0.002],
                 d,
                 0.036,
                 inks,
@@ -563,7 +557,16 @@ pub fn darker(ink: Ink) -> Ink {
 /// A member of a frame, with its own colour on each side.
 pub fn member(s: &mut Scene, f: Face, u: [f32; 2], y: [f32; 2], d: f32, half: f32, inks: [Ink; 2]) {
     slab(s, inks[0], f, u, y, [d, d + half]);
-    slab(s, inks[1], f, u, y, [d - half, d]);
+    let du = ((u[1] - u[0]) * 0.02).min(0.0004);
+    let dy = ((y[1] - y[0]) * 0.02).min(0.0004);
+    slab(
+        s,
+        inks[1],
+        f,
+        [u[0] + du, u[1] - du],
+        [y[0] + dy, y[1] - dy],
+        [d - half, d + 0.0004],
+    );
 }
 
 /// A number from 0 to 1, always the same ones in turn.

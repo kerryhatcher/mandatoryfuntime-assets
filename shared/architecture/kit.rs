@@ -234,19 +234,25 @@ impl Model {
     pub fn stops(&mut self, door: &Door, latch: bool) {
         let at = Vec2::new(door.hinge.x, door.hinge.z) - door.into * 0.045;
         let (low, high, far) = (door.hinge.y, door.hinge.y + door.height, door.width);
-        let mut strip = |from: f32, to: f32, low: f32, high: f32| {
+        let mut strip = |from: f32, to: f32, low: f32, high: f32, thick: f32| {
             self.show(
                 door.mat,
-                Self::band(at + door.along * from, at + door.along * to, 0.02),
+                Self::band(at + door.along * from, at + door.along * to, thick),
                 low,
                 high,
             )
         };
-        strip(-0.06, 0.02, low, high);
+        strip(-0.06, 0.02, low, high - 0.026, 0.018);
         if latch {
-            strip(far - 0.02, far + 0.06, low, high);
+            strip(far - 0.02, far + 0.06, low, high - 0.026, 0.018);
         }
-        strip(-0.06, if latch { far + 0.06 } else { far }, high - 0.03, high + 0.06);
+        strip(
+            -0.06,
+            if latch { far + 0.06 } else { far },
+            high - 0.03,
+            high + 0.06,
+            0.02,
+        );
     }
 
     /// Words on a wall.
@@ -270,10 +276,14 @@ impl Model {
     pub(in crate::city) fn draw(&self, s: &mut Scene) {
         s.gameplay.model(self);
         for part in &self.parts {
+            let (low, high) = (part.low.min(part.high), part.low.max(part.high));
+            if high - low <= 1e-4 {
+                continue;
+            }
             let batch = s.mat(part.mat);
-            batch.walls(&part.plan, part.low, part.high);
-            batch.sheet(&part.plan, part.high, true);
-            batch.sheet(&part.plan, part.low, false);
+            batch.walls(&part.plan, low, high);
+            batch.sheet(&part.plan, high, true);
+            batch.sheet(&part.plan, low, false);
         }
         for slab in &self.slabs {
             slab.draw(s);

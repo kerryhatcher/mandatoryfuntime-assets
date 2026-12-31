@@ -117,8 +117,9 @@ pub fn draw_walls(s: &mut Scene, blocks: &[Block]) {
 fn draw_all(s: &mut Scene, blocks: &[Block], roof: Option<Ink>) {
     for (me, b) in blocks.iter().enumerate() {
         let plan = wound(b.plan.to_vec());
+        let cap_dz = (me % 17) as f32 * 0.0004;
         if let Some(roof) = roof {
-            let top = b.top - 0.02;
+            let top = b.top - 0.02 - cap_dz;
             let bot = (top - 0.06).max(b.foot);
             ink(
                 s,
@@ -135,12 +136,15 @@ fn draw_all(s: &mut Scene, blocks: &[Block], roof: Option<Ink>) {
             );
         }
         if b.over_street() {
-            let top = (b.foot + 0.06).min(b.top);
-            ink(s, b.wall, |batch| {
-                batch.walls(&plan, b.foot, top);
-                batch.sheet(&plan, top, true);
-                batch.sheet(&plan, b.foot, false);
-            });
+            let bot = b.foot + cap_dz;
+            let top = (bot + 0.06).min(b.top);
+            if top - bot > 1e-4 {
+                ink(s, b.wall, |batch| {
+                    batch.walls(&plan, bot, top);
+                    batch.sheet(&plan, top, true);
+                    batch.sheet(&plan, bot, false);
+                });
+            }
         }
         for (edge_idx, (from, to)) in edges(&plan).enumerate() {
             let out = outward(from, to);
