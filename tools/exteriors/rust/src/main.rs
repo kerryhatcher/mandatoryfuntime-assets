@@ -26,7 +26,12 @@ mod map;
 mod types;
 const GROUND_Y: f32 = -0.05;
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--terrain") {
+    if std::env::args().nth(1).as_deref() == Some("--region") {
+        if let Err(err) = city::region::run() {
+            eprintln!("Regional export failed: {err}");
+            std::process::exit(1);
+        }
+    } else if std::env::args().nth(1).as_deref() == Some("--terrain") {
         sample_terrain();
     } else if std::env::args().nth(1).as_deref() == Some("--street-plan") {
         city::network::plan();

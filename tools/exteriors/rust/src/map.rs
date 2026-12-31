@@ -60,6 +60,8 @@ pub enum Ground {
 }
 
 pub struct MapBuilding {
+    /// Ordinal among building rows in the sorted source files, before fitting.
+    pub source: usize,
     pub outline: Vec<[f32; 2]>,
     /// The height of its walls above the ground.
     pub height: f32,
@@ -921,6 +923,7 @@ fn in_tile(map: &mut Map, points: Vec<[f32; 2]>) -> (&mut Tile, Vec<[f32; 2]>) {
 
 fn parse(texts: &[&str]) -> Map {
     let mut map = Map::default();
+    let mut source = 0;
     for (text, line) in texts
         .iter()
         .flat_map(|text| text.lines().map(move |line| (text, line)))
@@ -952,11 +955,13 @@ fn parse(texts: &[&str]) -> Map {
                     _ => Kind::Flat,
                 };
                 tile.buildings.push(MapBuilding {
+                    source,
                     outline,
                     height: number(1),
                     rise: number(2),
                     kind,
                 });
+                source += 1;
             }
             "area" => {
                 let ground = match words[1] {
