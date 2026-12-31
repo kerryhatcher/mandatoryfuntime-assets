@@ -8,7 +8,8 @@ impl gameplay::Gameplay {
                 .push(json!({"id":d.id,"label":d.label,"hinge":d.hinge.to_array(),
                 "along":d.along.to_array(),"into":d.into.to_array(),"width":d.width,
                 "height":d.height,"paint":format!("{:?}",d.mat),"panes":d.panes,"open":d.open,
-                "motion":"hinge","closed_blocks":"passage","open_direction":d.into.to_array()}));
+                "motion":"hinge","swing_rad":1.6,"ease_per_s":5.0,"thickness":0.05,
+                "closed_blocks":"passage","feet_tolerance":1.9}));
         }
     }
 }

@@ -889,6 +889,9 @@ impl Scene {
         } else {
             Mat::Glass
         };
+        if matches!(glass, Mat::LitWindow) {
+            self.gameplay.window(at + out * 0.05, out, [1.05, 1.25, 0.0]);
+        }
         for (mat, width, height, gap) in [(Mat::Trim, 1.3, 1.5, 0.03), (glass, 1.05, 1.25, 0.05)] {
             let (u, v, at) = (right * width / 2.0, Vec3::Y * height / 2.0, at + out * gap);
             self.mat(mat)
@@ -904,6 +907,9 @@ impl Scene {
         } else {
             Mat::Glass
         };
+        if matches!(glass, Mat::LitWindow) {
+            self.gameplay.window(at + out * 0.05, out, [width, height, 0.06]);
+        }
         self.mat(trim)
             .block(at + out * 0.02, right, Vec3::new(width + 0.24, height + 0.24, 0.08));
         self.mat(glass)

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import gameplay
 import math
 import struct
 
@@ -339,6 +340,7 @@ def build(pack, meta, game, gis):
                 )
             )
     render, groups, data = scenery(heights, boundary, x, z, pack, model_id)
+    gameplay.write(game, meta, data["gameplay"], x, z, heights.shape)
     crossings = []
     footprints = []
     if model_id == "park":

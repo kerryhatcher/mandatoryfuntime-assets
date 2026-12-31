@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import gameplay
 import os
 import re
 import shutil
@@ -283,6 +284,8 @@ def release(tag, output):
             TOOLS / name
             for name in (
                 "park.py",
+                "gameplay.py",
+                "gameplay.rs",
                 "sites.py",
                 "objects.py",
                 "terrain.py",
@@ -385,6 +388,7 @@ def release(tag, output):
                             {"parcel": site["id"], "asset": Path(texture).stem}
                             for texture in shared.verify(file)
                         ]
+            gameplay.catalog(assets, site["id"])
             for key in assets:
                 if key + "-shared" in assets:
                     assets[key]["runtime"] = key + "-shared"

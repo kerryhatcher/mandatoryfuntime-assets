@@ -31,6 +31,12 @@ impl Gameplay {
             "slope":slab.slope.to_array(),"thick":slab.thick}));
     }
 
+    pub fn window(&mut self, at: glam::Vec3, out: glam::Vec3, size: [f32; 3]) {
+        // city::Mat::LitWindow follows day::Lit.windows.
+        self.lights.push(json!({"kind":"window","at":at.to_array(),"out":out.to_array(),
+            "size":size,"srgb":[1.0,0.72,0.40],"strength":1.3,"when":"windows","paint":"LitWindow"}));
+    }
+
     pub fn model(&mut self, model: &GameplayModel) {
         for p in model.parts.iter().filter(|p| p.solid) {
             self.wall(&p.plan, p.low, p.high);
@@ -49,6 +55,10 @@ impl Gameplay {
             self.slab(slab, kind);
         }
         for (at, lumens, reach) in &model.lights {
+            // indoors::hang_lamps and near_lamps. The renderer owns its light budget.
+            self.lights
+                .push(json!({"kind":"lamp","lamp":self.lamps.len(),
+                "srgb":[1.0,0.84,0.64],"when":"near","within":90.0}));
             self.lamps.push(json!([at.to_array(), lumens, reach]));
         }
     }

@@ -17,6 +17,7 @@ PACKS = ROOT / "parcels/us/ga/bibb"
 APPEARANCE = ("artwork", "signage")
 sys.path.insert(0, str(ROOT / "tools"))
 from exteriors import topography
+import gameplay
 
 
 def save(path, value):
@@ -81,7 +82,7 @@ def generate(pack, raw):
         info[k] != meta[k] for k in ("module", "parcel_ids", "address")
     ):
         raise ValueError(f"Recipe mismatch in {pack}")
-    return assemble(meta, groups, instances)
+    return (*assemble(meta, groups, instances), info["gameplay"])
 
 
 def assemble(meta, groups, instances):
@@ -139,12 +140,13 @@ def assemble(meta, groups, instances):
 
 
 def build(pack, raw, sampler):
-    index, meshes = generate(pack, raw)
+    index, meshes, recipe = generate(pack, raw)
     meta = index["parcel"]
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
-    topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler, pack)
+    x, z, shape = topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler, pack)
     dest = write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
+    gameplay.write(dest, meta, recipe, x, z, shape, exterior=True)
     source = pack / "names.json"
     names = json.loads(source.read_bytes()) if source.exists() else display_names(meta)
     if (
