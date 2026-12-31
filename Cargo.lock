@@ -2367,7 +2367,7 @@ dependencies = [
 
 [[package]]
 name = "mft-assets"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "bevy_asset",
  "reqwest",
@@ -2381,14 +2381,14 @@ dependencies = [
 
 [[package]]
 name = "mft-movement"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "glam",
 ]
 
 [[package]]
 name = "mft-preview"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "anyhow",
  "axum",
