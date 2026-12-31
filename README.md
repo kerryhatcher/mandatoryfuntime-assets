@@ -35,6 +35,8 @@ See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Pl
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
+The [regional buildings and land cover plan](docs/regional-buildings-and-land-cover.md) describes the proposed downtown pilot, tile ownership and checks for overlaps with authored sites.
+
 ## Preview the Terminal Station railroad
 
 Open the [railroad pilot](railroads/README.md) with Terminal Station and the Poplar underpass, or inspect one of its 35 individual sections.
