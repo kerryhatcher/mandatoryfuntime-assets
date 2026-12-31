@@ -1,7 +1,9 @@
 //! Async, content-addressed game assets. Use one client per dedicated cache directory.
 //! Fetches require a Tokio runtime. Dropping a fetch future cancels the request.
 mod group;
+mod protected;
 pub use group::{Group, GroupKind, Member};
+pub use protected::{AssetSession, Attachment, Fetched, ProtectedAsset};
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -27,6 +29,8 @@ pub enum Error {
     Missing(String),
     #[error("not available offline")]
     Offline,
+    #[error("protected asset authorization denied")]
+    Denied,
     #[error("asset length or SHA-256 mismatch")]
     Integrity,
     #[error("cache budget exhausted")]
@@ -77,17 +81,20 @@ struct Entry {
     bytes: u64,
     format: String,
 }
+fn valid_size_digest(bytes: u64, digest: &str) -> bool {
+    bytes > 0
+        && digest.len() == 64
+        && digest
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
 impl Entry {
     fn name(&self) -> String {
         format!("{}.{}", self.sha256, self.format)
     }
     fn valid(&self) -> bool {
-        self.bytes > 0
-            && self.sha256.len() == 64
-            && self
-                .sha256
-                .bytes()
-                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        valid_size_digest(self.bytes, &self.sha256)
             && (1..=12).contains(&self.format.len())
             && self.format.bytes().all(|b| b.is_ascii_alphanumeric())
             && Url::parse(&self.url).is_ok_and(|u| {
@@ -216,19 +223,20 @@ impl AssetClient {
         })
     }
 
-    fn entry(&self, parcel: &str, id: &str) -> Result<&Entry, Error> {
-        self.catalog
-            .parcels
-            .get(parcel)
-            .or_else(|| {
-                let (scope, number) = parcel.rsplit_once('/')?;
-                self.catalog.parcels.iter().find_map(|(key, site)| {
-                    let (region, _) = key.rsplit_once('/')?;
-                    (scope == region && site.numbers.iter().any(|alias| alias == number))
-                        .then_some(site)
-                })
+    fn parcel(&self, parcel: &str) -> Option<(&String, &Parcel)> {
+        self.catalog.parcels.get_key_value(parcel).or_else(|| {
+            let (scope, number) = parcel.rsplit_once('/')?;
+            self.catalog.parcels.iter().find(|(key, site)| {
+                key.rsplit_once('/')
+                    .is_some_and(|(region, _)| scope == region)
+                    && site.numbers.iter().any(|alias| alias == number)
             })
-            .and_then(|p| p.assets.get(id))
+        })
+    }
+
+    fn entry(&self, parcel: &str, id: &str) -> Result<&Entry, Error> {
+        self.parcel(parcel)
+            .and_then(|(_, p)| p.assets.get(id))
             .ok_or_else(|| Error::Missing(format!("{parcel}/{id}")))
     }
 
@@ -423,28 +431,10 @@ impl AssetClient {
         entry: &Entry,
         progress: &mut impl FnMut(u64, u64),
     ) -> Result<tempfile::TempPath, Error> {
-        let mut response = self.http.get(&entry.url).send().await?.error_for_status()?;
-        if !response.status().is_success()
-            || response.content_length().is_some_and(|n| n != entry.bytes)
-        {
-            return Err(Error::Integrity);
-        }
+        let response = self.http.get(&entry.url).send().await?.error_for_status()?;
         let (file, path) = tempfile::NamedTempFile::new_in(&self.cache)?.into_parts();
         let mut file = fs::File::from_std(file);
-        let mut hash = Sha256::new();
-        let mut size = 0;
-        while let Some(chunk) = response.chunk().await? {
-            size += chunk.len() as u64;
-            if size > entry.bytes {
-                return Err(Error::Integrity);
-            }
-            hash.update(&chunk);
-            file.write_all(&chunk).await?;
-            progress(size, entry.bytes);
-        }
-        if size != entry.bytes || format!("{:x}", hash.finalize()) != entry.sha256 {
-            return Err(Error::Integrity);
-        }
+        receive(response, entry.bytes, &entry.sha256, &mut file, progress).await?;
         file.flush().await?;
         file.sync_all().await?;
         Ok(path)
@@ -495,6 +485,33 @@ impl AssetClient {
         }
         Ok(())
     }
+}
+
+async fn receive(
+    mut response: reqwest::Response,
+    bytes: u64,
+    digest: &str,
+    output: &mut (impl tokio::io::AsyncWrite + Unpin),
+    progress: &mut impl FnMut(u64, u64),
+) -> Result<(), Error> {
+    if !response.status().is_success() || response.content_length().is_some_and(|n| n != bytes) {
+        return Err(Error::Integrity);
+    }
+    let mut hash = Sha256::new();
+    let mut size = 0;
+    while let Some(chunk) = response.chunk().await? {
+        size += chunk.len() as u64;
+        if size > bytes {
+            return Err(Error::Integrity);
+        }
+        hash.update(&chunk);
+        output.write_all(&chunk).await?;
+        progress(size, bytes);
+    }
+    if size != bytes || format!("{:x}", hash.finalize()) != digest {
+        return Err(Error::Integrity);
+    }
+    Ok(())
 }
 
 async fn verified(path: &Path, entry: &Entry) -> Result<bool, Error> {
