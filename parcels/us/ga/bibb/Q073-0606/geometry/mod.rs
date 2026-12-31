@@ -83,6 +83,7 @@ fn ramp(v: f32) -> f32 {
 
 static MODEL: LazyLock<Model> = LazyLock::new(|| {
     let mut m = Model::default();
+    m.lights = inside::lights();
     let rect = |r: [f32; 4]| FRAME.rect(r);
     let (brick, white, grey) = (Mat::RedBrick, Mat::Trim, Mat::TowerWall);
 
