@@ -961,7 +961,7 @@ fn draw_playground_wall_ivy(s: &mut Scene) {
                 Vec3::new(r * 0.85, ry, r * 1.05),
             );
     }
-    // Weathered fieldstones lining both edges of the grassy approach ramp off `east::WALK`.
+    // Weathered fieldstones lining both edges of the grassy approach ramp and upper bank (IMG_0080).
     for (p, size) in [
         (vec2(-786.8, 391.4), 0.24),
         (vec2(-785.6, 391.0), 0.22),
@@ -971,6 +971,12 @@ fn draw_playground_wall_ivy(s: &mut Scene) {
         (vec2(-785.0, 393.4), 0.24),
         (vec2(-783.6, 392.9), 0.22),
         (vec2(-782.4, 392.5), 0.25),
+        // Upper slope cobble border inside the playground beside the bench & stepping beam.
+        (vec2(-779.8, 392.4), 0.20),
+        (vec2(-779.1, 393.1), 0.23),
+        (vec2(-778.2, 393.6), 0.19),
+        (vec2(-777.3, 393.9), 0.24),
+        (vec2(-776.1, 394.1), 0.21),
     ] {
         boulder(s, up(p, size * 0.28), size);
     }
@@ -1057,100 +1063,124 @@ fn draw_playground_gates(s: &mut Scene) {
     }
 }
 
-/// Curved balance stepping-pod climber (6 low pale-yellow platforms on dark green metal posts)
-/// in the front-left foreground of the playground clearing.
+/// 5-rung diagonal stepping beam: single dark-green tubular steel spine carrying 5 staggered
+/// horizontal tan perforated rectangular stepping pads (IMG_0085, IMG_0092).
 fn draw_playground_steps(s: &mut Scene) {
-    const PODS: [(Vec2, f32); 6] = [
-        (vec2(-778.85, 391.45), 0.24),
-        (vec2(-778.42, 391.10), 0.29),
-        (vec2(-777.98, 390.75), 0.34),
-        (vec2(-777.52, 390.46), 0.38),
-        (vec2(-777.04, 390.24), 0.42),
-        (vec2(-776.55, 390.10), 0.35),
-    ];
-    for (at, h) in PODS {
-        let g = graded_ground(at);
-        let top = g + h;
-        // Dark green tubular steel support post anchored below grade.
-        s.tinted(0x2E5A36, |batch| {
-            frustum(batch, at, g - 0.18, top - 0.04, 0.042, 0.042, 8);
+    let start = vec2(-779.05, 391.50);
+    let end = vec2(-776.65, 390.05);
+    let along2 = (end - start).normalize();
+    let side2 = along2.perp();
+    let side3 = Vec3::new(side2.x, 0.0, side2.y);
+    let p_start = Vec3::new(start.x, graded_ground(start) + 0.14, start.y);
+    let p_end = Vec3::new(end.x, graded_ground(end) + 0.34, end.y);
+    let spine_dir = (p_end - p_start).normalize();
+    let spine_up = side3.cross(spine_dir).normalize();
+    // Anchored end legs and continuous green tubular steel spine.
+    s.tinted(0x1E5A32, |batch| {
+        frustum(batch, start, graded_ground(start) - 0.18, p_start.y, 0.042, 0.042, 8);
+        frustum(batch, end, graded_ground(end) - 0.18, p_end.y, 0.042, 0.042, 8);
+        batch.tilted_block(
+            (p_start + p_end) * 0.5,
+            spine_dir,
+            spine_up,
+            Vec3::new(p_start.distance(p_end) + 0.08, 0.075, 0.075),
+        );
+    });
+    // 5 horizontal tan rectangular stepping pads mounted on green gusset saddles.
+    for i in 0..5 {
+        let t = (i as f32 + 0.5) / 5.0;
+        let q = p_start.lerp(p_end, t);
+        let stagger = if i % 2 == 0 { -0.045 } else { 0.045 };
+        let pad_pos = q + side3 * stagger + Vec3::Y * 0.055;
+        s.tinted(0x1E5A32, |batch| {
+            batch.block(q + Vec3::Y * 0.025, side3, Vec3::new(0.24, 0.05, 0.09));
         });
-        // Pale yellow/cream circular stepping platform cap.
-        s.tinted(0xE5DF9A, |batch| {
-            frustum(batch, at, top - 0.045, top, 0.185, 0.185, 10);
+        s.tinted(0xB8AC7E, |batch| {
+            batch.block(pad_pos, side3, Vec3::new(0.46, 0.055, 0.16));
         });
     }
 }
 
-/// Centerpiece 4-seat spinning teeter-totter / seesaw carousel: terracotta dome hub,
-/// dark-steel cross arms, and yellow curved saddle seats with U-shaped handlebars.
+/// Centerpiece 4-seat quad spring teeter-totter: 4 coil springs under a faded crimson/blue domed
+/// bullseye shield, black steel cross-beams, and 4 yellow saddle seats with grab loops (IMG_0085).
 fn draw_playground_seesaw(s: &mut Scene) {
     let c = PLAYGROUND_SEESAW;
     let g = graded_ground(c);
-    let hub_y = g + 0.56;
-    // Central steel pedestal anchored below grade.
-    s.mat(Mat::Metal);
-    frustum(s.mat(Mat::Metal), c, g - 0.22, hub_y, 0.13, 0.10, 10);
-    // Rounded terracotta/rust dome hub capping the central pivot.
-    s.tinted(0x8F4938, |batch| {
-        frustum(batch, c, hub_y - 0.04, hub_y + 0.09, 0.42, 0.36, 14);
-        frustum(batch, c, hub_y + 0.09, hub_y + 0.17, 0.36, 0.18, 14);
-        frustum(batch, c, hub_y + 0.17, hub_y + 0.20, 0.18, 0.02, 14);
-    });
-    // Two perpendicular horizontal cross arms (4-seat carousel) tipped with yellow seats & handlebars.
+    let hub_y = g + 0.58;
     let base_angle = 0.22_f32;
-    let arm_r = 1.42_f32;
+    let arm_r = 1.44_f32;
+    // Central steel pivot post + 4 heavy coil springs beneath the 4 cross-beam arms.
+    let metal = s.mat(Mat::Metal);
+    frustum(metal, c, g - 0.22, hub_y, 0.09, 0.08, 10);
+    for i in 0..4 {
+        let a = base_angle + i as f32 * std::f32::consts::FRAC_PI_2;
+        let sp = c + Vec2::from_angle(a) * 0.28;
+        let sg = graded_ground(sp);
+        frustum(metal, sp, sg - 0.14, sg + 0.04, 0.095, 0.095, 8);
+        for k in 0..6 {
+            let y = sg + 0.07 + k as f32 * 0.072;
+            frustum(metal, sp, y, y + 0.028, 0.082, 0.082, 8);
+        }
+    }
+    // Domed faded crimson shield with cerulean-blue central bullseye disc capping the springs.
+    s.tinted(0x9E4352, |batch| {
+        frustum(batch, c, hub_y + 0.02, hub_y + 0.09, 0.44, 0.34, 16);
+        frustum(batch, c, hub_y + 0.09, hub_y + 0.14, 0.34, 0.18, 16);
+    });
+    s.tinted(0x4F7B9E, |batch| {
+        frustum(batch, c, hub_y + 0.135, hub_y + 0.165, 0.19, 0.02, 16);
+    });
+    // Two perpendicular black tubular steel cross arms tipped with yellow seats & U-handles.
     for arm_idx in 0..2 {
         let a = base_angle + arm_idx as f32 * std::f32::consts::FRAC_PI_2;
         let dir2 = Vec2::from_angle(a);
         let dir3 = Vec3::new(dir2.x, 0.0, dir2.y);
         let side3 = Vec3::new(-dir2.y, 0.0, dir2.x);
-        // Main horizontal tubular steel crossbeam.
         s.mat(Mat::Metal).block(
-            Vec3::new(c.x, hub_y + 0.02, c.y),
+            Vec3::new(c.x, hub_y + 0.01, c.y),
             dir3,
-            Vec3::new(arm_r * 2.0, 0.075, 0.075),
+            Vec3::new(arm_r * 2.0, 0.072, 0.072),
         );
         for end in [-1.0_f32, 1.0] {
             let tip = c + dir2 * (end * arm_r);
             let out3 = dir3 * end;
-            // Curved yellow saddle seat + backrest + U-shaped handlebar inward from the seat.
-            s.tinted(0xE3C443, |batch| {
-                // Seat pan.
+            s.tinted(0xD9B93B, |batch| {
+                // Molded yellow saddle pan & upturned back lip.
                 batch.block(
-                    Vec3::new(tip.x, hub_y + 0.09, tip.y),
+                    Vec3::new(tip.x, hub_y + 0.08, tip.y),
                     out3,
                     Vec3::new(0.32, 0.045, 0.28),
                 );
-                // Seat back shell.
                 let back = tip + dir2 * (end * 0.14);
                 batch.tilted_block(
-                    Vec3::new(back.x, hub_y + 0.22, back.y),
+                    Vec3::new(back.x, hub_y + 0.21, back.y),
                     (Vec3::Y - out3 * 0.25).normalize(),
                     (out3 + Vec3::Y * 0.25).normalize(),
                     Vec3::new(0.24, 0.04, 0.26),
                 );
-                // U-shaped yellow handlebar in front of the rider.
+                // Yellow U-shaped grip bar in front of the rider.
                 let bar_p = tip - dir2 * (end * 0.24);
                 for s_sign in [-1.0_f32, 1.0] {
                     batch.block(
-                        Vec3::new(bar_p.x, hub_y + 0.22, bar_p.y) + side3 * (s_sign * 0.11),
+                        Vec3::new(bar_p.x, hub_y + 0.21, bar_p.y) + side3 * (s_sign * 0.11),
                         out3,
-                        Vec3::new(0.032, 0.30, 0.032),
+                        Vec3::new(0.030, 0.29, 0.030),
                     );
                 }
                 batch.block(
-                    Vec3::new(bar_p.x, hub_y + 0.36, bar_p.y),
+                    Vec3::new(bar_p.x, hub_y + 0.35, bar_p.y),
                     side3,
-                    Vec3::new(0.25, 0.032, 0.032),
+                    Vec3::new(0.25, 0.030, 0.030),
                 );
             });
-            // Small rubber bumper under each seat end.
-            s.mat(Mat::Rubber).block(
-                Vec3::new(tip.x, hub_y - 0.05, tip.y),
-                out3,
-                Vec3::new(0.10, 0.08, 0.10),
-            );
+            // Curved faded-red tubular bumper hoop under each seat end (IMG_0085).
+            s.tinted(0x8C3838, |batch| {
+                batch.block(
+                    Vec3::new(tip.x, hub_y - 0.045, tip.y),
+                    side3,
+                    Vec3::new(0.30, 0.032, 0.09),
+                );
+            });
         }
     }
 }
@@ -1195,7 +1225,8 @@ fn draw_playground_rider(s: &mut Scene) {
     );
 }
 
-/// Vertical yellow diamond/hex-arch metal climber on arched dark-steel base rails.
+/// Vintage playground tractor climber — front open tubular steel engine hood, blue front wheels,
+/// and tall yellow steering column with red T-handlebar (IMG_0082).
 fn draw_playground_climber(s: &mut Scene) {
     let c = PLAYGROUND_CLIMBER;
     let g = graded_ground(c);
@@ -1221,56 +1252,77 @@ fn draw_playground_climber(s: &mut Scene) {
             Vec3::new(a.distance(b) + thick * 0.4, thick, thick),
         );
     };
-    // Low arched dark-steel base rails anchored below grade.
-    let metal = s.mat(Mat::Metal);
-    for v in [-0.28_f32, 0.28] {
-        let pts = [
-            p3(-0.66, v, -0.18),
-            p3(-0.56, v, 0.28),
-            p3(-0.28, v, 0.46),
-            p3(0.0, v, 0.36),
-            p3(0.28, v, 0.46),
-            p3(0.56, v, 0.28),
-            p3(0.66, v, -0.18),
-        ];
-        for w in pts.windows(2) {
-            bar(metal, w[0], w[1], 0.042);
-        }
-    }
-    for u in [-0.42_f32, 0.0, 0.42] {
-        bar(metal, p3(u, -0.28, 0.36), p3(u, 0.28, 0.36), 0.036);
-    }
-    // Tall yellow diamond-hexagonal climbing hoop rising ~1.55 m in the center.
-    s.tinted(0xE3C443, |batch| {
-        for sign in [-1.0_f32, 1.0] {
-            let pts = [
-                p3(sign * 0.08, 0.0, 0.34),
-                p3(sign * 0.26, 0.0, 0.88),
-                p3(sign * 0.14, 0.0, 1.48),
-            ];
-            for w in pts.windows(2) {
-                bar(batch, w[0], w[1], 0.048);
+    // Open tubular steel tractor hood cage anchored into the ground.
+    s.tinted(0x6D7276, |batch| {
+        for v in [-0.36_f32, 0.36] {
+            bar(batch, p3(-0.62, v, -0.18), p3(-0.62, v, 0.72), 0.036);
+            bar(batch, p3(0.62, v, -0.18), p3(0.62, v, 0.76), 0.036);
+            for y in [0.22_f32, 0.48, 0.74] {
+                bar(batch, p3(-0.62, v, y), p3(0.62, v, y), 0.032);
+            }
+            for u in [-0.30_f32, 0.0, 0.30] {
+                bar(batch, p3(u, v, 0.12), p3(u, v, 0.74), 0.028);
             }
         }
-        // Horizontal rungs across the yellow arch.
-        bar(batch, p3(-0.22, 0.0, 0.72), p3(0.22, 0.0, 0.72), 0.034);
-        bar(batch, p3(-0.21, 0.0, 1.12), p3(0.21, 0.0, 1.12), 0.034);
+        // Rounded front radiator grille hoops and top crossbars.
+        for u in [-0.62_f32, -0.20, 0.20, 0.62] {
+            bar(batch, p3(u, -0.36, 0.74), p3(u, 0.36, 0.74), 0.032);
+            bar(batch, p3(u, -0.36, 0.22), p3(u, 0.36, 0.22), 0.030);
+        }
     });
-    // Small red top cap bar matching photo 0.
-    s.tinted(0xB53E32, |batch| {
-        batch.block(p3(0.0, 0.0, 1.50), along3, Vec3::new(0.32, 0.06, 0.08));
+    // Twin bright-blue solid disc front tractor wheels on outer hub axles (IMG_0082).
+    for v_sign in [-1.0_f32, 1.0] {
+        let wc = p3(-0.32, v_sign * 0.46, 0.29);
+        let n = side3 * v_sign;
+        s.tinted(0x2867A8, |batch| {
+            let r = 0.28_f32;
+            let segs = 14usize;
+            for k in 0..segs {
+                let a0 = k as f32 * std::f32::consts::TAU / segs as f32;
+                let a1 = (k + 1) as f32 * std::f32::consts::TAU / segs as f32;
+                let o0 = along3 * (a0.cos() * r) + Vec3::Y * (a0.sin() * r);
+                let o1 = along3 * (a1.cos() * r) + Vec3::Y * (a1.sin() * r);
+                let front = wc + n * 0.045;
+                let back = wc - n * 0.045;
+                batch.triangle([front, front + o0, front + o1], n);
+                batch.triangle([back, back + o1, back + o0], -n);
+                let rim_n = (o0 + o1).normalize();
+                batch.quad([front + o0, back + o0, back + o1, front + o1], rim_n);
+            }
+        });
+    }
+    // Tall yellow vertical steering column arch with crimson top T-handlebar.
+    s.tinted(0xE0C244, |batch| {
+        for sign in [-1.0_f32, 1.0] {
+            bar(
+                batch,
+                p3(sign * 0.06, 0.0, 0.72),
+                p3(sign * 0.14, 0.0, 1.24),
+                0.038,
+            );
+            bar(
+                batch,
+                p3(sign * 0.14, 0.0, 1.24),
+                p3(sign * 0.07, 0.0, 1.56),
+                0.038,
+            );
+        }
+    });
+    s.tinted(0xB83238, |batch| {
+        batch.block(p3(0.0, 0.0, 1.58), along3, Vec3::new(0.28, 0.052, 0.07));
     });
 }
 
-/// Compact dark tubular metal play frame on the back-right of the clearing (omitting the temporary draped sheet).
+/// Vintage playground tractor climber — rear open tubular steel cab with bench seat and large
+/// crimson-red rear wheels with pale-yellow center hubs (IMG_0082; omitting temporary sheet).
 fn draw_playground_frame(s: &mut Scene) {
     let c = PLAYGROUND_FRAME;
     let along2 = vec2(0.34, 0.94).normalize();
     let side2 = along2.perp();
     let along3 = Vec3::new(along2.x, 0.0, along2.y);
     let side3 = Vec3::new(side2.x, 0.0, side2.y);
-    let half_u = 0.90_f32;
-    let half_v = 0.68_f32;
+    let half_u = 0.76_f32;
+    let half_v = 0.56_f32;
     let mut min_g = graded_ground(c);
     let mut max_g = min_g;
     for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
@@ -1279,45 +1331,76 @@ fn draw_playground_frame(s: &mut Scene) {
         max_g = max_g.max(g);
     }
     let foot = min_g - 0.20;
-    let top = max_g + 1.55;
+    let top = max_g + 1.58;
     let mid_y = (foot + top) * 0.5;
     let p3 = |u: f32, v: f32, y: f32| {
         let p = c + along2 * u + side2 * v;
         Vec3::new(p.x, y, p.y)
     };
-    let batch = s.mat(Mat::Metal);
-    // Four corner upright posts anchored below grade.
-    for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-        batch.block(
-            p3(su * half_u, sv * half_v, mid_y),
-            along3,
-            Vec3::new(0.055, top - foot, 0.055),
-        );
-    }
-    // Top perimeter rails and central crossbars.
-    for sv in [-1.0_f32, 1.0] {
-        batch.block(
-            p3(0.0, sv * half_v, top),
-            along3,
-            Vec3::new(half_u * 2.0 + 0.05, 0.055, 0.055),
-        );
-    }
-    for su in [-1.0_f32, 0.0, 1.0] {
-        batch.block(
-            p3(su * half_u, 0.0, top),
-            side3,
-            Vec3::new(half_v * 2.0 + 0.05, 0.055, 0.055),
-        );
-    }
-    // Horizontal side climbing rungs on the two narrow ends.
-    for su in [-1.0_f32, 1.0] {
-        for frac in [0.32_f32, 0.56, 0.78] {
-            let y = max_g + frac * 1.55;
+    s.tinted(0x6D7276, |batch| {
+        // Four corner tubular cab posts anchored below grade.
+        for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
             batch.block(
-                p3(su * half_u, 0.0, y),
-                side3,
-                Vec3::new(half_v * 2.0, 0.036, 0.036),
+                p3(su * half_u, sv * half_v, mid_y),
+                along3,
+                Vec3::new(0.050, top - foot, 0.050),
             );
+        }
+        // Top roof canopy perimeter rails and center crossbars.
+        for sv in [-1.0_f32, 1.0] {
+            batch.block(
+                p3(0.0, sv * half_v, top),
+                along3,
+                Vec3::new(half_u * 2.0 + 0.05, 0.050, 0.050),
+            );
+        }
+        for su in [-1.0_f32, 0.0, 1.0] {
+            batch.block(
+                p3(su * half_u, 0.0, top),
+                side3,
+                Vec3::new(half_v * 2.0 + 0.05, 0.050, 0.050),
+            );
+        }
+        // Horizontal climbing rungs on both ends + slatted bench seat inside the cab.
+        for su in [-1.0_f32, 1.0] {
+            for frac in [0.30_f32, 0.54, 0.76] {
+                let y = max_g + frac * 1.58;
+                batch.block(
+                    p3(su * half_u, 0.0, y),
+                    side3,
+                    Vec3::new(half_v * 2.0, 0.036, 0.036),
+                );
+            }
+        }
+        batch.block(
+            p3(0.05, 0.0, max_g + 0.54),
+            side3,
+            Vec3::new(half_v * 1.8, 0.045, 0.34),
+        );
+    });
+    // Twin large crimson-red rear tractor wheels with pale-yellow hubcaps on both flanks (IMG_0082).
+    for v_sign in [-1.0_f32, 1.0] {
+        let wc = p3(-0.08, v_sign * (half_v + 0.08), max_g + 0.44);
+        let n = side3 * v_sign;
+        for &(rgb, r, thick, off_n) in &[
+            (0xA83244_u32, 0.44_f32, 0.055_f32, 0.0_f32),
+            (0xD6C884_u32, 0.14_f32, 0.025_f32, 0.05_f32),
+        ] {
+            s.tinted(rgb, |batch| {
+                let segs = 16usize;
+                for k in 0..segs {
+                    let a0 = k as f32 * std::f32::consts::TAU / segs as f32;
+                    let a1 = (k + 1) as f32 * std::f32::consts::TAU / segs as f32;
+                    let o0 = along3 * (a0.cos() * r) + Vec3::Y * (a0.sin() * r);
+                    let o1 = along3 * (a1.cos() * r) + Vec3::Y * (a1.sin() * r);
+                    let front = wc + n * (off_n + thick);
+                    let back = wc + n * (off_n - thick);
+                    batch.triangle([front, front + o0, front + o1], n);
+                    batch.triangle([back, back + o1, back + o0], -n);
+                    let rim_n = (o0 + o1).normalize();
+                    batch.quad([front + o0, back + o0, back + o1, front + o1], rim_n);
+                }
+            });
         }
     }
 }

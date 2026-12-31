@@ -212,6 +212,13 @@ pub static HOME: Home = Home {
             ([5.4, -1.8], 0.6, 1.5, Mat::DarkLeaf),
             ([8.2, -1.8], 0.6, 1.5, Mat::DarkLeaf),
         ],
+        walls: &[
+            // Stepped red-brick retaining walls along the Arlington Pl terrace and driveway edge (IMG_6769, IMG_6776).
+            (&[[-0.2, -9.6], [5.8, -9.6], [5.8, -7.8]], 0.34, 0.72, Mat::RedBrick),
+            (&[[7.8, -7.8], [7.8, -9.6], [13.2, -9.6]], 0.34, 0.72, Mat::RedBrick),
+            (&[[-0.2, -4.8], [5.8, -4.8]], 0.30, 0.55, Mat::RedBrick),
+            (&[[7.8, -4.8], [13.2, -4.8]], 0.30, 0.55, Mat::RedBrick),
+        ],
         fences: &[(&[[13.1, 24.8], [13.2, 43.4], [13.2, 56.8]], 1.6, Fence::Boards)],
         trees: &[
             [-974.5, 554.5, 7.0, 18.5],

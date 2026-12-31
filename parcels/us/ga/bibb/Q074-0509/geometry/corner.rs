@@ -1,10 +1,7 @@
 //! The outside of the brick corner building, number 1090.
 
 use super::*;
-use crate::city::world::{
-    house::{Paint, Sash, window},
-    poplar_parks::lettering,
-};
+use crate::city::world::house::{Paint, Sash, window};
 
 const TRIM: Paint = Paint {
     trim: C(0xe3ddd0),
@@ -82,8 +79,8 @@ fn arched(s: &mut Scene, f: Face, o: &Gap) {
     );
 }
 
-/// The cornice with small blocks, and the letters on it. `ends` says at which ends a gilt bracket stands.
-fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], words: f32) {
+/// The cornice with small blocks and gilt brackets (commercial building lettering lives in the private appearance layer).
+fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], _words: f32) {
     let [low, high] = CORNICE;
     slab(s, BLACK, f, [a, b], [low, high - 0.34], [0.0, 0.07]);
     slab(s, BLACK, f, [a, b], [low - 0.06, low + 0.02], [0.0, 0.11]);
@@ -120,12 +117,6 @@ fn band(s: &mut Scene, f: Face, [a, b]: [f32; 2], words: f32) {
         slab(s, GILT, f, [u - 0.12, u + 0.12], [low + 0.1, high - 0.36], [0.0, 0.24]);
         disc(s, BLACK, f, [u, high + 0.12], 0.17, 0.2);
     }
-    let (tall, text) = (0.34, "COLLEGE HILL COMMONS");
-    let long = text.len() as f32 * 0.8 * tall;
-    let Ink::C(gilt) = GILT else { return };
-    lettering(s, gilt, text, tall, 0.045, |x, y| {
-        f.p(words - long / 2.0 + x, low + 0.12 + tall - y, 0.09)
-    });
     slab(s, PLASTER, f, [a, b], [high, BAND], [-0.2, 0.04]);
     slab(s, PLASTER, f, [a, b], [BAND - 0.1, BAND], [0.0, 0.1]);
 }
@@ -354,6 +345,21 @@ pub fn draw(s: &mut Scene) {
         0.0,
     );
     site.chimney(s, BRICK, [4.2, DEEP - 0.6], [0.9, 0.6], [ROOF, 42.7]);
+    // Sloped white-plaster wing retaining wall at the south end of the Orange St frontage (IMG_7117).
+    let wing_base = FOOT + 0.6;
+    prism(
+        s,
+        PLASTER,
+        front,
+        &[
+            [WIDE, wing_base],
+            [WIDE + 2.6, wing_base],
+            [WIDE + 2.6, wing_base + 0.55],
+            [WIDE + 0.9, wing_base + 1.85],
+            [WIDE, wing_base + 1.85],
+        ],
+        [DEEP - 0.35, DEEP + 0.05],
+    );
     hanging_sign(s, front, west);
 }
 
@@ -389,7 +395,8 @@ fn terrace_doors(s: &mut Scene, f: Face) {
     }
 }
 
-/// The iron arm at the corner with its board, on which only the name of the place stands.
+/// The iron arm at the corner with stacked twin white-bordered dark plaques (blank in public;
+/// commercial tenant lettering lives in the private appearance layer) (IMG_7117).
 fn hanging_sign(s: &mut Scene, front: Face, west: Face) {
     let at = front.p(WIDE, BAND + 0.35, 0.0);
     let out = west.out;
@@ -408,26 +415,32 @@ fn hanging_sign(s: &mut Scene, front: Face, west: Face) {
     arm(s, at, at + out * 2.6, 0.06);
     arm(s, at + Vec3::Y * 1.3, at + out * 2.55, 0.015);
     let board = Face {
-        at: at + out * 1.5 - Vec3::Y * 0.95,
+        at: at + out * 1.5 - Vec3::Y * 1.28,
         ..front
     };
-    slab(s, C(0x3b3f44), board, [-0.85, 0.85], [0.0, 0.8], [-0.03, 0.03]);
-    for u in [-0.6, 0.6] {
-        slab(s, BLACK, board, [u - 0.02, u + 0.02], [0.8, 0.95], [-0.02, 0.02]);
+    // Upper and lower stacked charcoal plaques with crisp white inset border trims.
+    for [y0, y1] in [[0.62_f32, 1.15], [0.0, 0.52]] {
+        slab(s, BLACK, board, [-0.88, 0.88], [y0, y1], [-0.028, 0.028]);
+        slab(
+            s,
+            C(0xebe9e3),
+            board,
+            [-0.84, 0.84],
+            [y0 + 0.035, y1 - 0.035],
+            [-0.031, 0.031],
+        );
+        slab(
+            s,
+            C(0x23262a),
+            board,
+            [-0.81, 0.81],
+            [y0 + 0.065, y1 - 0.065],
+            [-0.034, 0.034],
+        );
     }
-    for turned in [
-        board,
-        Face {
-            right: -board.right,
-            out: -board.out,
-            ..board
-        },
-    ] {
-        for (words, y) in [("COLLEGE", 0.45), ("HILL", 0.14)] {
-            let (tall, long) = (0.2, words.len() as f32 * 0.8 * 0.2);
-            lettering(s, 0xe2e0da, words, tall, 0.022, |x, h| {
-                turned.p(x - long / 2.0, y + tall - h, 0.035)
-            });
-        }
+    // Iron suspension rods from the top arm and connecting the two plaques.
+    for u in [-0.62_f32, 0.62] {
+        slab(s, BLACK, board, [u - 0.018, u + 0.018], [1.15, 1.28], [-0.018, 0.018]);
+        slab(s, BLACK, board, [u - 0.018, u + 0.018], [0.52, 0.62], [-0.018, 0.018]);
     }
 }

@@ -30,7 +30,12 @@ pub static PARCEL: Parcel = Parcel {
             from: "County aerial photo of 2025",
         },
         Evidence {
-            what: "Which corner has the tower, how the cladding changes along each side, and the number of windows",
+            what: "Corner silver-panel tower at Hardeman and Arlington, dark brick ground piers, cantilevered metal canopies, orange accent bays, blank marquee cabinet and monument plinth",
+            known: Known::Seen,
+            from: "Ground-level walk photos of December 2026",
+        },
+        Evidence {
+            what: "Exact cladding breaks and window count on the west and north wings",
             known: Known::Guess,
             from: "",
         },
@@ -71,14 +76,54 @@ pub static HOME: Home = Home {
         Part::new([-26.6, -1.3, -10.3, 54.6], 11.0, 0.12, Crown::Flat(0.0)),
         Part::new([-10.3, 46.3, 5.0, 61.5], 10.96, 0.12, Crown::Flat(0.0)),
     ],
-    // Strips of orange beside the balconies, the silver tower at the corner, and the brick at the foot.
+    // Strips of orange beside the balconies, the Hardeman/Arlington silver-panel corner tower,
+    // cantilevered steel storefront canopies, blank marquee sign housing and blank monument plinth
+    // (commercial brand lettering lives in the private appearance layer).
     lumps: &[
+        // Orange vertical accent bays along Hardeman Ave.
         ([0.4, -0.35, 3.2, 0.0], -0.7, 12.2, C(0xd8662c)),
         ([33.4, -0.35, 36.0, 0.0], -0.7, 12.2, C(0xd8662c)),
         ([60.0, -0.35, 62.6, 0.0], -0.7, 15.4, C(0xd8662c)),
-        ([90.0, -0.35, 92.6, 0.0], -0.7, 15.4, C(0xd8662c)),
+        ([85.6, -0.35, 89.0, 0.0], -0.7, 15.4, C(0xd8662c)),
         ([-26.9, -1.65, -21.5, -1.3], -3.0, 12.4, C(0xd9dcde)),
         ([-20.6, -1.6, -18.4, -1.3], -3.0, 11.8, C(0xd8662c)),
+        // Silver-white paneled corner tower cladding at Hardeman & Arlington (u = 89.4..96.4, v = -0.15..6.4).
+        ([89.4, -0.15, 96.35, 0.05], 3.3, 15.35, C(0xe2e5e8)),
+        ([96.15, -0.15, 96.38, 6.4], 3.3, 15.35, C(0xe2e5e8)),
+        // Dark-grey corrugated metal spandrel bands wrapping the corner tower between curtain-window tiers.
+        ([89.8, -0.22, 96.42, 0.02], 3.35, 4.15, C(0xb8bec4)),
+        ([89.8, -0.22, 96.42, 0.02], 6.85, 7.65, C(0xb8bec4)),
+        ([89.8, -0.22, 96.42, 0.02], 10.45, 11.25, C(0xb8bec4)),
+        ([96.18, -0.22, 96.44, 6.1], 3.35, 4.15, C(0xb8bec4)),
+        ([96.18, -0.22, 96.44, 6.1], 6.85, 7.65, C(0xb8bec4)),
+        ([96.18, -0.22, 96.44, 6.1], 10.45, 11.25, C(0xb8bec4)),
+        // Corner tower ground-floor silver corner pilasters and dark charcoal storefront mullion bays.
+        ([89.4, -0.18, 90.6, 0.05], -0.4, 3.3, C(0xe0e3e6)),
+        ([95.2, -0.18, 96.38, 1.0], -0.4, 3.3, C(0xe0e3e6)),
+        ([96.18, 5.2, 96.40, 6.4], -0.4, 3.3, C(0xe0e3e6)),
+        // Dark red-brown brick ground-floor piers along the east retail frontage.
+        ([96.18, 6.4, 96.36, 24.5], -0.4, 3.35, C(0x6e3a2d)),
+        // Cantilevered dark-grey steel corner canopy wrapping the corner storefront and east retail entry.
+        ([89.3, -2.05, 98.25, 0.15], 3.22, 3.56, C(0x52575e)),
+        ([96.15, 0.15, 98.35, 6.4], 3.22, 3.56, C(0x52575e)),
+        // Long east-side retail canopy supported on steel pipe posts along the driveway walk.
+        ([96.15, 6.8, 98.35, 22.8], 3.18, 3.46, C(0x5a5f66)),
+        ([98.05, 11.2, 98.20, 11.35], -0.3, 3.2, C(0xa5abb2)),
+        ([98.05, 16.8, 98.20, 16.95], -0.3, 3.2, C(0xa5abb2)),
+        ([98.05, 22.4, 98.20, 22.55], -0.3, 3.2, C(0xa5abb2)),
+        // Blank architectural marquee sign cabinet projecting from the east corner pilaster (unbranded in public).
+        ([96.35, 5.72, 96.90, 5.82], 4.15, 4.24, C(0x7e838a)),
+        ([96.35, 5.72, 96.90, 5.82], 5.85, 5.94, C(0x7e838a)),
+        ([96.88, 5.62, 97.68, 5.92], 3.92, 6.18, C(0x232528)),
+        ([96.94, 5.59, 97.62, 5.95], 3.98, 6.12, C(0xedeae2)),
+        // Blank architectural monument pylon plinth at the Hardeman & Arlington entrance (unbranded in public).
+        ([98.5, -4.3, 100.9, -2.9], -0.8, 0.35, C(0x9a7554)),
+        ([98.7, -4.15, 99.45, -3.15], 0.35, 3.15, C(0xcfd1d2)),
+        ([98.7, -4.15, 100.65, -3.15], 2.25, 3.15, C(0xcfd1d2)),
+        ([99.45, -4.02, 100.55, -3.28], 0.35, 2.25, C(0xaeb2b6)),
+        ([98.48, -4.22, 99.32, -3.08], 0.95, 2.05, C(0xdadcd8)),
+        ([99.42, -4.08, 100.68, -3.22], 1.62, 2.12, C(0xe5e6e3)),
+        ([99.42, -4.08, 100.68, -3.22], 0.65, 1.48, C(0xd6d8d5)),
     ],
     walls: &[
         (
@@ -169,10 +214,11 @@ pub static HOME: Home = Home {
         (
             On::Right(96.2),
             &[
-                sash(&[2.3, 6.9, 11.5, 16.1], 0.46, [0.65, 2.75]).panes([2, 1]),
-                sash(&[2.3, 6.9, 11.5, 16.1], 0.46, [4.48, 6.43]).panes([2, 1]),
-                sash(&[2.3, 6.9, 11.5, 16.1], 0.46, [8.15, 10.1]).panes([2, 1]),
-                sash(&[2.3, 6.9, 11.5, 16.1], 0.46, [11.83, 13.78]).panes([2, 1]),
+                hole(Kind::Shop, &[2.9, 8.6], 1.45, [0.0, 3.05]),
+                sash(&[13.4, 16.4], 0.68, [0.65, 2.75]).panes([2, 1]),
+                sash(&[2.3, 6.9, 11.5, 16.1], 0.72, [4.35, 6.65]).panes([2, 1]),
+                sash(&[2.3, 6.9, 11.5, 16.1], 0.72, [7.95, 10.25]).panes([2, 1]),
+                sash(&[2.3, 6.9, 11.5, 16.1], 0.72, [11.65, 13.85]).panes([2, 1]),
             ],
         ),
         (

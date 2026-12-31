@@ -70,14 +70,14 @@ static DETAIL: Detail = Detail {
 static SITE: LazyLock<Site> = LazyLock::new(|| Site::new(-653.98, 417.04, 157.0));
 
 static HOUSE: House = House {
-    boards: [C(0xd8b564), C(0xb6954c)],
+    boards: [C(0xdcb43c), C(0xb4902b)],
     door: C(0xbfd3dc),
     lower: &[1.35, 6.4],
     entry: 4.4,
     upper: [1.35, 4.1, 6.4],
     steps: 5.95,
     cheeks: false,
-    pediment: None,
+    pediment: Some(6.05),
     chimneys: [[2.0, 8.0, 44.2], [4.35, 10.0, 44.2]],
     lean: [-1.7, 11.4],
     back: 18.4,
@@ -102,14 +102,16 @@ const SHRUBS: [([f32; 2], f32, Mat); 7] = [
 static MODEL: LazyLock<Model> = LazyLock::new(|| {
     let mut m = HOUSE.model(&SITE);
     climb(&mut m, &SITE, STAIR, 1.35, CLIMB, Mat::Concrete);
-    let u = STAIR - 0.6;
-    handrail(
-        &mut m,
-        SITE.at(u, CLIMB[0][0]),
-        SITE.at(u, CLIMB[1][0]),
-        [CLIMB[0][1], CLIMB[1][1]],
-        Mat::Metal,
-    );
+    for side in [-0.6_f32, 0.6] {
+        let u = STAIR + side;
+        handrail(
+            &mut m,
+            SITE.at(u, CLIMB[0][0]),
+            SITE.at(u, CLIMB[1][0]),
+            [CLIMB[0][1], CLIMB[1][1]],
+            Mat::Metal,
+        );
+    }
     m
 });
 

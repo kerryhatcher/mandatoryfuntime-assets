@@ -270,6 +270,27 @@ pub(super) fn paint(s: &mut Scene, tile: IVec2) {
     }
     line(s, [-1069.5, 169.6], [-1019.0, 169.6], 0.15);
     line(s, [-1069.5, 188.1], [-1022.0, 188.1], 0.15);
+    // Yellow-painted Washington Ave curb edge, striped pedestrian driveway crossings, and
+    // bright orange ADA truncated-dome tactile warning pads flanking both drives (IMG_6816-6825).
+    line(s, [-1074.0, 189.4], [-1016.0, 189.4], 0.24);
+    for crossing_u in [-1067.5_f32, -1026.5] {
+        // Two flanking yellow longitudinal border bars + diagonal/transverse crosswalk stripes.
+        line(s, [crossing_u - 4.2, 188.2], [crossing_u + 4.2, 188.2], 0.16);
+        line(s, [crossing_u - 4.2, 189.6], [crossing_u + 4.2, 189.6], 0.16);
+        for k in 0..8 {
+            let u = crossing_u - 3.6 + k as f32 * 1.03;
+            line(s, [u, 188.3], [u, 189.5], 0.28);
+        }
+        // Bright orange ADA tactile pads at each ramp edge.
+        for side in [-4.8_f32, 4.8] {
+            s.lay(
+                tile,
+                Mat::OrangeLeaf,
+                &FRAME.rect([crossing_u + side - 0.55, 188.3, crossing_u + side + 0.55, 189.4]),
+                4,
+            );
+        }
+    }
     for v in 0..12 {
         let v = 72.0 + v as f32 * 8.2;
         line(s, [-1096.0, v], [-1083.0, v], 0.1);

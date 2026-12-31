@@ -236,7 +236,8 @@ pub fn build(m: &mut Model) {
     let (a, b) = (RED[0], RED[1]);
     let ground = map::ground(a).min(map::ground(b));
     let top = map::ground(b) + 0.75;
-    m.solid(Mat::Terracotta, Model::band(a, b, 0.3), ground - 0.8, top);
+    // Pale stuccoed concrete retaining wall capped with soldier-course red brick (IMG_0061, IMG_0063).
+    m.solid(Mat::RealConcrete, Model::band(a, b, 0.3), ground - 0.8, top);
     m.show(
         Mat::RedBrick,
         Model::band(a, b + (b - a).normalize() * 0.06, 0.38),
@@ -393,7 +394,9 @@ fn bee(s: &mut Scene) {
     });
 }
 
-/// WASHINGTON PARK in a band of red steel on the wall, with a fan of pale panes at its east end.
+/// WASHINGTON PARK sculptural two-tone cabinet sign on the retaining wall:
+/// hot-pink outer shell/park face, cerulean-blue street face, recessed amber-tan panels inside a 9-rib fan,
+/// plus the adjacent municipal trash bin and bus-stop sign (IMG_0061, IMG_0063).
 fn sign(s: &mut Scene) {
     let (a, b) = (RED[0], RED[1]);
     let right = (b - a).normalize();
@@ -404,20 +407,44 @@ fn sign(s: &mut Scene) {
     let place = |u: f32, y: f32, forward: f32| {
         Vec3::new(a.x, top + y, a.y) + level * (start + u) + out * forward
     };
-    s.tinted(0x9C1F38, |batch| {
-        batch.block(place(1.65, 0.14, 0.0), level, Vec3::new(2.9, 0.28, 0.05))
+    const PINK: u32 = 0xD82068;
+    const BLUE: u32 = 0x2C74A8;
+    const PANEL: u32 = 0xB89F74;
+    const HALF_D: f32 = 0.11;
+
+    // Horizontal name bar: cerulean blue on street (+out) face, hot pink on park (-out) face.
+    s.tinted(BLUE, |batch| {
+        batch.block(
+            place(1.65, 0.14, HALF_D * 0.45),
+            level,
+            Vec3::new(2.9, 0.28, 0.045),
+        )
     });
-    for way in [1.0, -1.0] {
-        s.letters(
-            Mat::Charcoal,
-            "WASHINGTON PARK",
-            place(1.65, 0.14, 0.028 * way),
-            level * way,
-            out * way,
-            0.028,
-        );
-    }
-    // Nine radial ribs (eight spans) divided by an inner arc ~70% up each ray, matching IMG_7110.HEIC.
+    s.tinted(PINK, |batch| {
+        batch.block(
+            place(1.65, 0.14, -HALF_D * 0.45),
+            level,
+            Vec3::new(2.9, 0.28, 0.045),
+        )
+    });
+    s.letters(
+        Mat::Navy,
+        "WASHINGTON PARK",
+        place(1.65, 0.14, HALF_D * 0.45 + 0.028),
+        level,
+        out,
+        0.028,
+    );
+    s.letters(
+        Mat::Charcoal,
+        "WASHINGTON PARK",
+        place(1.65, 0.14, -HALF_D * 0.45 - 0.028),
+        -level,
+        -out,
+        0.028,
+    );
+
+    // Nine radial ribs (eight spans) divided by an inner arc ~68% up each ray (IMG_0063, IMG_7110).
     const TIPS: [[f32; 2]; 9] = [
         [-0.74, 0.10],
         [-0.74, 0.44],
@@ -430,36 +457,130 @@ fn sign(s: &mut Scene) {
         [0.62, 0.10],
     ];
     let foot = 3.65;
-    let tip =
-        |i: usize, share: f32| place(foot + TIPS[i][0] * share, 0.03 + TIPS[i][1] * share, 0.0);
+    let tip = |i: usize, share: f32, forward: f32| {
+        place(
+            foot + TIPS[i][0] * share,
+            0.03 + TIPS[i][1] * share,
+            forward,
+        )
+    };
+
+    // Recessed warm-tan translucent panels set slightly inside both faces.
     for i in 0..TIPS.len() - 1 {
-        s.tinted(0xE2D8B8, |batch| {
-            for way in [1.0, -1.0] {
-                batch.triangle(
-                    [tip(i, 0.0), tip(i, 1.0), tip(i + 1, 1.0)].map(|p| p + out * 0.006 * way),
-                    out * way,
-                );
+        s.tinted(PANEL, |batch| {
+            for way in [1.0_f32, -1.0] {
+                let d = (HALF_D - 0.035) * way;
+                batch.triangle([tip(i, 0.0, d), tip(i, 1.0, d), tip(i + 1, 1.0, d)], out * way);
             }
         });
     }
-    let bar = |s: &mut Scene, a: Vec3, b: Vec3| {
-        let along = (b - a).normalize();
-        s.tinted(0x9C1F38, |batch| {
+
+    // Hot-pink deep sculptural outer rim shroud wrapping the full perimeter of the fan cabinet.
+    s.tinted(PINK, |batch| {
+        for i in 0..TIPS.len() - 1 {
+            let f0 = tip(i, 1.0, HALF_D);
+            let f1 = tip(i + 1, 1.0, HALF_D);
+            let b0 = tip(i, 1.0, -HALF_D);
+            let b1 = tip(i + 1, 1.0, -HALF_D);
+            let edge = (f1 - f0).normalize();
+            let mut n = edge.cross(out).normalize();
+            if n.dot(f0 - tip(0, 0.0, HALF_D)) < 0.0 {
+                n = -n;
+            }
+            batch.quad([f0, f1, b1, b0], n);
+        }
+        // Left & right sloped bottom edges of the fan cabinet.
+        for &(idx, flip) in &[(0usize, -1.0_f32), (TIPS.len() - 1, 1.0)] {
+            let f0 = tip(idx, 0.0, HALF_D);
+            let f1 = tip(idx, 1.0, HALF_D);
+            let b0 = tip(idx, 0.0, -HALF_D);
+            let b1 = tip(idx, 1.0, -HALF_D);
+            let edge = (f1 - f0).normalize();
+            let n = (edge.cross(out) * flip).normalize();
+            batch.quad([f0, f1, b1, b0], n);
+        }
+    });
+
+    // Front (+out) cerulean-blue ribs and back (-out) hot-pink ribs.
+    let bar = |s: &mut Scene, rgb: u32, p0: Vec3, p1: Vec3| {
+        let along = (p1 - p0).normalize();
+        s.tinted(rgb, |batch| {
             batch.tilted_block(
-                (a + b) / 2.0,
+                (p0 + p1) * 0.5,
                 along,
                 out.cross(along).normalize(),
-                Vec3::new(a.distance(b) + 0.025, 0.045, 0.055),
+                Vec3::new(p0.distance(p1) + 0.025, 0.045, 0.036),
             )
         });
     };
-    for i in 0..TIPS.len() {
-        bar(s, tip(i, 0.0), tip(i, 1.0));
-        if i + 1 < TIPS.len() {
-            bar(s, tip(i, 1.0), tip(i + 1, 1.0));
-            bar(s, tip(i, 0.68), tip(i + 1, 0.68));
+    for &(rgb, fwd) in &[(BLUE, HALF_D), (PINK, -HALF_D)] {
+        for i in 0..TIPS.len() {
+            bar(s, rgb, tip(i, 0.0, fwd), tip(i, 1.0, fwd));
+            if i + 1 < TIPS.len() {
+                bar(s, rgb, tip(i, 1.0, fwd), tip(i + 1, 1.0, fwd));
+                bar(s, rgb, tip(i, 0.68, fwd), tip(i + 1, 0.68, fwd));
+            }
         }
     }
+
+    // Municipal black slatted round trash bin and green/white BUS STOP sign beside the sign wall (IMG_0063).
+    let bin = b + right * 0.95 - Vec2::new(-right.y, right.x) * 1.15;
+    let bin_g = map::ground(bin);
+    let metal = s.mat(Mat::Metal);
+    for k in 0..16 {
+        let ang = k as f32 * TAU / 16.0;
+        let off = Vec3::new(ang.cos() * 0.27, 0.0, ang.sin() * 0.27);
+        metal.block(
+            Vec3::new(bin.x, bin_g + 0.44, bin.y) + off,
+            Vec3::new(-ang.sin(), 0.0, ang.cos()),
+            Vec3::new(0.032, 0.84, 0.018),
+        );
+    }
+    for y in [0.08_f32, 0.44, 0.84] {
+        for k in 0..12 {
+            let a0 = k as f32 * TAU / 12.0;
+            let a1 = (k + 1) as f32 * TAU / 12.0;
+            let p0 = Vec3::new(bin.x + a0.cos() * 0.28, bin_g + y, bin.y + a0.sin() * 0.28);
+            let p1 = Vec3::new(bin.x + a1.cos() * 0.28, bin_g + y, bin.y + a1.sin() * 0.28);
+            let way = (p1 - p0).normalize();
+            metal.tilted_block(
+                (p0 + p1) * 0.5,
+                way,
+                Vec3::Y,
+                Vec3::new(p0.distance(p1) + 0.01, 0.035, 0.025),
+            );
+        }
+    }
+    let stop_p = b + right * 0.35 - Vec2::new(-right.y, right.x) * 0.85;
+    let stop_g = map::ground(stop_p);
+    s.tinted(0x28382B, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 1.15, stop_p.y),
+            level,
+            Vec3::new(0.045, 2.35, 0.045),
+        );
+    });
+    s.tinted(0xECECE8, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.15, stop_p.y),
+            level,
+            Vec3::new(0.32, 0.46, 0.014),
+        );
+    });
+    s.tinted(0x1E6B42, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.26, stop_p.y) + out * 0.008,
+            level,
+            Vec3::new(0.28, 0.16, 0.006),
+        );
+    });
+    s.tinted(0x264A78, |batch| {
+        batch.block(
+            Vec3::new(stop_p.x, stop_g + 2.06, stop_p.y) + out * 0.008,
+            level,
+            Vec3::new(0.28, 0.14, 0.006),
+        );
+    });
 }
 
 /// Where no tree may grow.
