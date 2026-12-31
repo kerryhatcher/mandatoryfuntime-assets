@@ -42,7 +42,14 @@ fn arched(s: &mut Scene, f: Face, o: &Gap) {
     let (outer, inner) = (line(o), line(&inner));
     for i in 0..outer.len() {
         let k = (i + 1) % outer.len();
-        prism(s, DARK, f, &[outer[i], outer[k], inner[k], inner[i]], deep);
+        let dz = (i % 2) as f32 * 0.0004;
+        prism(
+            s,
+            DARK,
+            f,
+            &[outer[i], outer[k], inner[k], inner[i]],
+            [deep[0] - dz, deep[1] - dz],
+        );
     }
     slab(
         s,

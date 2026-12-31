@@ -210,7 +210,7 @@ pub fn handrail(m: &mut Model, foot: Vec2, head: Vec2, [low, high]: [f32; 2], ma
 /// A fence of pickets between posts, with a rail at the top and the bottom. Mesh is drawn as thin pickets.
 pub fn fence(s: &mut Scene, line: &[Vec2], high: f32, picket: (f32, f32), mat: Mat) {
     let (every, thick) = picket;
-    for (a, b) in pieces(line, 2.4) {
+    for (seg_idx, (a, b)) in pieces(line, 2.4).into_iter().enumerate() {
         let (from, to) = (up(a, 0.0), up(b, 0.0));
         let along = (to - from).normalize();
         let level = Vec3::new(along.x, 0.0, along.z).normalize();
@@ -221,12 +221,13 @@ pub fn fence(s: &mut Scene, line: &[Vec2], high: f32, picket: (f32, f32), mat: M
             level,
             Vec3::new(0.07, high + 0.05, 0.07),
         );
+        let dz = (seg_idx % 2) as f32 * 0.0006;
         for y in [0.15, high - 0.06] {
             batch.tilted_block(
-                (from + to) / 2.0 + Vec3::Y * y,
+                (from + to) / 2.0 + Vec3::Y * (y + dz),
                 along,
                 above,
-                Vec3::new(from.distance(to), 0.045, 0.035),
+                Vec3::new(from.distance(to), 0.045 + dz, 0.035 + dz),
             );
         }
         let count = (a.distance(b) / every).floor() as usize;

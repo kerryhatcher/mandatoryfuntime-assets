@@ -67,29 +67,39 @@ pub fn cart(s: &mut Scene, at: Vec2, out: Vec2, rgb: u32) {
 
 /// A low wall that follows the ground, `deep` into it and `tall` above it.
 pub fn low_wall(s: &mut Scene, line: &[Vec2], thick: f32, [deep, tall]: [f32; 2], mat: Mat) {
-    for (a, b) in pieces(line, 1.2) {
+    for (seg_idx, (a, b)) in pieces(line, 1.2).into_iter().enumerate() {
         let (from, to) = (up(a, 0.0), up(b, 0.0));
         let along = (to - from).normalize();
         let above = (Vec3::Y - along * along.y).normalize();
+        let dz = (seg_idx % 2) as f32 * 0.0004;
         s.mat(mat).tilted_block(
             (from + to) / 2.0 + Vec3::Y * (tall - deep) / 2.0,
             along,
             above,
-            Vec3::new(from.distance(to) + 0.02, deep + tall, thick),
+            Vec3::new(from.distance(to) + 0.02, deep + tall + dz, thick + dz),
         );
     }
 }
 
 /// A guard rail of steel on posts, as beside a road.
 pub fn guard_rail(s: &mut Scene, line: &[Vec2]) {
-    for (a, b) in pieces(line, 1.9) {
+    for (seg_idx, (a, b)) in pieces(line, 1.9).into_iter().enumerate() {
         let (from, to) = (up(a, 0.6), up(b, 0.6));
         let along = (to - from).normalize();
         let above = (Vec3::Y - along * along.y).normalize();
-        s.mat(Mat::Steel)
-            .tilted_block((from + to) / 2.0, along, above, Vec3::new(from.distance(to), 0.3, 0.05));
-        s.mat(Mat::Steel)
-            .tilted_block((from + to) / 2.0, along, above, Vec3::new(from.distance(to), 0.07, 0.1));
+        let dz = (seg_idx % 2) as f32 * 0.0006;
+        s.mat(Mat::Steel).tilted_block(
+            (from + to) / 2.0,
+            along,
+            above,
+            Vec3::new(from.distance(to), 0.3 + dz, 0.05 + dz),
+        );
+        s.mat(Mat::Steel).tilted_block(
+            (from + to) / 2.0,
+            along,
+            above,
+            Vec3::new(from.distance(to), 0.07 + dz, 0.1 + dz),
+        );
         s.mat(Mat::Steel).block(
             up(a, 0.2),
             Vec3::new(along.x, 0.0, along.z).normalize(),

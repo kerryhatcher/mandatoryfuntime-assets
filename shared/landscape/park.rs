@@ -799,9 +799,9 @@ impl Set {
                     block(
                         s,
                         wall,
-                        site.up(a, (deep - 0.15) / 2.0, 1.05),
+                        site.up(a, (deep - 0.146) / 2.0, 1.05),
                         v,
-                        Vec3::new(deep - 0.15, 2.5, 0.15),
+                        Vec3::new(deep - 0.146, 2.498, 0.148),
                     );
                 }
                 block(
@@ -879,7 +879,7 @@ impl Set {
                     s,
                     C(0x1f2a24),
                     site.p.into(),
-                    (site.y + 0.86, 0.31),
+                    (site.y + 0.858, 0.31),
                     (site.y + 0.95, 0.2),
                     12,
                     0.0,
@@ -892,7 +892,7 @@ impl Set {
                     black,
                     site.p.into(),
                     (site.y - 0.1, 0.045),
-                    (site.y + 0.75, 0.045),
+                    (site.y + 0.754, 0.045),
                     8,
                     0.0,
                 );
@@ -900,7 +900,7 @@ impl Set {
                 for d in [-0.21, 0.21] {
                     block(s, black, site.up(0.0, d, 0.9), u, Vec3::new(0.52, 0.24, 0.02));
                 }
-                block(s, black, site.up(-0.25, 0.0, 0.9), v, Vec3::new(0.4, 0.24, 0.02));
+                block(s, black, site.up(-0.25, 0.0, 0.9), v, Vec3::new(0.404, 0.238, 0.02));
                 block(s, C(0x5a5f62), site.up(0.0, 0.0, 0.97), u, Vec3::new(0.46, 0.015, 0.38));
             }
             Set::Lamp(tall, heads) => {
@@ -1220,14 +1220,15 @@ impl Park {
             outdoors::fence(s, &line(points), *high, (0.24, 0.012), *mat);
             if *high > 2.4 {
                 // High nets have a rail in the middle too.
-                for (a, b) in outdoors::pieces(&line(points), 2.4) {
+                for (seg_idx, (a, b)) in outdoors::pieces(&line(points), 2.4).into_iter().enumerate() {
+                    let dz = (seg_idx % 2) as f32 * 0.0006;
                     beam(
                         s,
                         M(*mat),
                         outdoors::up(a, high / 2.0),
                         outdoors::up(b, high / 2.0),
-                        0.04,
-                        0.03,
+                        0.04 + dz,
+                        0.03 + dz,
                     );
                 }
             }

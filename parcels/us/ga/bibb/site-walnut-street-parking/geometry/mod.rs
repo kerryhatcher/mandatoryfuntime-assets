@@ -176,6 +176,7 @@ static DETAIL: Detail = Detail {
 };
 
 fn draw(s: &mut Scene) {
+    let mut kerb_idx = 0usize;
     for kerb in KERBS {
         for w in points(kerb).windows(2) {
             // In short pieces, so that it follows the ground.
@@ -185,7 +186,9 @@ fn draw(s: &mut Scene) {
                     w[0].lerp(w[1], i as f32 / count),
                     w[0].lerp(w[1], (i + 1) as f32 / count),
                 );
-                beam(s, PALE, lift(a, 0.03), lift(b, 0.03), 0.24, 0.16);
+                let dz = (kerb_idx % 2) as f32 * 0.0006;
+                kerb_idx += 1;
+                beam(s, PALE, lift(a, 0.03), lift(b, 0.03), 0.24 + dz, 0.16 + dz);
             }
         }
     }
