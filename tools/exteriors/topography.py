@@ -226,3 +226,4 @@ def write(folder, index, meshes, process, pack=None):
         )
     )
     index["terrain_coverage"] = kind
+    return x, z, grid.shape

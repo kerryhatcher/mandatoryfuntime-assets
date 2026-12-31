@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/roads/osm-1159666470","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-b992253d64","kind":"kerb","known":"seen","line":7,"note_ref":"b14471a6a6815544c7d4fe6c453f867507859391a334490a432e3da3fa523a2b","representation":"review","source_blob":"ccb02c199bdd968dfcaf8d725f2a7975978b273a","within":1.0,"xz":[[-910.3,926.5],[-909.7,935.0],[-905.0,942.0],[-897.0,948.0]]}
+]}

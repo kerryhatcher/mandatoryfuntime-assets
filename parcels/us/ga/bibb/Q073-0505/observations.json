@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0505","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-21d85f2520","kind":"vent","known":"measured","line":8,"note_ref":"b2ffeaa45f3520f6cec892fae59766a38a83de8c6f56670cca007bbd90445e51","on":"roof","representation":"nearby","source_blob":"3f8bce8457f3c3096d24642a6906550cb957a215","within":1.5,"xz":[[-892.6,1026.6]]},
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-6bd78fec59","kind":"meter-set","known":"seen","line":6,"note_ref":"b2ffeaa45f3520f6cec892fae59766a38a83de8c6f56670cca007bbd90445e51","representation":"nearby","source_blob":"3f8bce8457f3c3096d24642a6906550cb957a215","withheld":true}
+]}

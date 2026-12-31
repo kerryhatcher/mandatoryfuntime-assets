@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/osm-632116912","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","own-photo"],"date":"2025","form":"lowered","id":"mb-8c283d6267","kind":"kerb","known":"measured","line":8,"note_ref":"e94df1c4416ff66f91096decf627ec74a50fb2b67e30aa19506d154d43d284d2","representation":"review","source_blob":"a4afda78b2407db73f30d7064f7b6e0e7b394209","within":0.5,"xz":[[-990.1,474.2],[-978.1,470.7]]},
+  {"basis":["own-photo"],"date":"2026","form":"grate","id":"mb-d522ccd222","kind":"inlet","known":"seen","line":20,"note_ref":"3752a95da24079807f48a77fdee1d73ffe9dd3274f63531e261b75370f3dcbfb","representation":"review","source_blob":"74b9568aa90eda63cd1f908472201e88893f2ee2","within":2.0,"xz":[[-983.6,464.4]]}
+]}

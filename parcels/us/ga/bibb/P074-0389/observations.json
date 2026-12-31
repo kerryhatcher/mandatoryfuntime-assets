@@ -1,0 +1,7 @@
+{"owner":"us/ga/bibb/P074-0389","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2025","id":"mb-122c25d62f","kind":"fence","known":"seen","line":4,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true},
+  {"basis":["web-photo","county-aerial"],"date":"2025","id":"mb-2b4c82c389","kind":"rail","known":"seen","line":19,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-44c824ae4d","kind":"wall","known":"seen","line":22,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-8f171b8785","kind":"wall","known":"seen","line":23,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-c21d7ed7eb","kind":"hvac","known":"measured","line":6,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","on":"ground","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","xz":[[-1284.4,1295.0]]}
+]}

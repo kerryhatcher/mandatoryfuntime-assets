@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/P074-0387","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2025","id":"mb-0e8508882a","kind":"fence","known":"seen","line":5,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-adfbdaa296","kind":"wall","known":"seen","line":25,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"nearby","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","withheld":true}
+]}

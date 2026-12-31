@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/81061746","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"lowered","id":"mb-5972bdd94b","kind":"kerb-ramp","known":"seen","line":26,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"review","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","within":1.2,"xz":[[-1097.3,1065.9]]},
+  {"basis":["county-aerial"],"date":"2025","form":"lowered","id":"mb-6e98ec4a89","kind":"kerb-ramp","known":"seen","line":27,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"review","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","within":1.2,"xz":[[-1106.9,1066.3]]}
+]}

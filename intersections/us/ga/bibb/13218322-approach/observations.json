@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/intersections/13218322-approach","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","own-photo"],"colour":"yellow","date":"2025","form":"raised","high":0.15,"id":"mb-2d76fff6be","kind":"kerb","known":"measured","line":59,"note_ref":"e94df1c4416ff66f91096decf627ec74a50fb2b67e30aa19506d154d43d284d2","representation":"review","source_blob":"a4afda78b2407db73f30d7064f7b6e0e7b394209","within":0.5,"xz":[[-793.4,437.5],[-784.5,442.9]]}
+]}

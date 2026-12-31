@@ -17,6 +17,8 @@ PACKS = ROOT / "parcels/us/ga/bibb"
 APPEARANCE = ("artwork", "signage")
 sys.path.insert(0, str(ROOT / "tools"))
 from exteriors import topography
+import gameplay
+import observations
 
 
 def save(path, value):
@@ -81,10 +83,16 @@ def generate(pack, raw):
         info[k] != meta[k] for k in ("module", "parcel_ids", "address")
     ):
         raise ValueError(f"Recipe mismatch in {pack}")
-    return assemble(meta, groups, instances)
+    anchors = {
+        r["id"]: r["xz"][0] for r in observations.read(pack)
+        if r["representation"] == "generate"
+    }
+    if anchors.keys() - instances.keys():
+        raise ValueError(f"Missing generated equipment in {pack}")
+    return (*assemble(meta, groups, instances, anchors), info["gameplay"])
 
 
-def assemble(meta, groups, instances):
+def assemble(meta, groups, instances, anchors=None):
     """Make pivot-relative meshes and placements for a single game asset pack."""
     origin = np.array(
         [meta["origin_game_xz"][0], 0, meta["origin_game_xz"][1]], dtype=np.float32
@@ -101,6 +109,9 @@ def assemble(meta, groups, instances):
         vertices = np.concatenate(pos)
         pivot = (vertices.min(axis=0) + vertices.max(axis=0)) / 2
         pivot[1] = vertices[:, 1].min()
+        # A projecting lamp arm or handle should not shift the survey pivot.
+        if anchors and name in anchors:
+            pivot[[0, 2]] = anchors[name]
         # Replacements have different extents. Both variants share the parcel
         # origin so a different inscription never shifts the sign on the wall.
         if name in APPEARANCE:
@@ -139,12 +150,15 @@ def assemble(meta, groups, instances):
 
 
 def build(pack, raw, sampler):
-    index, meshes = generate(pack, raw)
+    index, meshes, recipe = generate(pack, raw)
     meta = index["parcel"]
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
-    topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler, pack)
+    gis = ROOT / "target/gis" / pack.name
+    x, z, shape = topography.write(gis, index, meshes, sampler, pack)
+    observations.write_layer(pack, gis, meshes)
     dest = write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
+    gameplay.write(dest, meta, recipe, x, z, shape, exterior=True)
     source = pack / "names.json"
     names = json.loads(source.read_bytes()) if source.exists() else display_names(meta)
     if (
@@ -251,28 +265,38 @@ def write_pack(
     return dest
 
 
+def render(packs, directory):
+    """Use the same local equipment inputs for scene and gameplay exports."""
+    equipment = {}
+    for pack in packs:
+        module = json.loads((pack / "manifest.json").read_text())["module"]
+        equipment[module] = [
+            r for r in observations.read(pack) if r["representation"] == "generate"
+        ]
+    save(Path(directory) / "equipment.json", equipment)
+    cargo = Path(__file__).parent / "rust/Cargo.toml"
+    subprocess.run(
+        [
+            "cargo",
+            "run",
+            "--quiet",
+            "--locked",
+            "--manifest-path",
+            cargo,
+            "--",
+            *equipment,
+        ],
+        check=True,
+        env=dict(os.environ, MFT_OUTPUT=str(directory)),
+    )
+
+
 def export(packs):
-    recipes = [
-        json.loads((pack / "manifest.json").read_text())["module"] for pack in packs
-    ]
-    if not recipes:
+    if not packs:
         return
     with TemporaryDirectory() as directory:
+        render(packs, directory)
         cargo = Path(__file__).parent / "rust/Cargo.toml"
-        subprocess.run(
-            [
-                "cargo",
-                "run",
-                "--quiet",
-                "--locked",
-                "--manifest-path",
-                cargo,
-                "--",
-                *recipes,
-            ],
-            check=True,
-            env=dict(os.environ, MFT_OUTPUT=directory),
-        )
         with subprocess.Popen(
             [
                 "cargo",

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0504","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023","id":"mb-42bf6a8a22","kind":"wall","known":"seen","line":22,"note_ref":"defb889db8f03e8a7d4937f05064f3b1c000da7f37c67b7db62f423fb91cf639","representation":"review","source_blob":"77e1cd3c8bf55e54c489fc9e50ff14e5ae207fd3","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-4fc7951900","kind":"wall","known":"seen","line":21,"note_ref":"defb889db8f03e8a7d4937f05064f3b1c000da7f37c67b7db62f423fb91cf639","representation":"review","source_blob":"77e1cd3c8bf55e54c489fc9e50ff14e5ae207fd3","withheld":true}
+]}

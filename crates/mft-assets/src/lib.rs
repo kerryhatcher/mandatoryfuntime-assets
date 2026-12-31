@@ -1,5 +1,6 @@
 //! Async, content-addressed game assets. Use one client per dedicated cache directory.
 //! Fetches require a Tokio runtime. Dropping a fetch future cancels the request.
+pub mod gameplay;
 mod group;
 mod protected;
 pub use group::{Group, GroupKind, Member};

@@ -586,6 +586,7 @@ struct Appearance {
 
 #[derive(Default)]
 pub struct Scene {
+    gameplay: crate::gameplay::Gameplay,
     appearance: Option<Box<Appearance>>,
     batches: Batches,
     model: Option<&'static str>,
@@ -635,6 +636,14 @@ impl Scene {
 
     /// Give each placement its own local pivot, model ID and selectable node.
     pub(crate) fn instance(&mut self, family: &'static str, draw: impl FnOnce(&mut Scene)) {
+        let count = self.counters.entry(family).or_default();
+        *count += 1;
+        let id = format!("{family}-{count:02}");
+        self.named_instance(id, draw);
+    }
+
+    /// Survey placements have a stable ID independent of the family counters.
+    fn named_instance(&mut self, id: String, draw: impl FnOnce(&mut Scene)) {
         let mut object = Scene {
             fine: self.fine,
             one_tile: self.one_tile,
@@ -642,10 +651,7 @@ impl Scene {
         };
         draw(&mut object);
         let model = object.model.expect("shared model ID");
-        assert!(object.instances.is_empty(), "nested placement in {family}");
-        let count = self.counters.entry(family).or_default();
-        *count += 1;
-        let id = format!("{family}-{count:02}");
+        assert!(object.instances.is_empty(), "nested placement in {id}");
         self.instances.push((id, model, object.batches));
     }
 
@@ -755,6 +761,9 @@ impl Scene {
     }
 
     fn building(&mut self, b: &Building) {
+        if b.start == 0.0 {
+            self.gameplay.solids.push(b.outline.to_vec());
+        }
         self.floor = b.floor();
         let top = self.floor + b.height;
         // The walls go down into the ground, however it slopes.
@@ -875,6 +884,9 @@ impl Scene {
         } else {
             Mat::Glass
         };
+        if matches!(glass, Mat::LitWindow) {
+            self.gameplay.window(at + out * 0.05, out, [1.05, 1.25, 0.0]);
+        }
         for (mat, width, height, gap) in [(Mat::Trim, 1.3, 1.5, 0.03), (glass, 1.05, 1.25, 0.05)] {
             self.mat(mat)
                 .block(at + out * (gap - 0.005), right, Vec3::new(width, height, 0.01));
@@ -889,6 +901,9 @@ impl Scene {
         } else {
             Mat::Glass
         };
+        if matches!(glass, Mat::LitWindow) {
+            self.gameplay.window(at + out * 0.05, out, [width, height, 0.06]);
+        }
         self.mat(trim)
             .block(at + out * 0.02, right, Vec3::new(width + 0.24, height + 0.24, 0.08));
         self.mat(glass)

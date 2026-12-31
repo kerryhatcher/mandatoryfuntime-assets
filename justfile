@@ -1,5 +1,6 @@
 ci:
     just terrain-check
+    just gameplay-check
     uv run --project tools --locked python -m unittest discover -s tools -p test_exterior_solids.py
     uv run --project tools --locked python -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/exteriors
@@ -31,12 +32,22 @@ release tag:
 
 parcel-scenes:
     just exteriors
-    python3 tools/parcel_scenes.py
+    uv run --project tools --locked python tools/parcel_scenes.py
 
 export:
     uv run --project tools --locked python tools/export.py
     just exteriors
     just roads
+    just observations
+
+# Standalone GIS layers including survey-only places.
+observations:
+    uv run --project tools --locked python tools/observations.py
+
+# Validate a pinned import or stage a reviewed refresh outside the checkout.
+[positional-arguments]
+observation-inventory *args:
+    uv run --project tools --locked python tools/import_observations.py "$@"
 
 [positional-arguments]
 railroads *ids:
@@ -121,3 +132,9 @@ landcover *args:
 [positional-arguments]
 region-check *args:
     uv run --project tools --locked python tools/region/verify.py "$@"
+
+# Exercise both public exporters and load the examples through the game client.
+gameplay-check:
+    uv run --project tools --locked python -m unittest discover -s tools -p test_gameplay.py
+    uv run --project tools --locked python tools/gameplay_examples.py
+    cargo test --locked -p mft-assets --test gameplay -- --include-ignored

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0613","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-0cd4e405e8","kind":"flagpole","known":"seen","line":12,"note_ref":"eb1b01caee13797a5193f278d48efe1cd6481b94391fa0347e926d19864bea3a","representation":"nearby","source_blob":"38479c31ecd18d380a8b97f3618cfe4e0b4f262e","within":0.8,"xz":[[-1262.12,523.95]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-6988e158ae","kind":"bin","known":"seen","line":2,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":1.0,"xz":[[-1251.3,543.8]]}
+]}

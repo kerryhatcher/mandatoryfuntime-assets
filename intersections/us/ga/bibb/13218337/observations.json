@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/intersections/13218337","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-3b909130f0","kind":"kerb","known":"measured","line":10,"note_ref":"7308ac679edee896159c8cb9d6215270b0096c9f6ed98d20eda8aeecc83b507d","representation":"review","source_blob":"502b9c772abdd697041a2214737ba68a9d16de52","within":0.6,"xz":[[-736.0,617.0],[-733.4,616.1],[-731.7,617.4],[-730.0,622.6]]}
+]}

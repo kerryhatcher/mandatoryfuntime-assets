@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0066","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-4c90a7c51c","kind":"planter","known":"seen","line":102,"note_ref":"cf2b4837ab443be31d3571b1c43bd1f224881152f34d2d357bf9bf9df3111591","representation":"nearby","source_blob":"8534fa5be045e75dde76e59b36acfcd7deb45176","within":1.0,"xz":[[-648.5,-192.5]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-ac88d5112a","kind":"wall","known":"seen","line":155,"note_ref":"cf2b4837ab443be31d3571b1c43bd1f224881152f34d2d357bf9bf9df3111591","representation":"nearby","source_blob":"8534fa5be045e75dde76e59b36acfcd7deb45176","within":1.0,"xz":[[-655.0,-171.2],[-646.9,-171.2],[-646.9,-169.0],[-655.0,-169.0]]}
+]}

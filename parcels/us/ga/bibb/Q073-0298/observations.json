@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0298","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2024","id":"mb-163147f724","kind":"mailbox","known":"seen","line":23,"note_ref":"b502ecef1ea7fbb1a9b0df84db41057dd80402323e518d2f4616f48717b7f568","representation":"nearby","source_blob":"417641fa4217f289613510b5a7ce2ee7ac51cc28","withheld":true},
+  {"basis":["web-photo"],"date":"2024","id":"mb-226d5bfe23","kind":"mailbox","known":"seen","line":24,"note_ref":"b502ecef1ea7fbb1a9b0df84db41057dd80402323e518d2f4616f48717b7f568","representation":"nearby","source_blob":"417641fa4217f289613510b5a7ce2ee7ac51cc28","withheld":true}
+]}

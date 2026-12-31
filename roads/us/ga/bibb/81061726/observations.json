@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/roads/81061726","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"lowered","id":"mb-9689987b14","kind":"kerb-ramp","known":"seen","line":28,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"review","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","within":1.2,"xz":[[-1110.8,1072.5]]},
+  {"basis":["county-aerial"],"date":"2025","form":"lowered","id":"mb-b222f9bd0b","kind":"kerb-ramp","known":"seen","line":29,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"review","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","within":1.2,"xz":[[-1111.7,1083.6]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-db6dd0d400","kind":"kerb","known":"measured","line":24,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"review","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","xz":[[-1116.5,1074.6],[-1115.5,1075.8],[-1112.8,1075.6],[-1109.5,1073.9],[-1107.0,1071.6]]}
+]}

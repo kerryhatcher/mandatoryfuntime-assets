@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q073-0330","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-0d286c7d2c","kind":"table","known":"seen","line":4,"note_ref":"0fa83fb3dbeb9b6361d0cc55114d03a94735cfb594374ba668a5f5465d8d920e","representation":"nearby","source_blob":"0c19a9fcb012199ba162c663544b5dbf4d9a0fe5","within":1.0,"xz":[[-893.8,662.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-6675fc4693","kind":"hvac","known":"seen","line":3,"node":"ac-unit-01","note_ref":"0fa83fb3dbeb9b6361d0cc55114d03a94735cfb594374ba668a5f5465d8d920e","on":"roof","representation":"existing","source_blob":"0c19a9fcb012199ba162c663544b5dbf4d9a0fe5","within":1.0,"xz":[[-902.7,666.4]]},
+  {"basis":["drawing","web-photo"],"date":"2024","id":"mb-86dab40c63","kind":"gate","known":"seen","line":2,"note_ref":"0fa83fb3dbeb9b6361d0cc55114d03a94735cfb594374ba668a5f5465d8d920e","representation":"nearby","source_blob":"0c19a9fcb012199ba162c663544b5dbf4d9a0fe5","withheld":true}
+]}

@@ -221,3 +221,21 @@ pub fn draw(s: &mut Scene) {
         shared::vegetation::plants::lilies(s, at);
     }
 }
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn solids() -> Vec<Vec<[f32; 2]>> {
+    let trunk = |p: Vec2| {
+        vec![
+            [p.x - 0.25, p.y - 0.25],
+            [p.x + 0.25, p.y - 0.25],
+            [p.x + 0.25, p.y + 0.25],
+            [p.x - 0.25, p.y + 0.25],
+        ]
+    };
+    TREES
+        .iter()
+        .map(|tree| trunk(tree.0))
+        .chain(PALMS.iter().map(|palm| trunk(palm.0)))
+        .chain(BARE.iter().map(|tree| trunk(tree.0)))
+        .collect()
+}

@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/P074-0353","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-38d52fac26","kind":"fence","known":"seen","line":4,"note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","representation":"nearby","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","within":1.5,"xz":[[-1297.0,1206.0],[-1297.0,1220.0]]}
+]}

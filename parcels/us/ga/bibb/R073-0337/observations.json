@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/R073-0337","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","heads":2.0,"id":"mb-466c7a5160","kind":"yard-light","known":"measured","line":5,"note_ref":"a0b52debc6b201f61472d096c46d156e3b1ff9dddea18bc049ca7bfcf49292e3","representation":"nearby","source_blob":"3e64555c08c61e629b4f76c4e99af406765d9dad","xz":[[310.65,250.4]]},
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","heads":2.0,"id":"mb-695b4d0766","kind":"yard-light","known":"measured","line":4,"note_ref":"a0b52debc6b201f61472d096c46d156e3b1ff9dddea18bc049ca7bfcf49292e3","representation":"nearby","source_blob":"3e64555c08c61e629b4f76c4e99af406765d9dad","xz":[[310.65,267.0]]},
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","heads":2.0,"id":"mb-f09d5fddb8","kind":"yard-light","known":"measured","line":3,"note_ref":"a0b52debc6b201f61472d096c46d156e3b1ff9dddea18bc049ca7bfcf49292e3","representation":"nearby","source_blob":"3e64555c08c61e629b4f76c4e99af406765d9dad","xz":[[310.65,284.1]]}
+]}

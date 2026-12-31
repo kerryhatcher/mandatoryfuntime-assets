@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0353","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","high":1.6,"id":"mb-230b4a1a19","kind":"fence","known":"measured","line":90,"note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"review","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","xz":[[-1025.4,722.8],[-1023.5,730.9]]},
+  {"basis":["county-aerial"],"date":"2025","high":1.6,"id":"mb-283cc9b102","kind":"fence","known":"measured","line":91,"note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"nearby","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","xz":[[-1022.8,732.0],[-1022.4,733.9],[-1030.4,735.5]]}
+]}

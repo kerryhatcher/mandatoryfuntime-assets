@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/R073-0323","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2021","id":"mb-20985ade01","kind":"bench","known":"seen","line":4,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2e7cc4ba64","kind":"hvac","known":"measured","line":58,"long":1.0,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","on":"roof","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","wide":1.0,"within":0.5,"xz":[[314.6,206.3]]},
+  {"basis":["web-photo"],"date":"2021","id":"mb-5acb4af8c0","kind":"parking-space","known":"seen","line":101,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-7b9af82e64","kind":"hvac","known":"measured","line":59,"long":1.0,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","on":"roof","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","wide":1.0,"within":0.5,"xz":[[314.6,208.5]]}
+]}

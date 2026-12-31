@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0208","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-31be0487f6","kind":"hvac","known":"seen","line":20,"long":1.6,"note_ref":"fa7f9a501b3216c698c64b4c466dcc94ed79cb01abc1d7c2694dc2ef0a618d81","on":"roof","representation":"nearby","source_blob":"d1371d4de4e6536f9aa1b09b2935edcd5e8b55f3","wide":1.2,"within":0.8,"xz":[[-475.0,75.5]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-77b05e1394","kind":"hvac","known":"seen","line":23,"long":1.2,"note_ref":"fa7f9a501b3216c698c64b4c466dcc94ed79cb01abc1d7c2694dc2ef0a618d81","on":"roof","representation":"nearby","source_blob":"d1371d4de4e6536f9aa1b09b2935edcd5e8b55f3","wide":1.0,"within":0.8,"xz":[[-478.7,77.0]]}
+]}

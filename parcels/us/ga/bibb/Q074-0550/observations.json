@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0550","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","web-photo"],"date":"2023","id":"mb-28432666c8","kind":"wall","known":"seen","line":10,"note_ref":"14c0929c64e822b269dee47f6af3a6d8c7431dbe4473e206a4cb317fe71156e8","representation":"nearby","source_blob":"3bf5bb2e8d1373e5aa58848894d8141c7e3e2f54","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-6c421bc7d7","kind":"kerb","known":"measured","line":3,"note_ref":"14c0929c64e822b269dee47f6af3a6d8c7431dbe4473e206a4cb317fe71156e8","representation":"nearby","source_blob":"3bf5bb2e8d1373e5aa58848894d8141c7e3e2f54","within":0.3,"xz":[[-453.2,513.5],[-453.2,534.6]]}
+]}

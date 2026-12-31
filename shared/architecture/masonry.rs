@@ -132,6 +132,9 @@ impl Scene {
         thick: f32,
     ) {
         let middle = face.at(aside, (low + high) / 2.0, back + thick / 2.0);
+        if matches!(mat, Mat::LitWindow) {
+            self.gameplay.window(middle, face.out, [wide, high - low, thick]);
+        }
         self.mat(mat)
             .block(middle, face.right, Vec3::new(wide, high - low, thick));
     }

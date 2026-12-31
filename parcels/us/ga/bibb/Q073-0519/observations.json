@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q073-0519","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2d8c088e2f","kind":"hvac","known":"measured","line":14,"note_ref":"c855e62cc4755c5b4cc20995db6d3c04acf81b41f9d739bb01a171cc223167b9","on":"roof","representation":"nearby","source_blob":"a2003e1b2c1617fffc580ac5564d6ca1f089cc40","within":1.5,"xz":[[-769.6,822.6]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-b143b1645d","kind":"fence","known":"measured","line":12,"note_ref":"c855e62cc4755c5b4cc20995db6d3c04acf81b41f9d739bb01a171cc223167b9","representation":"nearby","source_blob":"a2003e1b2c1617fffc580ac5564d6ca1f089cc40","xz":[[-764.1,814.8],[-763.0,818.3],[-759.9,817.3],[-761.0,813.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-df0a396806","kind":"vent","known":"measured","line":13,"note_ref":"c855e62cc4755c5b4cc20995db6d3c04acf81b41f9d739bb01a171cc223167b9","on":"roof","representation":"nearby","source_blob":"a2003e1b2c1617fffc580ac5564d6ca1f089cc40","within":1.5,"xz":[[-767.2,821.0]]}
+]}

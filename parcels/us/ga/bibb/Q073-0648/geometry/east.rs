@@ -1428,3 +1428,20 @@ fn draw_playground_frame(s: &mut Scene) {
         }
     }
 }
+
+// Public collision recipe from mandatoryfuntime decc4d67 (MIT).
+pub fn solids() -> Vec<Vec<[f32; 2]>> {
+    [rect(HOUSE)]
+        .into_iter()
+        .chain(LAMPS.map(|at| outdoors::post_plan(at, 0.12)))
+        .collect()
+}
+
+pub fn felt() -> Vec<(Plan, f32, f32)> {
+    let shrubs = ROW.iter().map(|&(at, size)| outdoors::bush(at, size));
+    outdoors::felt(FENCE, 0.1)
+        .into_iter()
+        .chain(shrubs)
+        .chain([(wound(rect(HOUSE)), SILL - 0.5, ROOF + 1.2)])
+        .collect()
+}

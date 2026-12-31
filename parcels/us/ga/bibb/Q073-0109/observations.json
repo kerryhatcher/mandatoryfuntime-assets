@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/Q073-0109","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar","open-photo"],"date":"2025","id":"mb-6cac5d9cbf","kind":"wall","known":"measured","line":5,"note_ref":"cdfee8328c9cf989193d8e1ede466c66a3451425c9ce9617837b09c0e7aeaf95","representation":"nearby","source_blob":"7db964a0cd304bf7240fecdbfbacd3576a15df98","withheld":true},
+  {"basis":["open-photo"],"date":"2018","id":"mb-767b87d644","kind":"fence","known":"seen","line":3,"note_ref":"cdfee8328c9cf989193d8e1ede466c66a3451425c9ce9617837b09c0e7aeaf95","representation":"nearby","source_blob":"7db964a0cd304bf7240fecdbfbacd3576a15df98","withheld":true},
+  {"basis":["open-photo"],"date":"2018","id":"mb-a03b8b07f1","kind":"fence","known":"seen","line":4,"note_ref":"cdfee8328c9cf989193d8e1ede466c66a3451425c9ce9617837b09c0e7aeaf95","representation":"nearby","source_blob":"7db964a0cd304bf7240fecdbfbacd3576a15df98","withheld":true},
+  {"basis":["open-photo"],"date":"2018","id":"mb-bf27051c6c","kind":"gate","known":"guess","line":6,"note_ref":"cdfee8328c9cf989193d8e1ede466c66a3451425c9ce9617837b09c0e7aeaf95","representation":"nearby","source_blob":"7db964a0cd304bf7240fecdbfbacd3576a15df98","withheld":true}
+]}

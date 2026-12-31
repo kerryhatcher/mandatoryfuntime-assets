@@ -1,0 +1,7 @@
+{"owner":"us/ga/bibb/Q054-0034","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2007","id":"mb-33671440cb","kind":"table","known":"seen","line":6,"note_ref":"b5b349556e55a9d3607178a57aa12c1082e5aba4f9609df567a89731970ceb58","representation":"nearby","source_blob":"25e5300c4a43ab827891b76f6f453ad4417460c6","withheld":true},
+  {"basis":["web-photo","drawing"],"date":"2007","id":"mb-50390e21ae","kind":"wall","known":"guess","line":4,"note_ref":"b5b349556e55a9d3607178a57aa12c1082e5aba4f9609df567a89731970ceb58","representation":"nearby","source_blob":"25e5300c4a43ab827891b76f6f453ad4417460c6","withheld":true},
+  {"basis":["web-photo","drawing"],"date":"2007","id":"mb-5db38bab6a","kind":"wall","known":"guess","line":5,"note_ref":"b5b349556e55a9d3607178a57aa12c1082e5aba4f9609df567a89731970ceb58","representation":"nearby","source_blob":"25e5300c4a43ab827891b76f6f453ad4417460c6","withheld":true},
+  {"basis":["open-photo"],"date":"2015","id":"mb-99b734bd20","kind":"yard-light","known":"seen","line":7,"note_ref":"b5b349556e55a9d3607178a57aa12c1082e5aba4f9609df567a89731970ceb58","representation":"nearby","source_blob":"25e5300c4a43ab827891b76f6f453ad4417460c6","withheld":true},
+  {"basis":["web-photo","drawing"],"date":"2007","id":"mb-da7b9a8ce8","kind":"wall","known":"guess","line":3,"note_ref":"b5b349556e55a9d3607178a57aa12c1082e5aba4f9609df567a89731970ceb58","representation":"nearby","source_blob":"25e5300c4a43ab827891b76f6f453ad4417460c6","withheld":true}
+]}

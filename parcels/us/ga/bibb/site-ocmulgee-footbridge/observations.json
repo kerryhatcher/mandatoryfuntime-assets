@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/site-ocmulgee-footbridge","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["usgs-lidar","county-aerial","open-photo"],"date":"undated","id":"mb-67f5ff17f1","kind":"rail","known":"seen","line":36,"note_ref":"97ced2a0de892b7495610b62f4c6a5574735be5f3f099c8e6fc236a3b485f1a3","representation":"nearby","source_blob":"da2c1e363490a700873f2ce6db427bf658cecad6","withheld":true},
+  {"basis":["usgs-lidar","county-aerial","open-photo"],"date":"undated","id":"mb-908d7cafbe","kind":"rail","known":"seen","line":35,"note_ref":"97ced2a0de892b7495610b62f4c6a5574735be5f3f099c8e6fc236a3b485f1a3","representation":"nearby","source_blob":"da2c1e363490a700873f2ce6db427bf658cecad6","withheld":true}
+]}

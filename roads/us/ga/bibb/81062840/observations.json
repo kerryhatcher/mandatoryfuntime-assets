@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/81062840","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023","id":"mb-79a4e8ab65","kind":"parking-meter","known":"seen","line":96,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-c65913ec76","kind":"parking-meter","known":"seen","line":97,"note_ref":"701b120e548774552ef2e007a25b382dd5734d8ed68cefae13b189bf916776c1","representation":"review","source_blob":"e39b7b744d0d5568a62894a79eb710d6192faca8","withheld":true}
+]}

@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/places/outlying-west","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-1a2d1a388e","kind":"parking-space","known":"measured","line":30,"note_ref":"cfa4b3ddf4a7de7f5b651f018aa3f7d19044b6be6f3380b1950728f9f4730274","representation":"survey","source_blob":"800aa9aa49104cb5def65f06edc0575ff98fe409","within":0.8,"xz":[[-11824.6,-4467.5]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-9b4015fb18","kind":"hvac","known":"measured","line":3,"long":0.9,"note_ref":"cfa4b3ddf4a7de7f5b651f018aa3f7d19044b6be6f3380b1950728f9f4730274","on":"ground","representation":"survey","source_blob":"800aa9aa49104cb5def65f06edc0575ff98fe409","wide":0.9,"within":0.8,"xz":[[-11840.5,-4471.4]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-a4a1120427","kind":"parking-space","known":"measured","line":31,"note_ref":"cfa4b3ddf4a7de7f5b651f018aa3f7d19044b6be6f3380b1950728f9f4730274","representation":"survey","source_blob":"800aa9aa49104cb5def65f06edc0575ff98fe409","within":0.8,"xz":[[-11828.3,-4463.7]]}
+]}

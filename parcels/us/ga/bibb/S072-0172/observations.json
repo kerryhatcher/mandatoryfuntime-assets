@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/S072-0172","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-bc7c1fe143","kind":"wall","known":"measured","line":4,"make":"concrete","note_ref":"6327abb4d972abc0a0ebaa58c2550bb7c1a8bed10c35db4aef4318818c347bce","recipe":"geometry/mod.rs","representation":"recipe","source_blob":"f156be8c548a724b0a186516868667670c871324","xz":[[1956.1,-1867.4],[1958.1,-1870.5]]},
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-f0aa12756b","kind":"wall","known":"measured","line":3,"make":"concrete","note_ref":"6327abb4d972abc0a0ebaa58c2550bb7c1a8bed10c35db4aef4318818c347bce","recipe":"geometry/mod.rs","representation":"recipe","source_blob":"f156be8c548a724b0a186516868667670c871324","xz":[[1922.5,-1875.2],[1923.0,-1877.7]]}
+]}

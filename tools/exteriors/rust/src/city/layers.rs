@@ -174,6 +174,8 @@ pub fn extract() {
     use serde_json::json;
     use std::io::Write;
     let out = std::path::PathBuf::from(std::env::var_os("MFT_OUTPUT").unwrap());
+    let equipment: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(out.join("equipment.json")).unwrap()).unwrap();
     let selected: Vec<_> = std::env::args().skip(1).collect();
     let fronts: Vec<_> = MAP
         .buildings()
@@ -224,6 +226,9 @@ pub fn extract() {
                 (d.ground)(&mut scene, t);
             }
         }
+        for row in equipment[name].as_array().expect("missing parcel survey selection") {
+            world::survey_equipment::place(&mut scene, &exterior, row);
+        }
         let shared_models: std::collections::BTreeMap<_, _> =
             scene.instances.iter().map(|(id, model, _)| (id, model)).collect();
         let tmp = out.join("writing.tmp");
@@ -231,7 +236,7 @@ pub fn extract() {
         writeln!(
             file,
             "{}",
-            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models})
+            json!({"module":name,"parcel_ids":parcel.numbers,"address":parcel.address,"shared_models":shared_models,"gameplay":scene.gameplay.data()})
         )
         .unwrap();
         let layers = scene.appearance.unwrap();

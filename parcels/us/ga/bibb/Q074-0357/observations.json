@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0357","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-483ee2d957","kind":"wall","known":"seen","line":45,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"nearby","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","within":0.8,"xz":[[-270.2,193.0],[-270.2,229.0]]},
+  {"basis":["web-photo"],"date":"2023","id":"mb-a1b634ab09","kind":"bollard","known":"seen","line":2,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"nearby","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true}
+]}

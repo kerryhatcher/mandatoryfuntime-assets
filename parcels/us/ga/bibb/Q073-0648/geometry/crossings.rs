@@ -141,6 +141,7 @@ pub fn build(m: &mut Model) {
         Mat::RealConcrete,
         Mat::RealConcrete,
     );
+    m.gameplay.surfaces.last_mut().unwrap()["kind"] = json!("bridge");
     m.group("magnolia-stairs");
     let [foot, head, step, end, court] = WAY_IN;
     steps(

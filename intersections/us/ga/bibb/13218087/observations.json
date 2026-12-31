@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/intersections/13218087","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo","county-aerial"],"date":"2025","id":"mb-ad379908d1","kind":"kerb","known":"seen","line":31,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"review","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-b6d555a376","kind":"kerb","known":"measured","line":34,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"review","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","within":0.8,"xz":[[-1497.0,1418.4],[-1479.0,1418.3]]}
+]}

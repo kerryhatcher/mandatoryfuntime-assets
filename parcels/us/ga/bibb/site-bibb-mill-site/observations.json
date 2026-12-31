@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/site-bibb-mill-site","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-52f7e1b782","kind":"cabinet","known":"seen","line":2,"long":1.5,"node":"mb-52f7e1b782","note_ref":"f454d34230bfafcc5a6632ae94299c98a6e5f44b138d19eb23e419430ba7ff69","representation":"generate","source_blob":"58fb158c11df01b226915c19eefb6c41a6151c5c","use":"power","wide":1.3,"within":0.8,"xz":[[740.8,-847.3]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-82ed5fb6d9","kind":"kerb","known":"measured","line":3,"note_ref":"f454d34230bfafcc5a6632ae94299c98a6e5f44b138d19eb23e419430ba7ff69","representation":"review","source_blob":"58fb158c11df01b226915c19eefb6c41a6151c5c","within":0.6,"xz":[[557.0,-860.0],[764.0,-861.5]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-b87f258e21","kind":"kerb","known":"seen","line":4,"note_ref":"f454d34230bfafcc5a6632ae94299c98a6e5f44b138d19eb23e419430ba7ff69","representation":"review","source_blob":"58fb158c11df01b226915c19eefb6c41a6151c5c","within":0.8,"xz":[[557.0,-852.0],[664.0,-853.0]]}
+]}

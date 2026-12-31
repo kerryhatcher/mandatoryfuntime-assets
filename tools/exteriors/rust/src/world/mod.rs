@@ -59,6 +59,8 @@ pub mod trackbeds;
 
 #[path = "../../../../../shared/landscape/yard.rs"]
 pub mod yard;
+#[path = "../../../../../shared/utilities/survey_equipment.rs"]
+pub mod survey_equipment;
 use std::sync::LazyLock;
 
 use glam::{IVec2, Vec2};

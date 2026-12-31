@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/roads/81061860","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-5736459922","kind":"kerb","known":"seen","line":3,"note_ref":"fe93501248a1f5e25732fe94f791254672035db73d64bdc7b3a5d3b8e3997118","representation":"review","source_blob":"dc88ce05591528f285f84c5f78872166c8fd9b51","within":0.8,"xz":[[-697.0,537.5],[-708.0,542.2],[-718.0,546.0]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-88f72b0df2","kind":"kerb","known":"seen","line":3,"note_ref":"d0a3acc5a196da88edffbfcb71f7ce15dcb312beea48b3bfe8d4ae82d0fffcfe","representation":"review","source_blob":"79259118556bdfd5c419e5ccea8341985c79dc97","within":0.8,"xz":[[-738.5,555.0],[-733.0,552.0],[-730.0,550.8]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-e0fa894a4c","kind":"kerb","known":"seen","line":2,"note_ref":"7e311a18d14564e775409c56446a3d2315e9628463ccbaed4252325307b1209e","representation":"review","source_blob":"803842bb1bcc9d71bb0aada06872716243a37a65","within":0.8,"xz":[[-718.0,546.0],[-730.0,550.8]]}
+]}

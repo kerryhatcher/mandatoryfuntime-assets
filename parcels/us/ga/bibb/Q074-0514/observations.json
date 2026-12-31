@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0514","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023","id":"mb-26deedbe61","kind":"rail","known":"seen","line":4,"note_ref":"1130e6f811f17c5d328eb877be8753047f440b984a1e78a1ddf7da7a71baa50d","representation":"nearby","source_blob":"b2f31f5fb5564b020dbe7f047dac7bd91e79b22d","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-49c887e407","kind":"rail","known":"seen","line":3,"note_ref":"1130e6f811f17c5d328eb877be8753047f440b984a1e78a1ddf7da7a71baa50d","representation":"nearby","source_blob":"b2f31f5fb5564b020dbe7f047dac7bd91e79b22d","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-55e3d1acd6","kind":"kerb","known":"seen","line":2,"note_ref":"1130e6f811f17c5d328eb877be8753047f440b984a1e78a1ddf7da7a71baa50d","representation":"review","source_blob":"b2f31f5fb5564b020dbe7f047dac7bd91e79b22d","within":0.8,"xz":[[-622.0,503.0],[-635.0,508.5],[-640.0,510.6]]}
+]}

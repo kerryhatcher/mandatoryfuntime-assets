@@ -12,6 +12,9 @@ use city::{
 use glam::{Vec2, Vec3};
 
 mod batch;
+#[path = "../../../gameplay.rs"]
+mod gameplay;
+use city::world::kit::{Model as GameplayModel, Slab as GameplaySlab};
 #[rustfmt::skip]
 #[path = "../../../../shared/furniture/benches.rs"]
 mod benches;

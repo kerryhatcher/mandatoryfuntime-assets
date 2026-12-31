@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0662","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-57686b974f","kind":"wall","known":"measured","line":38,"make":"brick","note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"review","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","xz":[[-1005.7,717.3],[-1005.0,721.6]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-f1f394bfa7","kind":"wall","known":"measured","line":37,"make":"brick","note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"review","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","xz":[[-1008.2,717.6],[-1007.3,721.6]]}
+]}

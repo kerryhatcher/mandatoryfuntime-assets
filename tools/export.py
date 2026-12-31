@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import park
 import materials
+import observations
 from sites import PACK, SITES
 
 
@@ -23,6 +24,8 @@ def build_all(root):
         for folder in (game, gis):
             folder.mkdir(exist_ok=True, parents=True)
         bounds = park.build(pack, meta, game, gis)
+        index = json.loads((game / "parcel-index.json").read_bytes())
+        observations.write_layer(pack, gis, {n["id"] for n in index["nodes"]})
         offset = np.eye(4)
         offset[[0, 2], 3] = np.subtract(meta["origin_game_xz"], reference)
         members.append(

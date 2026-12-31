@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/roads/osm-1159666468","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"hatched","id":"mb-ee55bae8a8","kind":"road-marking","known":"measured","line":10,"note_ref":"b14471a6a6815544c7d4fe6c453f867507859391a334490a432e3da3fa523a2b","representation":"review","source_blob":"ccb02c199bdd968dfcaf8d725f2a7975978b273a","within":0.5,"xz":[[-911.7,907.8],[-909.3,909.5],[-910.4,915.0],[-912.7,913.4],[-911.7,907.8]]}
+]}

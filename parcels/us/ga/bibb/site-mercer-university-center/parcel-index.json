@@ -229,6 +229,54 @@
       "model": "utilities/hvac/condenser"
     },
     {
+      "id": "mb-0276ee9b0e",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-0276ee9b0e.glb",
+      "xyz_m": [
+        -5.4000244140625,
+        46.697994232177734,
+        -61.5999755859375
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-164f4fae47",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-164f4fae47.glb",
+      "xyz_m": [
+        0.800048828125,
+        46.697994232177734,
+        -58.0
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-6baea01867",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-6baea01867.glb",
+      "xyz_m": [
+        2.9000244140625,
+        46.697994232177734,
+        -59.699951171875
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
+      "id": "mb-827c4ce0f5",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-827c4ce0f5.glb",
+      "xyz_m": [
+        -5.5,
+        46.697994232177734,
+        -80.4000244140625
+      ],
+      "model": "utilities/hvac/vent"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -242,7 +290,8 @@
   ],
   "shared_models": {
     "lighting/posts/lantern": "Fluted lantern post",
-    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad"
+    "utilities/hvac/condenser": "Outdoor air conditioner on concrete pad",
+    "utilities/hvac/vent": "Weather hood on a roof vent"
   },
   "terrain_coverage": "model-extent"
 }

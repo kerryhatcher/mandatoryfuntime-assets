@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/site-mlk-blvd-530","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"undated","id":"mb-8b9d46e8db","kind":"wall","known":"seen","line":5,"note_ref":"a5c89f21f26b6c103915fe0e56810ec49590efa31d648886cbc69434df1898b1","representation":"nearby","source_blob":"d9636408a923d0356242d52294084fd02619c438","withheld":true},
+  {"basis":["web-photo"],"date":"undated","id":"mb-981c20d0c4","kind":"fence","known":"seen","line":3,"note_ref":"a5c89f21f26b6c103915fe0e56810ec49590efa31d648886cbc69434df1898b1","representation":"nearby","source_blob":"d9636408a923d0356242d52294084fd02619c438","withheld":true},
+  {"basis":["web-photo"],"date":"undated","id":"mb-e5bd649706","kind":"wall","known":"seen","line":4,"note_ref":"a5c89f21f26b6c103915fe0e56810ec49590efa31d648886cbc69434df1898b1","representation":"nearby","source_blob":"d9636408a923d0356242d52294084fd02619c438","withheld":true}
+]}

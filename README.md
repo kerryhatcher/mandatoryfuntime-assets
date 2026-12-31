@@ -35,6 +35,8 @@ See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Pl
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
+Run `just observations` for package-local infrastructure GeoJSON. See [survey coverage, mesh placement and local access](docs/infrastructure-observations.md) for source restrictions and review status.
+
 For the surrounding region, choose **Buildings** or **Land cover** in the picker. Run `just preview --parcel region-downtown` to fly over the combined downtown scene. See [regional scenery](docs/regional-scenery.md) for standalone packages, layer selection and verification.
 
 ## Preview the Terminal Station railroad
@@ -406,7 +408,7 @@ Install stable Rust with rustfmt and Clippy, just, uv, Python 3.12 and GNU coreu
 
 ```sh
 just ci
-just release v0.1.5
+just release v0.1.6
 ```
 
 The second command builds into `dist/`, verifies checksums, rebuilds the game and GIS files from the source ZIP and runs the consumer against a temporary local server. The generated catalog always points to the corresponding GitHub release. Before a tag exists, use the local smoke test to exercise downloads.

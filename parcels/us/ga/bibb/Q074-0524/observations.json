@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/Q074-0524","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","high":1.7,"id":"mb-d0ad0016f2","kind":"fence","known":"measured","line":4,"make":"wood","note_ref":"14c0929c64e822b269dee47f6af3a6d8c7431dbe4473e206a4cb317fe71156e8","recipe":"geometry/mod.rs","representation":"recipe","source_blob":"3bf5bb2e8d1373e5aa58848894d8141c7e3e2f54","within":0.3,"xz":[[-662.4,548.8],[-653.3,549.0]]}
+]}

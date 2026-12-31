@@ -52,6 +52,30 @@
       ]
     },
     {
+      "id": "mb-7033334d81",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-7033334d81.glb",
+      "xyz_m": [
+        21.0,
+        -2.8299996852874756,
+        -71.0999984741211
+      ],
+      "model": "lighting/posts/site"
+    },
+    {
+      "id": "mb-e430c77f6b",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "mb-e430c77f6b.glb",
+      "xyz_m": [
+        -4.20001220703125,
+        1.8074992895126343,
+        -53.400001525878906
+      ],
+      "model": "utilities/hvac/package"
+    },
+    {
       "id": "terrain",
       "kind": "terrain",
       "parent": "scene",
@@ -63,5 +87,9 @@
       ]
     }
   ],
+  "shared_models": {
+    "lighting/posts/site": "Single-head yard light on tapered mast",
+    "utilities/hvac/package": "Packaged air conditioner with fan and louvres"
+  },
   "terrain_coverage": "parcel"
 }

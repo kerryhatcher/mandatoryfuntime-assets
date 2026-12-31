@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from hashlib import sha256
+from functools import partial
+from hashlib import file_digest, sha256
 import json
 import math
 import os
@@ -15,6 +16,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from import_poplar import COMMIT, CREDITS, ROOT, SCOPE
 from exteriors import export as meshes
+import observations
 
 BASE = ROOT / "roads" / SCOPE
 OUT = ROOT / "target/game/roads"
@@ -135,6 +137,7 @@ def write_section(source, dest, meta, raw):
         raise ValueError(f"Missing geometry for {key}")
     index, geometry = meshes.assemble(meta, groups, models)
     meshes.write_pack(source, dest, index, geometry, "street-index.json", reuse=True)
+    observations.write_layer(source, dest, geometry)
 
 
 def section_files(pack):
@@ -143,7 +146,13 @@ def section_files(pack):
     assets = {member["asset"] for member in scene["members"]}
     if not assets or not all(re.fullmatch("[a-zA-Z0-9-]+", name) for name in assets):
         raise ValueError(f"Invalid street assets in {pack}")
-    return [
+    manifest = pack / "manifest.json"
+    layers = []
+    if manifest.exists():
+        meta = json.loads(manifest.read_bytes())
+        source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+        layers = observations.check_layer(source, pack)
+    return layers + [
         pack / name
         for name in (
             "manifest.json",
@@ -169,10 +178,14 @@ def build_tile(job):
             shutil.copytree(
                 OUT.parent / "poplar" / record["poplar"], pack, dirs_exist_ok=True
             )
+            # copytree merges into previous builds, including any stale GIS layer.
+            source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+            observations.write_layer(source, pack)
         else:
             meta = meta_for(key, record)
             pack = dest / meta["id"].split("/")[-1]
-            write_section(BASE, pack, meta, raw)
+            source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+            write_section(source, pack, meta, raw)
             (pack / "wiki.md").write_text(
                 f"# {meta['name']}\n\n{key} · Macon, Georgia · {tile}\n\n"
                 f"Geometry from game snapshot {COMMIT}. "
@@ -224,14 +237,14 @@ def export(tiles, selected):
         build(raw, tiles, selected)
 
 
-def archive(tile):
+def archive(tile, *, directory):
     dest = OUT / tile
     scene = json.loads((dest / "scene.json").read_bytes())
     paths = [dest / "scene.json", dest / "manifest.json"]
     for m in scene["members"]:
         pack = dest / m["parcel"].split("/")[-1]
         paths.extend(section_files(pack))
-    output = DIST / (tile + ".zip")
+    output = directory / (tile + ".zip")
     with ZipFile(output, "w") as zipfile:
         for path in sorted(paths):
             zipfile.writestr(
@@ -250,8 +263,18 @@ def archive(tile):
 
 
 def bundle(tiles):
-    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
-        downloads = list(pool.map(archive, sorted(tiles)))
+    # Keep GitHub's asset count independent of the number of street tiles.
+    # The CDN expands the transport ZIP back to the original indexed files.
+    transport = DIST / "street-tiles.zip"
+    with TemporaryDirectory(dir=DIST) as tmp:
+        folder = Path(tmp)
+        with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+            downloads = list(pool.map(partial(archive, directory=folder), sorted(tiles)))
+        with ZipFile(folder / transport.name, "w") as bundle_zip:
+            for tile in downloads:
+                name = tile["file"]
+                bundle_zip.writestr(ZipInfo(name), (folder / name).read_bytes())
+        (folder / transport.name).replace(transport)
     index = DIST / "roads-network.json"
     meshes.save(
         index,
@@ -267,8 +290,9 @@ def bundle(tiles):
     lines = [
         line
         for line in sums.read_text().splitlines()
-        if not re.search(r"  (?:streets-x-?\d+-z-?\d+\.zip|roads-network\.json)$", line)
+        if not re.search(r"  (?:streets-x-?\d+-z-?\d+\.zip|street-tiles\.zip|roads-network\.json)$", line)
     ]
-    lines.extend(r["sha256"] + "  " + r["file"] for r in downloads)
+    with transport.open("rb") as stream:
+        lines.append(file_digest(stream, "sha256").hexdigest() + "  " + transport.name)
     lines.append(sha256(index.read_bytes()).hexdigest() + "  " + index.name)
     sums.write_text("\n".join(lines) + "\n")

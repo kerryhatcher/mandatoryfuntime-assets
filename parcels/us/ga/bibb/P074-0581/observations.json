@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/P074-0581","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-0d94ab3e35","kind":"fence","known":"seen","line":5,"make":"wood","note_ref":"defb889db8f03e8a7d4937f05064f3b1c000da7f37c67b7db62f423fb91cf639","representation":"nearby","source_blob":"77e1cd3c8bf55e54c489fc9e50ff14e5ae207fd3","within":1.0,"xz":[[-1442.2,1473.4],[-1442.2,1484.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-662e12e9c3","kind":"fence","known":"seen","line":6,"note_ref":"defb889db8f03e8a7d4937f05064f3b1c000da7f37c67b7db62f423fb91cf639","representation":"nearby","source_blob":"77e1cd3c8bf55e54c489fc9e50ff14e5ae207fd3","within":1.0,"xz":[[-1453.0,1473.0],[-1443.0,1472.8]]}
+]}

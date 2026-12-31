@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0493","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-8b5fd0eac1","kind":"parking-space","known":"seen","line":29,"note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","representation":"nearby","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","within":2.0,"xz":[[-956.5,1211.3]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-d3c51e50e5","kind":"yard-light","known":"measured","line":60,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"review","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","within":1.0,"xz":[[-916.5,1208.0]]}
+]}

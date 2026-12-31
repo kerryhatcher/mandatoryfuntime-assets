@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0570","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023","id":"mb-58b1ed32ab","kind":"mailbox","known":"seen","line":16,"note_ref":"747c56b512e7c00d6cd56fb92f0b079776d263fe06e104e6743cf2a2d04e20db","representation":"nearby","source_blob":"ffbcc210e4908b0fbc07ca5baf3ddbac5461adab","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-c6b8ac3b6f","kind":"wall","known":"seen","line":23,"note_ref":"747c56b512e7c00d6cd56fb92f0b079776d263fe06e104e6743cf2a2d04e20db","representation":"nearby","source_blob":"ffbcc210e4908b0fbc07ca5baf3ddbac5461adab","within":2.0,"xz":[[-913.0,270.7],[-897.0,267.0]]}
+]}

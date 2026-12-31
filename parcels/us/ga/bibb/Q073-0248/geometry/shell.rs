@@ -592,6 +592,15 @@ pub(super) fn draw(s: &mut Scene) {
             over_arch(s, &wall, h);
         }
         for h in holes.iter().filter(|h| h.kind != Kind::Way) {
+            // The clear panes transmit the room lamps. They have no emission of their own.
+            let p = wall.point(h.along, -PANE);
+            s.gameplay.lights.push(json!({
+                "kind":"window","paint":"ClearGlass","when":"room_lamps",
+                "at":[p.x,(h.low+h.crown())/2.0,p.y],
+                "out":wall.front(0.0).face.out.to_array(),
+                "size":[h.wide,h.crown()-h.low,0.02],
+                "srgb":[1.0,0.84,0.64],"strength":0.0
+            }));
             let (r, high) = (h.wide / 2.0, h.high);
             s.on_front(
                 Mat::Trim,

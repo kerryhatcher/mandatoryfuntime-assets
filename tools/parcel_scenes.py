@@ -1,7 +1,9 @@
 """Bundle standalone exterior exports for release transport, keeping each GLB independent."""
 
 import json
+import gameplay
 import shutil
+import observations
 from hashlib import file_digest, sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -80,9 +82,12 @@ def build():
                 raise ValueError(f"Missing terrain for {key}")
             gis = ROOT / "target/gis" / folder.name
             layers = ["game-height.tif", "contours.geojson", coverage + ".geojson"]
+            if observations.check_layer(manifest.parent, gis, members):
+                layers.append(observations.LAYER)
             for name in [
                 *layers,
                 "scene.json",
+                "gameplay.json",
                 "parcel-index.json",
                 "wiki.md",
                 "names.json",
@@ -102,6 +107,7 @@ def build():
                     sha256=sha256(data).hexdigest(),
                     dependencies=[],
                 )
+            gameplay.catalog(assets, key)
             assets["scene"]["dependencies"] = [
                 dict(parcel=key, asset=m["asset"]) for m in group["members"]
             ]
@@ -115,7 +121,9 @@ def build():
             )
         bundle.writestr(ZipInfo("parcels.json"), json.dumps(extras), ZIP_DEFLATED)
     sums = DIST / "SHA256SUMS"
-    outputs = [output, *regional_tiles()]
+    survey = DIST / "observations.zip"
+    observations.export_all(ROOT, survey)
+    outputs = [output, survey, *regional_tiles()]
     replace = {p.name for p in outputs}
     lines = [
         line

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0173","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-7b26db012c","kind":"vent","known":"measured","line":31,"long":2.8,"note_ref":"f702ad3552e62a241872519c4a06275bcbb3ec9fee87b3b07a37ca6a54f92706","on":"roof","representation":"nearby","source_blob":"8e88715ec4dbc5eacc325beaf3d9dedb933556cd","wide":2.4,"within":1.0,"xz":[[-128.0,93.4]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-c0f99f378e","kind":"rail","known":"seen","line":26,"note_ref":"f702ad3552e62a241872519c4a06275bcbb3ec9fee87b3b07a37ca6a54f92706","representation":"nearby","source_blob":"8e88715ec4dbc5eacc325beaf3d9dedb933556cd","within":1.0,"xz":[[-147.0,103.6],[-136.0,103.6],[-136.0,107.0]]}
+]}

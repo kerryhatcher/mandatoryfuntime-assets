@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/P074-0580","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2025","id":"mb-21dec3dd20","kind":"meter-set","known":"seen","line":37,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"nearby","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-2a35d51ef1","kind":"hvac","known":"seen","line":11,"node":"ac-unit-02","note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"existing","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-9d38f3430b","kind":"meter-set","known":"seen","line":38,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"nearby","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true},
+  {"basis":["web-photo"],"date":"2025","id":"mb-a1c33bdffa","kind":"hvac","known":"seen","line":12,"node":"ac-unit-01","note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"existing","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true}
+]}

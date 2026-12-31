@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/81061834","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2019","id":"mb-18ce744f88","kind":"kerb","known":"seen","line":4,"note_ref":"b2ffeaa45f3520f6cec892fae59766a38a83de8c6f56670cca007bbd90445e51","representation":"review","source_blob":"3f8bce8457f3c3096d24642a6906550cb957a215","withheld":true},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-4464326def","kind":"hydrant","known":"measured","line":22,"note_ref":"b502ecef1ea7fbb1a9b0df84db41057dd80402323e518d2f4616f48717b7f568","representation":"review","source_blob":"417641fa4217f289613510b5a7ce2ee7ac51cc28","withheld":true}
+]}

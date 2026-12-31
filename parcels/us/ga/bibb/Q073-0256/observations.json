@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0256","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-1b0c2558f9","kind":"hvac","known":"seen","line":12,"node":"ac-unit-46","note_ref":"c62ad055de7a57d92773e8e291e13405dd2554db230c9df87ab24c096c73b0cf","on":"roof","representation":"existing","source_blob":"da4cdfe22d6a835c54c64698efbfcc92e58c69e1","within":2.0,"xz":[[-795.0,548.8],[-786.6,548.8],[-786.6,554.6],[-795.0,554.6],[-795.0,548.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-fb3d82b03e","kind":"hvac","known":"seen","line":11,"node":"ac-unit-22","note_ref":"c62ad055de7a57d92773e8e291e13405dd2554db230c9df87ab24c096c73b0cf","on":"roof","representation":"existing","source_blob":"da4cdfe22d6a835c54c64698efbfcc92e58c69e1","within":2.0,"xz":[[-782.1,596.3],[-772.8,596.3],[-772.8,601.8],[-782.1,601.8],[-782.1,596.3]]}
+]}

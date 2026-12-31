@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0201","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["open-photo","web-photo"],"date":"2024","id":"mb-197ea74ddc","kind":"fence","known":"seen","line":4,"note_ref":"4856b1b4e1368891f628ff7397efe9377a9511b29a2da124fbbada1ce1e47860","representation":"nearby","source_blob":"10acd54a85c15b4befb91c424c59fc90048d13f2","withheld":true},
+  {"basis":["open-photo","web-photo"],"date":"2024","id":"mb-2a71c14684","kind":"fence","known":"seen","line":3,"note_ref":"4856b1b4e1368891f628ff7397efe9377a9511b29a2da124fbbada1ce1e47860","representation":"nearby","source_blob":"10acd54a85c15b4befb91c424c59fc90048d13f2","withheld":true},
+  {"basis":["open-photo","web-photo"],"date":"2024","id":"mb-fe88424d7b","kind":"gate","known":"seen","line":5,"note_ref":"4856b1b4e1368891f628ff7397efe9377a9511b29a2da124fbbada1ce1e47860","representation":"nearby","source_blob":"10acd54a85c15b4befb91c424c59fc90048d13f2","withheld":true}
+]}

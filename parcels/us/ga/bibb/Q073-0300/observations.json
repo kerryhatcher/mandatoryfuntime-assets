@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0300","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2a9d04d405","kind":"bin","known":"seen","line":1,"note_ref":"c26502a48d3ac9f50b25f6bcdad8793b46802ca650e142e452c0df16ba7a1218","representation":"nearby","source_blob":"7bbc74541af5160c5ce744618118fb385ea116bc","within":1.0,"xz":[[-780.4,728.7]]},
+  {"basis":["county-aerial"],"date":"2025","for":"disabled","id":"mb-ee166b191c","kind":"parking-space","known":"measured","line":2,"note_ref":"c26502a48d3ac9f50b25f6bcdad8793b46802ca650e142e452c0df16ba7a1218","representation":"nearby","source_blob":"7bbc74541af5160c5ce744618118fb385ea116bc","within":0.7,"xz":[[-783.0,749.6]]}
+]}
