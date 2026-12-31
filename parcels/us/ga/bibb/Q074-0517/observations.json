@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0517","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar","web-photo"],"date":"2025","id":"mb-087daf631e","kind":"wall","known":"seen","line":3,"note_ref":"fb344a1a935172e21ea466fbb989524c0a92f8e620371d906f48acbbe34c0dc4","representation":"nearby","source_blob":"9d8c95ce1169d3493b832c3fa10c6dc67654bbc9","withheld":true},
+  {"basis":["usgs-lidar","web-photo"],"date":"2023","id":"mb-8425e03e6f","kind":"wall","known":"seen","line":2,"note_ref":"fb344a1a935172e21ea466fbb989524c0a92f8e620371d906f48acbbe34c0dc4","representation":"nearby","source_blob":"9d8c95ce1169d3493b832c3fa10c6dc67654bbc9","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-e0d4850808","kind":"rail","known":"seen","line":4,"note_ref":"fb344a1a935172e21ea466fbb989524c0a92f8e620371d906f48acbbe34c0dc4","representation":"nearby","source_blob":"9d8c95ce1169d3493b832c3fa10c6dc67654bbc9","withheld":true}
+]}

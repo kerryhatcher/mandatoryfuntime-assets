@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0294","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","heads":2.0,"id":"mb-5d380dc240","kind":"yard-light","known":"measured","line":70,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.8,"xz":[[-1187.3,560.0]]},
+  {"basis":["county-aerial"],"date":"2025","heads":2.0,"id":"mb-65ac1254dd","kind":"yard-light","known":"measured","line":71,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.8,"xz":[[-1188.7,596.1]]}
+]}

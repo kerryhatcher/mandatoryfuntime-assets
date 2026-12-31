@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/R073-0251","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2e9aecf8a5","kind":"vent","known":"seen","line":32,"long":0.6,"note_ref":"434f5fb1bae1030fd6cbc6e7dcf7c2c6631080568b3816695636f4dfd7694b81","on":"roof","representation":"review","source_blob":"109929db2ddcb0fc99c40b92d580ad2accba09e6","wide":0.6,"within":1.0,"xz":[[50.0,70.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-8e97fc84a9","kind":"vent","known":"seen","line":31,"long":0.6,"note_ref":"434f5fb1bae1030fd6cbc6e7dcf7c2c6631080568b3816695636f4dfd7694b81","on":"roof","representation":"review","source_blob":"109929db2ddcb0fc99c40b92d580ad2accba09e6","wide":0.6,"within":1.0,"xz":[[44.0,70.0]]}
+]}

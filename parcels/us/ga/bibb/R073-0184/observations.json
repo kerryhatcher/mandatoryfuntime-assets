@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/R073-0184","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-3c04b7732e","kind":"hvac","known":"measured","line":4,"long":4.6,"note_ref":"8cce253c58b987626f20c74d7cd586cddcd86175cdde223185a2ea55cbeaf276","on":"roof","representation":"nearby","source_blob":"0e7041e88e17cf99ebfe93a97ae6e60937223176","wide":1.2,"within":0.5,"xz":[[37.1,-111.2]]},
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-69a644104b","kind":"hvac","known":"measured","line":3,"long":4.6,"note_ref":"8cce253c58b987626f20c74d7cd586cddcd86175cdde223185a2ea55cbeaf276","on":"roof","representation":"nearby","source_blob":"0e7041e88e17cf99ebfe93a97ae6e60937223176","wide":1.2,"within":0.5,"xz":[[34.9,-111.2]]}
+]}

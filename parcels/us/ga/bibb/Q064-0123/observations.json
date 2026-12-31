@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q064-0123","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-0a330e755e","kind":"mailbox","known":"seen","line":28,"note_ref":"cfa4b3ddf4a7de7f5b651f018aa3f7d19044b6be6f3380b1950728f9f4730274","representation":"nearby","source_blob":"800aa9aa49104cb5def65f06edc0575ff98fe409","withheld":true},
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-4309abccbd","kind":"pedestal","known":"seen","line":34,"note_ref":"cfa4b3ddf4a7de7f5b651f018aa3f7d19044b6be6f3380b1950728f9f4730274","representation":"review","source_blob":"800aa9aa49104cb5def65f06edc0575ff98fe409","withheld":true}
+]}

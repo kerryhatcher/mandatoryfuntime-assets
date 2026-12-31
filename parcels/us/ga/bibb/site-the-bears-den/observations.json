@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/site-the-bears-den","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"undated","id":"mb-851220596d","kind":"bench","known":"seen","line":6,"node":"bench-02","note_ref":"222f359559ef1292a6f33a2edf64b6b3b714213ee271d1241ba5d8e7810b7d35","representation":"existing","source_blob":"25f597b7343912cae1a815db88e36f164f62d0a2","withheld":true},
+  {"basis":["web-photo"],"date":"undated","id":"mb-ad910b3dbf","kind":"fence","known":"seen","line":3,"note_ref":"222f359559ef1292a6f33a2edf64b6b3b714213ee271d1241ba5d8e7810b7d35","representation":"nearby","source_blob":"25f597b7343912cae1a815db88e36f164f62d0a2","withheld":true},
+  {"basis":["web-photo"],"date":"undated","id":"mb-c10b62bc3d","kind":"bench","known":"seen","line":5,"node":"bench-01","note_ref":"222f359559ef1292a6f33a2edf64b6b3b714213ee271d1241ba5d8e7810b7d35","representation":"existing","source_blob":"25f597b7343912cae1a815db88e36f164f62d0a2","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-f6959ef58f","kind":"fence","known":"seen","line":4,"note_ref":"222f359559ef1292a6f33a2edf64b6b3b714213ee271d1241ba5d8e7810b7d35","representation":"nearby","source_blob":"25f597b7343912cae1a815db88e36f164f62d0a2","xz":[[-848.0,1230.0],[-849.0,1229.3],[-849.0,1222.2],[-840.3,1222.2],[-840.3,1230.2]]}
+]}

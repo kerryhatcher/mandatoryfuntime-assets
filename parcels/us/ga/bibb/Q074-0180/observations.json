@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0180","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2b19324594","kind":"cabinet","known":"measured","line":2,"long":0.9,"note_ref":"f702ad3552e62a241872519c4a06275bcbb3ec9fee87b3b07a37ca6a54f92706","representation":"review","source_blob":"8e88715ec4dbc5eacc325beaf3d9dedb933556cd","use":"unknown","wide":0.8,"within":0.8,"xz":[[-163.7,-4.2]]},
+  {"basis":["county-aerial"],"date":"2025","high":1.2,"id":"mb-474e2b5404","kind":"wall","known":"measured","line":39,"note_ref":"f702ad3552e62a241872519c4a06275bcbb3ec9fee87b3b07a37ca6a54f92706","representation":"nearby","source_blob":"8e88715ec4dbc5eacc325beaf3d9dedb933556cd","within":0.8,"xz":[[-192.0,-7.0],[-192.3,32.0]]},
+  {"basis":["county-aerial"],"date":"2025","form":"square","id":"mb-b14feb9bc5","kind":"manhole","known":"measured","line":23,"note_ref":"f702ad3552e62a241872519c4a06275bcbb3ec9fee87b3b07a37ca6a54f92706","representation":"nearby","source_blob":"8e88715ec4dbc5eacc325beaf3d9dedb933556cd","use":"unknown","wide":0.6,"within":0.6,"xz":[[-176.0,6.5]]}
+]}

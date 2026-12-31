@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0307","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-2d6427fc0d","kind":"vent","known":"seen","line":11,"note_ref":"a8b5a759736a397f919a4009aaa9181fdb978ffb426a238a5361ba4a9e6c19e0","on":"roof","representation":"nearby","source_blob":"f78c0c7556b162618d0904d2890eb06fddd12e2a","within":1.0,"xz":[[-748.2,358.1]]},
+  {"basis":["web-photo"],"date":"2021","id":"mb-bf9cb986c5","kind":"wall","known":"seen","line":14,"note_ref":"a8b5a759736a397f919a4009aaa9181fdb978ffb426a238a5361ba4a9e6c19e0","representation":"nearby","source_blob":"f78c0c7556b162618d0904d2890eb06fddd12e2a","withheld":true},
+  {"basis":["web-photo"],"date":"2021","id":"mb-f24ec2d43c","kind":"wall","known":"seen","line":15,"note_ref":"a8b5a759736a397f919a4009aaa9181fdb978ffb426a238a5361ba4a9e6c19e0","representation":"nearby","source_blob":"f78c0c7556b162618d0904d2890eb06fddd12e2a","withheld":true}
+]}

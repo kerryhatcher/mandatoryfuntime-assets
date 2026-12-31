@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/V084-0007","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-020b5d85db","kind":"flagpole","known":"seen","line":63,"note_ref":"eb1b01caee13797a5193f278d48efe1cd6481b94391fa0347e926d19864bea3a","representation":"nearby","source_blob":"38479c31ecd18d380a8b97f3618cfe4e0b4f262e","within":0.8,"xz":[[6739.3,-2227.99]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-c7592c1169","kind":"bollard","known":"seen","line":64,"note_ref":"eb1b01caee13797a5193f278d48efe1cd6481b94391fa0347e926d19864bea3a","representation":"nearby","source_blob":"38479c31ecd18d380a8b97f3618cfe4e0b4f262e","within":0.8,"xz":[[6737.57,-2214.61]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-fbff8313df","kind":"bollard","known":"seen","line":65,"note_ref":"eb1b01caee13797a5193f278d48efe1cd6481b94391fa0347e926d19864bea3a","representation":"nearby","source_blob":"38479c31ecd18d380a8b97f3618cfe4e0b4f262e","within":0.8,"xz":[[6735.21,-2226.18]]}
+]}

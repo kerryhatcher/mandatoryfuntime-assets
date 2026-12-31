@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/osm-772076283","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-749089bb52","kind":"kerb","known":"measured","line":7,"note_ref":"e5e2fa0498230a66cb263cdc4142ee1cee749fd116fe409c7fd5b5555cf5bbbc","representation":"review","source_blob":"99d985968b33efc9977027bd3bcc770a34020fce","xz":[[-819.0,444.4],[-814.3,443.1],[-811.3,453.7],[-816.1,455.0],[-819.0,444.4]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-a81e0852b1","kind":"kerb","known":"measured","line":11,"note_ref":"e5e2fa0498230a66cb263cdc4142ee1cee749fd116fe409c7fd5b5555cf5bbbc","representation":"review","source_blob":"99d985968b33efc9977027bd3bcc770a34020fce","xz":[[-786.0,490.3],[-778.8,488.3],[-777.6,492.7],[-784.8,494.7],[-786.0,490.3]]}
+]}

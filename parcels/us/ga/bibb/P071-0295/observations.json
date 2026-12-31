@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/P071-0295","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-265d20c5c9","kind":"bench","known":"measured","line":2,"note_ref":"23df50737a79454426dd6a1b9c319e9a5d77829b3ef051cf1b4bf00413400f9a","representation":"review","source_blob":"f6f77fa858e6c4ee23f11588ffb156720deedbda","withheld":true},
+  {"basis":["web-photo","drawing"],"date":"2026","id":"mb-a15dbd24c6","kind":"fence","known":"guess","line":4,"note_ref":"23df50737a79454426dd6a1b9c319e9a5d77829b3ef051cf1b4bf00413400f9a","representation":"nearby","source_blob":"f6f77fa858e6c4ee23f11588ffb156720deedbda","withheld":true},
+  {"basis":["web-photo","drawing"],"date":"2026","id":"mb-f9b4e2adeb","kind":"wall","known":"guess","line":14,"note_ref":"23df50737a79454426dd6a1b9c319e9a5d77829b3ef051cf1b4bf00413400f9a","representation":"nearby","source_blob":"f6f77fa858e6c4ee23f11588ffb156720deedbda","withheld":true}
+]}

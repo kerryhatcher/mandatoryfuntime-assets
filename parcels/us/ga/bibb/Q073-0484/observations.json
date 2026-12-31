@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0484","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-278faaecc0","kind":"kerb-ramp","known":"measured","line":26,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"nearby","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","within":1.0,"xz":[[-1008.4,1146.9]]},
+  {"basis":["web-photo","county-aerial"],"date":"2023","id":"mb-eae9ab1519","kind":"wall","known":"seen","line":51,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"review","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","withheld":true}
+]}

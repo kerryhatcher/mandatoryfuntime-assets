@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/R081-0027","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-0d944cfaf3","kind":"vent","known":"measured","line":4,"note_ref":"d967dc2e49afa702f34502cf94c78cace11776e2faf2acf6090c82ac7d68a55c","on":"roof","representation":"nearby","source_blob":"b0e22139444d8b903cda4c9f1899833e71c403c4","xz":[[334.85,372.25]]},
+  {"basis":["county-aerial","usgs-lidar"],"date":"2025","id":"mb-a58e0eaf2e","kind":"hvac","known":"measured","line":3,"note_ref":"d967dc2e49afa702f34502cf94c78cace11776e2faf2acf6090c82ac7d68a55c","on":"roof","representation":"review","source_blob":"b0e22139444d8b903cda4c9f1899833e71c403c4","xz":[[349.1,370.5]]}
+]}

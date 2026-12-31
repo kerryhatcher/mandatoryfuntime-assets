@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/roads/81062848","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-80c54405a7","kind":"parking-meter","known":"guess","line":9,"note_ref":"b26029b3526b685a09ab147ad3db7cd4de026277d836d51e1ddcb9c30c355dc9","representation":"review","source_blob":"dcff9c3d56e068319458f20a28d2f1fff8b663ca","withheld":true},
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-c963dbcbdd","kind":"kerb-ramp","known":"guess","line":13,"note_ref":"b26029b3526b685a09ab147ad3db7cd4de026277d836d51e1ddcb9c30c355dc9","representation":"review","source_blob":"dcff9c3d56e068319458f20a28d2f1fff8b663ca","withheld":true},
+  {"basis":["web-photo"],"date":"2023-06","id":"mb-d7fa06e9e1","kind":"road-marking","known":"guess","line":12,"note_ref":"b26029b3526b685a09ab147ad3db7cd4de026277d836d51e1ddcb9c30c355dc9","representation":"review","source_blob":"dcff9c3d56e068319458f20a28d2f1fff8b663ca","withheld":true}
+]}

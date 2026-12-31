@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/Q074-0406","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-178776da72","kind":"wall","known":"measured","line":4,"note_ref":"a66441cafb217efc8b0a48e0b5ddf72e0b372dcac7a8b7b6a5c3f71e8f13de3f","representation":"nearby","source_blob":"a4c554dea40f9cb87ddc9b12ce31d294d0374deb","xz":[[-59.55,299.0],[-34.4,299.0]]},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-31e4e31890","kind":"wall","known":"measured","line":3,"note_ref":"a66441cafb217efc8b0a48e0b5ddf72e0b372dcac7a8b7b6a5c3f71e8f13de3f","representation":"nearby","source_blob":"a4c554dea40f9cb87ddc9b12ce31d294d0374deb","withheld":true},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-42965386db","kind":"wall","known":"measured","line":5,"note_ref":"a66441cafb217efc8b0a48e0b5ddf72e0b372dcac7a8b7b6a5c3f71e8f13de3f","representation":"nearby","source_blob":"a4c554dea40f9cb87ddc9b12ce31d294d0374deb","withheld":true},
+  {"basis":["county-aerial","web-photo"],"date":"2026","id":"mb-f0d1e740af","kind":"fence","known":"seen","line":6,"note_ref":"a66441cafb217efc8b0a48e0b5ddf72e0b372dcac7a8b7b6a5c3f71e8f13de3f","representation":"nearby","source_blob":"a4c554dea40f9cb87ddc9b12ce31d294d0374deb","withheld":true}
+]}

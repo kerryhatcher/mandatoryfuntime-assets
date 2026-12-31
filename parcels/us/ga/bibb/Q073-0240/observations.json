@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q073-0240","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-068ab4c88f","kind":"rail","known":"seen","line":52,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.7,"xz":[[-966.6,486.8],[-966.2,489.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-54e2a61214","kind":"fence","known":"seen","line":7,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":1.0,"xz":[[-962.6,484.9],[-961.0,490.8],[-957.0,504.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-d06062bb8d","kind":"rail","known":"seen","line":51,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"nearby","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.7,"xz":[[-963.8,486.3],[-963.2,488.6]]}
+]}

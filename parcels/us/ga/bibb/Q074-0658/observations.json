@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/Q074-0658","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2023","id":"mb-15ca95478e","kind":"cabinet","known":"seen","line":3,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"review","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-5b9933f681","kind":"planter","known":"measured","line":36,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"nearby","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","within":0.5,"xz":[[-301.5,163.5]]},
+  {"basis":["web-photo"],"date":"2023","id":"mb-841d13507c","kind":"yard-light","known":"seen","line":50,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"nearby","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-bf5cdbce49","kind":"yard-light","known":"seen","line":49,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"nearby","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true}
+]}

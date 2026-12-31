@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q073-0418","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-44de9dace6","kind":"cabinet","known":"measured","line":3,"long":1.2,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"nearby","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","use":"unknown","wide":0.8,"within":1.0,"xz":[[-956.0,1067.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-f4088cedf5","kind":"wall","known":"seen","line":56,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"review","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","within":1.0,"xz":[[-960.0,1065.8],[-957.6,1069.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-f80509bd87","kind":"wall","known":"seen","line":57,"note_ref":"df36656efff70d0d58ee4301194730f8f72b1700c39179824f471da38f4abd2d","representation":"nearby","source_blob":"0e0201e6f885467b8bf09c21db3c4674eb6d8946","within":1.5,"xz":[[-962.0,1058.0],[-955.0,1070.0]]}
+]}

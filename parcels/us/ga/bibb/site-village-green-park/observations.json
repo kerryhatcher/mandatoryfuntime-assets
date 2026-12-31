@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/site-village-green-park","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-145ab73c34","kind":"table","known":"seen","line":232,"note_ref":"d6939e328dab07ae1a0f39db8c6a58d7c8f052cbe11ebfc290a85bd977241c20","representation":"nearby","source_blob":"d9215495378ddff4f477afb447a79f91ad539582","within":0.8,"xz":[[-2848.0,9631.3]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-33f95f6ac4","kind":"table","known":"seen","line":231,"note_ref":"d6939e328dab07ae1a0f39db8c6a58d7c8f052cbe11ebfc290a85bd977241c20","representation":"nearby","source_blob":"d9215495378ddff4f477afb447a79f91ad539582","within":0.8,"xz":[[-2802.8,9576.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-b2e108d93b","kind":"table","known":"seen","line":230,"note_ref":"d6939e328dab07ae1a0f39db8c6a58d7c8f052cbe11ebfc290a85bd977241c20","representation":"nearby","source_blob":"d9215495378ddff4f477afb447a79f91ad539582","within":0.8,"xz":[[-2806.0,9576.8]]}
+]}

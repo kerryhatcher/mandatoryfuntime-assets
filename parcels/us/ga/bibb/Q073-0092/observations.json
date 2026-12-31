@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q073-0092","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-4a8da5e4bc","kind":"fence","known":"seen","line":6,"note_ref":"6f0c93d59abdd83bfbb22bcb22009d139ed321de6458aeffa2b02d62f18a7834","representation":"nearby","source_blob":"a708c9438b49444371e823831eb7609863c203af","within":0.8,"xz":[[-1094.7,39.3],[-1088.3,38.0],[-1078.0,35.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-b82773c3bf","kind":"fence","known":"seen","line":7,"note_ref":"6f0c93d59abdd83bfbb22bcb22009d139ed321de6458aeffa2b02d62f18a7834","representation":"nearby","source_blob":"a708c9438b49444371e823831eb7609863c203af","within":0.8,"xz":[[-1095.7,48.0],[-1093.7,53.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-fb1302e562","kind":"wall","known":"measured","line":92,"make":"brick","note_ref":"6f0c93d59abdd83bfbb22bcb22009d139ed321de6458aeffa2b02d62f18a7834","representation":"review","source_blob":"a708c9438b49444371e823831eb7609863c203af","within":0.6,"xz":[[-1107.0,59.0],[-1092.0,55.3]]}
+]}

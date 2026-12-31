@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/Q073-0525","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-dd0d1404a9","kind":"hvac","known":"seen","line":3,"long":0.9,"note_ref":"b2ffeaa45f3520f6cec892fae59766a38a83de8c6f56670cca007bbd90445e51","on":"ground","representation":"nearby","source_blob":"3f8bce8457f3c3096d24642a6906550cb957a215","wide":0.9,"within":1.0,"xz":[[-863.8,987.6]]}
+]}

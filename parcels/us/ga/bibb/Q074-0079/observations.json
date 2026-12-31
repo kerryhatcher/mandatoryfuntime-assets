@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0079","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-79cd66f639","kind":"hvac","known":"measured","line":36,"note_ref":"cf2b4837ab443be31d3571b1c43bd1f224881152f34d2d357bf9bf9df3111591","on":"ground","representation":"nearby","source_blob":"8534fa5be045e75dde76e59b36acfcd7deb45176","within":0.5,"xz":[[-647.7,-248.6]]},
+  {"basis":["web-photo"],"date":"2024","id":"mb-9fe724afa0","kind":"planter","known":"guess","line":103,"note_ref":"cf2b4837ab443be31d3571b1c43bd1f224881152f34d2d357bf9bf9df3111591","representation":"nearby","source_blob":"8534fa5be045e75dde76e59b36acfcd7deb45176","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-d2a3b26c97","kind":"hvac","known":"measured","line":37,"note_ref":"cf2b4837ab443be31d3571b1c43bd1f224881152f34d2d357bf9bf9df3111591","on":"ground","representation":"nearby","source_blob":"8534fa5be045e75dde76e59b36acfcd7deb45176","within":0.5,"xz":[[-651.2,-248.8]]}
+]}

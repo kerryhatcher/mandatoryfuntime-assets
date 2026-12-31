@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/P074-0376","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-3c63e5c539","kind":"fence","known":"seen","line":6,"note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","representation":"nearby","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","within":1.0,"xz":[[-1319.0,1288.0],[-1319.0,1299.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-638d5823c3","kind":"hvac","known":"measured","line":14,"node":"ac-unit-01","note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","on":"ground","representation":"existing","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","xz":[[-1325.6,1292.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-d263295ac8","kind":"hvac","known":"measured","line":13,"node":"ac-unit-02","note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","on":"ground","representation":"existing","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","xz":[[-1323.4,1292.8]]}
+]}

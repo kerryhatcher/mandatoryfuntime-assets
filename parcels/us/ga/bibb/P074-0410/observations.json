@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/P074-0410","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-38a065ab58","kind":"hvac","known":"measured","line":19,"long":0.8,"node":"ac-unit-01","note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","on":"ground","representation":"existing","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","wide":0.8,"within":0.5,"xz":[[-1413.8,1293.3]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-5ab9018285","kind":"hvac","known":"measured","line":20,"long":0.8,"note_ref":"21031b3b99a51761b252aebacc7d5b2412e49d6bbc17319a96f8a46592f24de1","on":"ground","representation":"nearby","source_blob":"8308fb367143d8c82079edee863400d5f3ce086e","wide":0.8,"within":0.5,"xz":[[-1413.8,1294.5]]}
+]}

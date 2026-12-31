@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0264","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo","usgs-lidar"],"date":"2024","id":"mb-b020a80acf","kind":"rail","known":"seen","line":4,"note_ref":"d0a3acc5a196da88edffbfcb71f7ce15dcb312beea48b3bfe8d4ae82d0fffcfe","representation":"nearby","source_blob":"79259118556bdfd5c419e5ccea8341985c79dc97","withheld":true},
+  {"basis":["web-photo","usgs-lidar"],"date":"2024","id":"mb-f44fd2d43f","kind":"rail","known":"seen","line":5,"note_ref":"d0a3acc5a196da88edffbfcb71f7ce15dcb312beea48b3bfe8d4ae82d0fffcfe","representation":"nearby","source_blob":"79259118556bdfd5c419e5ccea8341985c79dc97","withheld":true}
+]}

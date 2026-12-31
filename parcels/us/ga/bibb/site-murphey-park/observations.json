@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/site-murphey-park","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-69e76e80eb","kind":"bench","known":"seen","line":202,"note_ref":"d6939e328dab07ae1a0f39db8c6a58d7c8f052cbe11ebfc290a85bd977241c20","representation":"nearby","source_blob":"d9215495378ddff4f477afb447a79f91ad539582","within":0.8,"xz":[[-2889.0,-128.8]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-cf2a24f3ae","kind":"wall","known":"seen","line":203,"note_ref":"d6939e328dab07ae1a0f39db8c6a58d7c8f052cbe11ebfc290a85bd977241c20","representation":"nearby","source_blob":"d9215495378ddff4f477afb447a79f91ad539582","within":0.8,"xz":[[-2966.2,-101.2],[-2963.6,-105.0],[-2964.4,-108.4],[-2967.6,-110.2],[-2969.4,-108.2],[-2972.4,-109.0],[-2974.6,-106.0],[-2973.6,-103.0]]}
+]}

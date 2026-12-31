@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/P074-0390","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-30418ea611","kind":"hvac","known":"measured","line":7,"node":"ac-unit-01","note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","on":"ground","representation":"existing","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","xz":[[-1290.5,1293.3]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-48d8081bff","kind":"fence","known":"measured","line":2,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"review","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","xz":[[-1287.7,1267.4],[-1287.7,1275.4]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-8a7df3a03f","kind":"fence","known":"measured","line":3,"note_ref":"a03836cbb3a11ae1032df581b7372ae14b25b0c830f8b036e4ce7d1ec8245d08","representation":"review","source_blob":"6542fe8d37b0912d08d42fbf3b8c9df5773ebc97","xz":[[-1311.2,1267.5],[-1287.7,1267.4]]}
+]}

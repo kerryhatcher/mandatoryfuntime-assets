@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0386","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-3915d8870f","kind":"wall","known":"measured","line":14,"make":"concrete","note_ref":"97b916e95fe45beaa2d7118a50c009adf84c823df51aa322faa4168823420dc5","representation":"review","source_blob":"0b3338e4952eec042ef4861c0f33f09f65953a6c","within":0.5,"xz":[[-1081.0,843.4],[-1072.0,843.1],[-1070.9,847.3]]},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-60f84cfec1","kind":"planter","known":"measured","line":13,"note_ref":"97b916e95fe45beaa2d7118a50c009adf84c823df51aa322faa4168823420dc5","representation":"review","source_blob":"0b3338e4952eec042ef4861c0f33f09f65953a6c","withheld":true}
+]}

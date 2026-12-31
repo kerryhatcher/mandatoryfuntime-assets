@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/intersections/13218260","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-7b809a2d17","kind":"street-light","known":"seen","line":11,"note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"review","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","tall":8.2,"xz":[[-1036.9,654.5]]},
+  {"basis":["county-aerial","mwa-gis"],"date":"2025","id":"mb-bc90b3c547","kind":"hydrant","known":"measured","line":5,"note_ref":"8c64b916a8744c6809e0a4e2eefc77fc0fbd0f7fa3169d7bbbf6751248b7d681","representation":"review","source_blob":"ac9f50a70b976a73784e5b85e5ef2af1b34ea124","withheld":true}
+]}

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/P074-0589","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo","county-gis"],"date":"2024","id":"mb-888923e57a","kind":"gate","known":"seen","line":5,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"nearby","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true},
+  {"basis":["web-photo","county-gis"],"date":"2024","id":"mb-de0ed7ee96","kind":"fence","known":"seen","line":3,"note_ref":"af7b486313c0a1bbbf58479b253bcfd16349d5b275466654dc0ea44fbbccb281","representation":"nearby","source_blob":"fc1fe5708ab9abb4b8ae17027a3d0f116ad5ee69","withheld":true}
+]}

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/N072-0368","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["open-photo","web-photo"],"date":"undated","id":"mb-7a302d7ed1","kind":"hvac","known":"seen","line":4,"note_ref":"368a41efe39da8d67fbbe100ccc16dcb54f166a39963302a549385d9967ce6f8","representation":"nearby","source_blob":"ea5e2cd12b23b79efe3e49cb5a3f9e7905b48524","withheld":true},
+  {"basis":["open-photo","web-photo"],"date":"undated","id":"mb-ba650d73f7","kind":"wall","known":"seen","line":3,"note_ref":"368a41efe39da8d67fbbe100ccc16dcb54f166a39963302a549385d9967ce6f8","representation":"nearby","source_blob":"ea5e2cd12b23b79efe3e49cb5a3f9e7905b48524","withheld":true}
+]}

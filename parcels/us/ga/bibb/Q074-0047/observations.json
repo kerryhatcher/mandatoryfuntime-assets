@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/Q074-0047","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo","drawing"],"date":"2026","id":"mb-67bd6de078","kind":"fence","known":"seen","line":2,"note_ref":"e497f33856eb170f9aaa79638d84be71ef15ab71744722de07a4b9bc77b008c3","representation":"nearby","source_blob":"9c568abe93ef8e56bd37fb5c756422c4c6bd4e29","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-7b95bf90ea","kind":"vent","known":"seen","line":25,"note_ref":"e497f33856eb170f9aaa79638d84be71ef15ab71744722de07a4b9bc77b008c3","on":"roof","representation":"nearby","source_blob":"9c568abe93ef8e56bd37fb5c756422c4c6bd4e29","within":1.0,"xz":[[-783.2,-131.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-933f735f39","kind":"vent","known":"seen","line":24,"note_ref":"e497f33856eb170f9aaa79638d84be71ef15ab71744722de07a4b9bc77b008c3","on":"roof","representation":"nearby","source_blob":"9c568abe93ef8e56bd37fb5c756422c4c6bd4e29","within":1.0,"xz":[[-783.2,-129.2]]}
+]}

@@ -1,0 +1,7 @@
+{"owner":"us/ga/bibb/roads/81061849","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2022-04","id":"mb-08fd7ccc2c","kind":"kerb","known":"seen","line":12,"note_ref":"2f953a1dde6eec728a419b2466c9004ce54eaf0799a2584cf154bec447ec1276","representation":"review","source_blob":"2bccbff1826b43e6517b85522a8b9b0db76dbba8","withheld":true},
+  {"basis":["web-photo"],"date":"2022-04","id":"mb-1aa2298d8d","kind":"kerb","known":"seen","line":11,"note_ref":"2f953a1dde6eec728a419b2466c9004ce54eaf0799a2584cf154bec447ec1276","representation":"review","source_blob":"2bccbff1826b43e6517b85522a8b9b0db76dbba8","withheld":true},
+  {"basis":["web-photo"],"date":"2022-04","id":"mb-497217154c","kind":"kerb","known":"seen","line":9,"note_ref":"2f953a1dde6eec728a419b2466c9004ce54eaf0799a2584cf154bec447ec1276","representation":"review","source_blob":"2bccbff1826b43e6517b85522a8b9b0db76dbba8","withheld":true},
+  {"basis":["web-photo"],"date":"2022-04","id":"mb-c72e87e9a9","kind":"kerb","known":"seen","line":8,"note_ref":"2f953a1dde6eec728a419b2466c9004ce54eaf0799a2584cf154bec447ec1276","representation":"review","source_blob":"2bccbff1826b43e6517b85522a8b9b0db76dbba8","withheld":true},
+  {"basis":["web-photo"],"date":"2022-04","id":"mb-d5255c516b","kind":"kerb","known":"seen","line":13,"note_ref":"2f953a1dde6eec728a419b2466c9004ce54eaf0799a2584cf154bec447ec1276","representation":"review","source_blob":"2bccbff1826b43e6517b85522a8b9b0db76dbba8","withheld":true}
+]}

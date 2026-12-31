@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/R073-0214","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2018","id":"mb-9a16ebb23f","kind":"flagpole","known":"seen","line":4,"note_ref":"498a9397ba0c2036a550016c4c46f5a7d76c42aa08e023d986bccde00172b22f","representation":"nearby","source_blob":"79c0a8860f8378e9275bcfad2894c338cececf91","withheld":true},
+  {"basis":["web-photo"],"date":"2018","id":"mb-b87385ab9f","kind":"flagpole","known":"seen","line":5,"note_ref":"498a9397ba0c2036a550016c4c46f5a7d76c42aa08e023d986bccde00172b22f","representation":"nearby","source_blob":"79c0a8860f8378e9275bcfad2894c338cececf91","withheld":true},
+  {"basis":["web-photo"],"date":"2018","id":"mb-f0841c5d0e","kind":"flagpole","known":"seen","line":3,"note_ref":"498a9397ba0c2036a550016c4c46f5a7d76c42aa08e023d986bccde00172b22f","representation":"nearby","source_blob":"79c0a8860f8378e9275bcfad2894c338cececf91","withheld":true}
+]}

@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q073-0472","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2025","id":"mb-6706904738","kind":"fence","known":"seen","line":3,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"nearby","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","withheld":true},
+  {"basis":["web-photo","county-aerial"],"date":"2025","id":"mb-b60429ba0c","kind":"rail","known":"seen","line":33,"note_ref":"6265cdd0651f37bf3001432433ae6515a19d92e493a243419e167bb0bd9cced5","representation":"nearby","source_blob":"829cf2008a551920a6b9c8cdc96c45b2ddf679ee","withheld":true}
+]}

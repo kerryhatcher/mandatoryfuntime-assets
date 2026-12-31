@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/site-piedmont-macon-north","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-0f1766d00f","kind":"bollard","known":"seen","line":36,"note_ref":"814c88f45f457b34315dd52d77c6a027107297cb9e067b2df12b3f3c2b06e291","representation":"nearby","source_blob":"5d7628c9fd82bde8b222791f113384bea212472e","withheld":true},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-6e12e5fe35","kind":"bollard","known":"seen","line":38,"note_ref":"814c88f45f457b34315dd52d77c6a027107297cb9e067b2df12b3f3c2b06e291","representation":"nearby","source_blob":"5d7628c9fd82bde8b222791f113384bea212472e","withheld":true},
+  {"basis":["county-aerial","web-photo"],"date":"2025","id":"mb-da9c900f50","kind":"bollard","known":"seen","line":37,"note_ref":"814c88f45f457b34315dd52d77c6a027107297cb9e067b2df12b3f3c2b06e291","representation":"nearby","source_blob":"5d7628c9fd82bde8b222791f113384bea212472e","withheld":true}
+]}

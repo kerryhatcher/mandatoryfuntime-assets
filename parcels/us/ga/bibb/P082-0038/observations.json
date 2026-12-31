@@ -1,0 +1,5 @@
+{"owner":"us/ga/bibb/P082-0038","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-14a8da33a1","kind":"parking-space","known":"measured","line":29,"note_ref":"1fc9f614bafcc3644027bb364b863389f752778e4ba92bb1a335857532736159","representation":"nearby","source_blob":"69eb0dd8b99e6b133c160ad0b0777bc4c3cf8efa","within":1.0,"xz":[[-1417.5,1591.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-8155068018","kind":"parking-space","known":"measured","line":30,"note_ref":"1fc9f614bafcc3644027bb364b863389f752778e4ba92bb1a335857532736159","representation":"nearby","source_blob":"69eb0dd8b99e6b133c160ad0b0777bc4c3cf8efa","within":1.0,"xz":[[-1417.5,1610.0]]},
+  {"basis":["county-aerial"],"date":"2025","form":"hatched","id":"mb-c222dc7d3e","kind":"road-marking","known":"measured","line":32,"note_ref":"1fc9f614bafcc3644027bb364b863389f752778e4ba92bb1a335857532736159","representation":"nearby","source_blob":"69eb0dd8b99e6b133c160ad0b0777bc4c3cf8efa","within":0.6,"xz":[[-1405.8,1604.2],[-1400.1,1604.2],[-1400.1,1607.0],[-1405.8,1607.0],[-1405.8,1604.2]]}
+]}

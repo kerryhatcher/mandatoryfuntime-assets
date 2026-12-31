@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/81061662","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-7b4f4259ee","kind":"kerb","known":"seen","line":36,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"review","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.8,"xz":[[-1416.0,613.5],[-1404.0,608.5]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-bf250d4873","kind":"kerb","known":"seen","line":35,"note_ref":"91fa4df60e3852057ee2b5dff55d57249bff3416a1262632d4723acda52b5597","representation":"review","source_blob":"e87a86508b1b5187473594ba39b9a36aeb2c10cb","within":0.8,"xz":[[-1404.0,608.5],[-1389.0,600.0]]}
+]}

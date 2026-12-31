@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/roads/81062783","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["web-photo"],"date":"2026","id":"mb-6404bcba04","kind":"fiber-loop","known":"seen","line":5,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"review","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-abe0dfc5b7","kind":"kerb","known":"seen","line":32,"note_ref":"668abee0297b4c168831d40789477a93951802830eeb521b559372707c8bb148","representation":"review","source_blob":"8ebbad653f4f3cc9ff2fdc24a65dbb3d2ca5a68d","withheld":true}
+]}

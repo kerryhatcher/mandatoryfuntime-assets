@@ -1,0 +1,6 @@
+{"owner":"us/ga/bibb/Q074-0515","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["usgs-lidar","county-aerial"],"date":"2020","high":1.45,"id":"mb-11b26abab9","kind":"fence","known":"measured","line":3,"note_ref":"cf3083502bcf741b9a7e7bf921b5b3b45c41f5136aac3bc1fbcbaa3db62c783f","representation":"nearby","source_blob":"3b53cfee9b583d3a3eb750792910c891646fcc67","within":0.6,"xz":[[-629.0,473.1],[-637.6,454.2]]},
+  {"basis":["county-aerial","web-photo"],"date":"2023","id":"mb-5045e0f29e","kind":"fence","known":"seen","line":4,"note_ref":"cf3083502bcf741b9a7e7bf921b5b3b45c41f5136aac3bc1fbcbaa3db62c783f","representation":"nearby","source_blob":"3b53cfee9b583d3a3eb750792910c891646fcc67","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-6ce260127a","kind":"planter","known":"seen","line":5,"note_ref":"cf3083502bcf741b9a7e7bf921b5b3b45c41f5136aac3bc1fbcbaa3db62c783f","representation":"nearby","source_blob":"3b53cfee9b583d3a3eb750792910c891646fcc67","withheld":true},
+  {"basis":["web-photo"],"date":"2023","id":"mb-d696122cf4","kind":"planter","known":"seen","line":6,"note_ref":"cf3083502bcf741b9a7e7bf921b5b3b45c41f5136aac3bc1fbcbaa3db62c783f","representation":"nearby","source_blob":"3b53cfee9b583d3a3eb750792910c891646fcc67","withheld":true}
+]}

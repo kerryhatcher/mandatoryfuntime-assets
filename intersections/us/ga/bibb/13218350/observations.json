@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/intersections/13218350","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-26b72f7f06","kind":"kerb","known":"measured","line":4,"note_ref":"9e2ffa87344c1163c3f2183c5f1106928ff54c28bd020183c456c5b4ee1ee03d","representation":"review","source_blob":"0feeccb370fc4889853442daf39ebdc4d4d0e8c5","within":0.6,"xz":[[-674.0,536.5],[-677.5,538.5],[-679.5,541.5],[-680.2,548.0]]},
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-c2e59b8045","kind":"kerb","known":"seen","line":2,"note_ref":"920ef0f419bbfaa8efc9f44a5fceca5c58dccb973977534b1eef2ea5dd82439b","representation":"review","source_blob":"d19154f34c0345e1d4fd96deee7b5e88a096621e","within":0.8,"xz":[[-672.0,525.8],[-685.0,532.0],[-697.0,537.5]]}
+]}

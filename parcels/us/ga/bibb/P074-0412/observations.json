@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/P074-0412","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial","drawing","web-photo"],"date":"2025","id":"mb-4a51b01b4a","kind":"fence","known":"measured","line":8,"note_ref":"76a53db49b4d99a67165eefb63a232ab0c9aacc40c8fec30a73b93f8059f01d2","representation":"review","source_blob":"23e3132bb4183b1a440ef47f670b6677c8273e4f","withheld":true},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-52d51b8424","kind":"gate","known":"seen","line":10,"note_ref":"76a53db49b4d99a67165eefb63a232ab0c9aacc40c8fec30a73b93f8059f01d2","representation":"review","source_blob":"23e3132bb4183b1a440ef47f670b6677c8273e4f","within":1.0,"xz":[[-1370.8,1290.7]]}
+]}

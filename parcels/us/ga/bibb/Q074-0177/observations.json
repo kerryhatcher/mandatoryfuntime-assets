@@ -1,0 +1,3 @@
+{"owner":"us/ga/bibb/Q074-0177","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","id":"mb-849df4abfd","kind":"hvac","known":"measured","line":16,"note_ref":"a840059133e11bdad925be270a99a539bf52c140de0e0f99d9fcc897d323fe0f","on":"roof","representation":"review","source_blob":"04c9a08b519de8959980a14e503b268604f10c21","within":0.8,"xz":[[-84.5,100.3]]}
+]}

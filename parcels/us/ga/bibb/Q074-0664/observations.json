@@ -1,0 +1,4 @@
+{"owner":"us/ga/bibb/Q074-0664","revision":"2925ef0a275a4cbcfa629482e34d468643c5a0de","schema":"mft-observations/1","records":[
+  {"basis":["county-aerial"],"date":"2025","form":"raised","id":"mb-5dd85c0861","kind":"kerb","known":"seen","line":27,"note_ref":"fa7f9a501b3216c698c64b4c466dcc94ed79cb01abc1d7c2694dc2ef0a618d81","representation":"nearby","source_blob":"d1371d4de4e6536f9aa1b09b2935edcd5e8b55f3","within":0.8,"xz":[[-500.3,236.0],[-481.0,236.0],[-481.0,265.0]]},
+  {"basis":["county-aerial"],"date":"2025","id":"mb-e9df529c65","kind":"cabinet","known":"seen","line":3,"long":1.0,"note_ref":"fa7f9a501b3216c698c64b4c466dcc94ed79cb01abc1d7c2694dc2ef0a618d81","representation":"nearby","source_blob":"d1371d4de4e6536f9aa1b09b2935edcd5e8b55f3","use":"unknown","wide":1.0,"within":0.8,"xz":[[-460.2,253.3]]}
+]}
