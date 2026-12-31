@@ -6,6 +6,7 @@
 
 mod buildings;
 mod courts;
+mod drinking;
 mod features;
 mod inside;
 pub mod plaza;
@@ -27,6 +28,7 @@ use crate::{
             kit::Model,
             outdoors::{self, boulder, from_line, rect, round, up},
             parcel::*,
+            park_equipment,
         },
         *,
     },
@@ -113,12 +115,14 @@ static DETAIL: Detail = Detail {
 
         courts::draw(s);
         features::draw(s);
+        drinking::draw(s);
         walks::draw(s);
     },
     ground: |s, tile| {
         walks::paint(s, tile);
         courts::paint(s, tile);
         features::paint(s, tile);
+        drinking::paint(s, tile);
         plaza::paint(s, tile);
     },
 };

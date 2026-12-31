@@ -32,6 +32,10 @@ pub mod furniture;
 pub mod lot;
 #[path = "../../../../../shared/furniture/outdoor_seats.rs"]
 pub mod outdoor_seats;
+#[path = "../../../../../shared/furniture/park_equipment.rs"]
+pub mod park_equipment;
+#[path = "../../../../../shared/furniture/play_frame.rs"]
+pub mod play_frame;
 #[path = "../../../../../shared/landscape/outdoors.rs"]
 pub mod outdoors;
 pub mod outlines;

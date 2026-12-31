@@ -43,8 +43,8 @@ const CHIPS: [(Vec2, f32, f32); 3] = [
 ];
 
 const SWINGS: [(Vec2, Vec2); 2] = [
-    (vec2(-1046.8, 1493.3), vec2(-1043.5, 1499.2)),
-    (vec2(-1031.6, 1485.4), vec2(-1032.2, 1492.4)),
+    (vec2(-1049.7, 1495.7), vec2(-1042.9, 1495.4)),
+    (vec2(-1027.0, 1485.4), vec2(-1027.3, 1492.4)),
 ];
 const GOALS: [(Vec2, f32); 2] = [(vec2(-1147.5, 1526.0), 1.0), (vec2(-1092.9, 1523.0), -1.0)];
 const BOULDERS: [(Vec2, f32); 8] = [
@@ -65,7 +65,8 @@ fn parapets() -> [[Vec2; 2]; 2] {
 
 /// Stones in a ring, but for a gap: where each is.
 fn ring_of((at, r): (Vec2, f32), count: usize, from: f32, to: f32) -> impl Iterator<Item = Vec2> {
-    (0..count).map(move |i| at + Vec2::from_angle(from + (to - from) * i as f32 / (count - 1) as f32) * r)
+    (0..count)
+        .map(move |i| at + Vec2::from_angle(from + (to - from) * i as f32 / (count - 1) as f32) * r)
 }
 
 fn seats() -> Vec<Vec2> {
@@ -80,7 +81,12 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
     for garden in GARDEN {
         s.lay(tile, Mat::Mulch, garden, 1);
     }
-    s.lay(tile, Mat::Cobble, &Model::band(BRIDGE[0], BRIDGE[1], 2.6), 3);
+    s.lay(
+        tile,
+        Mat::Cobble,
+        &Model::band(BRIDGE[0], BRIDGE[1], 2.6),
+        3,
+    );
     s.lay(tile, Mat::Putty, &round(COUNCIL.0, COUNCIL.1, 24), 1);
     s.lay(tile, Mat::Dirt, &round(COUNCIL.0, COUNCIL.1 - 0.5, 24), 2);
     s.lay(tile, Mat::Mulch, &round(STUMPS.0, STUMPS.1 + 0.8, 20), 1);
@@ -138,7 +144,11 @@ pub fn paint(s: &mut Scene, tile: IVec2) {
     s.lay_path(
         tile,
         Mat::Concrete,
-        &[vec2(-1060.6, 1478.0), vec2(-1057.0, 1475.0), vec2(-1056.0, 1471.4)],
+        &[
+            vec2(-1060.6, 1478.0),
+            vec2(-1057.0, 1475.0),
+            vec2(-1056.0, 1471.4),
+        ],
         1.8,
         1,
     );
@@ -173,7 +183,10 @@ pub fn draw(s: &mut Scene) {
     }
     for garden in GARDEN {
         for i in 0..garden.len() {
-            let (a, b) = (Vec2::from(garden[i]), Vec2::from(garden[(i + 1) % garden.len()]));
+            let (a, b) = (
+                Vec2::from(garden[i]),
+                Vec2::from(garden[(i + 1) % garden.len()]),
+            );
             let count = (a.distance(b) / 0.6) as usize;
             for k in 0..count {
                 let p = a.lerp(b, k as f32 / count as f32);
@@ -206,7 +219,14 @@ pub fn draw(s: &mut Scene) {
     }
     for p in stumps() {
         let y = map::ground(p);
-        lathe(s, M(Mat::Bark), [p.x, p.y], &[(y - 0.1, 0.27), (y + 0.4, 0.24)], 9, 0.0);
+        lathe(
+            s,
+            M(Mat::Bark),
+            [p.x, p.y],
+            &[(y - 0.1, 0.27), (y + 0.4, 0.24)],
+            9,
+            0.0,
+        );
         lathe(
             s,
             M(Mat::Pine),
@@ -216,33 +236,9 @@ pub fn draw(s: &mut Scene) {
             0.0,
         );
     }
-    for (a, b) in SWINGS {
-        let level = (b - a).normalize();
-        let along = Vec3::new(level.x, 0.0, level.y);
-        let across = Vec3::new(-level.y, 0.0, level.x);
-        let top = 2.5;
-        s.mat(Mat::Ivy).block(
-            (up(a, top) + up(b, top)) / 2.0,
-            along,
-            Vec3::new(a.distance(b), 0.1, 0.1),
-        );
-        for p in [a, b] {
-            for lean in [-0.7, 0.7] {
-                let (from, to) = (up(p, 0.0) + across * lean, up(p, top));
-                let way = (to - from).normalize();
-                s.mat(Mat::Ivy)
-                    .tilted_block((from + to) / 2.0, way, along, Vec3::new(from.distance(to), 0.09, 0.09));
-            }
-        }
-        for i in 0..4 {
-            let p = a.lerp(b, (i as f32 + 0.5) / 4.0);
-            for side in [-0.24, 0.24] {
-                s.mat(Mat::Metal)
-                    .block(up(p + level * side, 1.48), along, Vec3::new(0.015, 2.0, 0.015));
-            }
-            s.mat(Mat::Charcoal)
-                .block(up(p, 0.47), along, Vec3::new(0.5, 0.04, 0.18));
-        }
+    use park_equipment::Seats;
+    for ((a, b), seats) in SWINGS.into_iter().zip([Seats::Supported, Seats::Infant]) {
+        park_equipment::swings(s, a, b, seats);
     }
     playground::draw(s);
     // Goals of white pipe.
@@ -259,8 +255,12 @@ pub fn draw(s: &mut Scene) {
                 Vec3::new(from.distance(to), 0.06, 0.06),
             );
         }
-        s.mat(Mat::Trim).block(up(p, 2.42), Vec3::Z, Vec3::new(7.3, 0.1, 0.1));
         s.mat(Mat::Trim)
-            .block(up(p + Vec2::X * -back * 1.6, 0.05), Vec3::Z, Vec3::new(7.3, 0.06, 0.06));
+            .block(up(p, 2.42), Vec3::Z, Vec3::new(7.3, 0.1, 0.1));
+        s.mat(Mat::Trim).block(
+            up(p + Vec2::X * -back * 1.6, 0.05),
+            Vec3::Z,
+            Vec3::new(7.3, 0.06, 0.06),
+        );
     }
 }

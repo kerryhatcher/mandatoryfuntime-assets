@@ -100,6 +100,34 @@ pub fn bike_rack_named(s: &mut Scene, at: Vec2, along: Vec2) {
     });
 }
 
+/// Bicycle rack with an inset metal panel.
+pub fn bike_rack(s: &mut Scene, at: Vec2, along: Vec2) {
+    s.place("bike-rack", "furniture/racks/panel", |s| {
+        hoop(s, at, along, [0.3, 0.2, 0.92]);
+        let along = along.normalize();
+        let level = Vec3::new(along.x, 0.0, along.y);
+        let base = up(at, 0.0);
+        s.tinted(0xC9822E, |batch| {
+            batch.block(base + Vec3::Y * 0.38, level, Vec3::new(0.5, 0.56, 0.012))
+        });
+        // The round marks on the panel, four in the corners and one in the middle, on both faces.
+        let marks = s.mat(Mat::Metal);
+        for (x, y) in [
+            (-0.13, 0.24),
+            (0.13, 0.24),
+            (0.0, 0.38),
+            (-0.13, 0.52),
+            (0.13, 0.52),
+        ] {
+            marks.block(
+                base + level * x + Vec3::Y * y,
+                level,
+                Vec3::new(0.06, 0.06, 0.016),
+            );
+        }
+    });
+}
+
 /// The hoop of a rack without anything in it, as those in the middle of a row are: half its width, how far its corners are round, and its height.
 pub fn bike_hoop(s: &mut Scene, at: Vec2, along: Vec2, size: [f32; 3]) {
     s.place("bike-hoop", "furniture/racks/hoop", |s| {

@@ -445,6 +445,66 @@
       "model": "vegetation/plants/clipped"
     },
     {
+      "id": "swing-bay-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "swing-bay-01.glb",
+      "xyz_m": [
+        84.7000732421875,
+        30.471874237060547,
+        81.5499267578125
+      ],
+      "model": "furniture/playground/swings"
+    },
+    {
+      "id": "swing-bay-02",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "swing-bay-02.glb",
+      "xyz_m": [
+        103.8499755859375,
+        30.239187240600586,
+        74.9000244140625
+      ],
+      "model": "furniture/playground/swings"
+    },
+    {
+      "id": "play-frame-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "play-frame-01.glb",
+      "xyz_m": [
+        84.87353515625,
+        30.242311477661133,
+        66.63330078125
+      ],
+      "model": "furniture/playground/two-deck"
+    },
+    {
+      "id": "bike-rack-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "bike-rack-01.glb",
+      "xyz_m": [
+        46.199951171875,
+        31.11199951171875,
+        55.4000244140625
+      ],
+      "model": "furniture/racks/panel"
+    },
+    {
+      "id": "drinking-fountain-01",
+      "kind": "object",
+      "parent": "scene",
+      "asset": "drinking-fountain-01.glb",
+      "xyz_m": [
+        64.238525390625,
+        30.926000595092773,
+        51.4339599609375
+      ],
+      "model": "furniture/fountains/bottle-filler"
+    },
+    {
       "id": "lantern-01",
       "kind": "object",
       "parent": "scene",
@@ -1154,6 +1214,10 @@
   ],
   "shared_models": {
     "furniture/benches/slatted": "Slatted bench with iron legs",
+    "furniture/fountains/bottle-filler": "Drinking fountain with bottle filler and dog bowl",
+    "furniture/playground/swings": "Four-seat swing frame with supported or infant seats",
+    "furniture/playground/two-deck": "Two-deck play structure with open slides and tube",
+    "furniture/racks/panel": "Bicycle hoop with inset panel",
     "lighting/posts/lantern": "Fluted lantern post",
     "transport/cars/passenger": "Parked passenger car",
     "vegetation/plants/clipped": "Clipped shrub"
