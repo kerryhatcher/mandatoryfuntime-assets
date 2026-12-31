@@ -7,13 +7,13 @@ import math
 import subprocess
 import sys
 from pathlib import Path
-from zipfile import ZipFile
 
 import numpy as np
 import trimesh
 import shapely as sh
 from pyproj import Transformer
 from tiles import build_tiles, digest
+from street_pack import unpack_scene
 from vulkan_renderer import frame_image, renderer
 
 root = Path(__file__).resolve().parent
@@ -78,13 +78,7 @@ def map_sources():
             raise ValueError(f"Invalid street archive: {archive}")
         key = ident.split("/")[-1]
         directory = cache / archive.stem / entry["sha256"]
-        scene = directory / "scene.json"
-        names = ("manifest.json", "scene.json", archive.stem + ".glb")
-        if not all((directory / name).is_file() for name in names):
-            directory.mkdir(parents=True, exist_ok=True)
-            with ZipFile(archive) as pack:
-                for name in names:
-                    (directory / name).write_bytes(pack.read(f"{key}/{name}"))
+        scene = unpack_scene(archive, key, directory)
         site = json.loads((directory / "manifest.json").read_text())
         if site["id"] != ident or site["kind"] not in ("road", "intersection"):
             raise ValueError(f"Invalid street manifest: {ident}")
