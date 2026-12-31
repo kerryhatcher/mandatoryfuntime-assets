@@ -305,10 +305,27 @@ pub fn young_tree(s: &mut Scene, at: Vec2, tall: f32, leaf: Mat) {
     });
 }
 
-/// A sheet of a roof from its corners, facing up.
+/// A closed sheet of a roof from its corners, facing up.
 pub fn roof(s: &mut Scene, mat: Mat, corners: &[[f32; 3]]) {
-    let corners: Vec<Vec3> = corners.iter().map(|&p| p.into()).collect();
-    s.slope(mat, &corners);
+    if corners.len() < 3 {
+        return;
+    }
+    let pts: Vec<Vec3> = corners.iter().map(|&p| p.into()).collect();
+    let below: Vec<Vec3> = pts.iter().map(|&c| c - Vec3::Y * 0.05).collect();
+    let center = pts.iter().copied().sum::<Vec3>() / pts.len() as f32;
+    let ink = super::shapes::Ink::M(mat);
+    super::shapes::sheet3(s, ink, &pts, center + Vec3::Y * 900.0);
+    super::shapes::sheet3(s, ink, &below, center - Vec3::Y * 900.0);
+    for i in 0..pts.len() {
+        let j = (i + 1) % pts.len();
+        let mid = (pts[i] + pts[j]) * 0.5;
+        let edge = (pts[j] - pts[i]).with_y(0.0);
+        let mut n = Vec3::new(edge.z, 0.0, -edge.x).normalize_or_zero();
+        if n.dot((mid - center).with_y(0.0)) < 0.0 {
+            n = -n;
+        }
+        super::shapes::quad(s, ink, [below[i], below[j], pts[j], pts[i]], n);
+    }
 }
 
 /// A fence line cut into runs, with a gap at each gate that is on it.

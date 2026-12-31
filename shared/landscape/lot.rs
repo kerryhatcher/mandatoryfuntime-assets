@@ -57,9 +57,10 @@ impl Lot {
             yard::low_wall(s, &points(e.line), e.thick, [0.4, e.high], e.mat);
         }
         for &(line, wide, high) in self.hedges {
-            for (a, b) in pieces(&points(line), 1.2) {
+            for (seg_idx, (a, b)) in pieces(&points(line), 1.2).into_iter().enumerate() {
                 let along = (b - a).normalize();
-                let size = Vec3::new(a.distance(b) + 0.02, high + 0.2, wide);
+                let dz = (seg_idx % 2) as f32 * 0.0006;
+                let size = Vec3::new(a.distance(b) + 0.02, high + 0.2 + dz, wide + dz);
                 s.mat(Mat::DarkLeaf).block(
                     up((a + b) / 2.0, high / 2.0 - 0.1),
                     Vec3::new(along.x, 0.0, along.y),
@@ -75,14 +76,15 @@ impl Lot {
 
 /// A wall that holds back a bank: from below its foot up to a level top for each piece, a little over the higher side.
 pub(in crate::city) fn retaining(s: &mut Scene, mat: Mat, line: &[[f32; 2]], thick: f32, over: f32) {
-    for (a, b) in pieces(&points(line), 1.5) {
+    for (seg_idx, (a, b)) in pieces(&points(line), 1.5).into_iter().enumerate() {
         let (low, high) = banks(a, b);
         let along = (b - a).normalize();
         let middle = (a + b) / 2.0;
+        let dz = (seg_idx % 2) as f32 * 0.0006;
         s.mat(mat).block(
-            Vec3::new(middle.x, (low - 0.3 + high + over) / 2.0, middle.y),
+            Vec3::new(middle.x, (low - 0.3 + high + over + dz) / 2.0, middle.y),
             Vec3::new(along.x, 0.0, along.y),
-            Vec3::new(a.distance(b) + 0.01, high + over - low + 0.3, thick),
+            Vec3::new(a.distance(b) + 0.01, high + over + dz - low + 0.3, thick + dz),
         );
     }
 }

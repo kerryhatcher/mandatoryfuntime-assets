@@ -317,14 +317,16 @@ pub fn arch(
 /// A fence of black iron, over the ground or a floor: places `[u, y, v]` of its foot.
 pub fn iron(s: &mut Scene, site: &house::Site, line: &[[f32; 3]]) {
     const IRON: Ink = C(0x1f2122);
-    for w in line.windows(2) {
+    for (seg_idx, w) in line.windows(2).enumerate() {
         let [a, b] = [w[0], w[1]].map(|[u, y, v]| site.p3(u, y, v));
+        let dz = (seg_idx % 2) as f32 * 0.0006;
         for y in [0.12, 0.78, 0.95] {
-            beam(s, IRON, a + Vec3::Y * y, b + Vec3::Y * y, [0.035, 0.035]);
+            beam(s, IRON, a + Vec3::Y * y, b + Vec3::Y * y, [0.035 + dz, 0.035 + dz]);
         }
         let count = ((a.distance(b) / 0.13).round() as usize).max(1);
         let flat = (b - a).with_y(0.0).normalize();
-        for i in 0..=count {
+        let start = usize::from(seg_idx > 0);
+        for i in start..=count {
             let p = a.lerp(b, i as f32 / count as f32);
             let (wide, high) = if i == 0 || i == count {
                 (0.06, 1.08)
@@ -357,21 +359,26 @@ fn levels(a: Vec2, b: Vec2, thick: f32, top: f32) -> Vec<([Vec2; 2], f32, f32)> 
 pub fn level_wall(s: &mut Scene, [face, coping]: [Ink; 2], a: Vec2, b: Vec2, thick: f32, top: f32) {
     let flat = (b - a).normalize();
     let along = vec3(flat.x, 0.0, flat.y);
-    for ([a, b], low, y) in levels(a, b, thick, top) {
+    for (seg_idx, ([a, b], low, y)) in levels(a, b, thick, top).into_iter().enumerate() {
         let (middle, long) = ((a + b) / 2.0, a.distance(b));
+        let hash = ((middle.x * 7.0).round() as i32)
+            .wrapping_mul(17)
+            .wrapping_add((middle.y * 11.0).round() as i32)
+            .wrapping_add(seg_idx as i32 * 3);
+        let dz = ((seg_idx % 2) * 3 + (hash.unsigned_abs() as usize % 3)) as f32 * 0.0004;
         block(
             s,
             face,
-            vec3(middle.x, (low - 0.1 + y - 0.07) / 2.0, middle.y),
+            vec3(middle.x, (low - 0.1 + y - 0.068) / 2.0, middle.y),
             along,
-            vec3(long, y - 0.07 - low + 0.1, thick),
+            vec3(long, y - 0.068 - low + 0.1, thick + dz),
         );
         block(
             s,
             coping,
-            vec3(middle.x, y - 0.035, middle.y),
+            vec3(middle.x, y - 0.035 + dz, middle.y),
             along,
-            vec3(long + 0.02, 0.07, thick + 0.08),
+            vec3(long + 0.02, 0.07, thick + 0.08 + dz),
         );
     }
 }
