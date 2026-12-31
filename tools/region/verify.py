@@ -173,24 +173,62 @@ def tile(name, info, zipped=False, preview=False, edges=None):
     return meta
 
 
+def check_index(layer, manifests):
+    index = json.loads((DIST / (layer + ".json")).read_bytes())
+    expected = {k: v for k, v in manifests.items() if coords(k)[0] == layer}
+    check(
+        index["schema"] == "mft-region-bundles/1"
+        and index["complete"] is True
+        and index["credits"] == inv.CREDITS
+        and index["game_commit"] == inv.COMMIT
+        and index["tiles"].keys() == expected.keys(),
+        layer,
+    )
+    neighbors = {}
+    for name, meta in expected.items():
+        archive = DIST / (name + ".zip")
+        entry = index["tiles"][name]
+        check(
+            entry["file"] == archive.name
+            and entry["bytes"] == archive.stat().st_size
+            and entry["sha256"] == sha256(archive.read_bytes()).hexdigest()
+            and all(
+                entry[k] == meta[k]
+                for k in ("members", "triangles", "bounds", "origin_game_xz")
+            ),
+            name,
+        )
+        for other in meta["intersects"]:
+            neighbors.setdefault(other, []).append(name)
+    check(index["neighbors"] == neighbors, layer + " spill list")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*")
-    parser.add_argument("--all", action="store_true")
-    parser.add_argument("--pilot", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--all", action="store_true")
+    mode.add_argument("--pilot", action="store_true")
     parser.add_argument("--bundle", action="store_true")
     parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()
+    if args.pilot and args.ids:
+        parser.error("Choose a pilot or explicit IDs")
     tiles = catalog()
     names = select(tiles, None, args.ids, args.all)
     edges = seams.Edges()
+    manifests = {}
     total = 0
     for i, name in enumerate(names):
         meta = tile(name, tiles[name], args.bundle, args.preview, edges)
+        manifests[name] = meta
         total += meta["triangles"]
         if i % 25 == 0:
             print(f"Checked {i + 1}/{len(names)} {name}", flush=True)
     if args.all:
+        if args.bundle:
+            for layer in inv.LAYERS:
+                check_index(layer, manifests)
         check(
             edges.count == 2 * 82 * 81 and len(edges.waiting) == 4 * 82,
             "Incomplete terrain",

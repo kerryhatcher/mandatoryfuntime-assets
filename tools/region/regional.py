@@ -78,6 +78,7 @@ def load(name, info):
     data = f.read_bytes() if f.exists() else b""
     if sha256(data).hexdigest() != info["sha256"]:
         raise ValueError(f"Bad recipe digest {name}")
+    changes = inv.overrides(layer)
     result = {}
     for line in data.splitlines():
         rec = json.loads(line)
@@ -87,7 +88,7 @@ def load(name, info):
         file, num = rec["src"]
         text = source(file)[num - 1]
         if (
-            fid != inv.feature_id(text, 0)
+            fid != inv.feature_id(text, 0, changes)
             or fid in result
             or ("native" in rec) != (layer == "buildings")
         ):

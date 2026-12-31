@@ -18,6 +18,30 @@ class RegionTests(unittest.TestCase):
         self.assertTrue(inv.same_points([(-9909.8, -1538.1)], shape))
         self.assertFalse(inv.same_points([(-9909.7, -1538.1)], shape))
 
+    def test_reviewed_shape_edits_preserve_ids_and_reject_conflicts(self):
+        from hashlib import sha256
+
+        before = "area lot 0 0 1 0 1 1"
+        after = "area lot 0 0 1 0 2 2"
+        original = inv.feature_id(before, 0)
+        rule = dict(
+            id=original,
+            sha256=sha256(after.encode()).hexdigest(),
+            reason="Correct surveyed corner",
+        )
+        changes = inv.read_overrides("landcover", [rule])
+        self.assertEqual(inv.feature_id(after, 0, changes), original)
+        self.assertNotEqual(inv.feature_id(after + " ", 0, changes), original)
+        for rules in [
+            [rule, rule],
+            [dict(rule, reason="")],
+            [dict(rule, id=inv.feature_id(after, 0))],
+        ]:
+            with self.assertRaises(ValueError):
+                inv.read_overrides("landcover", rules)
+        rows = list(inv.changes({"a": 1, "b": 2, "c": 3}, {"a": 1, "b": 3, "d": 4}))
+        self.assertEqual([r["id"] for r in rows], ["b", "c", "d"])
+
     def test_signed_edges(self):
         self.assertEqual(inv.owner((-1001, -3, -999, 3)), (-1, 0))
         self.assertEqual(inv.owner((-1002, -4, -999, 3)), (-2, -1))

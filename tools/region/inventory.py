@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -103,10 +104,37 @@ def same_points(raw, fitted):
     return np.array_equal(np.asarray(raw, dtype=np.float32), fitted)
 
 
-def feature_id(text, occurrence):
+def read_overrides(layer, rules):
+    """Reattach a reviewed changed record directly to its original public ID."""
+    prefix = "building-" if layer == "buildings" else "cover-"
+    changes = {}
+    for rule in rules:
+        digest, target = rule["sha256"], rule["id"]
+        if (
+            not re.fullmatch("[a-f0-9]{64}", digest)
+            or not re.fullmatch(prefix + "[a-f0-9]{16}", target)
+            or digest in changes
+            or target in changes.values()
+            or not rule["reason"].strip()
+        ):
+            raise ValueError(f"Invalid or ambiguous identity override {rule}")
+        changes[digest] = target
+    if {prefix + d[:16] for d in changes}.intersection(changes.values()):
+        raise ValueError("Overrides may not chain or cycle")
+    return changes
+
+
+def overrides(layer):
+    return read_overrides(
+        layer, json.loads((ROOT / layer / SCOPE / "overrides.json").read_bytes())
+    )
+
+
+def feature_id(text, occurrence, changes=None):
     prefix = "building" if text.startswith("building ") else "cover"
-    key = sha256(text.encode()).hexdigest()[:16]
-    return f"{prefix}-{key}" + (f"-{occurrence}" if occurrence else "")
+    digest = sha256(text.encode()).hexdigest()
+    key = (changes or {}).get(digest, f"{prefix}-{digest[:16]}")
+    return key + (f"-{occurrence}" if occurrence else "")
 
 
 def inventory(rows):
@@ -137,11 +165,22 @@ def inventory(rows):
             raise ValueError("Repeated building ordinal")
         parsed[num] = (tile, i, pts, own, replaced)
     features = []
+    changes = {
+        digest: target
+        for layer in LAYERS
+        for digest, target in overrides(layer).items()
+    }
+    seen = set()
+    pending = set(changes)
     counts = Counter()
     n = 0
     for file, line, text in source_rows():
         kind, raw = decode(text)
-        fid = feature_id(text, counts[text])
+        fid = feature_id(text, counts[text], changes)
+        if fid in seen or fid.startswith("building-") != text.startswith("building "):
+            raise ValueError(f"Conflicting public identity {fid}")
+        seen.add(fid)
+        pending.discard(sha256(text.encode()).hexdigest())
         counts[text] += 1
         rec = dict(id=fid, src=[file, line], kind=kind)
         pts = raw
@@ -180,8 +219,10 @@ def inventory(rows):
                 ):
                     rec.update(owner=key, reason="site")
         if counts[text] > 1:
-            rec.update(reason="duplicate", other=feature_id(text, 0))
+            rec.update(reason="duplicate", other=feature_id(text, 0, changes))
         features.append((rec, poly, owner(poly.bounds)))
+    if pending:
+        raise ValueError(f"Stale identity overrides {sorted(pending)}")
     if parsed:
         raise ValueError("Extra Rust input")
     buildings = [
@@ -241,14 +282,38 @@ def files(rows):
         yield scope / "index.json", (json.dumps(index, indent=2) + "\n").encode()
 
 
+def tracked_rows(root):
+    rows = {}
+    for layer in LAYERS:
+        for f in sorted((root / layer / SCOPE / "tiles").glob("*.jsonl")):
+            for line in f.read_bytes().splitlines():
+                row = json.loads(line)
+                key = row["id"]
+                if key in rows:
+                    raise ValueError(f"Duplicate identity {key}")
+                rows[key] = dict(tile=f.stem, **row)
+    return rows
+
+
+def changes(before, after):
+    for fid in sorted(before.keys() | after.keys()):
+        old, new = before.get(fid), after.get(fid)
+        if old != new:
+            yield dict(id=fid, before=old, after=new)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--stage", type=Path)
     args = parser.parse_args()
+    if args.stage and args.stage.exists() and any(args.stage.iterdir()):
+        parser.error("Use a new or empty staging directory")
+    generated = set()
     rows = subprocess.check_output([binary(), "--region", "inventory"]).splitlines()
     for path, data in files(rows):
+        generated.add(path)
         if args.check:
             if not (ROOT / path).exists() or (ROOT / path).read_bytes() != data:
                 raise ValueError(f"Stale inventory: {path}")
@@ -256,6 +321,15 @@ def main():
             dest = args.stage / path
             dest.parent.mkdir(exist_ok=True, parents=True)
             dest.write_bytes(data)
+    if args.check:
+        for layer in LAYERS:
+            for file in (ROOT / layer / SCOPE / "tiles").glob("*.jsonl"):
+                if file.relative_to(ROOT) not in generated:
+                    raise ValueError(f"Obsolete recipe {file}")
+    else:
+        with (args.stage / "changes.jsonl").open("w") as report:
+            for diff in changes(tracked_rows(ROOT), tracked_rows(args.stage)):
+                print(compact(diff), file=report)
     print(
         "Regional inventory verified"
         if args.check
