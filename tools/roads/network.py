@@ -15,6 +15,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from import_poplar import COMMIT, CREDITS, ROOT, SCOPE
 from exteriors import export as meshes
+import observations
 
 BASE = ROOT / "roads" / SCOPE
 OUT = ROOT / "target/game/roads"
@@ -135,6 +136,7 @@ def write_section(source, dest, meta, raw):
         raise ValueError(f"Missing geometry for {key}")
     index, geometry = meshes.assemble(meta, groups, models)
     meshes.write_pack(source, dest, index, geometry, "street-index.json", reuse=True)
+    observations.write_layer(source, dest, geometry)
 
 
 def section_files(pack):
@@ -143,7 +145,13 @@ def section_files(pack):
     assets = {member["asset"] for member in scene["members"]}
     if not assets or not all(re.fullmatch("[a-zA-Z0-9-]+", name) for name in assets):
         raise ValueError(f"Invalid street assets in {pack}")
-    return [
+    manifest = pack / "manifest.json"
+    layers = []
+    if manifest.exists():
+        meta = json.loads(manifest.read_bytes())
+        source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+        layers = observations.check_layer(source, pack)
+    return layers + [
         pack / name
         for name in (
             "manifest.json",
@@ -169,10 +177,14 @@ def build_tile(job):
             shutil.copytree(
                 OUT.parent / "poplar" / record["poplar"], pack, dirs_exist_ok=True
             )
+            # copytree merges into previous builds, including any stale GIS layer.
+            source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+            observations.write_layer(source, pack)
         else:
             meta = meta_for(key, record)
             pack = dest / meta["id"].split("/")[-1]
-            write_section(BASE, pack, meta, raw)
+            source = ROOT / (meta["kind"] + "s") / SCOPE / pack.name
+            write_section(source, pack, meta, raw)
             (pack / "wiki.md").write_text(
                 f"# {meta['name']}\n\n{key} · Macon, Georgia · {tile}\n\n"
                 f"Geometry from game snapshot {COMMIT}. "

@@ -17,6 +17,7 @@ PACKS = ROOT / "parcels/us/ga/bibb"
 APPEARANCE = ("artwork", "signage")
 sys.path.insert(0, str(ROOT / "tools"))
 from exteriors import topography
+import observations
 
 
 def save(path, value):
@@ -143,7 +144,9 @@ def build(pack, raw, sampler):
     meta = index["parcel"]
     if meta["id"] != "us/ga/bibb/" + pack.name:
         raise ValueError(f"Manifest mismatch for {pack}")
-    topography.write(ROOT / "target/gis" / pack.name, index, meshes, sampler, pack)
+    gis = ROOT / "target/gis" / pack.name
+    topography.write(gis, index, meshes, sampler, pack)
+    observations.write_layer(pack, gis, meshes)
     dest = write_pack(pack, ROOT / "target/game" / pack.name, index, meshes)
     source = pack / "names.json"
     names = json.loads(source.read_bytes()) if source.exists() else display_names(meta)

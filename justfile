@@ -31,12 +31,22 @@ release tag:
 
 parcel-scenes:
     just exteriors
-    python3 tools/parcel_scenes.py
+    uv run --project tools --locked python tools/parcel_scenes.py
 
 export:
     uv run --project tools --locked python tools/export.py
     just exteriors
     just roads
+    just observations
+
+# Standalone GIS layers including survey-only places.
+observations:
+    uv run --project tools --locked python tools/observations.py
+
+# Validate a pinned import or stage a reviewed refresh outside the checkout.
+[positional-arguments]
+observation-inventory *args:
+    uv run --project tools --locked python tools/import_observations.py "$@"
 
 [positional-arguments]
 railroads *ids:

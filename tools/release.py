@@ -288,6 +288,7 @@ def release(tag, output):
                 "terrain.py",
                 "site_boundary.py",
                 "materials.py",
+                "observations.py",
                 "shared.py",
                 "snapshot.py",
                 "pyproject.toml",

@@ -64,3 +64,37 @@ class Observations(unittest.TestCase):
             links = [r["node"] for r in records if "node" in r]
             self.assertEqual(len(links), len(set(links)), folder)
             obs.layer(folder, nodes)
+
+    def test_archive_layers_survive_without_the_source_checkout(self):
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "observations.zip"
+            # Use two small packages so the test never writes to target/game.
+            folders = ["places/us/ga/bibb/outlying-west", "roads/us/ga/bibb/81084174"]
+            for name in folders:
+                source = obs.ROOT / name / obs.SOURCE
+                folder = root / name
+                folder.mkdir(parents=True)
+                (folder / obs.SOURCE).write_bytes(source.read_bytes())
+            (root / obs.INDEX).parent.mkdir()
+            (root / obs.INDEX).write_text(json.dumps(obs.inventory(root)))
+            (root / "LICENSE").write_text("test")
+            obs.export_all(root)
+            obs.export_all(root, archive)
+            with ZipFile(archive) as bundle:
+                for name in folders:
+                    owner = obs.owner_id(root / name)
+                    data = bundle.read(f"{owner}/{obs.LAYER}")
+                    features = json.loads(data)["features"]
+                    self.assertTrue(features)
+                    self.assertTrue(all(f["properties"]["owner"] == owner for f in features))
+            dest = root / "target/gis/places/outlying-west"
+            (dest / obs.LAYER).write_bytes(b"stale")
+            with self.assertRaisesRegex(ValueError, "stale observations"):
+                obs.check_layer(root / folders[0], dest)
+            (root / folders[0] / obs.SOURCE).unlink()
+            obs.write_layer(root / folders[0], dest)
+            self.assertFalse((dest / obs.LAYER).exists())

@@ -253,6 +253,22 @@ class SharedAssetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid street assets"):
                 network.section_files(pack)
 
+    def test_street_archive_requires_current_observations(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import network
+        import observations
+
+        with TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "81084174"
+            pack.mkdir()
+            (pack / "manifest.json").write_text('{"kind":"road"}')
+            (pack / "scene.json").write_text('{"members":[{"asset":"road-1"}]}')
+            with self.assertRaisesRegex(ValueError, "stale observations"):
+                network.section_files(pack)
+            observations.write_layer(network.BASE / pack.name, pack)
+            self.assertIn(pack / observations.LAYER, network.section_files(pack))
+
     def test_same_street_mesh_shares_a_file_but_keeps_placements_and_paint(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path
