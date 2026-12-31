@@ -1,5 +1,15 @@
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 import inventory as inv
+import numpy as np
+import pack
+import regional
+import shapely as sh
+import verify
 
 
 class RegionTests(unittest.TestCase):
@@ -17,3 +27,101 @@ class RegionTests(unittest.TestCase):
         ids = lambda xs: [inv.feature_id(s, xs[:i].count(s)) for i, s in enumerate(xs)]
         self.assertEqual(ids(rows)[1], ids(rows[1:])[0])
         self.assertEqual(len(set(ids(rows * 2))), 4)
+
+
+class PackageTests(unittest.TestCase):
+    def test_checked_in_ownership_and_all_tiles(self):
+        tiles = regional.catalog()
+        self.assertEqual(len(tiles), 778)
+        self.assertEqual(
+            sum(t["active"] for k, t in tiles.items() if k.startswith("buildings-")),
+            49312,
+        )
+        self.assertEqual(len(regional.select(tiles, None, [], False)), 8)
+        self.assertEqual(len(regional.select(tiles, "landcover", [], True)), 484)
+        for key in ("../buildings", "buildings-x-1-z00", "--all", "landcover-x99-z0"):
+            with self.assertRaises(ValueError):
+                regional.select(tiles, None, [key], False)
+        name = "buildings-x-1-z0"
+        records = regional.load(name, tiles[name])
+        self.assertNotIn("building-0b96e03b3fa81156", records)
+        self.assertNotIn("building-d1fbef9f327f6637", records)
+        self.assertNotIn("building-6a76596deadbced1", records)
+        with self.assertRaises(ValueError):
+            regional.load(name, dict(tiles[name], sha256="old"))
+
+    def test_empty_edges_and_holes(self):
+        tasks = list(regional.requests("landcover-x-11-z10", {}))
+        self.assertEqual([q["tile"] for q in tasks], [[-41, 40]])
+        outer = sh.box(0, 0, 5, 5)
+        inner = sh.box(1, 1, 3, 3)
+        features = {
+            "a": ({"kind": "park"}, inner),
+            "b": ({"kind": "wood"}, outer),
+            "c": ({"kind": "water"}, outer),
+        }
+        req = next(regional.requests("landcover-x0-z0", features))
+        by_id = {
+            key: sum(sh.Polygon(p).area for p in rings)
+            for key, _, rings in req["areas"]
+        }
+        self.assertEqual(by_id, dict(a=4, b=21, c=25))
+
+    def test_mesh_placement_and_standalone_files(self):
+        key = "building-1234567890123456"
+        name = "buildings-x-1-z0"
+        pos = np.array(
+            [[-98.0, 3.0, 0.0], [-98.0, 3.0, 2.0], [-96.0, 3.0, 2.0]], dtype="<f4"
+        )
+        parts = [
+            (
+                pos,
+                np.tile(np.array([0, 1, 0], dtype="<f4"), (3, 1)),
+                np.full((3, 4), 255, "u1"),
+                np.array([[0, 1, 2], [0, 0, 0]], "<u4"),
+            )
+        ]
+        with TemporaryDirectory() as temp, patch.object(pack, "OUT", Path(temp)):
+            tile = Path(temp) / "buildings" / name
+            tile.mkdir(parents=True)
+            item = pack.place(tile, key, parts)
+            self.assertEqual(item["triangles"], 1)
+            pack.finish(
+                tile,
+                name,
+                {"sha256": "fixture"},
+                {key: ({"kind": "flat"}, sh.box(-98, 0, -96, 2))},
+                [item],
+            )
+            dest = pack.single(name, key)
+            data = (dest / (key + ".glb")).read_bytes()
+            self.assertEqual(data, (tile / (key + ".glb")).read_bytes())
+            mesh = verify.arrays(data)
+            np.testing.assert_allclose(mesh[0] + item["xyz"], pos)
+            self.assertEqual(
+                json.loads((dest / "placement.json").read_bytes())[key],
+                pack.matrix(0, 0),
+            )
+            with self.assertRaises(ValueError):
+                verify.arrays(data[:-4])
+            first = pack.archive(dest, Path(temp) / "a.zip")
+            second = pack.archive(dest, Path(temp) / "b.zip")
+            self.assertEqual(first["sha256"], second["sha256"])
+
+    def test_site_mask_keeps_slope_and_uncovered_ground(self):
+        import review
+
+        xyz = np.array([[0, 0, 0], [0, 2, 2], [2, 2, 0], [2, 4, 2]], dtype="<f4")
+        src = (
+            xyz,
+            np.tile(np.array([0, 1, 0], dtype="<f4"), (4, 1)),
+            np.full((4, 4), 255, "u1"),
+            np.array([[0, 1, 2], [2, 1, 3]], "<u4"),
+        )
+        result = review.clip(src, sh.box(0.25, 0.25, 1.25, 1.25))
+        points, _, _, faces = result
+        np.testing.assert_allclose(points[:, 1], points[:, 0] + points[:, 2])
+        area = sh.area(sh.polygons(points[faces][:, :, [0, 2]])).sum()
+        self.assertAlmostEqual(area, 3)
+        self.assertEqual(len(review.clip(src, sh.box(-1, -1, 3, 3))[3]), 0)
+        self.assertEqual(len(src[3]), 2)

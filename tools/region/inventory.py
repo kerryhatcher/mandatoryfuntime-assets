@@ -1,13 +1,13 @@
 """Reconcile map outlines with authored assets. Normal builds use only pinned inputs."""
 
 import argparse
-from collections import Counter, defaultdict
-from hashlib import sha256
 import json
 import math
-from pathlib import Path
 import subprocess
 import sys
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path
 
 import numpy as np
 import shapely as sh

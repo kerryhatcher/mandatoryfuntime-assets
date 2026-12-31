@@ -5,6 +5,7 @@ ci:
     uv run --project tools --locked python -m unittest discover -s tools/exteriors
     uv run --project tools --locked python -m unittest discover -s tools/roads
     uv run --project tools --locked python -m unittest discover -s tools/railroads
+    uv run --project tools --locked python -m unittest discover -s tools/region
     cargo fmt --all --check
     cargo clippy --workspace --locked --all-features --all-targets -- -D warnings
     cargo test --workspace --locked
@@ -99,3 +100,24 @@ terrain-boundaries:
 # Compare staged CDN height values and exported GLB vertices.
 terrain-verify:
     OPENBLAS_NUM_THREADS=1 uv run --project tools --locked python tools/verify_terrain.py
+
+# Regional scenery. No IDs selects the four downtown pilot tiles.
+[positional-arguments]
+region-inventory *args:
+    uv run --project tools --locked python tools/region/inventory.py "$@"
+
+[positional-arguments]
+region *args:
+    uv run --project tools --locked python tools/region/export.py "$@"
+
+[positional-arguments]
+buildings *args:
+    just region --layer buildings "$@"
+
+[positional-arguments]
+landcover *args:
+    just region --layer landcover "$@"
+
+[positional-arguments]
+region-check *args:
+    uv run --project tools --locked python tools/region/verify.py "$@"
