@@ -2,12 +2,13 @@
 # A light that was measured goes in data/street-devices.txt, and wins over the list. Block coordinates, metres, degrees as there.
 #
 # light X Z tall= style=road|post|mast heads= finish= arm=ANGLE glow=white|orange|gas street=NAME list=NUMBER [listed=X,Z]
-#                 arm is the way to the road. glow is not from the list, whose types of lamp are out of date: most are white LED now, by the owner. list is the OBJECTID of the county. listed is its place, where the light had to move off a road or a wall
+#                 arm is the way to the road. glow is not from the list, whose types of lamp are out of date: most are white LED now, by the owner. list is the OBJECTID of the county. listed is its place, before a resurvey or a move off a road or a wall
 # out X Z why= list=NUMBER      not in the game: missing (gone, by the list) | measured (in street-devices.txt) | by-hand (a place draws it) | twice |
 #                 underpass (on the wall of one) | road (in a road of the map, and no free spot within 3 m)
 # dark X Z        a guessed lamp that goes, as a real light stands on its street
 #
-# All: known=seen date=2016 basis=county-gis from=street-lights, a note in the research cache.
+# Except as noted: known=seen date=2016 basis=county-gis from=street-lights, a note in the research cache.
+# Position of list 109: known=seen date=2026 basis=county-aerial,web-photo from=third-cherry within=1.0
 light 536.9 141.9 tall=4.6 style=post heads=2 finish=black arm=86 glow=white street=CHERRY_ST list=1 listed=537.0,142.1
 light 515.8 139.3 tall=4.6 style=post heads=2 finish=black arm=90 glow=white street=CHERRY_ST list=2
 light 497.4 139.7 tall=4.6 style=post heads=2 finish=black arm=90 glow=white street=CHERRY_ST list=3
@@ -100,7 +101,7 @@ light 142.0 158.8 tall=4.6 style=post heads=1 finish=black arm=-90 glow=white st
 light 168.6 159.9 tall=4.6 style=post heads=1 finish=black arm=-149 glow=white street=CHERRY_ST list=106
 light 191.3 158.9 tall=4.6 style=post heads=1 finish=black arm=-98 glow=white street=THIRD_ST list=107 listed=191.1,157.7
 light 202.4 158.9 tall=4.6 style=post heads=1 finish=black arm=-82 glow=white street=CHERRY_ST list=108 listed=202.4,157.2
-light 223.3 153.6 tall=4.6 style=post heads=1 finish=black arm=-90 glow=white street=CHERRY_ST list=109 listed=223.0,152.3
+light 222.4 155.7 tall=4.6 style=post heads=1 finish=black arm=-90 glow=white street=CHERRY_ST list=109 listed=223.0,152.3
 light 248.6 158.8 tall=4.6 style=post heads=1 finish=black arm=-90 glow=white street=CHERRY_ST list=110
 light 276.4 158.8 tall=4.6 style=post heads=1 finish=black arm=-90 glow=white street=CHERRY_ST list=111 listed=276.3,158.5
 light 302.0 157.4 tall=4.6 style=post heads=1 finish=black arm=7 glow=white street=CHERRY_ST list=112

@@ -1,5 +1,8 @@
 //! Street furniture and signals adapted from the game’s city/devices.rs.
 //! Recipes supply the surveyed positions, including the endpoints of overhead lines.
+#[path = "street_signs.rs"]
+mod signs;
+
 use super::{
     world::shapes::{
         Ink::{self, C, M},
@@ -636,15 +639,39 @@ fn head(s: &mut Scene, f: Face, red: bool) {
 /// The signal for people on foot on its post, with the button and its sign below.
 fn walk(s: &mut Scene, d: &Device) {
     let base = on_ground(d.at.into());
-    drum(
-        s,
-        BLACK,
-        d.at.into(),
-        (base.y - 0.3, 0.075),
-        (base.y + d.number("high") + 0.4, 0.06),
-        10,
-        0.0,
-    );
+    let attached = d.is("mount", "pole");
+    if !attached {
+        drum(
+            s,
+            BLACK,
+            d.at.into(),
+            (base.y - 0.3, 0.075),
+            (base.y + d.number("high") + 0.4, 0.06),
+            10,
+            0.0,
+        );
+    }
+    let base = base + d.face() * if attached { 0.065 } else { 0.0 };
+    if attached {
+        let f = Face::new(base, d.face());
+        let y = d.number("high");
+        slab(
+            s,
+            C(0xe59924),
+            f,
+            [-0.25, 0.25],
+            [y - 0.25, y + 0.25],
+            [0.065, 0.3],
+        );
+        slab(
+            s,
+            C(0xe59924),
+            f,
+            [-0.085, 0.085],
+            [1.025, 1.22],
+            [0.075, 0.153],
+        );
+    }
     let f = Face::new(base + Vec3::Y * d.number("high"), d.face());
     slab(s, BLACK, f, [-0.23, 0.23], [-0.23, 0.23], [0.1, 0.32]);
     slab(s, BLACK, f, [-0.23, 0.23], [0.23, 0.26], [0.1, 0.5]);
@@ -677,7 +704,14 @@ fn walk(s: &mut Scene, d: &Device) {
     let f = Face::new(base, d.face());
     slab(s, WHITE, f, [-0.12, 0.12], [1.3, 1.65], [0.1, 0.12]);
     for y in [1.37, 1.45, 1.53] {
-        slab(s, BLACK, f, [-0.09, 0.09], [y - 0.02, y + 0.02], [0.12, 0.124]);
+        slab(
+            s,
+            BLACK,
+            f,
+            [-0.09, 0.09],
+            [y - 0.02, y + 0.02],
+            [0.12, 0.124],
+        );
     }
     slab(s, BLACK, f, [-0.07, 0.07], [1.05, 1.2], [0.08, 0.16]);
 }
@@ -685,7 +719,18 @@ fn walk(s: &mut Scene, d: &Device) {
 fn sign(s: &mut Scene, d: &Device) {
     let (base, tall) = (on_ground(d.at.into()), d.number("tall"));
     let f = Face::new(base, d.face());
-    slab(s, STEEL, f, [-0.03, 0.03], [-0.3, tall], [-0.06, 0.0]);
+    if d.is("kind", "banner") {
+        return signs::banner(s, f, tall);
+    }
+    if d.is("kind", "directions") {
+        return signs::directions(s, base, tall, f);
+    }
+    let f = if d.is("mount", "pole") {
+        f.moved(0.0, 0.0, 0.16)
+    } else {
+        slab(s, STEEL, f, [-0.03, 0.03], [-0.3, tall], [-0.06, 0.0]);
+        f
+    };
     let y = tall - 0.42;
     let text = d.rest.get("text").map(|t| t.replace('_', " "));
     let words = |s: &mut Scene, mat: Mat, text: &str, y: f32, room: f32, most: f32| {
@@ -743,17 +788,35 @@ fn sign(s: &mut Scene, d: &Device) {
                     s,
                     paint,
                     f,
-                    &[[-r * 0.87, y + r / 2.0], [r * 0.87, y + r / 2.0], [0.0, y - r]],
+                    &[
+                        [-r * 0.87, y + r / 2.0],
+                        [r * 0.87, y + r / 2.0],
+                        [0.0, y - r],
+                    ],
                     [0.0, out],
                 );
             }
         }
         "street" => {
             slab(s, GREEN, f, [-0.6, 0.6], [y - 0.13, y + 0.13], [0.0, 0.02]);
-            words(s, Mat::WhitePaint, text.as_deref().unwrap_or(""), y, 1.1, 0.02);
+            words(
+                s,
+                Mat::WhitePaint,
+                text.as_deref().unwrap_or(""),
+                y,
+                1.1,
+                0.02,
+            );
         }
         "parking" => {
-            slab(s, WHITE, f, [-0.15, 0.15], [tall - 0.46, tall], [0.0, 0.012]);
+            slab(
+                s,
+                WHITE,
+                f,
+                [-0.15, 0.15],
+                [tall - 0.46, tall],
+                [0.0, 0.012],
+            );
             slab(
                 s,
                 C(0x2f6b45),
@@ -771,9 +834,56 @@ fn sign(s: &mut Scene, d: &Device) {
                 [0.012, 0.016],
             );
         }
+        "junction" => signs::junction(s, f, y),
+        "speed" | "no-parking" => {
+            let speed = kind == "speed";
+            let (half, h) = if speed { (0.30, 0.76) } else { (0.19, 0.55) };
+            slab(
+                s,
+                if speed { BLACK } else { C(0x9e2827) },
+                f,
+                [-half, half],
+                [tall - h, tall],
+                [0.0, 0.012],
+            );
+            slab(
+                s,
+                WHITE,
+                f,
+                [-half + 0.015, half - 0.015],
+                [tall - h + 0.015, tall - 0.015],
+                [0.012, 0.018],
+            );
+            if speed {
+                words(s, Mat::Charcoal, "SPEED", tall - 0.13, 0.51, 0.017);
+                words(s, Mat::Charcoal, "LIMIT", tall - 0.28, 0.51, 0.017);
+                words(s, Mat::Charcoal, d.rest["text"], tall - 0.54, 0.44, 0.037);
+            } else {
+                for (i, line) in ["NO", "PARKING", "THIS SIDE", "OF STREET"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    words(
+                        s,
+                        Mat::Maroon,
+                        line,
+                        tall - 0.1 - i as f32 * 0.115,
+                        0.33,
+                        0.012,
+                    );
+                }
+            }
+        }
         "notice" => {
             // A white plate with a word on each line, and a small yellow one under it.
-            slab(s, WHITE, f, [-0.23, 0.23], [tall - 0.61, tall], [0.0, 0.012]);
+            slab(
+                s,
+                WHITE,
+                f,
+                [-0.23, 0.23],
+                [tall - 0.61, tall],
+                [0.0, 0.012],
+            );
             let lines: Vec<&str> = text.as_deref().unwrap_or("").split(' ').collect();
             for (i, line) in lines.iter().enumerate() {
                 words(
@@ -804,7 +914,13 @@ fn sign(s: &mut Scene, d: &Device) {
                 0.0,
             );
             for (r, paint, out) in [(0.54, C(0x1f1d18), 0.012), (0.515, C(0xe0b021), 0.018)] {
-                prism(s, paint, f, &[[0.0, y - r], [r, y], [0.0, y + r], [-r, y]], [0.0, out]);
+                prism(
+                    s,
+                    paint,
+                    f,
+                    &[[0.0, y - r], [r, y], [0.0, y + r], [-r, y]],
+                    [0.0, out],
+                );
             }
             for way in [-1.0, 1.0] {
                 for [a, b] in [
@@ -826,7 +942,14 @@ fn sign(s: &mut Scene, d: &Device) {
         }
         "route" => {
             slab(s, WHITE, f, [-0.5, 0.5], [y - 0.38, y + 0.38], [0.0, 0.02]);
-            words(s, Mat::Charcoal, text.as_deref().unwrap_or(""), y, 0.9, 0.03);
+            words(
+                s,
+                Mat::Charcoal,
+                text.as_deref().unwrap_or(""),
+                y,
+                0.9,
+                0.03,
+            );
         }
         other => panic!("no such sign as {other}"),
     }

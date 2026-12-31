@@ -45,7 +45,7 @@ pub(super) fn build(s: &mut Scene) {
     s.device("cover -499.4 333.6 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-ca494a89d5");
     s.device("cover -513.4 344.1 form=grate size=1.1,.6 turn=155 known=measured date=2025 from=washington-avenue id=mb-5f92066d34");
     s.device("sign -515.0 329.0 tall=2.4 face=270 kind=stop known=seen date=2026 from=washington-ave-901-1044-1083 basis=web-photo id=mb-44a977bc41");
-    s.device("sign -498.4 332.2 tall=3 face=0 kind=notice text=DOWNTOWN_DIRECTIONS within=4 known=seen date=2026 from=mf-walk-1 basis=own-photo id=mb-b4da6f1df2");
+    s.device("sign -498.4 332.2 tall=3.6 face=155 kind=directions text=DOWNTOWN_DIRECTIONS within=3 known=seen date=2026 from=walk-030 basis=county-aerial,own-photo id=mb-b4da6f1df2");
     s.device("sign -497.5 318.95 tall=2.7 face=60 kind=notice text=BUS_STOP within=1 known=seen date=2026 from=washington-ave-853-971 basis=own-photo id=mb-1c10da2a61");
     world::pavements::draw_section(s, 562, 566);
     world::pavements::draw_section(s, 800, 805);

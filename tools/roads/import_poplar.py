@@ -313,7 +313,9 @@ def prepare(game):
                     entries[key].append(f"s.lamp({pos});")
             elif kind == "car":
                 entries[key].append(f"s.car({pos}, {float(data[1])});")
-            elif data[0] != "unlit":
+            elif data[0] != "unlit" and "mount=lamp" not in data:
+                # The county lamp list belongs to the network importer. Keep
+                # lamp-mounted devices with their posts, even inside the crop.
                 # Do not leave a dangling wire to a pole outside this corridor.
                 if (
                     data[0] == "wire"
