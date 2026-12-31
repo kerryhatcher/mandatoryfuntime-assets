@@ -52,7 +52,7 @@ pub static BASINS: [Basin; 7] = [
             [[-814.3, 421.7], [-814.3, 423.55]],
         ],
         bed: 29.4,
-        water: 30.1,
+        water: 30.3,
         lined: false,
     },
     Basin {
@@ -174,7 +174,8 @@ pub const WALLS: &[Rubble] = &[
         ],
         26.6,
     ),
-    // The tank.
+    // The tank: east wing, east wall, south avenue wall, and west wall.
+    // The north gap between the rubble end-walls holds the lower rounded concrete overflow weir.
     Rubble(
         &[
             [-808.2, 420.0, 30.1],
@@ -182,7 +183,6 @@ pub const WALLS: &[Rubble] = &[
             [-809.0, 423.6, 31.1],
             [-814.35, 423.6, 31.1],
             [-814.35, 421.7, 30.7],
-            [-808.3, 421.7, 30.7],
         ],
         28.7,
     ),
@@ -304,6 +304,12 @@ fn dug((places, wide): &Run) -> Vec<(Vec<[f32; 2]>, f32, [f32; 2])> {
         .collect()
 }
 
+/// Lower rounded concrete overflow weir closing the north gap of the upper tank (`basin-01`).
+const WEIR_X: [f32; 2] = [-814.35, -808.3];
+const WEIR_Z: f32 = 421.7;
+const WEIR_HALF_THICK: f32 = 0.20;
+const WEIR_CREST_Y: f32 = 30.28;
+
 /// The falls: the ends of the lip, the way the water goes, and the heights of the lip and of the water below.
 const FALLS: [(Vec2, Vec2, Vec2, [f32; 2]); 4] = [
     (
@@ -325,10 +331,10 @@ const FALLS: [(Vec2, Vec2, Vec2, [f32; 2]); 4] = [
         [29.36, 28.7],
     ),
     (
-        vec2(-812.3, 421.45),
-        vec2(-810.9, 421.45),
+        vec2(-814.12, WEIR_Z),
+        vec2(-808.52, WEIR_Z),
         vec2(0.0, -1.0),
-        [30.72, 29.35],
+        [30.3, 29.35],
     ),
 ];
 
@@ -374,6 +380,19 @@ pub fn build(m: &mut Model) {
             Mat::RealConcrete,
             Mat::RealConcrete,
         );
+        if i == 0 {
+            // Solid lower body of the concrete overflow weir between the rubble tank end-walls.
+            m.show(
+                Mat::RealConcrete,
+                Model::band(
+                    vec2(WEIR_X[0], WEIR_Z),
+                    vec2(WEIR_X[1], WEIR_Z),
+                    WEIR_HALF_THICK * 2.0,
+                ),
+                29.0,
+                WEIR_CREST_Y - WEIR_HALF_THICK + 0.02,
+            );
+        }
         if !basin.lined {
             continue;
         }
@@ -630,7 +649,7 @@ fn surface(s: &mut Scene, basin: &Basin) {
         let fall = FALLS
             .iter()
             .filter(|fall| (fall.3[1] - basin.water).abs() < 0.05)
-            .map(|fall| at.distance((fall.0 + fall.1) / 2.0))
+            .map(|fall| map::distance_to_line(at, fall.0, fall.1))
             .fold(f32::MAX, f32::min);
         flow(
             rough::along(&middle, at),
@@ -726,53 +745,116 @@ pub fn draw(s: &mut Scene) {
         let middle = (a + b) / 2.0;
         let place = |p: Vec2, y: f32| Vec3::new(p.x, foot + y, p.y);
         let level = Vec3::new(right.x, 0.0, right.y);
-        // The dark wall with a ledge that stands out, water over it in streaks, and foam at its foot.
-        s.real(Mat::RealRock, [0.45, 0.45, 0.4], Vec2::X, |batch| {
-            batch.block(
-                place(middle, drop / 2.0 - 0.3),
-                level,
-                Vec3::new(long + 0.3, drop + 0.56, 0.4),
-            )
-        });
-        if i < 2 {
-            let seed = seed(s);
-            s.real(Mat::RealRock, stonework::STONES[4], Vec2::X, |batch| {
+        if i == 3 {
+            // Smooth rounded concrete bullnose crest spanning the gap between the east and west rubble tank walls.
+            const ARC: usize = 10;
+            let cy = WEIR_CREST_Y - WEIR_HALF_THICK;
+            let r = WEIR_HALF_THICK;
+            let pt =
+                |x: f32, theta: f32| Vec3::new(x, cy + r * theta.sin(), WEIR_Z + r * theta.cos());
+            s.real(Mat::RealConcrete, [0.72, 0.73, 0.69], Vec2::X, |batch| {
+                let corners = (0..=ARC).flat_map(|k| {
+                    let theta = std::f32::consts::PI * k as f32 / ARC as f32;
+                    let n = Vec3::new(0.0, theta.sin(), theta.cos()).normalize();
+                    [WEIR_X[0], WEIR_X[1]].map(move |x| (pt(x, theta), n))
+                });
+                let faces = (0..ARC as u32).flat_map(|k| [0, 1, 2, 1, 3, 2].map(|j| k * 2 + j));
+                batch.net(corners, faces);
+                for (x, n) in [(WEIR_X[0], Vec3::NEG_X), (WEIR_X[1], Vec3::X)] {
+                    let hub = Vec3::new(x, cy, WEIR_Z);
+                    for k in 0..ARC {
+                        let a0 = std::f32::consts::PI * k as f32 / ARC as f32;
+                        let a1 = std::f32::consts::PI * (k + 1) as f32 / ARC as f32;
+                        batch.triangle([hub, pt(x, a0), pt(x, a1)], n);
+                    }
+                }
+            });
+            // Double-layered water curtain rolling seamlessly over the rounded concrete crest from basin-01 into basin-02.
+            for (clear, wide, reach) in [(0.028_f32, 1.0_f32, 0.34_f32), (0.014, 0.96, 0.30)] {
+                const CREST_PARTS: usize = 5;
+                const DROP_PARTS: usize = 8;
+                const TOTAL: usize = CREST_PARTS + DROP_PARTS;
+                let rw = WEIR_HALF_THICK + clear;
+                let phi0 = -0.20_f32;
+                let phi1 = 1.05_f32;
+                let out0 = rw * phi1.sin();
+                let y0 = cy + rw * phi1.cos();
+                let drop_h = y0 - foot;
+                let edge = |k: usize, end: f32| {
+                    let (out, y) = if k <= CREST_PARTS {
+                        let phi = phi0 + (phi1 - phi0) * (k as f32 / CREST_PARTS as f32);
+                        (rw * phi.sin(), cy + rw * phi.cos())
+                    } else {
+                        let u = (k - CREST_PARTS) as f32 / DROP_PARTS as f32;
+                        (out0 + reach * u, y0 - drop_h * (0.65 * u + 0.35 * u * u))
+                    };
+                    let p = middle + right * end * long / 2.0 * wide + way * out;
+                    Vec3::new(p.x, y, p.y)
+                };
+                let normal = |k: usize| {
+                    let down = edge((k + 1).min(TOTAL), 0.0) - edge(k.saturating_sub(1), 0.0);
+                    let n = level.cross(down).normalize();
+                    if n.dot(Vec3::new(way.x, 0.4, way.y)) < 0.0 {
+                        -n
+                    } else {
+                        n
+                    }
+                };
+                let corners =
+                    (0..=TOTAL).flat_map(|k| [-1.0, 1.0].map(|end| (edge(k, end), normal(k))));
+                let faces = (0..TOTAL as u32)
+                    .flat_map(|k| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|j| k * 2 + j));
+                s.mat(Mat::RealFall).net(corners, faces);
+            }
+        } else {
+            // The dark wall with a ledge that stands out, water over it in streaks, and foam at its foot.
+            s.real(Mat::RealRock, [0.45, 0.45, 0.4], Vec2::X, |batch| {
                 batch.block(
-                    place(middle + way * 0.06, drop - 0.08),
+                    place(middle, drop / 2.0 - 0.3),
                     level,
-                    Vec3::new(long + 0.4, 0.1, 0.44),
+                    Vec3::new(long + 0.3, drop + 0.56, 0.4),
                 )
             });
-            stonework::boulder(
-                s,
-                place(a - right * 0.2, drop - 0.1),
-                0.26 + (seed % 7) as f32 * 0.01,
-            );
-        }
-        // The water bends over the lip and falls away from it in a curve. Two sheets, one behind the other.
-        for (behind, wide) in [(0.0, 1.0), (0.05, 0.88)] {
-            const PARTS: usize = 8;
-            let edge = |k: usize, end: f32| {
-                let t = k as f32 / PARTS as f32;
-                let out = 0.2 - behind + (0.1 + 0.16 * drop.sqrt()) * t.sqrt();
-                let p = middle + right * end * long / 2.0 * wide + way * out;
-                place(p, drop * (1.0 - t * t) + 0.012)
-            };
-            let normal = |k: usize| {
-                let down = edge((k + 1).min(PARTS), 0.0) - edge(k.saturating_sub(1), 0.0);
-                let n = level.cross(down).normalize();
-                if n.dot(Vec3::new(way.x, 0.3, way.y)) < 0.0 {
-                    -n
-                } else {
-                    n
-                }
-            };
-            let corners =
-                (0..=PARTS).flat_map(|k| [-1.0, 1.0].map(|end| (edge(k, end), normal(k))));
-            // Seen from both sides.
-            let faces = (0..PARTS as u32)
-                .flat_map(|k| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|i| k * 2 + i));
-            s.mat(Mat::RealFall).net(corners, faces);
+            if i < 2 {
+                let seed = seed(s);
+                s.real(Mat::RealRock, stonework::STONES[4], Vec2::X, |batch| {
+                    batch.block(
+                        place(middle + way * 0.06, drop - 0.08),
+                        level,
+                        Vec3::new(long + 0.4, 0.1, 0.44),
+                    )
+                });
+                stonework::boulder(
+                    s,
+                    place(a - right * 0.2, drop - 0.1),
+                    0.26 + (seed % 7) as f32 * 0.01,
+                );
+            }
+            // The water bends over the lip and falls away from it in a curve. Two sheets, one behind the other.
+            for (behind, wide) in [(0.0, 1.0), (0.05, 0.88)] {
+                const PARTS: usize = 8;
+                let edge = |k: usize, end: f32| {
+                    let t = k as f32 / PARTS as f32;
+                    let out = 0.2 - behind + (0.1 + 0.16 * drop.sqrt()) * t.sqrt();
+                    let p = middle + right * end * long / 2.0 * wide + way * out;
+                    place(p, drop * (1.0 - t * t) + 0.012)
+                };
+                let normal = |k: usize| {
+                    let down = edge((k + 1).min(PARTS), 0.0) - edge(k.saturating_sub(1), 0.0);
+                    let n = level.cross(down).normalize();
+                    if n.dot(Vec3::new(way.x, 0.3, way.y)) < 0.0 {
+                        -n
+                    } else {
+                        n
+                    }
+                };
+                let corners =
+                    (0..=PARTS).flat_map(|k| [-1.0, 1.0].map(|end| (edge(k, end), normal(k))));
+                // Seen from both sides.
+                let faces = (0..PARTS as u32)
+                    .flat_map(|k| [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3].map(|i| k * 2 + i));
+                s.mat(Mat::RealFall).net(corners, faces);
+            }
         }
         // Foam where it lands.
         for _ in 0..(long * 14.0) as usize {
@@ -814,9 +896,9 @@ pub fn draw(s: &mut Scene) {
         )
     });
     s.group("pipe");
-    // The pipe along the middle of the tank.
+    // The feed pipe resting along the floor of the upper tank (submerged when filled).
     s.mat(Mat::Steel).block(
-        Vec3::new(-811.6, 30.25, 422.7),
+        Vec3::new(-811.6, 29.52, 422.7),
         Vec3::X,
         Vec3::new(5.0, 0.07, 0.07),
     );
@@ -969,7 +1051,12 @@ fn fountain(s: &mut Scene, at: Vec2, water: f32, index: u32) {
         let rgb = stonework::STONES[i % stonework::STONES.len()];
         let seed = seed(s);
         s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
-            rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.24, 0.19, 0.28), seed);
+            rough::stone(
+                batch,
+                Vec3::new(p.x, y, p.y),
+                Vec3::new(0.24, 0.19, 0.28),
+                seed,
+            );
         });
     }
     // Sloped flat concrete lawn-lip apron along the left/south bank and single-course fieldstone borders.
@@ -997,7 +1084,12 @@ fn fountain(s: &mut Scene, at: Vec2, water: f32, index: u32) {
                 let rgb = stonework::STONES[(idx * 3 + k) % stonework::STONES.len()];
                 let seed = seed(s);
                 s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
-                    rough::stone(batch, Vec3::new(p.x, y, p.y), Vec3::new(0.18, 0.11, 0.16), seed);
+                    rough::stone(
+                        batch,
+                        Vec3::new(p.x, y, p.y),
+                        Vec3::new(0.18, 0.11, 0.16),
+                        seed,
+                    );
                 });
             }
         }
@@ -1009,5 +1101,37 @@ fn basin_id(i: usize) -> String {
         6 => "reflecting-pool".into(),
         7 => "fountain-pool".into(),
         _ => format!("basin-{:02}", i + 1),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn upper_tank_water_overtops_open_north_weir_into_trough() {
+        // Keep WALLS length stable so downstream retaining-wall-* node IDs do not shift.
+        assert_eq!(WALLS.len(), 6);
+        let tank_wall = &WALLS[4].0;
+        assert_eq!(tank_wall.len(), 5);
+        // The rubble wall ends at the west north corner without closing across the north gap.
+        let east_north = tank_wall[1];
+        let west_north = tank_wall[4];
+        assert!((east_north[1] - WEIR_Z).abs() < 1e-3);
+        assert!((west_north[1] - WEIR_Z).abs() < 1e-3);
+        assert!(east_north[2] > BASINS[0].water + 0.25);
+        assert!(west_north[2] > BASINS[0].water + 0.25);
+        // Basin-01 water sits flush above the concrete weir crest and matches waterfall-04's lip.
+        assert!(BASINS[0].water > WEIR_CREST_Y);
+        assert!(BASINS[0].water - WEIR_CREST_Y < 0.05);
+        let (fall_a, fall_b, way, [lip, foot]) = FALLS[3];
+        assert!((lip - BASINS[0].water).abs() < 1e-3);
+        assert!((foot - BASINS[1].water).abs() < 1e-3);
+        assert!(way.y < -0.99);
+        // Waterfall spans cleanly inside the concrete weir between the rubble end-walls.
+        assert!(fall_a.x > WEIR_X[0] && fall_b.x < WEIR_X[1]);
+        // Parabolic landing stays well inside basin-02 (z in 420.0..421.7).
+        let land_z = WEIR_Z - ((WEIR_HALF_THICK + 0.028) * 1.05_f32.sin() + 0.34);
+        assert!(land_z > 420.2 && land_z < WEIR_Z - WEIR_HALF_THICK);
     }
 }
