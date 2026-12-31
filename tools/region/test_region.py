@@ -120,6 +120,30 @@ class PackageTests(unittest.TestCase):
             second = pack.archive(dest, Path(temp) / "b.zip")
             self.assertEqual(first["sha256"], second["sha256"])
 
+    def test_exporting_a_raised_part_includes_its_support_and_siblings(self):
+        name = "buildings-x0-z0"
+        with TemporaryDirectory() as temp, patch.object(pack, "OUT", Path(temp)):
+            tile = Path(temp) / "buildings" / name
+            tile.mkdir(parents=True)
+            features = []
+            items = []
+            for key in ("shell", "tower", "sibling", "unrelated"):
+                props = {"parent": "shell"} if key in ("tower", "sibling") else {}
+                features.append({"id": key, "properties": props})
+                items.append({"node": key, "xyz": [len(items), 0, 10]})
+                (tile / (key + ".glb")).write_bytes(key.encode())
+            pack.save(tile / "features.json", items)
+            pack.save(tile / "footprints.geojson", {"features": features})
+            for key in ("tower", "shell"):
+                dest = pack.single(name, key)
+                self.assertEqual(
+                    {f.stem for f in dest.glob("*.glb")}, {"shell", "tower", "sibling"}
+                )
+                self.assertEqual(
+                    json.loads((dest / "placement.json").read_bytes())[key],
+                    pack.matrix(0, 0),
+                )
+
     def test_site_mask_keeps_slope_and_uncovered_ground(self):
         import review
 

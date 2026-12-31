@@ -295,12 +295,14 @@ def single(name, key):
     source = OUT / layer / name
     entries = json.loads((source / "features.json").read_bytes())
     records = json.loads((source / "footprints.geojson").read_bytes())
-    selected = [key] + [
-        f["id"] for f in records["features"] if f["properties"].get("parent") == key
-    ]
+    by_id = {f["id"]: f["properties"] for f in records["features"]}
+    parent = by_id[key].get("parent", key)
+    selected = {parent} | {
+        k for k, props in by_id.items() if props.get("parent") == parent
+    }
     items = [m for m in entries if m["node"] in selected]
-    if not items:
-        raise ValueError(f"No visible feature {key}")
+    if {m["node"] for m in items} != selected:
+        raise ValueError(f"No complete visible feature {key}")
     records["features"] = [f for f in records["features"] if f["id"] in selected]
     with TemporaryDirectory(dir=OUT) as tmp:
         dest = Path(tmp) / "pack"
