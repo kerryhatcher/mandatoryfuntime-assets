@@ -61,6 +61,8 @@ The contours layer shows one-metre contours for a selected parcel or searches na
 
 The website build packages the maps into a checksummed `map-xyz.zip`. Archives above 1.5 GiB are split into numbered parts starting at `map-xyz.zip.001`. Deployment verifies each part and rejoins them automatically. The CDN deployment expands it into independently addressable PNG tiles and GeoJSON files on R2. No satellite tiles or vector geometry are shipped with the website. For development, the Astro server serves tiles from `target/map-tiles` without publishing them. Run `uv run --project tools --locked python web/thumbs.py --map-only` to refresh all rendered map assets after staging updated scenes.
 
+GitHub distributes the street network in `street-tiles.zip`. The deployment checks each tile against `roads-network.json` and publishes it separately on the CDN.
+
 Road and junction packages listed in `roads-*.json` are rendered alongside parcel scenes. Street view uses projected mesh footprints, including placed shared assets. Satellite tiles use the full meshes and their game-space positions. Street packs can be inspected using Model outlines. The county boundary layer switches on at the 100 m scale and is independently toggleable. Optional **Model outlines** renders crisp SVG geometry at close zoom. Search by name, alias, address or ID, and open any parcel scene using its map popup. Use `?view=satellite` to link to the satellite view.
 
 ## Cloudflare releases
