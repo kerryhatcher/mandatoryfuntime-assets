@@ -12,9 +12,16 @@ def write(folder, meta, recipe, x, z, shape, *, exterior=False):
     )}
     for key in ("doors", "cellars", "tops", "grades"):
         data[key] = [] if exterior else recipe[key]
-    missing = [key for key in ("solids", "walls", "floors", "doors", "lamps",
-                               "lights", "motions", "paths", "cellars", "tops")
-               if not data[key]]
+    missing = [key for key, values in data.items() if not values]
+    for channel, kinds in (
+        ("surfaces", ("stairs", "ramp", "bridge")),
+        ("lights", ("window",)),
+        ("motions", ("water",)),
+    ):
+        present = {item["kind"] for item in data[channel]}
+        missing.extend(kind for kind in kinds if kind not in present)
+    if not any(light.get("paint") == "LitWindow" for light in data["lights"]):
+        missing.append("emissive_windows")
     if exterior:
         missing.append("interior")
     for motion in data["motions"]:

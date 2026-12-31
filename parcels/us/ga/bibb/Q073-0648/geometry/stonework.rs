@@ -24,7 +24,7 @@ const BRICKS: [[f32; 3]; 5] = [
 pub struct Rubble(pub &'static [[f32; 3]], pub f32);
 
 /// The walls of the bridge, on either side of the walk.
-const BRIDGE: [Vec2; 2] = [vec2(-845.4, 400.8), vec2(-849.3, 405.9)];
+pub(super) const BRIDGE: [Vec2; 2] = [vec2(-845.4, 400.8), vec2(-849.3, 405.9)];
 /// Each bench of slats: where it is, the way it faces, and what it is made of.
 const BENCHES: [(Vec2, Vec2, Mat); 7] = [
     (vec2(-802.0, 388.6), vec2(-0.96, 0.28), Mat::RedCloth),

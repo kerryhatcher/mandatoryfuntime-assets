@@ -249,7 +249,15 @@ fn ground(s: &mut Scene, tile: IVec2) {
     s.group("crossing-paths");
     crossings::paint(s, tile);
     s.group("west-paths");
-    for line in [WEST_STAIRS, TO_CORNER] {
+    for line in [
+        WEST_STAIRS,
+        TO_CORNER,
+        east::WALK,
+        east::SIDE_WALK,
+        east::TO_STAIR,
+        &crossings::FOOTBRIDGE,
+        &stonework::BRIDGE,
+    ] {
         s.lay_real(tile, Mat::RealWalk, WARM, line, 2.0, 2);
     }
     // A small floor of brick at the head of each of the flights on the banks.

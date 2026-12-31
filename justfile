@@ -1,5 +1,6 @@
 ci:
     just terrain-check
+    just gameplay-check
     uv run --project tools --locked python -m unittest discover -s tools -p test_exterior_solids.py
     uv run --project tools --locked python -m unittest discover -s web
     uv run --project tools --locked python -m unittest discover -s tools/exteriors
@@ -121,3 +122,8 @@ landcover *args:
 [positional-arguments]
 region-check *args:
     uv run --project tools --locked python tools/region/verify.py "$@"
+
+# Exercise both public exporters and load the examples through the game client.
+gameplay-check:
+    uv run --project tools --locked python tools/gameplay_examples.py
+    cargo test --locked -p mft-assets --test gameplay -- --include-ignored

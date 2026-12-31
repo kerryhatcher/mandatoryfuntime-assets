@@ -272,6 +272,7 @@ fn main() -> std::io::Result<()> {
         Some("park") => park::collect(&mut scene),
         _ => panic!("unknown site"),
     }
+    let gameplay = scene.gameplay_data();
     let mut index = vec![];
     let mut stream = BufWriter::new(std::fs::File::create(dir.join("geometry.bin"))?);
     for (name, mats) in scene.meshes {
@@ -304,7 +305,7 @@ fn main() -> std::io::Result<()> {
     }
     stream.flush()?;
     let metadata = json!({
-        "gameplay": scene.gameplay_data(),
+        "gameplay": gameplay,
         "shared_models": scene.shared_models,
         "tops": scene.tops,
         "batches": index,

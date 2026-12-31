@@ -144,7 +144,7 @@ pub struct Gameplay {
 fn near(values: &[f32]) -> bool {
     values.iter().all(|n| n.abs() < 100_000.)
 }
-fn plan(points: &Plan) -> bool {
+fn plan(points: &[[f32; 2]]) -> bool {
     points.len() >= 3 && points.iter().all(|p| near(p))
 }
 
@@ -157,22 +157,97 @@ impl Gameplay {
         let [x, z, right, bottom] = data.area;
         let mut ids = HashSet::new();
         let unit = |[a, b]: [f32; 2]| (0.99..1.01).contains(&a.hypot(b));
-        if data.schema!="mft-gameplay/1" || data.units!="m" || data.axes!="Y-up"
-            || data.parcel.is_empty() || !near(&data.origin_game_xz) || !near(&data.area)
-            || x>right || z>bottom || data.ground.asset!="game-height"
-            || data.ground.step!=1 || data.ground.diagonal!="right-down"
-            || !data.solids.iter().all(plan)
-            || !data.floors.iter().all(|f|plan(&f.plan)&&near(&f.at)&&near(&f.slope)&&near(&[f.thick])&&f.thick>=0.)
-            || !data.walls.iter().all(|w|plan(&w.plan)&&near(&[w.low,w.high])&&w.low<=w.high)
-            || !data.cellars.iter().chain(&data.tops).all(|(p,y)|plan(p)&&near(&[*y]))
-            || !data.lamps.iter().all(|(at,l,r)|near(at)&&l.is_finite()&&near(&[*r]))
-            || !data.doors.iter().all(|d| !d.id.is_empty()&&ids.insert(&d.id)&&near(&d.hinge)&&unit(d.along)&&unit(d.into)
-                &&near(&[d.width,d.height,d.swing_rad,d.ease_per_s,d.thickness,d.feet_tolerance])
-                &&d.width>0.&&d.height>0.&&d.feet_tolerance>0.&&d.motion=="hinge"&&d.closed_blocks=="passage")
-            || data.surfaces.iter().any(|s|s.count==0||s.first.checked_add(s.count).is_none_or(|end|end>data.floors.len()))
-            || data.lights.iter().any(|l|matches!(l, Light::Lamp{lamp,..} if *lamp>=data.lamps.len()))
-            || data.motions.iter().any(|m|matches!(m, Motion::Water{flow,speed,..} if flow.len()<2 || !flow.iter().all(|p|near(p)) || !speed.is_finite()))
-        { return Err(Error::Invalid); }
+        if data.schema != "mft-gameplay/1"
+            || data.units != "m"
+            || data.axes != "Y-up"
+            || data.parcel.is_empty()
+            || !near(&data.origin_game_xz)
+            || !near(&data.area)
+            || x > right
+            || z > bottom
+            || data.ground.asset != "game-height"
+            || data.ground.step != 1
+            || data.ground.diagonal != "right-down"
+        {
+            return Err(Error::Invalid);
+        }
+        let floor_ok = |f: &Floor| {
+            plan(&f.plan) && near(&f.at) && near(&f.slope) && near(&[f.thick]) && f.thick >= 0.
+        };
+        let wall_ok = |w: &Wall| plan(&w.plan) && near(&[w.low, w.high]) && w.low <= w.high;
+        if !data.solids.iter().all(|p| plan(p))
+            || !data.floors.iter().all(floor_ok)
+            || !data.walls.iter().all(wall_ok)
+            || !data
+                .cellars
+                .iter()
+                .chain(&data.tops)
+                .all(|(p, y)| plan(p) && near(&[*y]))
+            || !data
+                .lamps
+                .iter()
+                .all(|(at, l, r)| near(at) && l.is_finite() && near(&[*r]))
+            || !data
+                .paths
+                .iter()
+                .all(|p| p.len() >= 2 && p.iter().all(|v| near(v)))
+        {
+            return Err(Error::Invalid);
+        }
+        for d in &data.doors {
+            let sizes = [
+                d.width,
+                d.height,
+                d.swing_rad,
+                d.ease_per_s,
+                d.thickness,
+                d.feet_tolerance,
+            ];
+            if d.id.is_empty()
+                || !ids.insert(&d.id)
+                || !near(&d.hinge)
+                || !unit(d.along)
+                || !unit(d.into)
+                || !near(&sizes)
+                || sizes.iter().any(|n| *n <= 0.)
+                || d.motion != "hinge"
+                || d.closed_blocks != "passage"
+            {
+                return Err(Error::Invalid);
+            }
+        }
+        for s in &data.surfaces {
+            let end = s.first.checked_add(s.count).ok_or(Error::Invalid)?;
+            if s.count == 0 || end > data.floors.len() {
+                return Err(Error::Invalid);
+            }
+        }
+        for light in &data.lights {
+            let valid = match light {
+                Light::Lamp {
+                    lamp, srgb, within, ..
+                } => *lamp < data.lamps.len() && near(srgb) && near(&[*within]),
+                Light::Window {
+                    at,
+                    out,
+                    size,
+                    srgb,
+                    strength,
+                    ..
+                } => near(at) && near(out) && near(size) && near(srgb) && near(&[*strength]),
+                Light::Unknown => true,
+            };
+            if !valid {
+                return Err(Error::Invalid);
+            }
+        }
+        for motion in &data.motions {
+            if let Motion::Water { flow, speed, .. } = motion
+                && (flow.len() < 2 || !flow.iter().all(|p| near(p)) || !speed.is_finite())
+            {
+                return Err(Error::Invalid);
+            }
+        }
         Ok(data)
     }
 }
