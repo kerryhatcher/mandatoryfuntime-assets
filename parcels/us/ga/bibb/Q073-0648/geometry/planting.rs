@@ -44,7 +44,7 @@ const PALMS: [(Vec2, f32); 3] = [
     (vec2(-877.0, 409.2), 7.0),
 ];
 /// Trees without leaves in winter: place, height, and how many stems go up from the ground. Crape myrtles have many.
-const BARE: [(Vec2, f32, usize); 9] = [
+const BARE: [(Vec2, f32, usize); 11] = [
     (vec2(-839.4, 408.0), 4.4, 1),
     (vec2(-817.6, 414.6), 6.0, 3),
     (vec2(-802.6, 369.6), 5.0, 6),
@@ -55,6 +55,9 @@ const BARE: [(Vec2, f32, usize); 9] = [
     // East terraced garden trees (IMG_6993, IMG_7010, 2025 county aerial).
     (vec2(-785.2, 375.8), 6.5, 1),
     (vec2(-786.5, 379.2), 5.0, 4),
+    // On the other side of the cap, by the shutter and behind the fan. Estimated from 7102 and 7110.
+    (vec2(-779.15, 417.68), 7.4, 6),
+    (vec2(-777.25, 421.6), 7.8, 7),
 ];
 /// Trees planted a year or two ago, with a white tube round the foot.
 const YOUNG: [Vec2; 4] = [
@@ -64,7 +67,7 @@ const YOUNG: [Vec2; 4] = [
     vec2(-840.4, 414.6),
 ];
 /// Clipped shrubs: place and size.
-const SHRUBS: [(Vec2, f32); 17] = [
+const SHRUBS: [(Vec2, f32); 21] = [
     (vec2(-850.4, 411.4), 1.3),
     (vec2(-851.5, 412.6), 1.1),
     (vec2(-850.2, 413.8), 0.9),
@@ -82,6 +85,11 @@ const SHRUBS: [(Vec2, f32); 17] = [
     (vec2(-842.0, 424.4), 0.6),
     (vec2(-793.0, 422.4), 1.6),
     (vec2(-867.4, 410.0), 0.8),
+    // Clipped evergreens at the edge of the bed. The bench and inner shrubs belong to 1083.
+    (vec2(-779.74, 419.3), 0.69),
+    (vec2(-779.68, 420.6), 0.66),
+    (vec2(-779.75, 421.95), 0.78),
+    (vec2(-778.42, 422.53), 0.65),
 ];
 /// Clumps of lilies along the stream.
 const LILIES: [Vec2; 16] = [
@@ -111,17 +119,26 @@ pub fn beds() -> impl Iterator<Item = (Vec2, f32)> {
         .map(|tree| (tree.0, tree.1 * 0.45))
 }
 
-/// The whole park, as the map has it, with the corner by College Street where the map's own trees stand.
+/// The lawn and the concrete both lie 1 cm above the ground. Follow the park side of the
+/// College Street sidewalk around the bend onto Washington Avenue so their faces never overlap.
+/// Same 2025 county aerial trace as the concrete in streets/x-2500_z0.txt.
 pub const LAWN: &[[f32; 2]] = &[
-    [-906.0, 391.8],
+    [-905.44, 391.18],
     [-800.9, 362.9],
     [-786.0, 362.5],
     [-783.5, 424.0],
     [-798.6, 424.4],
     [-825.3, 429.0],
-    [-883.0, 441.2],
-    [-889.4, 439.9],
-    [-893.0, 436.4],
+    [-870.33, 439.32],
+    [-882.63, 441.00],
+    [-885.41, 440.67],
+    [-889.07, 439.29],
+    [-891.38, 438.33],
+    [-894.10, 434.03],
+    [-895.15, 429.51],
+    [-897.04, 419.59],
+    [-898.68, 409.37],
+    [-902.55, 399.16],
 ];
 
 /// How many of the small things a device draws.
@@ -178,7 +195,13 @@ pub fn draw(s: &mut Scene) {
     }
     for (index, (at, height, stems)) in BARE.into_iter().enumerate() {
         s.group(format!("bare-tree-{:02}", index + 1));
-        shared::vegetation::trees::bare(s, at, height, stems);
+        shared::vegetation::trees::bare(
+            s,
+            at,
+            height,
+            stems,
+            stems > 1 && at.x > -785.0 && at.y > 415.0,
+        );
     }
     for (index, at) in YOUNG.into_iter().enumerate() {
         s.group(format!("sapling-{:02}", index + 1));

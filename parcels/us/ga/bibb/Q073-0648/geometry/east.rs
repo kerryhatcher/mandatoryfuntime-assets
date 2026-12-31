@@ -270,9 +270,7 @@ pub fn on_garden_feature(p: Vec2) -> bool {
         || map::distance_to_line(p, GARDEN_STEPS[0], GARDEN_STEPS[1])
             < GARDEN_STEPS_WIDE / 2.0 + 0.45
         || map::distance_to_line(p, GARDEN_BENCH[0], GARDEN_BENCH[1]) < 0.55
-        || GARDEN_MARKERS
-            .iter()
-            .any(|(at, _)| p.distance(*at) < 0.55)
+        || GARDEN_MARKERS.iter().any(|(at, _)| p.distance(*at) < 0.55)
 }
 
 pub fn build(m: &mut Model) {
@@ -369,7 +367,8 @@ fn build_garden_steps(m: &mut Model) {
             let t1 = (i + 1) as f32 / TREADS as f32;
             let a = wall_head.lerp(wall_foot, t0);
             let b = wall_head.lerp(wall_foot, t1);
-            let wall_top = top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
+            let wall_top =
+                top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
             let wall_low = graded_ground(a).min(graded_ground(b)).min(foot_y) - 0.55;
             m.show(Mat::RealRubble, Model::band(a, b, 0.24), wall_low, wall_top);
         }
@@ -481,7 +480,31 @@ fn build_walk(m: &mut Model) {
     }
 }
 
+/// From the last tread to the avenue, flush with the side of the sign wall (7102 and 7103).
+pub const LANDING: &[[f32; 2]] = &[
+    [-782.55, 420.65],
+    [-780.84, 420.48],
+    [-780.84, 422.6],
+    [-780.5, 422.6],
+    [-780.5, 423.45],
+    [-783.0, 423.6],
+];
 pub fn paint(s: &mut Scene, tile: IVec2) {
+    s.lay(tile, Mat::RealLanding, LANDING, 3);
+    s.real(Mat::RealLanding, [0.94, 1.0, 1.06], Vec2::Y, |_| {});
+    for z in [421.36, 422.18] {
+        s.lay_path(
+            tile,
+            Mat::Charcoal,
+            &[
+                vec2(-782.54 - (z - 420.65) * 0.15, z + 0.04),
+                vec2(-780.87, z),
+            ],
+            0.012,
+            4,
+        );
+    }
+
     s.lay_real(tile, Mat::RealPaving, PLAIN, SIDE_WALK, 0.95, 2);
     let patio_way = (SIDE_WALK[SIDE_WALK.len() - 1] - SIDE_WALK[SIDE_WALK.len() - 2]).normalize();
     let patio: Vec<[f32; 2]> = (0..24)
@@ -610,7 +633,8 @@ fn draw_garden_steps(s: &mut Scene) {
             let t1 = (i + 1) as f32 / TREADS as f32;
             let mid = wall_head.lerp(wall_foot, (t0 + t1) * 0.5);
             let len = wall_head.distance(wall_foot) / TREADS as f32;
-            let wall_top = top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
+            let wall_top =
+                top_y + 0.28 - (top_y - foot_y + 0.06) * ((i as f32 + 0.5) / TREADS as f32);
             let rgb = STONES[(s.random() * 5.0) as usize % 5];
             let seed = seed(s);
             s.real(Mat::RealRock, rgb, Vec2::X, |batch| {
@@ -673,7 +697,11 @@ fn frustum(batch: &mut Batch, c: Vec2, y0: f32, y1: f32, r0: f32, r1: f32, sides
         let (q0, q1) = (pt(i, y1, r1), pt(j, y1, r1));
         let side_n = (p1 - p0).cross(q0 - p0).normalize_or(Vec3::X);
         let mid_out = Vec3::new((p0.x + p1.x) * 0.5 - c.x, 0.0, (p0.z + p1.z) * 0.5 - c.y);
-        let side_n = if side_n.dot(mid_out) >= 0.0 { side_n } else { -side_n };
+        let side_n = if side_n.dot(mid_out) >= 0.0 {
+            side_n
+        } else {
+            -side_n
+        };
         batch.quad([p0, p1, q1, q0], side_n);
         if r1 > 1e-4 {
             batch.triangle([top_center, q1, q0], Vec3::Y);
@@ -753,7 +781,9 @@ fn draw_garden_markers(s: &mut Scene) {
         let center_y = graded_ground(at);
         let mut min_y = center_y;
         for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-            min_y = min_y.min(graded_ground(at + right * (su * half_w) + fwd * (sv * half_d)));
+            min_y = min_y.min(graded_ground(
+                at + right * (su * half_w) + fwd * (sv * half_d),
+            ));
         }
         let bot_y = min_y - 0.12;
         let front_y = center_y + 0.07;

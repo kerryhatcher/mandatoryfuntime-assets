@@ -102,34 +102,6 @@ pub fn bike_hoop(s: &mut Scene, at: Vec2, along: Vec2, [half, round, top]: [f32;
     }
 }
 
-/// A sloping rail on posts. Only the rail is in the way.
-pub fn handrail(m: &mut Model, foot: Vec2, head: Vec2, [low, high]: [f32; 2], mat: Mat) {
-    const PARTS: usize = 24;
-    let step = (high - low) / PARTS as f32;
-    for i in 0..PARTS {
-        let (a, b) = (
-            foot.lerp(head, i as f32 / PARTS as f32),
-            foot.lerp(head, (i + 1) as f32 / PARTS as f32),
-        );
-        let y = low + step * (i + 1) as f32;
-        m.solid(
-            mat,
-            Model::band(a, b, 0.05),
-            y + 0.87 - step.abs(),
-            y + 0.92,
-        );
-        if i % 6 == 0 || i == PARTS - 1 {
-            let along = (head - foot).normalize();
-            m.show(
-                mat,
-                Model::band(a + along * 0.03, a + along * 0.07, 0.04),
-                y - 0.3,
-                y + 0.88,
-            );
-        }
-    }
-}
-
 /// A fence of pickets between posts, with a rail at the top and the bottom. Mesh is drawn as thin pickets.
 pub fn fence(s: &mut Scene, line: &[Vec2], high: f32, picket: (f32, f32), mat: Mat) {
     let (every, thick) = picket;

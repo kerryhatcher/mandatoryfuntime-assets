@@ -238,6 +238,19 @@ class TerrainTests(unittest.TestCase):
         self.assertEqual(data["shared_models"]["bare-tree-08"], "vegetation/trees/bare")
         self.assertEqual(data["shared_models"]["bare-tree-09"], "vegetation/trees/bare")
 
+        self.assertNotIn("curved-bench", groups)
+        for node in ("college-sign", "college-wall", "college-directory", "college-bin", "college-bear"):
+            self.assertIn(node, groups)
+            self.assertIn(node, nodes)
+        for node in ("fountain", "fountain-02", "fountain-03", "fountain-04", "fountain-05"):
+            recipes = {part.metadata.get("recipe") for part in groups[node]}
+            self.assertTrue({"RealRock", "RealFall"} <= recipes)
+            self.assertEqual(nodes[node + ".water"]["parent"], node)
+        wall = {part.metadata.get("recipe") for part in groups["red-wall"]}
+        self.assertTrue({"RealRedStucco", "RealCapBrick", "RealLanding"} <= wall)
+        self.assertIn("RealMyrtle", {part.metadata.get("recipe") for part in groups["bare-tree-10"]})
+        self.assertEqual(len(data["lawn"]), 16)
+
         # Terrain is cut cleanly beneath the east garden stone steps.
         tris = render.vertices[render.faces]
         tri_gx = tris[:, :, 0].mean(axis=1) + x

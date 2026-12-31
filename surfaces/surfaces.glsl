@@ -11,6 +11,8 @@ uniform sampler2D colour_picture, relief_picture, under_colour, under_relief;
 const float LAID = 0.0;
 const float ROUND = 1.0;
 const float GROUND = 2.0;
+const float WEATHERED = 5.0;
+const float PANEL = 6.0;
 const float WATER = 3.0;
 const float FALL = 4.0;
 const float TURN = 6.2831853;
@@ -109,6 +111,8 @@ Surface mft_surface(vec3 at, vec3 n, vec4 tint, vec3 eye, float seconds) {
     float strength = relief.under.z;
     float level = smoothstep(0.55, 0.8, abs(n.y));
 
+    vec2 panel_dx = dFdx(tint.rg);
+    vec2 panel_dy = dFdy(tint.rg);
     Look found;
     vec3 shine = vec3(0.0);
     if (tint.a >= 2.0 || relief.mean.w > 0.5) {
@@ -151,6 +155,28 @@ Surface mft_surface(vec3 at, vec3 n, vec4 tint, vec3 eye, float seconds) {
         vec3 tilt = side * (thread - 0.5) * 1.2;
         found = Look(mix(wet, vec3(0.60, 0.67, 0.69), share), normalize(n + tilt), mix(0.12, 0.45, share));
         shine = relief.sky.rgb * 0.25 * (1.0 - share);
+    } else if (kind == PANEL) {
+        vec3 axis = abs(dot(n, z_axis)) > 0.5 ? x_axis : z_axis;
+        vec3 vertical = vec3(0.0, -1.0, 0.0);
+        Look wide = look(clamp(tint.rg / size, 0.003, 0.997), panel_dx / size, panel_dy / size, axis, vertical, n, strength);
+        vec2 inset_uv = (tint.rg - vec2(4.05, 0.0)) / below;
+        Look inset = look_under(clamp(inset_uv, 0.003, 0.997), panel_dx / below, panel_dy / below, axis, vertical, n, strength);
+        float margin = min(min(inset_uv.x, 1.0 - inset_uv.x), 1.0 - inset_uv.y);
+        found = blend(wide, inset, smoothstep(0.0, 0.085, margin));
+    } else if (kind == WEATHERED) {
+        bool horizontal = level > 0.5;
+        vec2 uv = horizontal ? flat_uv : wall_uv;
+        vec2 dx = horizontal ? flat_dx : wall_dx;
+        vec2 dy = horizontal ? flat_dy : wall_dy;
+        vec3 u = horizontal ? right : side;
+        vec3 v = horizontal ? down : vec3(0.0, -1.0, 0.0);
+        vec2 shift = vec2(mft_noise(uv * 0.39), mft_noise(uv * 0.43 + 8.5));
+        Look one = look(uv + shift, dx, dy, u, v, n, strength);
+        Look two = look(0.37 - uv * 0.83 + shift.yx, -dx * 0.83, -dy * 0.83, -u, -v, n, strength);
+        found = blend(one, two, smoothstep(0.3, 0.7, mft_noise(uv * 0.62)));
+        vec2 metres = horizontal ? flat_at : wall_at;
+        found.colour *= 1.0 + relief.form.w * 1.3 * (rough_noise(metres * 1.85) - 0.5);
+        found.colour *= 1.0 - relief.form.w * smoothstep(0.46, 0.85, rough_noise(metres * vec2(7.0, 1.8))) * 0.58;
     } else if (kind == ROUND) {
         // From three sides, by which way it faces.
         vec3 share = pow(abs(vec3(dot(n, x_axis), n.y, dot(n, z_axis))), vec3(4.0));
@@ -203,7 +229,7 @@ Surface mft_surface(vec3 at, vec3 n, vec4 tint, vec3 eye, float seconds) {
         }
     }
 
-    float light = (kind >= WATER || tint.a >= 2.0 || relief.mean.w > 0.5 ? 1.0 : relief.under.w);
-    vec3 shade = (kind >= WATER ? vec3(1.0) : tint.rgb);
-    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), (kind >= WATER ? 0.5 : 0.18), shine);
+    float light = ((kind == WATER || kind == FALL) || tint.a >= 2.0 || relief.mean.w > 0.5 ? 1.0 : relief.under.w);
+    vec3 shade = ((kind == WATER || kind == FALL) ? vec3(1.0) : (kind == PANEL ? vec3(tint.b) : tint.rgb));
+    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), ((kind == WATER || kind == FALL) ? 0.5 : 0.18), shine);
 }

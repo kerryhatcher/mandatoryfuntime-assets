@@ -11,9 +11,6 @@ const BEAR: Vec2 = vec2(-827.7, 427.8);
 /// The ends of the pink bench.
 const WAVE: [Vec2; 2] = [vec2(-837.7, 412.8), vec2(-836.1, 414.05)];
 const BEE: Vec2 = vec2(-838.7, 408.0);
-/// The straight red wall along the long stair to the pavement.
-const RED: [Vec2; 2] = [vec2(-780.2, 415.5), vec2(-778.16, 423.0)];
-
 /// The outer edge of each painted part of the avenue.
 const ISLANDS: [&[[f32; 2]]; 2] = [
     &[
@@ -233,16 +230,7 @@ pub fn build(m: &mut Model) {
     m.edge(WAVE[0], WAVE[1], 0.6, wave - 0.2, wave + 0.75);
 
     m.group("red-wall");
-    let (a, b) = (RED[0], RED[1]);
-    let ground = map::ground(a).min(map::ground(b));
-    let top = map::ground(b) + 0.75;
-    m.solid(Mat::Terracotta, Model::band(a, b, 0.3), ground - 0.8, top);
-    m.show(
-        Mat::RedBrick,
-        Model::band(a, b + (b - a).normalize() * 0.06, 0.38),
-        top,
-        top + 0.1,
-    );
+    stair_wall::build(m);
 }
 
 pub fn draw(s: &mut Scene) {
@@ -252,6 +240,8 @@ pub fn draw(s: &mut Scene) {
     wave(s);
     s.group("sculpture-bee");
     bee(s);
+    s.group("red-wall");
+    stair_wall::draw(s);
     s.group("park-sign");
     sign(s);
     s.group("bollards");
@@ -390,44 +380,132 @@ fn bee(s: &mut Scene) {
     });
 }
 
-/// WASHINGTON PARK in a band of red steel on the wall, with a fan of pale panes at its east end.
+pub(super) fn strokes(letter: char) -> &'static [[f32; 4]] {
+    match letter {
+        'G' => &[
+            [2.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 4.0],
+            [0.0, 4.0, 2.0, 4.0],
+            [2.0, 4.0, 2.0, 2.0],
+            [2.0, 2.0, 1.1, 2.0],
+        ],
+        'H' => &[
+            [0.0, 0.0, 0.0, 4.0],
+            [2.0, 0.0, 2.0, 4.0],
+            [0.0, 2.0, 2.0, 2.0],
+        ],
+        'I' => &[[1.0, 0.0, 1.0, 4.0]],
+        'N' => &[
+            [0.0, 4.0, 0.0, 0.0],
+            [0.0, 0.0, 2.0, 4.0],
+            [2.0, 4.0, 2.0, 0.0],
+        ],
+        'S' => &[
+            [2.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 2.0],
+            [0.0, 2.0, 2.0, 2.0],
+            [2.0, 2.0, 2.0, 4.0],
+            [2.0, 4.0, 0.0, 4.0],
+        ],
+        'T' => &[[0.0, 0.0, 2.0, 0.0], [1.0, 0.0, 1.0, 4.0]],
+        _ => &[],
+    }
+}
+/// Straight strokes on the two faces of the plate. Leave bridges to hold the counters.
+fn stencil(s: &mut Scene, center: Vec3, right: Vec3, normal: Vec3) {
+    let batch = s.mat(Mat::Charcoal);
+    for (i, letter) in "WASHINGTON PARK".chars().enumerate() {
+        let cuts: &[[f32; 4]] = match letter {
+            'W' => &[
+                [0., 0., 0.45, 4.],
+                [0.45, 4., 1., 1.9],
+                [1., 1.9, 1.55, 4.],
+                [1.55, 4., 2., 0.],
+            ],
+            'A' => &[[0., 4., 1., 0.], [1., 0., 2., 4.], [0.38, 2.6, 1.02, 2.6]],
+            'O' => &[
+                [0., 0., 0., 4.],
+                [2., 0., 2., 4.],
+                [0., 0., 0.7, 0.],
+                [1.3, 0., 2., 0.],
+                [0., 4., 0.7, 4.],
+                [1.3, 4., 2., 4.],
+            ],
+            'P' => &[
+                [0., 4., 0., 0.],
+                [0., 0., 2., 0.],
+                [2., 0., 2., 2.],
+                [2., 2., 1., 2.],
+            ],
+            'R' => &[
+                [0., 4., 0., 0.],
+                [0., 0., 2., 0.],
+                [2., 0., 2., 2.],
+                [2., 2., 1., 2.],
+                [1., 2., 2., 4.],
+            ],
+            'K' => &[[0., 0., 0., 4.], [0., 2.3, 2., 0.], [0.7, 1.55, 2., 4.]],
+            _ => strokes(letter),
+        };
+        let at = |x: f32, y: f32| {
+            center + right * ((i as f32 - 7.) * 3.2 + x - 1.) * 0.025 + Vec3::Y * (2. - y) * 0.025
+        };
+        for &[x, y, u, v] in cuts {
+            let (a, b) = (at(x, y), at(u, v));
+            let end = (b - a).normalize() * 0.007;
+            let side = normal.cross(end);
+            batch.quad(
+                [
+                    a - end - side,
+                    a - end + side,
+                    b + end + side,
+                    b + end - side,
+                ],
+                normal,
+            );
+        }
+    }
+}
+
+/// The foot of the fan is about six cap bricks back from Washington Avenue.
+/// Distances along the wall are relative to the street end (IMG_7102, 7110, 7111).
 fn sign(s: &mut Scene) {
-    let (a, b) = (RED[0], RED[1]);
+    let [a, b] = stair_wall::ENDS;
     let right = (b - a).normalize();
     let out = Vec3::new(-right.y, 0.0, right.x);
     let level = Vec3::new(right.x, 0.0, right.y);
-    let top = map::ground(b) + 0.85;
-    let start = a.distance(b) - 4.35;
-    let place = |u: f32, y: f32, forward: f32| {
-        Vec3::new(a.x, top + y, a.y) + level * (start + u) + out * forward
-    };
-    s.tinted(0x9C1F38, |batch| {
-        batch.block(place(1.65, 0.14, 0.0), level, Vec3::new(2.9, 0.28, 0.05))
-    });
+    let top = stair_wall::sign_base();
+    let place =
+        |u: f32, y: f32, forward: f32| Vec3::new(b.x, top + y, b.y) + level * u + out * forward;
+    let foot = -0.55;
+    // Two thin faces with a gap between them. The fan meets the end of the name.
+    let width = 1.23;
+    let center = foot - 0.82 - width / 2.0;
     for way in [1.0, -1.0] {
-        s.letters(
-            Mat::Charcoal,
-            "WASHINGTON PARK",
-            place(1.65, 0.14, 0.028 * way),
-            level * way,
-            out * way,
-            0.028,
-        );
+        s.tinted(0x9C1F38, |batch| {
+            batch.block(
+                place(center, 0.087, 0.03 * way),
+                level,
+                Vec3::new(width, 0.174, 0.012),
+            )
+        });
+        stencil(s, place(center, 0.087, 0.038 * way), level * way, out * way);
     }
-    // The ribs of the fan spread from the foot, and are cut off along five uneven sides.
-    const TIPS: [[f32; 2]; 6] = [
-        [-0.75, 0.12],
-        [-0.72, 0.62],
-        [-0.3, 0.98],
-        [0.28, 1.3],
-        [0.72, 0.86],
-        [0.62, 0.12],
+    // Rectified from 7110. Nine rays including the bottom and the sloping right edge.
+    const TIPS: [[f32; 2]; 9] = [
+        [-0.82, 0.0],
+        [-0.82, 0.285],
+        [-0.82, 0.56],
+        [-0.59, 0.65],
+        [-0.36, 0.74],
+        [-0.18, 0.93],
+        [0.0, 1.13],
+        [0.185, 0.985],
+        [0.4, 0.85],
     ];
-    let foot = 3.65;
-    let tip =
-        |i: usize, share: f32| place(foot + TIPS[i][0] * share, 0.03 + TIPS[i][1] * share, 0.0);
+    let tip = |i: usize, share: f32| place(foot + TIPS[i][0] * share, TIPS[i][1] * share, 0.0);
     for i in 0..TIPS.len() - 1 {
-        s.tinted(0xD9CFAE, |batch| {
+        s.tinted(0xFFDB99, |batch| {
             for way in [1.0, -1.0] {
                 batch.triangle(
                     [tip(i, 0.0), tip(i, 1.0), tip(i + 1, 1.0)].map(|p| p + out * 0.006 * way),
@@ -443,7 +521,7 @@ fn sign(s: &mut Scene) {
                 (a + b) / 2.0,
                 along,
                 out.cross(along).normalize(),
-                Vec3::new(a.distance(b) + 0.03, 0.05, 0.06),
+                Vec3::new(a.distance(b) + 0.03, 0.035, 0.045),
             )
         });
     };
@@ -451,7 +529,7 @@ fn sign(s: &mut Scene) {
         bar(s, tip(i, 0.0), tip(i, 1.0));
         if i + 1 < TIPS.len() {
             bar(s, tip(i, 1.0), tip(i + 1, 1.0));
-            bar(s, tip(i, 0.6), tip(i + 1, 0.6));
+            bar(s, tip(i, 0.70), tip(i + 1, 0.70));
         }
     }
 }

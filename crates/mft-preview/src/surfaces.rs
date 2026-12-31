@@ -234,7 +234,7 @@ pub fn solid_colors(item: &mut crate::models::Item) -> Result<()> {
             .recipe
             .solid_srgb
             .map(|v| (f32::from(v) / 255.).powf(2.2));
-        let water = input.recipe.form[2] >= 3.;
+        let water = matches!(input.recipe.form[2], 3.0 | 4.0);
         mesh.colors = Some(
             input
                 .tint

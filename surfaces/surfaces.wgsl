@@ -22,6 +22,8 @@ struct Relief {
 const LAID: f32 = 0.0;
 const ROUND: f32 = 1.0;
 const GROUND: f32 = 2.0;
+const WEATHERED: f32 = 5.0;
+const PANEL: f32 = 6.0;
 const WATER: f32 = 3.0;
 const FALL: f32 = 4.0;
 const TURN: f32 = 6.2831853;
@@ -120,6 +122,9 @@ fn mft_surface(at: vec3<f32>, n: vec3<f32>, tint: vec4<f32>, eye: vec3<f32>, sec
     let strength = relief.under.z;
     let level = smoothstep(0.55, 0.8, abs(n.y));
 
+    // Panel vertices carry distances from the top left in metres and the remaining light.
+    let panel_dx = dpdx(tint.rg);
+    let panel_dy = dpdy(tint.rg);
     var found: Look;
     var shine = vec3<f32>(0.0);
     if tint.a >= 2.0 || relief.mean.w > 0.5 {
@@ -162,6 +167,32 @@ fn mft_surface(at: vec3<f32>, n: vec3<f32>, tint: vec4<f32>, eye: vec3<f32>, sec
         let tilt = side * (thread - 0.5) * 1.2;
         found = Look(mix(wet, vec3<f32>(0.60, 0.67, 0.69), share), normalize(n + tilt), mix(0.12, 0.45, share));
         shine = relief.sky.rgb * 0.25 * (1.0 - share);
+    } else if kind == PANEL {
+        let across_wall = select(z_axis, x_axis, abs(dot(n, z_axis)) > 0.5);
+        let vertical = vec3<f32>(0.0, -1.0, 0.0);
+        let wide_uv = clamp(tint.rg / size, vec2<f32>(0.003), vec2<f32>(0.997));
+        let wide_view = look(wide_uv, panel_dx / size, panel_dy / size, across_wall, vertical, n, strength);
+        let near_uv = (tint.rg - vec2<f32>(4.05, 0.0)) / below;
+        let inset = look_under(clamp(near_uv, vec2<f32>(0.003), vec2<f32>(0.997)), panel_dx / below, panel_dy / below, across_wall, vertical, n, strength);
+        let margin = min(min(near_uv.x, 1.0 - near_uv.x), 1.0 - near_uv.y);
+        found = blend(wide_view, inset, smoothstep(0.0, 0.085, margin));
+    } else if kind == WEATHERED {
+        // Break up the small patches of render and clay without stretching the grain along the wall.
+        let horizontal = level > 0.5;
+        let uv = select(wall_uv, flat_uv, horizontal);
+        let dx = select(wall_dx, flat_dx, horizontal);
+        let dy = select(wall_dy, flat_dy, horizontal);
+        let u = select(side, right, horizontal);
+        let v = select(vec3<f32>(0.0, -1.0, 0.0), down, horizontal);
+        let shift = vec2<f32>(noise(uv * 0.39), noise(uv * 0.43 + 8.5));
+        let one = look(uv + shift, dx, dy, u, v, n, strength);
+        let two = look(0.37 - uv * 0.83 + shift.yx, -dx * 0.83, -dy * 0.83, -u, -v, n, strength);
+        found = blend(one, two, smoothstep(0.3, 0.7, noise(uv * 0.62)));
+        // Blotches larger than the grain. Sample in metres so they never follow the tile.
+        let blotch = rough_noise(select(wall_at, flat_at, horizontal) * 1.85);
+        found.colour *= 1.0 + relief.form.w * 1.3 * (blotch - 0.5);
+        let streak = rough_noise(select(wall_at, flat_at, horizontal) * vec2<f32>(7.0, 1.8));
+        found.colour *= 1.0 - relief.form.w * smoothstep(0.46, 0.85, streak) * 0.58;
     } else if kind == ROUND {
         // From three sides, by which way it faces.
         let share = pow(abs(vec3<f32>(dot(n, x_axis), n.y, dot(n, z_axis))), vec3<f32>(4.0));
@@ -214,7 +245,7 @@ fn mft_surface(at: vec3<f32>, n: vec3<f32>, tint: vec4<f32>, eye: vec3<f32>, sec
         }
     }
 
-    let light = select(relief.under.w, 1.0, kind >= WATER || tint.a >= 2.0 || relief.mean.w > 0.5);
-    let shade = select(tint.rgb, vec3<f32>(1.0), kind >= WATER);
-    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), select(0.18, 0.5, kind >= WATER), shine);
+    let light = select(relief.under.w, 1.0, (kind == WATER || kind == FALL) || tint.a >= 2.0 || relief.mean.w > 0.5);
+    let shade = select(select(tint.rgb, vec3<f32>(tint.b), kind == PANEL), vec3<f32>(1.0), (kind == WATER || kind == FALL));
+    return Surface(found.colour * shade * light, found.normal, clamp(found.roughness, 0.06, 1.0), select(0.18, 0.5, (kind == WATER || kind == FALL)), shine);
 }

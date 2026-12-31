@@ -101,6 +101,10 @@ def projection(p, n, tint, recipe):
     )
     down[wall] = [0, -1, 0]
     uv = np.column_stack(((p * right).sum(1), (p * down).sum(1))) / recipe["form"][:2]
+    if recipe["kind"] == "Panel":
+        # The two faces share a photograph measured from the top of the wall.
+        uv = np.clip(tint[:, :2] / recipe["form"][:2], 0.003, 0.997)
+        right[wall] = np.abs(right[wall])
     tangent = unit(right - n * (n * right).sum(1)[:, None])
     sign = np.where((np.cross(n, tangent) * down).sum(1) < 0, -1.0, 1.0)
     return uv, np.column_stack([tangent, sign])
@@ -224,8 +228,11 @@ class Writer:
                 solid = bool(np.all(tint[:, 3] >= 2))
                 prim["material"] = self.material(key, solid)
                 if key not in ("RealWater", "RealFall"):
+                    shade = tint[:, :3]
+                    if RECIPES[key]["kind"] == "Panel":
+                        shade = np.repeat(tint[:, 2:3], 3, axis=1)
                     color = np.clip(
-                        tint[:, :3] * (1 if solid else RECIPES[key]["substrate"][3]),
+                        shade * (1 if solid else RECIPES[key]["substrate"][3]),
                         0,
                         1,
                     )
