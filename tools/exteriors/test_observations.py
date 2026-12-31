@@ -192,6 +192,28 @@ class Observations(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "repeated node"):
             importer.check_placements(folder, [row, row])
 
+    def test_refresh_keeps_old_decisions_but_only_builds_current_revision(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            relative = Path("places/us/ga/bibb/outlying-west")
+            folder = root / relative
+            folder.mkdir(parents=True)
+            doc = json.loads((obs.ROOT / relative / obs.SOURCE).read_bytes())
+            doc["revision"] = "a" * 40
+            (folder / obs.SOURCE).write_text(json.dumps(doc))
+            (root / obs.INDEX).parent.mkdir()
+            (root / obs.INDEX).write_text(json.dumps({"revision": doc["revision"]}))
+            with self.assertRaisesRegex(ValueError, "Wrong observation header"):
+                obs.read(folder)
+            ids = [r["id"] for r in doc["records"]]
+            decisions = importer.refresh_decisions({}, root)
+            self.assertEqual(set(decisions), set(ids))
+            self.assertNotIn(ids[0], importer.refresh_decisions({ids[0]: None}, root))
+            with self.assertRaisesRegex(ValueError, "Review changed IDs"):
+                importer.stage({}, decisions, root / "stage")
+
     def test_archive_layers_survive_without_the_source_checkout(self):
         from tempfile import TemporaryDirectory
         from zipfile import ZipFile

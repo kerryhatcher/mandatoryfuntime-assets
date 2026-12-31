@@ -139,16 +139,29 @@ def check_placements(folder, rows):
             raise ValueError(f"Review moved placement {row['id']} in {folder}")
 
 
-def assignments():
+def assignments(root=obs.ROOT, *, revision=obs.REVISION):
     return {
         r["id"]: (
-            str(p.relative_to(obs.ROOT)),
+            str(p.relative_to(root)),
             r["representation"],
             r.get("node", r.get("recipe")),
         )
-        for p in obs.packages()
-        for r in obs.read(p)
+        for p in obs.packages(root)
+        for r in obs.read(p, revision=revision)
     }
+
+
+def refresh_decisions(overrides, root=obs.ROOT):
+    # On a revision bump the previous inventory and its owners still agree.
+    # Only staging can read that earlier revision. Builds remain pinned.
+    previous = json.loads((root / obs.INDEX).read_bytes())["revision"]
+    decisions = assignments(root, revision=previous)
+    for key, value in overrides.items():
+        if value is None:
+            del decisions[key]
+        else:
+            decisions[key] = value
+    return decisions
 
 
 def stage(source, decisions, out):
@@ -246,10 +259,12 @@ def main():
     if args.stage:
         if not args.source:
             parser.error("--stage requires --source")
-        decisions = assignments()
-        if args.assignments:
-            decisions.update(json.loads(args.assignments.read_bytes()))
-        result = stage(source_rows(args.source), decisions, args.stage)
+        overrides = (
+            json.loads(args.assignments.read_bytes()) if args.assignments else {}
+        )
+        result = stage(
+            source_rows(args.source), refresh_decisions(overrides), args.stage
+        )
     else:
         if args.assignments:
             parser.error("--assignments requires --stage")

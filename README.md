@@ -35,6 +35,8 @@ See the [authored site boundary guide](docs/unparceled-sites.md) for Triangle Pl
 
 Each parcel includes a terrain mesh, compressed elevation GeoTIFF, contour GeoJSON and county boundary or labeled model extent. See [terrain generation and verification](docs/terrain.md) for the game height reference, regional downloads, QGIS usage and local commands.
 
+Run `just observations` for package-local infrastructure GeoJSON. See [survey coverage, mesh placement and local access](docs/infrastructure-observations.md) for source restrictions and review status.
+
 For the surrounding region, choose **Buildings** or **Land cover** in the picker. Run `just preview --parcel region-downtown` to fly over the combined downtown scene. See [regional scenery](docs/regional-scenery.md) for standalone packages, layer selection and verification.
 
 ## Preview the Terminal Station railroad

@@ -144,7 +144,7 @@ def public_record(row):
     return {k: row[k] for k in REFERENCES & row.keys()} | {"withheld": True}
 
 
-def read(folder):
+def read(folder, *, revision=REVISION):
     path = folder / SOURCE
     if not path.exists():
         return []
@@ -152,7 +152,7 @@ def read(folder):
     if (doc["schema"], doc["owner"], doc["revision"]) != (
         "mft-observations/1",
         owner_id(folder),
-        REVISION,
+        revision,
     ):
         raise ValueError(f"Wrong observation header in {path}")
     rows = doc["records"]
