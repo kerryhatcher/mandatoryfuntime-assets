@@ -50,14 +50,18 @@ for (const dir of ["../dist", "release"]) {
 // Source renders and vectors are build inputs. The static site hosts only the
 // interface; the standard XYZ pyramid and geographic layers belong to R2.
 const vectorManifest = "../target/map-vectors.json";
+const vectors = mapVectorFiles();
+for (const file of readdirSync("public/regions").sort())
+  vectors.set("regions/" + file, "public/regions/" + file);
 writeFileSync(
   vectorManifest,
-  JSON.stringify(Object.fromEntries(mapVectorFiles())),
+  JSON.stringify(Object.fromEntries(vectors)),
 );
 execFileSync("python3", ["cdn_map_bundle.py", vectorManifest], {
   stdio: "inherit",
 });
 for (const directory of [
+  "regions",
   "satellite",
   "satellite-tiles",
   "satellite-tiles-local",

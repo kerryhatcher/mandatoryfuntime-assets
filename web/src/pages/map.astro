@@ -273,6 +273,9 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       ...roads,
     ]);
 
+    const regionBase = import.meta.env.DEV
+      ? "/regions/"
+      : new URL("regions/", container.dataset.index!).href;
     let regionIndex: Promise<Record<string, VectorSource[]>> | undefined;
     function regionLayer(pane: string, z: number) {
       const layer = L.layerGroup();
@@ -288,7 +291,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
         paved: "#757779",
       };
       async function outlines(tile: VectorSource) {
-        const data = await readJson("/regions/" + tile.id + ".json");
+        const data = await readJson(regionBase + tile.id + ".json");
         return L.geoJSON(data, {
           pane,
           style: (f) => ({
@@ -323,7 +326,7 @@ const overlays = [...new Set(parcels.flatMap((p) => Object.keys(p.overlays)))];
       async function refreshRegion() {
         if (!map.hasLayer(layer)) return;
         if (!update && map.getZoom() >= 16) {
-          regionIndex ??= readJson("/regions/index.json");
+          regionIndex ??= readJson(regionBase + "index.json");
           try {
             const index = await regionIndex;
             update ??= viewportVectors(layer, 16, outlines, index[pane]);
